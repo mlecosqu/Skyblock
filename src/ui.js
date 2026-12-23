@@ -1,10 +1,14 @@
 const $=i=>document.getElementById(i),fr=(x,n=0)=>x.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const SL={H:'Casque',C:'Plastron',L:'Jambières',B:'Bottes'},ids=['w','f','c','ct','k','i','h','d','sc','sl','st','rf','gm','en','rc','mp','pw'];
+const SL={H:'Casque',C:'Plastron',L:'Jambières',B:'Bottes'},ids=['w','f','c','ct','k','i','h','d','sc','sl','st','rf','gm','en','rc','mp','pw','bud','om'];
 let no=new Set(),mine=['WISE_DRAGON_HELMET','WISE_DRAGON_CHESTPLATE','WISE_DRAGON_LEGGINGS','WISE_DRAGON_BOOTS'];
+// pieces cochees « J'ai » dans l'arbre ou le calculateur
+let have=new Set();try{have=new Set((JSON.parse(localStorage.stuffarbre||'null')||{}).have)}catch(e){}
+const own=()=>new Set([...have,...($('om').checked?mine:[])]);
+const lim=()=>({bud:PX&&$('bud').value!==''?Math.max(0,+$('bud').value*1e6):null,own:own()});
 const by=id=>P.find(p=>p.id===id);
 try{const s=JSON.parse(localStorage.stuffmage||'null');if(s){if(!('mp' in s.v))for(const x of['i','h','d'])delete s.v[x];for(const x of ids)if(x in s.v){if($(x).type==='checkbox')$(x).checked=s.v[x];else{const a=$(x).value;$(x).value=s.v[x];if($(x).value==='')$(x).value=a}}no=new Set(s.no);if(s.mine.every(by))mine=s.mine}}catch(e){}
-const opt=()=>({w:$('w').value/100,f:+$('f').value,c:+$('c').value,ct:+$('ct').value,k:+$('k').value,i:+$('i').value||0,h:+$('h').value||1,d:+$('d').value||0,wp:$('sc').value,sl:$('sl').checked,st:+$('st').value,rf:+$('rf').value,gm:$('gm').value,en:+$('en').value,rc:$('rc').checked,mp:Math.max(0,+$('mp').value||0),pw:$('pw').value,no});
+const opt=()=>({w:$('w').value/100,f:+$('f').value,c:+$('c').value,ct:+$('ct').value,k:+$('k').value,i:+$('i').value||0,h:+$('h').value||1,d:+$('d').value||0,wp:$('sc').value,sl:$('sl').checked,st:+$('st').value,rf:+$('rf').value,gm:$('gm').value,en:+$('en').value,rc:$('rc').checked,mp:Math.max(0,+$('mp').value||0),pw:$('pw').value,no,...lim()});
 const colr=p=>p.col||(p.s==='H'&&P.find(q=>q.s==='C'&&q.col&&fam(q)===fam(p))||{}).col||(/Goggles/.test(p.n)?'#4b2a7b':/Eye|Heart/.test(p.n)?'#c0392b':/Dragon/.test(p.n)?'#29f0e9':/Aurora/.test(p.n)?'#2841f1':/Perfect|Diamond/.test(p.n)?'#4fe0d8':'#b9c4c9');
 const SH={H:{3:[7,11],4:[5,11],5:[4,11],6:[3,11],7:[3,11],8:[3,11],9:[3,11],10:[3,11],11:[3,11],12:[3,11],13:[3,11],14:[3,7,11,11],15:[3,6,11,11],16:[3,6],17:[3,6],18:[3,7],19:[4,7]},
 C:{2:[5,8],3:[3,9],4:[1,10],5:[1,11],6:[0,11],7:[0,11],8:[0,11],9:[0,11],10:[0,3,5,11],11:[0,3,5,11],12:[1,3,5,11],13:[5,11],14:[5,11],15:[5,11],16:[5,11],17:[5,11],18:[5,11],19:[4,11],20:[4,11],21:[5,11]},
@@ -72,23 +76,30 @@ const need=p=>[p.f&&'F'+p.f+' terminé',p.c&&'combat '+p.c,p.k&&'Kuudra '+['','B
 const line=p=>[p.i&&'+'+p.i+' intelligence',p.a&&'+'+p.a+' % dégâts de sort',p.h&&'+'+p.h+' vie',p.d&&'+'+p.d+' défense'].filter(Boolean).join(', ');
 const pwt=r=>r.pw&&r.pw.n?`Pouvoir ${esc(r.pw.n)}, points de réglage en ${r.pw.t}`:'';
 const how=v=>v.rf||v.gm?`<em>${[v.rf&&'Reforge '+v.rf,v.gm].filter(Boolean).join(', ')}</em>`:'';
+// prix : piece nue, releve par scripts/prices.py. Rien ne s'affiche sans releve
+const fm=x=>x>=1e9?fr(x/1e9,2)+' Md':x>=1e6?fr(x/1e6,x<1e8?1:0)+' M':x>=1e3?fr(Math.round(x/1e3))+' k':fr(x);
+const pxt=(p,ow)=>{if(!PX)return'';const e=PX[p.id]||{};let t;if(ow.has(p.id))t='Tu l\'as';else if(e.echangeable===false)t='Non échangeable : à obtenir toi-même';
+ else{t=e.prix?fm(e.prix)+(e.nb_annonces<3?`, peu fiable (${e.nb_annonces} annonce${e.nb_annonces>1?'s':''})`:''):'Prix inconnu : aucune annonce sans amélioration';if(e.prix_ameliore&&!(e.prix<=e.prix_ameliore))t+=`. Déjà améliorée : vers ${fm(e.prix_ameliore)}`}
+ return`<span class="px">${t}</span>`};
+const bilan=(r,ow)=>{const l=r.map(v=>v.p).filter(p=>!ow.has(p.id));return{t:l.reduce((s,p)=>s+(prix(p)||0),0),sans:l.filter(p=>!prix(p)),flou:l.some(p=>prix(p)&&PX[p.id].nb_annonces<3)}};
+const tot=(r,ow)=>{if(!PX)return'';const b=bilan(r,ow);return`<b>${b.sans.length?'Total partiel':'Total'} : ${fm(b.t)}</b>${b.sans.length?'<br>Sans prix : '+esc(b.sans.map(p=>p.n).join(', ')):''}${b.flou?'<br>Au moins un prix peu fiable, faute d\'annonces.':''}`};
 let dirty=0;
-function draw(){if($('vc').hidden){dirty=1;return}dirty=0;const o=opt(),r=best(o,o.w);
+function garde(){try{localStorage.stuffmage=JSON.stringify({v:Object.fromEntries(ids.map(x=>[x,$(x).type==='checkbox'?$(x).checked:$(x).value])),no:[...no],mine})}catch(e){}}
+function draw(){garde();if($('vc').hidden){dirty=1;return}dirty=0;const o=opt(),r=best(o,o.w);
  $('reset').hidden=!no.size;
- if(!r){$('pieces').textContent='Aucune pièce possible pour un emplacement. Remets les pièces écartées.';return}
- const s=stats(r,o);$('stand').innerHTML=stand(r.map(v=>v.p));$('ndmg').textContent='×'+fr(s.dmg,2);$('nehp').textContent=fr(s.ehp);
- $('pieces').innerHTML=r.map(v=>[v.p,v]).map(([p,v])=>`<div class="piece">${icon(p)}<div><b>${nom(p)}</b>${how(v)}<small>Base : ${line(p)}<br>${esc(need(p))}</small></div><button data-no="${p.id}" aria-label="Écarter ${esc(p.n)}">Écarter</button></div>`).join('');
- $('power').innerHTML=pwt(r)?`<b>Thaumaturge</b> ${pwt(r)}`:'';
- const rows=[['Mélange conseillé',s,'']];for(const [f,n] of [['WISE_DRAGON','Wise Dragon'],['NECROMANCER_LORD','Necromancer Lord'],['WISE_WITHER','Storm'],['AURORA','Aurora']]){const t=['HELMET','CHESTPLATE','LEGGINGS','BOOTS'].map(x=>by(f+'_'+x));if(t.every(p=>p&&ok(p,{...o,no:new Set()}))){const q=fit(t,o,o.w);rows.push([n+' complet',stats(q,o),t[1].b,pwt(q)])}}
+ if(!r){$('pieces').textContent=(o.bud==null?'Aucune pièce possible pour un emplacement. Remets les pièces écartées.':'Aucun stuff complet ne tient dans ce budget. Augmente-le, ou coche les pièces que tu as déjà.');for(const x of['stand','total','power'])$(x).innerHTML='';$('ndmg').textContent=$('nehp').textContent='–'}
+ const s=r&&stats(r,o);if(r){$('stand').innerHTML=stand(r.map(v=>v.p));$('ndmg').textContent='×'+fr(s.dmg,2);$('nehp').textContent=fr(s.ehp);
+ $('pieces').innerHTML=r.map(v=>[v.p,v]).map(([p,v])=>`<div class="piece">${icon(p)}<div><b>${nom(p)}</b>${how(v)}<small>Base : ${line(p)}<br>${esc(need(p))}</small>${pxt(p,o.own)}</div><div class="act"><button data-no="${p.id}" aria-label="Écarter ${esc(p.n)}">Écarter</button>${PX?`<label class="hv"><input type="checkbox" data-h="${p.id}"${have.has(p.id)?' checked':''}>J'ai</label>`:''}</div></div>`).join('');$('total').innerHTML=tot(r,o.own);
+ $('power').innerHTML=pwt(r)?`<b>Thaumaturge</b> ${pwt(r)}`:''}
+ const rows=r?[['Mélange conseillé',s,'','',r]]:[];for(const [f,n] of [['WISE_DRAGON','Wise Dragon'],['NECROMANCER_LORD','Necromancer Lord'],['WISE_WITHER','Storm'],['AURORA','Aurora']]){const t=['HELMET','CHESTPLATE','LEGGINGS','BOOTS'].map(x=>by(f+'_'+x));if(t.every(p=>p&&ok(p,{...o,no:new Set(),bud:null}))){const q=fit(t,o,o.w);rows.push([n+' complet',stats(q,o),t[1].b,pwt(q),q])}}
  const md=Math.max(...rows.map(x=>x[1].fd)),me=Math.max(...rows.map(x=>x[1].ehp));
- $('cmp').innerHTML=rows.map(([n,x,b,pp])=>`<div class="row"><b>${n}</b><div><div class="bar"><i style="width:${x.fd/md*68}%"></i>${fr(Math.round(x.fd/1e3))} k</div><div class="bar"><i class="e" style="width:${x.ehp/me*68}%"></i>${fr(x.ehp)}</div>${pp?`<small>${pp}</small><br>`:''}${b?`<small>${esc(b)}</small>`:''}</div></div>`).join('');
+ $('cmp').innerHTML=rows.map(([n,x,b,pp,q])=>`<div class="row"><b>${n}</b><div><div class="bar"><i style="width:${x.fd/md*68}%"></i>${fr(Math.round(x.fd/1e3))} k</div><div class="bar"><i class="e" style="width:${x.ehp/me*68}%"></i>${fr(x.ehp)}</div>${pp?`<small>${pp}</small><br>`:''}${PX?`<small>${tot(q,o.own)}</small><br>`:''}${b?`<small>${esc(b)}</small>`:''}</div></div>`).join('');
  const m=mine.map(by);m.forEach((p,n)=>$('ic'+n).innerHTML=icon(p));const mv=fit(m,o,o.w),a=($('minep').innerHTML=pwt(mv)?'Avec ce que tu portes : '+pwt(mv)+'.':'',stats(mv,o)),base=score(a,o.w),full=m.every(p=>fam(p)===fam(m[0]))&&m[0].b;
  const u=P.filter(p=>ok(p,o)&&!mine.includes(p.id)).map(p=>{let bx=null,bg=-1e9,bv;for(const v of variants(p,o)){const x=stats(avec(mv.map(q=>q.p.s===p.s?v:q),mv.pw),o),g=score(x,o.w);if(g>bg)bg=g,bx=x,bv=v}return{p,v:bv,q:m[S.indexOf(p.s)],x:bx,g:bg-base}}).filter(x=>x.g>1e-6).sort((x,y)=>y.g-x.g);
  const seen={},top=u.filter(x=>(seen[x.p.s]=(seen[x.p.s]||0)+1)<=1).slice(0,4);
- $('ups').innerHTML=(top.map(x=>`<div class="up">${icon(x.p)}<div><b>${nom(x.p)}</b>${how(x.v)}<small>remplace ${esc(x.q.n)}<br>${esc(need(x.p))}</small></div><span>${pc(x.x.fd/a.fd-1)} dégâts<br>${pc(x.x.ehp/a.ehp-1)} vie eff.</span></div>`).join('')||'<p>Aucun remplacement seul ne fait mieux avec ces réglages.</p>')+(full&&top.length?`<small>Changer une pièce te fait perdre : ${esc(full)}</small>`:'');
- try{localStorage.stuffmage=JSON.stringify({v:Object.fromEntries(ids.map(x=>[x,$(x).type==='checkbox'?$(x).checked:$(x).value])),no:[...no],mine})}catch(e){}}
+ $('ups').innerHTML=(top.map(x=>`<div class="up">${icon(x.p)}<div><b>${nom(x.p)}</b>${how(x.v)}<small>remplace ${esc(x.q.n)}<br>${esc(need(x.p))}</small>${pxt(x.p,o.own)}</div><span>${pc(x.x.fd/a.fd-1)} dégâts<br>${pc(x.x.ehp/a.ehp-1)} vie eff.</span></div>`).join('')||'<p>Aucun remplacement seul ne fait mieux avec ces réglages.</p>')+(full&&top.length?`<small>Changer une pièce te fait perdre : ${esc(full)}</small>`:'');}
 $('mine').innerHTML=[...S].map((z,n)=>`<label>${SL[z]}<span class="pick"><span id="ic${n}"></span><select id="m${n}">${P.filter(p=>p.s===z).sort((a,b)=>a.n.localeCompare(b.n)).map(p=>`<option value="${p.id}"${p.id===mine[n]?' selected':''}>${esc(p.n)}</option>`).join('')}</select></span></label>`).join('');
-let tm;for(const x of ids)$(x).addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draw,60)});
+let tm;for(const x of ids)if(x!=='bud'&&x!=='om')$(x).addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draw,60)});
 for(const n of[0,1,2,3])$('m'+n).addEventListener('change',e=>{mine[n]=e.target.value;draw()});
 $('pieces').addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(b){const p=by(b.dataset.no),t=p.n.split(' - Tier')[0];for(const q of P)if(q.n.split(' - Tier')[0]===t)no.add(q.id);draw()}});
 $('reset').addEventListener('click',()=>{no.clear();draw()});

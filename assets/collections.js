@@ -34,8 +34,10 @@
   }
   const acces = d => { const l = (d.set || [d.id]).flatMap(p => moyens(p).map(m => m.t)); return l.length ? l : ['autre']; };
 
+  const plus = CollectionsPlus({ fait, garder, tuile: (...a) => tuile(...a), sansAccent, adresse: id => adresse(id) });
   const ONGLETS = {
     musee: { n: 'Musée', fait: () => normaux.filter(d => donne(d.id)).length, sur: normaux.length },
+    objets: { n: 'Collections du jeu', fait: plus.paliersFaits, sur: plus.paliersTotal }, accessoires: { n: 'Accessoires', fait: plus.famillesFaites, sur: plus.familles },
     poissons: { n: 'The Fish', l: window.POISSONS.filter(x => !x[3]), p: 'p:' }, trophees: { n: 'Trophy Fish', l: window.TROPHEES, p: 't:', quatre: 1 },
     grenouilles: { n: 'Trophy Frogs', l: window.GRENOUILLES, p: 'g:', quatre: 1 }, timecharms: { n: 'Timecharms', l: window.TIMECHARMS, p: 'r:' },
     voyages: { n: 'Voyages rapides', l: window.VOYAGES.map(v => [v.id, v]), p: 'v:' },
@@ -56,7 +58,7 @@
   function musee(q) {
     const cat = $('c-cat').value, moyen = $('c-moyen').value, tri = $('c-tri').value, base = cat ? dons.filter(d => d.cat === cat) : normaux;
     const nf0 = normaux.filter(d => donne(d.id)), xp = nf0.reduce((s, d) => s + d.xp, 0), xpt = normaux.reduce((s, d) => s + d.xp, 0), sp = Math.min(C.max.special, speciaux.filter(d => donne(d.id)).length);
-    $('c-intro').innerHTML = `<p>Le musée est dans le Hub. Un don compte une seule fois, donne du SkyBlock XP et lie l'objet à ta coopérative. Un ensemble se donne complet. Un objet amélioré compte aussi pour ses versions précédentes, quand la liste le prévoit.</p>${cat === 'special' ? `<p>Le musée accepte ${C.max.special} objets spéciaux au choix parmi cette liste. Ils ne donnent pas de SkyBlock XP.</p>` : ''}`;
+    $('c-intro').innerHTML = `<p>Le musée est dans le Hub. Un don compte une seule fois, donne du SkyBlock XP et lie l'objet à ta coopérative. Un ensemble se donne complet. Un objet amélioré compte aussi pour ses versions précédentes, quand la liste le prévoit.</p><p>Paliers du musée : le 10 donne Dust the Fish, le 20 donne Eon the Fish et demande 2 000 XP d'objets donnés. Nos sources ne donnent pas les autres.</p>${cat === 'special' ? `<p>Le musée accepte ${C.max.special} objets spéciaux au choix parmi cette liste. Ils ne donnent pas de SkyBlock XP.</p>` : ''}`;
     let l = base.map(d => ({ d, k: cout(d) }));
     const reste = l.filter(x => !donne(x.d.id)), connu = reste.reduce((s, x) => s + (x.k.c ?? x.k.partiel ?? 0), 0), sans = reste.filter(x => !fini(x.k.c)).length;
     $('c-tuiles').innerHTML = tuile('Dons faits', `${nf.format(nf0.length)} sur ${nf.format(normaux.length)}`) + tuile('SkyBlock XP du musée', `${nf.format(xp)} sur ${nf.format(xpt)}`) + tuile('Objets spéciaux', `${sp} sur ${C.max.special}`)
@@ -66,6 +68,12 @@
     l.sort((a, b) => { const x = v(a), y = v(b); return (donne(a.d.id) - donne(b.d.id)) || (x < y ? -1 : x > y ? 1 : 0) || titre(a.d).localeCompare(titre(b.d)); });
     return l.map(ligneMusee);
   }
+
+  // Ce que chaque don rapporte : son XP, et celui des dons moins avancés qu'il remplace.
+  const donsAPrendre = () => ($('c-cat').value ? dons.filter(d => d.cat === $('c-cat').value) : normaux).filter(d => !donne(d.id)).map(d => {
+    const avec = []; for (let i = C.suite[d.id], n = 0; i && n < 20; i = C.suite[i], n++) if (!donne(i) && parId.has(i)) avec.push(i);
+    return { id: d.id, nom: titre(d), icone: vedette(d), c: cout(d).c, g: d.xp, avec };
+  });
 
   const RANGS_T = {
     trophees: { pnj: 'Odger', ou: 'Crimson Isle, X -374, Y 207, Z -811', xp: [4, 8, 16, 32], r: [['Novice', 'Bronze ou mieux pour 15 poissons', (n) => n[0] >= 15, 'Bronze Hunter Armor, sac de Trophy Fishing Bronze'], ['Adept', 'Argent ou mieux pour tous', n => n[1] === 18, 'Silver Hunter Armor, sac Silver'], ['Expert', 'Or ou mieux pour tous', n => n[2] === 18, 'Gold Hunter Armor'], ['Master', 'Les quatre niveaux de tous', n => n[3] === 72, 'Diamond Hunter Armor, Diamond the Fish']] },
@@ -108,8 +116,9 @@
     const o = ONGLETS[onglet], q = sansAccent($('c-q').value.trim());
     $('onglets').innerHTML = Object.entries(ONGLETS).map(([k, x]) => `<a href="#${k}"${k === onglet ? ' aria-current="true"' : ''}><b>${x.n}</b><span>${compte(x)} sur ${total(x)}</span><progress max="${total(x)}" value="${compte(x)}" aria-hidden="true"></progress></a>`).join('');
     $('c-titre').textContent = o.n === 'The Fish' ? 'Les poissons « the Fish »' : o.n;
-    for (const e of document.querySelectorAll('.musee')) e.hidden = onglet !== 'musee';
-    const l = { musee, poissons, trophees, grenouilles: trophees, timecharms, voyages }[onglet](q, o);
+    for (const e of document.querySelectorAll('[data-o]')) if (e.closest('form') === $('c-form')) e.hidden = !e.dataset.o.split(' ').includes(onglet);
+    const l = { musee, objets: plus.objets, accessoires: plus.accessoires, poissons, trophees, grenouilles: trophees, timecharms, voyages }[onglet](q, o);
+    $('c-panier').innerHTML = ['musee', 'accessoires'].includes(onglet) ? plus.panier(onglet, donsAPrendre) : '';
     $('c-liste').innerHTML = l.slice(0, visibles).join('') || '<li class="vide">Rien ne correspond à ces filtres.</li>';
     $('c-plus').hidden = l.length <= visibles; $('c-plus').textContent = `Afficher ${Math.min(PAS, l.length - visibles)} de plus (${l.length - visibles} restants)`;
   }
@@ -127,6 +136,11 @@
     return h + `<p class="actions">${Prix.p[id] || window.HDV.p[id] ? `<a class="bouton" href="${lieu(id)}">Évolution du prix</a>` : ''}${C.wiki[id] ? `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/w/${esc(C.wiki[id])}">Page du wiki</a>` : ''}</p>`;
   }
   function detail() {
+    if (onglet === 'objets' || onglet === 'accessoires') {
+      const o = onglet === 'objets', x = o ? plus.ficheObjet(ouvert) : plus.ficheAccessoire(ouvert, blocMoyens(ouvert));
+      $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${x.icone || dessin(ouvert)}<span${o ? '' : ` class="r-${rang(ouvert)}"`}>${esc(x.nom)}</span></h2><button type="button" class="petit" data-fermer>Fermer</button></div>${x.html}`;
+      return;
+    }
     const id = ouvert, d = parId.get(id), piece = !d && dons.find(x => x.set?.includes(id)), p = window.POISSONS.find(x => x[0] === id), v = onglet === 'voyages' && window.VOYAGES.find(x => x.id === id), nomme = v ? `Travel Scroll : ${v.n}` : d ? titre(d) : p ? p[1] : joli(id);
     const cle = v ? 'v:' : onglet === 'poissons' ? (p && !p[3] ? 'p:' : null) : d ? 'm:' : piece ? 'x:' : null, k = d && cout(d);
     $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${p ? `<span class="r-MYTHIC">${pixels(OBJETS.poisson)}</span>` : dessin(d ? vedette(d) : id)}<span class="r-${p ? 'MYTHIC' : rang(d?.set ? d.set[0] : id)}">${esc(nomme)}</span></h2><button type="button" class="petit" data-fermer>Fermer</button></div>
@@ -141,13 +155,17 @@
   function ouvrir() {
     const [o, x] = location.hash.slice(1).split('/'), avant = onglet;
     onglet = Object.hasOwn(ONGLETS, o) ? o : 'musee'; ouvert = null;
-    if (x) try { const id = decodeURIComponent(x); if (parId.has(id) || window.POISSONS.some(p => p[0] === id) || (onglet === 'voyages' && window.VOYAGES.some(v => v.id === id)) || dons.some(d => d.set?.includes(id))) ouvert = id; } catch { /* adresse abîmée */ }
+    if (x) try { const id = decodeURIComponent(x); if (plus.connait(onglet, id) || parId.has(id) && onglet !== 'objets' && onglet !== 'accessoires' || window.POISSONS.some(p => p[0] === id) || (onglet === 'voyages' && window.VOYAGES.some(v => v.id === id)) || dons.some(d => d.set?.includes(id))) ouvert = id; } catch { /* adresse abîmée */ }
     if (avant !== onglet) { visibles = PAS; $('c-q').value = ''; }
     rendu();
     if (ouvert) { detail(); if (!boite.open) boite.showModal(); boite.scrollTop = 0; $('f-titre').focus({ preventScroll: true }); } else if (boite.open) boite.close();
   }
   const fermer = () => { if (ouvert) { history.replaceState(null, '', '#' + onglet); ouvert = null; } if (boite.open) boite.close(); };
   document.addEventListener('change', e => {
+    if (e.target.dataset.a) { const i = e.target.dataset.a; plus.choisir(+i, +e.target.value); rendu(); $('c-liste').querySelector(`[data-a="${i}"]`)?.focus({ preventScroll: true }); return; }
+    if (e.target.dataset.o && e.target.tagName === 'INPUT') {
+      const o = e.target.dataset.o, ok = plus.noterObjet(o, e.target.value); e.target.setAttribute('aria-invalid', !ok); if (ok) rendu(); return;
+    }
     const k = e.target.dataset.c; if (!k) return;
     e.target.checked ? fait.add(k) : fait.delete(k); garder();
     const dans = boite.contains(e.target); rendu(); if (ouvert) detail();
@@ -159,9 +177,9 @@
   $('c-form').addEventListener('submit', e => e.preventDefault());
   $('c-q').addEventListener('input', () => { visibles = PAS; rendu(); });
   $('c-cat').innerHTML = '<option value="">Toutes, sauf objets spéciaux</option>' + Object.entries(CATS).map(([k, n]) => `<option value="${k}">${n} (${C.musee[k].length})</option>`).join('');
-  souvenir('collections.vue', ['c-cat', 'c-moyen', 'c-tri', 'c-cache'], () => { visibles = PAS; rendu(); });
+  souvenir('collections.vue', ['c-cat', 'c-moyen', 'c-tri', 'c-cache', 'o-cat', 'o-tri', 'a-tri', 'c-budget'], () => { visibles = PAS; rendu(); });
   addEventListener('hashchange', ouvrir);
-  const relire = () => { Moyens.vider(); rendu(); if (ouvert) detail(); };
+  const relire = () => { Moyens.vider(); plus.vider(); rendu(); if (ouvert) detail(); };
   Prix.suivre(relire);
   enLigne('hdv.js').then(h => { if (h?.p && h.t > window.HDV.t) { window.HDV = h; relire(); } });
   ouvrir();

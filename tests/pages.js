@@ -38,6 +38,19 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (out) await pg.screenshot({ path: `${out}/voyages-${nom}.png`, fullPage: true });
       for (const id of ['DANGER_1', 'BASE_CAMP', 'BAYOU', 'RIFT_WIZARD_TOWER', 'TRAPPER_DEN']) { await aller(`voyages/${id}_TRAVEL_SCROLL`); await saine(id); if (out) await pg.screenshot({ path: `${out}/voyage-${id}-${nom}.png` }); }
       await aller('voyages/DANGER_1_TRAVEL_SCROLL'); const tx = await pg.innerText('#fiche'); if (!/Fabrication/.test(tx) || !/Hôtel des ventes/.test(tx) || !await pg.locator('#fiche .grille3').count()) pb.push('collections : craft du parchemin absent');
+      await aller('objets'); await saine('collections du jeu'); if (await pg.locator('#c-liste li').count() !== 60) pb.push('collections : 60 collections attendues');
+      await pg.fill('#c-q', 'speed talisman'); if (!/Sugar Cane/.test(await pg.innerText('#c-liste'))) pb.push('collections : recette introuvable par la recherche');
+      await pg.fill('#c-q', 'wheat'); await pg.fill('[data-o="WHEAT"]', '12k'); await pg.press('[data-o="WHEAT"]', 'Tab'); if (!/palier 7 sur 11/.test(await pg.innerText('#c-liste')) || !/^7 sur/.test(await pg.innerText('#onglets a[aria-current] span'))) pb.push('collections : palier du blé');
+      await pg.fill('[data-o="WHEAT"]', 'zzz'); await pg.press('[data-o="WHEAT"]', 'Tab'); if (await pg.getAttribute('[data-o="WHEAT"]', 'aria-invalid') !== 'true') pb.push('collections : quantité invalide acceptée');
+      await aller('objets/REDSTONE'); await saine('redstone'); if (out) await pg.screenshot({ path: `${out}/collections-redstone-${nom}.png` });
+      await aller('accessoires'); await saine('accessoires'); const e0 = parseInt((await pg.innerText('#c-tuiles b')).replace(/\s/g, ''), 10);
+      await pg.fill('#c-budget', '20M'); await saine('budget'); if (!/achats/.test(await pg.innerText('#c-panier'))) pb.push('collections : panier absent');
+      if (out) await pg.screenshot({ path: `${out}/collections-accessoires-${nom}.png`, fullPage: true });
+      const total = parseInt((await pg.innerText('#c-panier p')).match(/pour ([\d\s]+) coins/)[1].replace(/\s/g, ''), 10); if (!(total > 0 && total <= 20e6)) pb.push('collections : budget dépassé ' + total);
+      await pg.fill('#c-q', 'speed'); await pg.selectOption('#c-liste [data-a]', '1'); if (parseInt((await pg.innerText('#c-tuiles b')).replace(/\s/g, ''), 10) !== e0 + 5) pb.push('collections : Accessory Power mal compté');
+      await pg.fill('#c-budget', 'abc'); if (!/non compris/.test(await pg.innerText('#c-panier'))) pb.push('collections : budget invalide accepté'); await pg.fill('#c-budget', '');
+      for (const id of ['SPEED_RELIC', 'HEGEMONY_ARTIFACT', 'ABICASE_REZAR', 'TINY_DANCER', 'POWDER_OF_THE_PEOPLE']) { await aller('accessoires/' + id); await saine(id); }
+      await aller('musee'); await pg.fill('#c-budget', '50M'); await saine('panier du musée'); if (!/SkyBlock XP/.test(await pg.innerText('#c-panier'))) pb.push('collections : panier du musée absent'); if (out) await pg.screenshot({ path: `${out}/collections-panier-${nom}.png`, fullPage: true });
       await aller('poissons/SHRIMP_THE_FISH'); await saine('poisson');
     }
     if (p === 'joueur') {
@@ -226,7 +239,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (out) await pg.screenshot({ path: `${out}/objet-graphe-${nom}.png`, fullPage: true });
       await pg.click('[data-s="vente"]'); if (await pg.locator('#graphe path').count() !== 1) pb.push('objet : courbe non masquée'); await saine('bazar');
       for (const k of [0, 1, 2, 3]) { await pg.click(`[data-p="${k}"]`); await saine('période ' + k); }
-      await pg.fill('#cherche', 'hyperion'); await pg.click('#trouves a'); await pg.waitForFunction(() => document.getElementById('titre').textContent.includes('Hyperion') && document.getElementById('actuel').textContent.includes('Annonce')); await saine('hôtel des ventes');
+      await pg.fill('#cherche', 'hyperion'); await pg.click('#trouves a[data-type="objet"]'); await pg.waitForFunction(() => document.getElementById('titre').textContent.includes('Hyperion') && document.getElementById('actuel').textContent.includes('Annonce')); await saine('hôtel des ventes');
       await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '..', 'objet.html') + '#N_EXISTE_PAS'); await pg.waitForFunction(() => document.getElementById('graphe').textContent); await saine('inconnu');
     }
     if (p === 'flips') {

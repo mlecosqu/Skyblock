@@ -62,6 +62,8 @@ Gains par heure (`data/taches.js`, `scripts/butins.py`) : quantités par bloc, p
 
 Coffres et étages de donjon (`scripts/coffres-wiki.txt`, `data/coffres.js`, `data/etages.js`) : faits du même wiki (pages Loot, Dungeon Reward Chest et pages des boss) et de Skyblockopedia, fiches rédigées avec nos mots.
 
+Accessoires et paliers (`data/accessoires.js`, `data/paliers.js`) : API publique d'Hypixel et NotEnoughUpdates-REPO. `scripts/obtention.json` : façons d'obtenir de l'API, traduites avec nos mots. Règles de l'Accessory Power : même wiki.
+
 Métiers (`data/metiers-textes.js`) : conseils repris avec nos mots du même wiki (guides Farming, Mining, Fishing et Foraging, pages de mécanique et des autres métiers), cités avec leur date dans le fichier et sur la page. `data/metiers.js` : API publique d'Hypixel et NotEnoughUpdates-REPO. XP des créatures de pêche : SkyHanni-REPO.
 
 Donjons (`data/compos.js`) : conseils de stuff repris avec nos mots du même wiki (guides Catacombs, Master Mode et Armor), de Skyblockopedia et de trois sujets du forum Hypixel, cités avec leur date dans le fichier et sur la page. `data/donjons.js` : API publique d'Hypixel. `data/stats.js` (pouvoirs, reforges, familiers, armes) : NotEnoughUpdates-REPO et API. Règles de `assets/sets.js` : même wiki, pages Damage Calculation, Ability Damage, Stats, Attack Speed, Ferocity, Dungeoneering, Upgrade Star, Powers, Wither Scrolls et pages des classes, lues le 25 décembre 2026.

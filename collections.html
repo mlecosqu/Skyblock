@@ -11,21 +11,27 @@
 </head>
 <body data-page="collections.html">
 <main><section class="bande" id="outil"><h1>Collections</h1>
-<p>Coche ce que tu as déjà donné ou montré. Clique sur un objet pour voir comment l'obtenir et à quel prix.</p>
+<p>Coche ce que tu as déjà. Clique sur un objet pour voir comment l'obtenir et à quel prix.</p>
 <p id="releve" class="releve" role="status"></p>
 <nav class="collections" id="onglets" aria-label="Collections"></nav>
 <h2 id="c-titre" tabindex="-1"></h2><div id="c-intro"></div>
 <div class="tuiles" id="c-tuiles"></div>
 <form class="champs filtre" id="c-form"><label>Chercher<input id="c-q" type="search" autocomplete="off"></label>
-<label class="musee">Catégorie<select id="c-cat"></select></label>
-<label class="musee">Comment l'obtenir<select id="c-moyen"><option value="">Tous les moyens</option><option value="hdv">Hôtel des ventes</option><option value="bazar">Bazar</option><option value="craft">Craft ou forge</option><option value="pnj">Boutique ou échange</option><option value="butin">Butin</option><option value="autre">Autre</option></select></label>
-<label class="musee">Trier par<select id="c-tri"><option value="prix">Moins cher d'abord</option><option value="ratio">Moins cher par point de SkyBlock XP</option><option value="xp">Plus de SkyBlock XP</option><option value="nom">Nom</option></select></label>
+<label data-o="musee">Catégorie<select id="c-cat"></select></label>
+<label data-o="musee">Comment l'obtenir<select id="c-moyen"><option value="">Tous les moyens</option><option value="hdv">Hôtel des ventes</option><option value="bazar">Bazar</option><option value="craft">Craft ou forge</option><option value="pnj">Boutique ou échange</option><option value="butin">Butin</option><option value="autre">Autre</option></select></label>
+<label data-o="musee">Trier par<select id="c-tri"><option value="prix">Moins cher d'abord</option><option value="ratio">Moins cher par point de SkyBlock XP</option><option value="xp">Plus de SkyBlock XP</option><option value="nom">Nom</option></select></label>
+<label data-o="objets">Catégorie<select id="o-cat"></select></label>
+<label data-o="objets">Trier par<select id="o-tri"><option value="jeu">Ordre du jeu</option><option value="proche">Palier le plus proche</option><option value="nom">Nom</option></select></label>
+<label data-o="accessoires">Trier par<select id="a-tri"><option value="ratio">Moins cher par point</option><option value="prix">Moins cher d'abord</option><option value="points">Plus de points</option><option value="nom">Nom</option></select></label>
+<label data-o="musee accessoires">Budget<input id="c-budget" inputmode="decimal" autocomplete="off" placeholder="Exemple : 20M"></label>
 <label class="coche large"><input type="checkbox" id="c-cache">Cacher ce qui est fait</label></form>
+<div id="c-panier" role="status"></div>
 <ul class="col-liste" id="c-liste"></ul><p class="actions"><button type="button" id="c-plus" hidden></button></p>
 <h2>À savoir</h2>
 <ul class="origines"><li><b>Prix :</b> bazar en direct, et dernier relevé de l'hôtel des ventes. C'est l'annonce la moins chère, pas une moyenne.</li>
 <li><b>Objets « soulbound » :</b> ils ne s'échangent pas entre joueurs. Il faut les fabriquer ou les gagner toi-même.</li>
 <li><b>Sans prix :</b> le site l'affiche comme inconnu et ne le compte pas dans le total.</li>
+<li><b>Collections et accessoires :</b> paliers, raretés et façons d'obtenir de l'API publique d'Hypixel ; points d'Accessory Power et versions de NotEnoughUpdates-REPO ; règles du wiki. Les collections de boss des donjons ne sont pas dans l'API, donc pas ici.</li>
 <li><b>Sources :</b> liste du musée, recettes et butins de NotEnoughUpdates-REPO ; poissons et trophées d'après le <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, qui signale ses pages sur les trophées comme à revoir. Rien n'a été vérifié en jeu.</li></ul>
 </section></main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>
@@ -35,6 +41,8 @@
 <script src="data/hdv.js"></script>
 <script src="data/collections.js"></script>
 <script src="data/collections-textes.js"></script>
+<script src="data/accessoires.js"></script>
+<script src="data/paliers.js"></script>
 <script src="data/voyages.js"></script>
 <script src="data/pnj.js"></script>
 <script src="data/quetes.js"></script>
@@ -43,6 +51,8 @@
 <script src="assets/commun.js"></script>
 <script src="assets/objets.js"></script>
 <script src="assets/moyens.js"></script>
+<script src="assets/collections-calc.js"></script>
+<script src="assets/collections-plus.js"></script>
 <script src="assets/collections.js"></script>
 </body>
 </html>

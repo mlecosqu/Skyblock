@@ -4,7 +4,11 @@
   const cle = (i, s) => i.id + ':' + s.join(','), ordre = {}, NS = 'http://www.w3.org/2000/svg';
   let choix = null, long = false, pas = -1;
   // Chemin affiché : depuis le warp le plus proche, ou depuis le warp principal si « long ».
-  const route = (i, s) => { const c = s && CHEMINS[cle(i, s)]; return c && c[long && c[1] ? 1 : 0]; };
+  // Avec « mes warps », un warp non débloqué laisse la place au warp principal.
+  const voyage = w => window.VOYAGES.find(v => '/warp ' + v.w === ALIAS(w)), ALIAS = w => w === '/warp spring' ? '/warp springs' : w;
+  const acquis = () => new Set(memoire.lire('collections', []));
+  const possede = w => { const v = voyage(w); return v ? acquis().has('v:' + v.id) : w !== '/warp carnival'; };
+  const route = (i, s) => { const c = s && CHEMINS[cle(i, s)]; return c && c[c[1] && long !== ($('miens').checked && !possede(c[0][0])) ? 1 : 0]; };
   $('ile').innerHTML = iles.map(i => `<option value="${esc(i.id)}"></option>`).join('');
   const ile = () => iles.find(i => i.id === $('ile').value) || iles[0];
   const tour = i => ordre[i.id] ??= Calc.tournee(i.souls, (i.warps[0] || i.portails[0] || i.souls[0]).slice(0, 3));
@@ -36,7 +40,7 @@
     const image = nouvelle ? document.createElement('canvas') : f.querySelector('canvas'), cachee = possible && relief && !Carte3D.grotte() && passage(i, s);
     f.innerHTML = `<div>${relief ? '<button type="button" class="photo" id="b-photo" aria-label="Aller à cet endroit sur la carte"><span id="p-texte">Image en préparation</span></button>' : '<p class="releve">Passe en Relief 3D pour voir une image de l\'endroit.</p>'}</div>
       <div><h2>Fairy soul n° ${t.indexOf(s) + 1}</h2><b class="co">${co(s)}</b>${ZONES[k] ? `<div>Zone : ${esc(ZONES[k])}</div>` : ''}${cachee ? '<div>Cachée sous la surface</div>' : ''}<div class="actions"><button type="button" class="fort" id="b-ok">${fait ? 'Pas encore trouvée' : 'Trouvée'}</button>${apres ? '<button type="button" id="b-suite">Suivante</button>' : ''}<button type="button" id="b-co">Copier</button><button type="button" id="b-x">Fermer</button></div></div>
-      <div class="route"><h3>Chemin depuis ${esc(dep)} : environ ${d} blocs</h3>${c[1] ? `<button type="button" id="b-dep">${long ? `Partir de ${esc(c[0][0])}, plus près` : `Je n'ai pas ce warp : partir de ${esc(c[1][0])}`}</button>` : ''}<ol>${e.map((x, n) => `<li><button type="button" data-pas="${n}" id="pas-${n}" aria-pressed="${n === pas}"><b>${n + 1}</b><span>${x.texte}${x.zone ? `, jusqu'à ${esc(x.zone)}` : ''}<small>${co(l[x.b])}</small></span></button></li>`).join('')}</ol></div>`;
+      <div class="route"><h3>Chemin depuis ${esc(dep)} : environ ${d} blocs</h3>${c[1] ? `<button type="button" id="b-dep">${dep === c[1][0] ? `Partir de ${esc(c[0][0])}, plus près` : `Je n'ai pas ce warp : partir de ${esc(c[1][0])}`}</button>` : ''}${ligneWarp(dep)}<ol>${e.map((x, n) => `<li><button type="button" data-pas="${n}" id="pas-${n}" aria-pressed="${n === pas}"><b>${n + 1}</b><span>${x.texte}${x.zone ? `, jusqu'à ${esc(x.zone)}` : ''}<small>${co(l[x.b])}</small></span></button></li>`).join('')}</ol></div>`;
     if (relief) { if (nouvelle) { image.width = 640; image.height = 400; } $('b-photo').prepend(image); $('b-photo').onclick = () => { if (vuePhoto) { Carte3D.placer(vuePhoto); bouger(); montrer(); } }; }
     if (apres) $('b-suite').onclick = () => choisir(cle(i, apres));
     $('b-ok').onclick = () => bascule(k); $('b-co').onclick = x => copier(x.target, s.join(' ')); $('b-x').onclick = liberer;
@@ -47,6 +51,31 @@
       if (photoDe !== k || !relief || chargee.split('|')[0] !== i.id) return; const p = Carte3D.photo(s, image, $('chemin').checked ? l : []); vuePhoto = p && p.vue;
       if ($('p-texte')) $('p-texte').textContent = !p ? 'Image indisponible' : p.visible ? 'Voir sur la carte' : 'Cachée dans le décor, ouvert ici : voir sur la carte'; Carte3D.dessiner(); }, 40); }
   }
+  // Warps : ce qu'il faut pour les débloquer. Prix et recettes ne sont chargés que si on en demande un.
+  let prets = null, warp = null;
+  const chargerPrix = () => prets ||= (async () => {
+    try {
+      for (const [k, u] of [['JEU', 'jeu'], ['FLIPS', 'flips'], ['PRIX', 'prix'], ['HDV', 'hdv'], ['COLLECTIONS', 'collections'], ['PNJ', 'pnj']]) if (!window[k]) await injecter(`data/${u}.js`);
+      Object.assign(Prix, { p: window.PRIX.p, t: window.PRIX.t });
+      for (const u of ['objets', 'moyens']) await injecter(`assets/${u}.js`);
+      const [h] = await Promise.all([enLigne('hdv.js'), Prix.charger()]); if (h?.p && h.t > window.HDV.t) window.HDV = h;
+      return true;
+    } catch { prets = null; return false; }
+  })();
+  const ligneWarp = w => { const v = voyage(w); return `<p class="releve">${v ? possede(w) ? `Tu as débloqué ${esc(w)}.` : `${esc(w)} demande un Travel Scroll. Sinon, rejoins ce point à pied. <button type="button" class="lien" data-warp="${esc(w)}">Comment l'obtenir</button>` : w === '/warp carnival' ? 'Ce warp ne marche que pendant le Carnival.' : ''}</p>`; };
+  async function ouvrirWarp(w, foyer) {
+    const v = voyage(w), b = $('warp'), d = window.WARPS_LIBRES[w.slice(6)]; warp = w; b.hidden = false;
+    const cadre = corps => { b.innerHTML = `<h2 tabindex="-1">${esc(v ? v.n : w)}</h2>${v ? `<p><b>${esc(w)}</b>, avec un Travel Scroll${v.mvp ? ' et le rang MVP+' : ''}${v.cond ? ` (${esc(v.cond)})` : ''}.</p>${corps}<label class="coche"><input type="checkbox" data-acquis="v:${v.id}"${possede(w) ? ' checked' : ''}>J'ai débloqué ce warp</label>` : `<p>${d === undefined ? 'Condition inconnue.' : `Sans parchemin${d ? ` : ${esc(d)}` : ''}.`}</p>`}<div class="actions">${v ? `<a class="bouton" href="collections.html#voyages/${v.id}">Recette et détails</a>` : ''}<button type="button" data-ferme>Fermer</button></div>`; };
+    cadre('<p class="releve">Chargement des prix…</p>'); if (foyer) { b.querySelector('h2').focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
+    if (!v) return;
+    const ok = await chargerPrix(); if (warp !== w) return;
+    const actif = b.contains(document.activeElement) && document.activeElement.tagName === 'H2';
+    cadre(ok ? `<ul class="moyens">${Moyens.moyens(v.id).map(x => `<li${x === Moyens.meilleur(v.id) ? ' class="top"' : ''}><div><b>${x.u ? `<a href="${x.u}">${esc(x.n)}</a>` : esc(x.n)}</b>${x.d || x.b ? `<small>${esc(x.d || x.b.slice(0, 4).map(([n, c]) => n + (c ? ` : ${c}` : '')).join(', '))}</small>` : ''}</div>${Number.isFinite(x.c) ? `<b>${plein(x.c)}</b>` : ''}</li>`).join('')}</ul>` : '<p class="alerte">Les prix ne se chargent pas. Ouvre la fiche complète.</p>');
+    if (actif) b.querySelector('h2').focus({ preventScroll: true });
+  }
+  $('warp').addEventListener('click', e => { if (e.target.closest('[data-ferme]')) { warp = null; $('warp').hidden = true; $('defile').focus({ preventScroll: true }); } });
+  $('warp').addEventListener('change', e => { const k = e.target.dataset.acquis; if (!k) return; const l = acquis(); e.target.checked ? l.add(k) : l.delete(k); memoire.ecrire('collections', [...l]); photoDe = ''; rendu(); });
+  $('fiche').addEventListener('click', e => { const w = e.target.closest('[data-warp]')?.dataset.warp; if (w) ouvrirWarp(w, true); });
   const montrer = () => { const y = document.querySelector('.cadre').getBoundingClientRect(); if (y.top < 60 || y.top > innerHeight * .4) document.querySelector('.cadre').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   // Points du chemin qui passent sous la surface, tous les 2 blocs ; null s'il n'y en a pas.
   function passage(i, s) {
@@ -70,7 +99,7 @@
     dernier = [i, t, s, cache]; if (!W) return;
     const { e, ox, oy } = vue(i, W, H, petit ? 14 : 26, petit ? 18 : 30), k0 = [i.id, W, H].join(), grotte = relief && $('coupe').checked;
     if (relief) {
-      const tr = choix && s && $('ouvrir').checked && !RELIEF[i.id].sols ? passage(i, s) : null, k = tr ? `${i.id}|${choix}|${long}` : i.id; if (chargee !== k) { Carte3D.charger(i, tr); chargee = k; }
+      const tr = choix && s && $('ouvrir').checked && !RELIEF[i.id].sols ? passage(i, s) : null, k = tr ? `${i.id}|${choix}|${route(i, s)[0]}` : i.id; if (chargee !== k) { Carte3D.charger(i, tr); chargee = k; }
       const l = Carte3D.etages(); $('etages').hidden = !l.length; $('etages').innerHTML = 'Étages, de haut en bas : ' + l.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''); $('l-coupe').hidden = !Carte3D.grotte(); Carte3D.couper(Carte3D.grotte() && grotte && s ? s[1] + 4 : 1e4); Carte3D.isoler(choix ? s : null); Carte3D.dessiner(mouvement && lent > 45);
     } else $('l-coupe').hidden = $('etages').hidden = true;
     // Place un point du jeu à l'écran ; hors du champ, il est ignoré.
@@ -102,7 +131,7 @@
     for (const p of portails) { const [x, y] = P(...p); nommer(x, y, 'Vers ' + p[3], 'dest', cote); }
     for (const [x, z, n] of Terrain.noms(i)) { const [a, b] = P(x, sol(x, z), z); nommer(a, b, n, 'zone', autour); }
     if (relief) { $('nord').firstChild.style.transform = `rotate(${Carte3D.etat().yaw}rad)`; }
-    for (const w of warps) { const [x, y] = P(...w); g += `<path class="warp" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/>`; if (!petit || zoom > 1 || choix) nommer(x, y, w[3], 'dest', cote); }
+    for (const w of warps) { const [x, y] = P(...w); g += `<g class="vers" data-w="${esc(w[3])}" tabindex="0" role="button" aria-label="${esc(w[3])}, comment le débloquer"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><path class="warp${possede(w[3]) ? '' : ' ferme'}" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/></g>`; if (!petit || zoom > 1 || choix) nommer(x, y, w[3], 'dest', cote); }
     let souls = '';
     for (const x of [...vis.filter(x => x !== s), ...vis.filter(x => x === s)]) {
       const k = cle(i, x), f = trouvees.has(k), a = x === s, [cx, cy] = P(...x), dessus = relief && !Carte3D.grotte() && (Carte3D.hauteur(x[0], x[2]) ?? -99) > x[1] + 4, r = a ? 10 : petit && zoom === 1 ? 5 : 6.5;
@@ -158,14 +187,14 @@
     setTimeout(peindreVignettes, 0, n + 1);
   }
   $('iles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (!relief) zoomer(1); $('ile').value = b.dataset.i; $('ile').dispatchEvent(new Event('input', { bubbles: true })); $('haut').scrollIntoView(); });
-  const viser = e => { if (glisse && e.type === 'click') return; const k = e.target.closest?.('[data-s]')?.dataset.s; if (k) choisir(k); };
+  const viser = e => { if (glisse && e.type === 'click') return; const k = e.target.closest?.('[data-s]')?.dataset.s, w = e.target.closest?.('[data-w]')?.dataset.w; if (k) choisir(k); else if (w) ouvrirWarp(w, true); };
   $('carte').addEventListener('click', viser);
   $('carte').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viser(e); } });
   $('liste').addEventListener('change', e => { const k = e.target.dataset.k; bascule(k); document.querySelector(`#liste [data-k="${CSS.escape(k)}"]`)?.focus(); });
   $('liste').addEventListener('click', e => { const k = e.target.dataset.voir; if (k) { choisir(k); $('haut').scrollIntoView(); montrer(); } });
   $('tout').onclick = () => { const i = ile(), plein = nb(i) === i.souls.length; i.souls.forEach(s => trouvees[plein ? 'delete' : 'add'](cle(i, s))); memoire.ecrire('fairy', [...trouvees]); choix = null; rendu(); };
   $('compte').textContent = `Pas forcément. Cette carte contient ${total} positions, relevées par la communauté (base du ${F.source.date.split('-').reverse().join('/')}). La même base annonce ${F.annonce} fairy souls au total, alors que le wiki en compte 273. Pour savoir où il t'en manque, regarde le détail par île dans le Quest Log du menu SkyBlock.`;
-  souvenir('fairy.vue', ['ile', 'cache', 'trajet', 'coupe', 'chemin', 'ouvrir'], e => { if (!['chemin', 'ouvrir', 'trajet', 'coupe'].includes(e)) { choix = null; pas = -1; } photoDe = ''; rendu(); });
+  souvenir('fairy.vue', ['ile', 'cache', 'trajet', 'coupe', 'chemin', 'ouvrir', 'miens'], e => { if (!['miens', 'chemin', 'ouvrir', 'trajet', 'coupe'].includes(e)) { choix = null; pas = -1; } photoDe = ''; rendu(); });
   afficher(relief);
   const ro = new ResizeObserver(() => rendu()); ro.observe($('carte'));
   setTimeout(peindreVignettes, 30);

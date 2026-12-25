@@ -1,13 +1,12 @@
 // Page « Collections » : musée, poissons de Coral, trophées et timecharms. Progression gardée sur l'appareil (carnet.collections).
-// Clés : m: don au musée, x: pièce d'ensemble possédée, p: poisson, t: et g: trophée et grenouille par niveau, r: timecharm.
+// Clés : m: don au musée, x: pièce d'ensemble possédée, p: poisson, t: et g: trophée et grenouille par niveau, r: timecharm, v: parchemin de voyage (lu aussi par la carte).
 {
-  const C = window.COLLECTIONS, F = window.FLIPS, recettes = { ...window.JEU, recettes: F.recettes }, fini = Number.isFinite, boite = $('fiche');
+  const C = window.COLLECTIONS, F = window.FLIPS, { moyens, meilleur, options, recettes, capital, NOM_MOYEN } = Moyens, fini = Number.isFinite, boite = $('fiche');
   const CATS = { combat: 'Combat', farming: 'Agriculture', mining: 'Minage', fishing: 'Pêche', foraging: 'Bûcheronnage', dungeoneering: 'Donjons', hunting: 'Chasse', special: 'Objets spéciaux' };
   const NIVEAUX = ['Bronze', 'Argent', 'Or', 'Diamant'], PAS = 60, lies = new Set(C.lies.split(',')), fait = new Set(memoire.lire('collections', []));
   const garder = () => memoire.ecrire('collections', [...fait]);
   const dons = Object.entries(C.musee).flatMap(([cat, l]) => l.map(id => ({ id, cat, xp: C.xp[id] || 0, set: C.sets[id] || null })));
   const parId = new Map(dons.map(d => [d.id, d])), normaux = dons.filter(d => d.cat !== 'special'), speciaux = dons.filter(d => d.cat === 'special');
-  const capital = s => s.toLowerCase().split('_').map(m => /^(of|the|and)$/.test(m) ? m : m[0]?.toUpperCase() + m.slice(1)).join(' ').replace(/^./, c => c.toUpperCase());
   // Nom d'un ensemble : le début commun à toutes ses pièces (« Necron »), sinon son identifiant.
   const nomEnsemble = d => {
     const m = d.set.map(p => joli(p).split(' ')); let k = 0;
@@ -17,7 +16,7 @@
   const titres = new Map(), titre = d => { if (!titres.has(d.id)) titres.set(d.id, d.set ? nomEnsemble(d) : joli(d.id)); return titres.get(d.id); };
   const vedette = d => d.set ? d.set.find(p => /CHESTPLATE|TUNIC/.test(p)) || d.set[0] : d.id;
   const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  let onglet = 'musee', visibles = PAS, ouvert = null, prix = new Map();
+  let onglet = 'musee', visibles = PAS, ouvert = null;
 
   // Un don plus avancé vaut aussi pour les objets qu'il remplace.
   let couverts = new Map();
@@ -27,29 +26,6 @@
   }
   const donne = id => fait.has('m:' + id) || couverts.has(id);
 
-  // Toutes les façons connues d'obtenir un objet : { t: type, n: nom, c: coût ou null, d: précision }.
-  const options = () => ({ H: window.HDV.p, achat: 'direct' });
-  const monnaie = i => i === 'SKYBLOCK_COIN' ? 'coins' : i.startsWith('SKYBLOCK_') ? capital(i.slice(9)) : joli(i);
-  const TYPES = { 'Achat immédiat au bazar': 'bazar', "Ordre d'achat au bazar": 'ordre', 'Vendeur PNJ': 'pnj', 'Hôtel des ventes': 'hdv', Fabrication: 'craft' };
-  function moyens(id, vus = []) {
-    if (prix.has(id)) return prix.get(id);
-    const l = Calc.comparer(Prix.p, recettes, id, 1, options()).map(([n, c]) => ({ t: TYPES[n], n, c })).filter(x => x.t !== 'ordre');
-    if ((F.recettes[id] || []).some(r => r.f)) { const f = Calc.comparer(Prix.p, recettes, id, 1, { ...options(), forge: true }).find(x => x[0] === 'Fabrication'); if (f) l.push({ t: 'craft', n: 'Forge', c: f[1], forge: true }); }
-    if ((F.recettes[id] || []).length && !l.some(x => x.t === 'craft')) l.push({ t: 'craft', n: F.recettes[id].every(r => r.f) ? 'Forge' : 'Fabrication', c: null, d: "Un ingrédient n'a pas de prix connu.", forge: F.recettes[id].every(r => r.f) });
-    const payer = c => { let s = 0; for (const [i, q] of Object.entries(c)) { const u = i === 'SKYBLOCK_COIN' ? 1 : i.startsWith('SKYBLOCK_') || vus.includes(i) || vus.length > 4 ? null : meilleur(i, [...vus, id])?.c; if (!fini(u)) return null; s += u * q; } return s; };
-    const contre = c => Object.entries(c).map(([i, q]) => `${nf.format(q)} ${monnaie(i)}`).join(', ');
-    for (const [i, q, c, qui] of F.boutiques) if (i === id) { const s = payer(c); l.push({ t: 'pnj', n: `Chez ${qui}`, c: s === null ? null : s / q, d: `Contre ${contre(c)}${q > 1 ? ` les ${q}` : ''}` }); }
-    if (l.some(x => x.t === 'pnj' && x.n !== 'Vendeur PNJ')) for (let k = l.length; k--;) if (l[k].n === 'Vendeur PNJ') l.splice(k, 1);
-    // Conditions d'accès inconnues : montré, jamais compté comme prix.
-    if (C.echanges[id]) l.push({ t: 'pnj', n: 'Menu Trades du jeu', c: null, d: `Contre ${contre(C.echanges[id])}. Il peut falloir débloquer l'échange avant.` });
-    if (C.butins[id]) l.push({ t: 'butin', n: 'Butin', c: null, b: C.butins[id] });
-    const q = window.QUETES.journal.filter(x => x.gain && joli(id).length > 5 && x.gain.includes(joli(id)));
-    for (const x of q) l.push({ t: 'quete', n: `Quête : ${x.nom}`, c: null, q: x.id });
-    l.sort((a, b) => (a.c ?? Infinity) - (b.c ?? Infinity));
-    if (!vus.length) prix.set(id, l);
-    return l;
-  }
-  const meilleur = (id, vus) => moyens(id, vus).find(x => fini(x.c)) || null;
   // Coût d'un don : pour un ensemble, la somme des pièces qui manquent.
   function cout(d) {
     if (!d.set) { const m = meilleur(d.id); return { c: m ? m.c : null, sans: m ? 0 : 1, par: m ? [m.t] : [], n: m?.n }; }
@@ -62,13 +38,13 @@
     musee: { n: 'Musée', fait: () => normaux.filter(d => donne(d.id)).length, sur: normaux.length },
     poissons: { n: 'The Fish', l: window.POISSONS.filter(x => !x[3]), p: 'p:' }, trophees: { n: 'Trophy Fish', l: window.TROPHEES, p: 't:', quatre: 1 },
     grenouilles: { n: 'Trophy Frogs', l: window.GRENOUILLES, p: 'g:', quatre: 1 }, timecharms: { n: 'Timecharms', l: window.TIMECHARMS, p: 'r:' },
+    voyages: { n: 'Voyages rapides', l: window.VOYAGES.map(v => [v.id, v]), p: 'v:' },
   };
   const compte = o => o.fait ? o.fait() : o.quatre ? o.l.reduce((s, x) => s + NIVEAUX.filter((_, k) => fait.has(`${o.p}${x[0]}:${k}`)).length, 0) : o.l.filter(x => fait.has(o.p + x[0])).length;
   const total = o => o.sur || o.l.length * (o.quatre ? 4 : 1);
   const tuile = (a, b, c = '') => `<div><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</div>`;
   const coche = (k, nom, dis = '') => `<label class="col-coche"><input type="checkbox" data-c="${esc(k)}" aria-label="${esc(nom)}"${fait.has(k) || dis ? ' checked' : ''}${dis ? ' disabled' : ''}></label>`;
   const adresse = id => `#${onglet}/${encodeURIComponent(id)}`;
-  const NOM_MOYEN = { bazar: 'Bazar', hdv: 'Hôtel des ventes', craft: 'Craft', pnj: 'Boutique', butin: 'Butin', quete: 'Quête' };
 
   function ligneMusee(x) {
     const { d, k } = x, par = couverts.get(d.id), ok = donne(d.id), prixTxt = ok ? 'Fait' : fini(k.c) ? plein(k.c) : k.partiel ? `${plein(k.partiel)} ou plus` : 'Prix inconnu';
@@ -93,7 +69,7 @@
 
   const RANGS_T = {
     trophees: { pnj: 'Odger', ou: 'Crimson Isle, X -374, Y 207, Z -811', xp: [4, 8, 16, 32], r: [['Novice', 'Bronze ou mieux pour 15 poissons', (n) => n[0] >= 15, 'Bronze Hunter Armor, sac de Trophy Fishing Bronze'], ['Adept', 'Argent ou mieux pour tous', n => n[1] === 18, 'Silver Hunter Armor, sac Silver'], ['Expert', 'Or ou mieux pour tous', n => n[2] === 18, 'Gold Hunter Armor'], ['Master', 'Les quatre niveaux de tous', n => n[3] === 72, 'Diamond Hunter Armor, Diamond the Fish']] },
-    grenouilles: { pnj: 'Researcher Ribery', ou: 'Lotus Atoll, X -12, Y 71, Z -7', xp: [3, 6, 12, 24], r: [['Novice', 'Bronze ou mieux pour toutes', n => n[0] === 12, "20 Lotus, Applicant's Statement, sac Bronze"], ['Adept', 'Argent ou mieux pour toutes', n => n[1] === 12, '10 Silver Lotus, voyage rapide vers le Lotus Atoll, sac Silver'], ['Expert', 'Or ou mieux pour toutes', n => n[2] === 12, "5 Gold Lotus, Master's Thesis"], ['Master', 'Les quatre niveaux de toutes', n => n[3] === 48, "Diamond Lotus, PhD's Grimoire, Ribbit the Fish"]] },
+    grenouilles: { pnj: 'Researcher Ribery', ou: 'Lotus Atoll, X -12, Y 71, Z -7', xp: [3, 6, 12, 24], r: [['Novice', 'Bronze ou mieux pour toutes', n => n[0] === 12, "20 Lotus, Applicant's Statement, sac Bronze"], ['Adept', 'Argent ou mieux pour toutes', n => n[1] === 12, '10 Silver Lotus, sac Silver'], ['Expert', 'Or ou mieux pour toutes', n => n[2] === 12, "5 Gold Lotus, Master's Thesis"], ['Master', 'Les quatre niveaux de toutes', n => n[3] === 48, "Diamond Lotus, PhD's Grimoire, Ribbit the Fish"]] },
   };
   function trophees(q, o) {
     const R = RANGS_T[onglet], a = (x, k) => fait.has(`${o.p}${x[0]}:${k}`), mieux = k => o.l.filter(x => [0, 1, 2, 3].some(j => j >= k && a(x, j))).length, n = [mieux(0), mieux(1), mieux(2), compte(o)];
@@ -115,13 +91,25 @@
     return o.l.filter(x => (!q || sansAccent(x[1] + x[2]).includes(q)) && (!$('c-cache').checked || !fait.has('r:' + x[0]))).map(x => { const b = objectif(x[2]); return `<li class="${fait.has('r:' + x[0]) ? 'ok' : ''}">${coche('r:' + x[0], x[1] + ' placé')}<a href="${b.u}"><span class="r-MYTHIC">${pixels(OBJETS.etoile)}</span><span><b>${esc(x[1])}</b><small>${esc(b.t[1])}</small></span></a><span class="col-prix"><b>Quête</b><small>${esc(b.z.nom)}</small></span></li>`; });
   }
 
+  // Parchemins de voyage : le craft et l'achat sont montrés côte à côte.
+  function voyages(q, o) {
+    const reste = o.l.filter(x => !fait.has('v:' + x[0])).map(x => meilleur(x[0])), ok = reste.filter(Boolean);
+    $('c-intro').innerHTML = `<p>Un Travel Scroll ajoute sa destination au menu Fast Travel pour toujours. Utilise-le une fois, puis tape sa commande. Coche ceux que tu as : la <a href="fairy-souls.html">carte des fairy souls</a> peut alors partir de tes warps.</p><details><summary>Warps sans parchemin</summary><p>${Object.entries(window.WARPS_LIBRES).map(([w, d]) => `<b>/warp ${w}</b>${d ? ` (${esc(d)})` : ''}`).join(', ')}.</p></details>`;
+    $('c-tuiles').innerHTML = tuile('Destinations débloquées', `${compte(o)} sur ${o.l.length}`) + tuile('Coût de celles qui manquent', ok.length ? coins(ok.reduce((s, m) => s + m.c, 0)) + ' coins' : reste.length ? 'Prix inconnu' : 'Rien', reste.length - ok.length ? `${reste.length - ok.length} sans prix : quête, chapitre ou autre monnaie` : '');
+    return o.l.filter(([id, v]) => (!q || sansAccent(`${v.n} ${v.ile} /warp ${v.w}`).includes(q)) && (!$('c-cache').checked || !fait.has('v:' + id))).map(([id, v]) => {
+      const f = fait.has('v:' + id), l = moyens(id), m = meilleur(id), prixes = l.filter(x => fini(x.c) && x.t !== 'butin');
+      return `<li class="${f ? 'ok' : ''}">${coche('v:' + id, v.n + ' débloqué')}<a href="${adresse(id)}">${dessin(id)}<span><b class="r-${rang(id)}">${esc(v.n)}</b><small>${esc(v.ile)}, /warp ${v.w}${v.mvp ? ' · Rang MVP+' : ''}</small></span></a>
+        <span class="col-prix"><b>${f ? 'Débloqué' : m ? plein(m.c) : [...new Set(l.map(x => NOM_MOYEN[x.t]))].join(', ') || 'Moyen inconnu'}</b><small>${f ? '' : prixes.map(x => `${x.n}${prixes.length > 1 ? ` ${coins(x.c)}` : ''}`).join(' · ') || esc(l[0]?.n || '')}</small></span></li>`;
+    });
+  }
+
   function rendu() {
     couvrir();
     const o = ONGLETS[onglet], q = sansAccent($('c-q').value.trim());
     $('onglets').innerHTML = Object.entries(ONGLETS).map(([k, x]) => `<a href="#${k}"${k === onglet ? ' aria-current="true"' : ''}><b>${x.n}</b><span>${compte(x)} sur ${total(x)}</span><progress max="${total(x)}" value="${compte(x)}" aria-hidden="true"></progress></a>`).join('');
     $('c-titre').textContent = o.n === 'The Fish' ? 'Les poissons « the Fish »' : o.n;
     for (const e of document.querySelectorAll('.musee')) e.hidden = onglet !== 'musee';
-    const l = { musee, poissons, trophees, grenouilles: trophees, timecharms }[onglet](q, o);
+    const l = { musee, poissons, trophees, grenouilles: trophees, timecharms, voyages }[onglet](q, o);
     $('c-liste').innerHTML = l.slice(0, visibles).join('') || '<li class="vide">Rien ne correspond à ces filtres.</li>';
     $('c-plus').hidden = l.length <= visibles; $('c-plus').textContent = `Afficher ${Math.min(PAS, l.length - visibles)} de plus (${l.length - visibles} restants)`;
   }
@@ -129,21 +117,22 @@
   // Fenêtre d'un objet : toutes les façons de l'obtenir, recette et liste d'achats.
   function blocMoyens(id) {
     const l = moyens(id), m = meilleur(id);
-    let h = l.length ? `<ul class="moyens">${l.map(x => `<li${x === m ? ' class="top"' : ''}><div><b>${x.q ? `<a href="quetes.html#${x.q}">${esc(x.n)}</a>` : esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}${x.b ? `<small>${x.b.slice(0, 8).map(([n, c]) => esc(n) + (c ? ` : ${esc(c)}` : '')).join('<br>')}${x.b.length > 8 ? `<br>et ${x.b.length - 8} autres` : ''}</small>` : ''}</div>${fini(x.c) ? `<b>${plein(x.c)}</b>` : ''}</li>`).join('')}</ul>` : `<p>Nos sources ne disent pas comment l'obtenir${C.wiki[id] ? ' : regarde sa page sur le wiki' : ''}.</p>`;
+    let h = l.length ? `<ul class="moyens">${l.map(x => `<li${x === m ? ' class="top"' : ''}><div><b>${x.q || x.u ? `<a href="${x.u || 'quetes.html#' + x.q}">${esc(x.n)}</a>` : esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}${x.b ? `<small>${x.b.slice(0, 8).map(([n, c]) => esc(n) + (c ? ` : ${esc(c)}` : '')).join('<br>')}${x.b.length > 8 ? `<br>et ${x.b.length - 8} autres` : ''}</small>` : ''}</div>${fini(x.c) ? `<b>${plein(x.c)}</b>` : ''}</li>`).join('')}</ul>` : `<p>Nos sources ne disent pas comment l'obtenir${C.wiki[id] ? ' : regarde sa page sur le wiki' : ''}.</p>`;
     const craft = l.find(x => x.t === 'craft');
     if (craft) {
       const r = Calc.arbre(Prix.p, recettes, id, 1, { ...options(), forge: !!craft.forge, choix: {} }), base = r?.d.r || F.recettes[id][0], req = F.req[id];
-      h += `<h3>Recette</h3>${grilleRecette(base, id, r ? plein(r.cout) : 'Coût inconnu')}${req ? `<p>Demande : <b>${esc(req)}</b></p>` : ''}${base.f ? `<p>Durée de forge : <b>${duree(base.f)}</b></p>` : ''}
+      h += `<h3>Recette</h3>${grilleRecette(base, id, r ? plein(r.cout) : 'Coût inconnu')}${req && !window.VOYAGES.some(v => v.id === id && v.cond) ? `<p>Demande : <b>${esc(req)}</b></p>` : ''}${base.f ? `<p>Durée de forge : <b>${duree(base.f)}</b></p>` : ''}
         ${r ? `<h3>Liste d'achats</h3><p class="releve">Chaque ingrédient est fabriqué si cela revient moins cher que de l'acheter.</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> à payer` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul><p class="actions"><a class="bouton" href="flips.html#${craft.forge ? 'forge' : 'craft'}/${encodeURIComponent(id)}">Voir toutes les étapes</a></p>` : ''}`;
     }
     return h + `<p class="actions">${Prix.p[id] || window.HDV.p[id] ? `<a class="bouton" href="${lieu(id)}">Évolution du prix</a>` : ''}${C.wiki[id] ? `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/w/${esc(C.wiki[id])}">Page du wiki</a>` : ''}</p>`;
   }
   function detail() {
-    const id = ouvert, d = parId.get(id), piece = !d && dons.find(x => x.set?.includes(id)), p = window.POISSONS.find(x => x[0] === id), nomme = d ? titre(d) : p ? p[1] : joli(id);
-    const cle = onglet === 'poissons' ? (p && !p[3] ? 'p:' : null) : d ? 'm:' : piece ? 'x:' : null, k = d && cout(d);
+    const id = ouvert, d = parId.get(id), piece = !d && dons.find(x => x.set?.includes(id)), p = window.POISSONS.find(x => x[0] === id), v = onglet === 'voyages' && window.VOYAGES.find(x => x.id === id), nomme = v ? `Travel Scroll : ${v.n}` : d ? titre(d) : p ? p[1] : joli(id);
+    const cle = v ? 'v:' : onglet === 'poissons' ? (p && !p[3] ? 'p:' : null) : d ? 'm:' : piece ? 'x:' : null, k = d && cout(d);
     $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${p ? `<span class="r-MYTHIC">${pixels(OBJETS.poisson)}</span>` : dessin(d ? vedette(d) : id)}<span class="r-${p ? 'MYTHIC' : rang(d?.set ? d.set[0] : id)}">${esc(nomme)}</span></h2><button type="button" class="petit" data-fermer>Fermer</button></div>
       ${piece ? `<p><a href="${adresse(piece.id)}">Retour à l'ensemble ${esc(titre(piece))}</a></p>` : ''}
-      ${cle ? `<label class="coche"><input type="checkbox" data-c="${esc(cle + id)}"${fait.has(cle + id) || (cle === 'm:' && couverts.has(id)) ? ' checked' : ''}${cle === 'm:' && couverts.has(id) ? ' disabled' : ''}>${{ 'p:': 'Montré à Coral', 'm:': 'Donné au musée', 'x:': 'Je possède cette pièce' }[cle]}</label>` : ''}
+      ${cle ? `<label class="coche"><input type="checkbox" data-c="${esc(cle + id)}"${fait.has(cle + id) || (cle === 'm:' && couverts.has(id)) ? ' checked' : ''}${cle === 'm:' && couverts.has(id) ? ' disabled' : ''}>${{ 'p:': 'Montré à Coral', 'm:': 'Donné au musée', 'x:': 'Je possède cette pièce', 'v:': 'Destination débloquée' }[cle]}</label>` : ''}
+      ${v ? `<p class="voyage"><code>/warp ${v.w}</code> <button type="button" class="mini" data-w="/warp ${v.w}">Copier</button> ${esc(v.ile)}</p>${v.mvp || v.cond ? `<p>Demande : <b>${[v.mvp && 'rang MVP+ pour l\'utiliser', v.cond].filter(Boolean).map(esc).join(', ')}</b></p>` : ''}${v.note ? `<p class="releve">${esc(v.note)}</p>` : ''}` : ''}
       ${p && onglet === 'poissons' ? `<p>${esc(p[2])}</p>` : ''}
       ${d && onglet === 'musee' ? `<div class="tuiles"><div class="neutre"><span>${d.set ? 'Pièces manquantes' : 'Au moins cher'}</span><b>${fini(k.c) ? plein(k.c) : k.partiel ? plein(k.partiel) + ' ou plus' : 'Prix inconnu'}</b></div><div class="neutre"><span>SkyBlock XP</span><b>${d.xp ? '+' + d.xp : 'Aucun'}</b></div></div>` : ''}
       ${!d?.set && lies.has(id) && !p ? '<p>Objet « soulbound » : il ne s\'achète pas à un autre joueur une fois lié.</p>' : ''}
@@ -152,7 +141,7 @@
   function ouvrir() {
     const [o, x] = location.hash.slice(1).split('/'), avant = onglet;
     onglet = Object.hasOwn(ONGLETS, o) ? o : 'musee'; ouvert = null;
-    if (x) try { const id = decodeURIComponent(x); if (parId.has(id) || window.POISSONS.some(p => p[0] === id) || dons.some(d => d.set?.includes(id))) ouvert = id; } catch { /* adresse abîmée */ }
+    if (x) try { const id = decodeURIComponent(x); if (parId.has(id) || window.POISSONS.some(p => p[0] === id) || (onglet === 'voyages' && window.VOYAGES.some(v => v.id === id)) || dons.some(d => d.set?.includes(id))) ouvert = id; } catch { /* adresse abîmée */ }
     if (avant !== onglet) { visibles = PAS; $('c-q').value = ''; }
     rendu();
     if (ouvert) { detail(); if (!boite.open) boite.showModal(); boite.scrollTop = 0; $('f-titre').focus({ preventScroll: true }); } else if (boite.open) boite.close();
@@ -165,14 +154,14 @@
     (dans ? boite : $('c-liste')).querySelector(`[data-c="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   });
   boite.addEventListener('close', fermer);
-  boite.addEventListener('click', e => { if (e.target === boite || e.target.closest('[data-fermer]')) fermer(); });
+  boite.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) copier(w, w.dataset.w); if (e.target === boite || e.target.closest('[data-fermer]')) fermer(); });
   $('c-plus').onclick = () => { const n = visibles; visibles += PAS; rendu(); $('c-liste').children[n]?.querySelector('a, input')?.focus(); };
   $('c-form').addEventListener('submit', e => e.preventDefault());
   $('c-q').addEventListener('input', () => { visibles = PAS; rendu(); });
   $('c-cat').innerHTML = '<option value="">Toutes, sauf objets spéciaux</option>' + Object.entries(CATS).map(([k, n]) => `<option value="${k}">${n} (${C.musee[k].length})</option>`).join('');
   souvenir('collections.vue', ['c-cat', 'c-moyen', 'c-tri', 'c-cache'], () => { visibles = PAS; rendu(); });
   addEventListener('hashchange', ouvrir);
-  const relire = () => { prix = new Map(); rendu(); if (ouvert) detail(); };
+  const relire = () => { Moyens.vider(); rendu(); if (ouvert) detail(); };
   Prix.suivre(relire);
   enLigne('hdv.js').then(h => { if (h?.p && h.t > window.HDV.t) { window.HDV = h; relire(); } });
   ouvrir();

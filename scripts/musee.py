@@ -18,7 +18,7 @@ sets = {k: sorted(set(v)) for k, v in M['sets_to_items'].items()}
 simples = {i for l in M['items'].values() for i in l if i not in sets} | {p for s in sets.values() for p in s}
 poissons = {i for i, j in OBJ.items() if i.endswith(('_THE_FISH', '_THE_FISH_2'))}
 charmes = {i for i in OBJ if i.startswith('RIFT_TROPHY_')}
-voulus = simples | poissons | charmes
+voulus = simples | poissons | charmes | {i for i in OBJ if i.endswith('_TRAVEL_SCROLL')}
 
 butins, echanges = {}, {}
 for j in OBJ.values():

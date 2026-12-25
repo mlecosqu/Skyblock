@@ -3,13 +3,13 @@
 const Recherche = (() => {
   const PSEUDO = /^[A-Za-z0-9_]{2,16}$/;
   let tous = null, attente = null;
-  const script = u => new Promise((ok, non) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = non; document.head.append(s); });
   const charger = () => attente ||= (async () => {
     try {
-      for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js']]) if (!window[k]) await script(u);
-      if (typeof dessin === 'undefined') await script('assets/objets.js');
+      for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js'], ['VOYAGES', 'data/voyages.js']]) if (!window[k]) await injecter(u);
+      if (typeof dessin === 'undefined') await injecter('assets/objets.js');
       const fiche = (type, u, n, sous, icone) => ({ type, u, n, sous, icone, b: simple(n) });
-      tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].map(i => fiche('objet', lieu(i), joli(i), '', i)),
+      tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].filter(i => !window.VOYAGES.some(v => v.id === i)).map(i => fiche('objet', lieu(i), joli(i), '', i)),
+        ...window.VOYAGES.map(v => ({ ...fiche('objet', `collections.html#voyages/${v.id}`, `Travel Scroll to ${v.n}`, `Voyage rapide, ${v.ile}, /warp ${v.w}`, v.id), b: simple(`${v.n} travel scroll to ${v.n} /warp ${v.w}`) })),
         ...window.QUETES.journal.map(q => fiche('quete', `quetes.html#${q.id}`, q.nom, `Quête, ${q.ou}`)),
         ...window.CHAPITRES.flatMap(c => c.ch.flatMap((x, k) => x.t.map((t, j) => fiche('quete', `quetes.html#${c.id}-${k + 1}/${j + 1}`, t[0], `${c.nom}, chapitre ${k + 1}`)))),
         ...window.RIFT.flatMap(z => z.t.map((t, j) => fiche('quete', `quetes.html#rift-${z.id}/${j + 1}`, t[0], `Rift, ${z.nom}`)))];

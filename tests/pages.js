@@ -34,6 +34,10 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('#fiche [data-c="m:HYPERION"]'); await pg.click('[data-fermer]'); await pg.reload(); await pg.waitForSelector('#c-liste li');
       if (!/^[2-9] sur/.test(await pg.innerText('#onglets a:first-child span'))) pb.push('collections : don amélioré ou progression perdue');
       for (const o of ['poissons', 'trophees', 'grenouilles', 'timecharms']) { await aller(o); await saine(o); if (out) await pg.screenshot({ path: `${out}/collections-${o}-${nom}.png` }); await pg.click('#c-liste input'); if (!/^1 sur/.test(await pg.innerText('#onglets a[aria-current] span'))) pb.push('collections : coche ' + o); }
+      await aller('voyages'); await saine('voyages'); if (await pg.locator('#c-liste li').count() !== 37) pb.push('collections : 37 parchemins attendus');
+      if (out) await pg.screenshot({ path: `${out}/voyages-${nom}.png`, fullPage: true });
+      for (const id of ['DANGER_1', 'BASE_CAMP', 'BAYOU', 'RIFT_WIZARD_TOWER', 'TRAPPER_DEN']) { await aller(`voyages/${id}_TRAVEL_SCROLL`); await saine(id); if (out) await pg.screenshot({ path: `${out}/voyage-${id}-${nom}.png` }); }
+      await aller('voyages/DANGER_1_TRAVEL_SCROLL'); const tx = await pg.innerText('#fiche'); if (!/Fabrication/.test(tx) || !/Hôtel des ventes/.test(tx) || !await pg.locator('#fiche .grille3').count()) pb.push('collections : craft du parchemin absent');
       await aller('poissons/SHRIMP_THE_FISH'); await saine('poisson');
     }
     if (p === 'joueur') {
@@ -71,6 +75,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       for (const i of await pg.$$eval('#res [data-t]', l => l.map(b => b.dataset.t))) { await pg.evaluate(k => document.querySelector(`[data-t="${k}"]`).click(), i); const x = await pg.innerText('#fiche'); if (/NaN|undefined|Infinity/.test(x)) pb.push('argent : fiche ' + i); await pg.evaluate(() => document.getElementById('fiche').close()); }
     }
     if (p === 'fairy-souls') {
+      await pg.locator('.vers[data-w="/warp castle"]').focus(); await pg.keyboard.press('Enter'); await pg.waitForSelector('#warp .moyens', { timeout: 20000 }).catch(() => pb.push('carte : prix du warp absents'));
+      if (!/Lonely Philosopher/.test(await pg.innerText('#warp'))) pb.push('carte : moyen du warp absent');
+      if (out) await pg.locator('#warp').screenshot({ path: `${out}/warp-${nom}.png` });
+      if (await pg.evaluate(() => [...document.querySelectorAll('#warp .moyens li')].some(l => l.scrollWidth > l.clientWidth + 1))) pb.push('carte : prix du warp qui déborde');
+      await pg.click('#warp input'); if (await pg.locator('.vers[data-w="/warp castle"] .ferme').count()) pb.push('carte : warp débloqué non pris en compte'); await pg.click('#warp [data-ferme]');
+
       await pg.click('#b-voir'); if (!(await pg.innerText('#fiche')).includes('Chemin depuis')) pb.push('fairy : chemin absent');
       await pg.waitForFunction(() => document.getElementById('p-texte').textContent.includes('carte'), null, { timeout: 20000 }).catch(() => pb.push('fairy : image absente'));
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');

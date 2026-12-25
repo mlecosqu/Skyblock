@@ -25,6 +25,8 @@ function souvenir(cle, ids, change) {
     e.addEventListener('input', () => { v[i] = c ? e.checked : e.value; memoire.ecrire(cle, v); change(i); });
   }
 }
+// Charge à la demande un script du site.
+const injecter = u => new Promise((ok, non) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = non; document.head.append(s); });
 // Fichier tenu à jour par GitHub (branche « historique » du dépôt public). Lu comme des données, jamais exécuté ; null s'il est injoignable ou illisible.
 async function enLigne(fichier) {
   try {

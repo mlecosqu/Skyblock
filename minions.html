@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculateur de minions</title>
+<meta name="claude:search" content="Calcule les items et les coins nécessaires pour monter un minion Hypixel SkyBlock jusqu'au niveau 11, avec les prix du bazar.">
+<meta name="description" content="Calcule les items et les coins nécessaires pour monter un minion Hypixel SkyBlock jusqu'au niveau 11, avec les prix du bazar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="minions.html">
+<main>
+<section class="bande"><h1>Calculateur de minions</h1><p id="releve" class="releve" role="status"></p>
+<div class="outil"><form class="champs" id="form">
+<label class="large">Minion<select id="mi"></select></label>
+<label>Niveau actuel<select id="de"></select></label>
+<label>Niveau voulu<select id="a"></select></label>
+<label>Nombre de minions<input id="nb" type="number" inputmode="numeric" min="1" max="100" value="1"></label>
+<label>Achat au bazar<select id="mode"><option value="direct">Immédiat</option><option value="ordre">Par ordre</option></select></label>
+<label class="coche large"><input id="craft" type="checkbox" checked>Fabriquer moi-même si c'est moins cher</label>
+</form>
+<div id="res" aria-live="polite"></div></div></section>
+<section class="bande pale"><h2>Coût de chaque niveau</h2><div id="niv" class="barres"></div></section>
+<section class="bande"><h2>Si tu farmes tout toi-même</h2><p>Toutes les matières compressées sont ramenées à la ressource de base.</p><div class="scroll" id="brut"></div></section>
+</main>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/minions.js"></script>
+</body>
+</html>

@@ -1,19 +1,19 @@
-# Mélangeur de stuff mage (Hypixel SkyBlock)
+# Carnet SkyBlock
 
-Page web autonome qui calcule les meilleurs stuffs de mage en donjon, du F1 au Master Mode.
-Ouvre `index.html` dans un navigateur pour l'utiliser.
+Site d'outils gratuits, en français, pour les joueurs d'Hypixel SkyBlock. Site statique : ouvrir `index.html` suffit.
 
-## Modifier
+- `minions.html` : items et coins pour monter un minion.
+- `flips.html` : flips de craft et de bazar, prix en direct.
+- `fairy-souls.html` : carte, ordre de visite et progression.
 
-Il faut Python 3 et Node. Modifie les fichiers de `src/`, puis :
-
-    python3 scripts/build.py      # recrée index.html
-    node tests/exact.js           # le moteur trouve-t-il le vrai optimum ?
-    python3 tests/page.py         # la page marche-t-elle sur téléphone ? (demande playwright)
-
-## Mettre à jour les stats
+## Mettre à jour les données
 
     git clone --depth 1 https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO.git vendor/neu
-    python3 scripts/data.py && python3 scripts/build.py
+    python3 scripts/importer.py
 
-Outil de fan, sans lien avec Hypixel ni Mojang.
+## Tester
+
+    node --test              # calculs
+    node tests/pages.js      # pages sur téléphone et ordinateur (demande playwright)
+
+Site de fan, sans lien avec Hypixel ni Mojang.

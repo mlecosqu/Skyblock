@@ -1,8 +1,8 @@
 # Données
 
-Les stats de `src/data.js` viennent de NotEnoughUpdates-REPO :
+Les recettes et les fairy souls de `data/` viennent de NotEnoughUpdates-REPO :
 https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO
-commit `e36b8e31069877fcd426f2c2b237b3c2c8799a32`, 22 décembre 2026.
+commit indiqué dans le champ `source` de `data/jeu.js`.
 
 MIT License
 

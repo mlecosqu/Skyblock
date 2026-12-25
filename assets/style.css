@@ -164,3 +164,5 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 #outil .c-etages{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:4px}.c-etages button{display:grid;grid-template-columns:32px 116px minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;justify-content:stretch;border-width:1px;font-weight:400;padding:6px 12px}.c-etages button[aria-current]{border:2px solid var(--fee)}.c-etages i{height:10px;border-radius:3px;background:linear-gradient(var(--fee),var(--fee)) 0/var(--l) 100% no-repeat var(--champ)}
 .e-phases>li{margin:0 0 12px}.e-phases p{margin:2px 0 0}.e-suite{margin:18px 0;display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:480px){.c-etages button{grid-template-columns:30px 1fr auto}.c-etages i{grid-column:1/-1;grid-row:2;height:6px}}
+.m-niveaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}.m-niveaux label{display:grid;gap:4px;align-content:end;min-width:0}.m-niveaux p{grid-column:1/-1}
+@media(min-width:601px){.t-lib{display:none}}@media(max-width:400px){.d-parties button{padding:8px 2px;font-size:15px}}@media(max-width:350px){.d-parties button{font-size:13px}}

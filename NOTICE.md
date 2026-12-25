@@ -56,6 +56,8 @@ Gemstone, Pristine, Mithril, Magic Find et les pages des slayers. Les solidités
 Hypixel SkyBlock Wiki (CC BY-NC-SA 3.0), pages The Fish Family, Coral, Trophy Fish, Odger, Trophy Frogs, Researcher Ribery et Museum. Textes originaux.
 Travel Scrolls (`data/voyages.js`) : pages Travel Scrolls et Fast Travel du même wiki, textes originaux.
 
+Minions (`data/recoltes.js`, `assets/minions-calc.js`) : quantités par récolte, carburants, améliorations et paliers d'emplacements relevés sur le même wiki (Module:Minion/Data, Minions, Minion Fuel, Minion Upgrades). `data/minions.js` : NotEnoughUpdates-REPO.
+
 Gains par heure (`data/taches.js`, `scripts/butins.py`) : quantités par bloc, poids des créatures de pêche, coffres de Kuudra et terriers de Diana relevés sur le même wiki ; butins des créatures : NotEnoughUpdates-REPO.
 
 Coffres et étages de donjon (`scripts/coffres-wiki.txt`, `data/coffres.js`, `data/etages.js`) : faits du même wiki (pages Loot, Dungeon Reward Chest et pages des boss) et de Skyblockopedia, fiches rédigées avec nos mots.

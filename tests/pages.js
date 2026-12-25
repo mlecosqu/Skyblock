@@ -154,7 +154,26 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#q', 'ryan'); if (!await pg.$('#the-campfire-cult')) pb.push('quêtes : recherche');
       await pg.reload(); if ((await total())[0] !== a0 + 1 || tot < 350) pb.push('quêtes : progression perdue');
     }
-    if (p === 'minions') for (const m of ['FLOWER', 'VAMPIRE', 'COD']) { await pg.selectOption('#mi', m); if (/NaN|undefined/.test(await pg.innerText('main'))) pb.push('minions ' + m); }
+    if (p === 'minions') {
+      const voir = async quoi => { const t = await pg.innerText('body'); if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push('minions : valeur invalide, ' + quoi); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('minions : déborde, ' + quoi); };
+      for (const m of ['FLOWER', 'VAMPIRE', 'COD', 'WHEAT']) { await pg.selectOption('#mi', m); await voir(m); }
+      await pg.selectOption('#a', '12'); if (!/chez Tony/.test(await pg.innerText('#res'))) pb.push('minions : niveau XII sans PNJ');
+      await pg.click('[data-partie="gains"]'); await voir('gains');
+      const n = await pg.locator('[data-m]').count(); if (n < 60) pb.push('minions : ' + n + ' gains');
+      for (const c of await pg.$$eval('#g-carburant option', l => l.map(o => o.value))) { await pg.selectOption('#g-carburant', c); await voir('carburant ' + c); }
+      for (const a of await pg.$$eval('#g-am1 option', l => l.map(o => o.value))) { await pg.selectOption('#g-am1', a); await voir('amélioration ' + a); }
+      await pg.selectOption('#g-am1', 'DIAMOND_SPREADING'); if (!/qu'une fois/.test(await pg.innerText('#g-err'))) pb.push('minions : double amélioration muette');
+      await pg.selectOption('#g-am1', ''); await pg.selectOption('#g-niveau', '1');
+      for (const m of await pg.$$eval('[data-m]', l => l.map(b => b.dataset.m))) { await pg.click(`[data-m="${m}"]`); await voir('fiche ' + m); await pg.click('[data-fermer]'); }
+      await pg.fill('#g-nb', '0'); if (!await pg.innerText('#g-err')) pb.push('minions : nombre invalide muet'); await pg.fill('#g-nb', '1');
+      await pg.click('[data-partie="places"]'); await voir('emplacements');
+      if (/Snow|Flower/.test(await pg.innerText('#e-res'))) pb.push('minions : Snow proposé sans niveau I');
+      await pg.click('[data-fait]'); if (!/6/.test(await pg.innerText('#e-res .tuiles div:nth-child(2) b'))) pb.push('minions : emplacement non gagné');
+      await pg.reload(); if (!/5/.test(await pg.innerText('#e-res .tuiles b >> nth=0'))) pb.push('minions : niveaux perdus');
+      for (const t of ['4', '11']) { await pg.selectOption('#e-tous', t); await voir('tous ' + t); }
+      await pg.check('#e-xii'); await voir('niveaux XII'); await pg.selectOption('#e-tous', '3');
+      await pg.click('#e-res [data-cout] >> nth=0'); if (!await pg.isVisible('#res') || await pg.inputValue('#de') !== '3') pb.push('minions : lien vers le coût cassé');
+    }
     if (p === 'objet') {
       const saine = async quoi => { const t = await pg.innerText('main'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`objet ${nom} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`objet ${nom} ${quoi} : déborde`); };
       if (!(await pg.innerText('#titre')).includes('Emerald')) pb.push('objet : Emerald attendu par défaut');

@@ -9,6 +9,8 @@ Site d'outils gratuits, en français, pour les joueurs d'Hypixel SkyBlock. Site 
 - `fairy-souls.html` : carte, ordre de visite et progression.
 - `donjons.html`, `metiers.html`, `collections.html`, `argent.html`, `joueur.html` : stuffs, collections, gains par activité et annonces d'un joueur.
 
+- `parcours.html` : compte et conseils d'après le profil Hypixel. Pas encore ouvert : voir `serveur/LISEZMOI.md`.
+
 ## Mettre à jour les données
 
     git clone --depth 1 https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO.git vendor/neu
@@ -16,6 +18,7 @@ Site d'outils gratuits, en français, pour les joueurs d'Hypixel SkyBlock. Site 
 
 ## Tester
 
+    node tests/comptes.js -  # comptes, avec le serveur en local (demande playwright)
     node --test              # calculs
     node tests/pages.js      # pages sur téléphone et ordinateur (demande playwright)
 

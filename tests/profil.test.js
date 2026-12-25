@@ -1,0 +1,40 @@
+const test = require('node:test'), assert = require('node:assert'), zlib = require('node:zlib');
+global.window = {}; for (const f of ['metiers', 'maxer', 'accessoires', 'donjons', 'jeu', 'slayers', 'paliers', 'flips', 'prix']) require(`../data/${f}.js`);
+const P = require('../assets/profil.js'), M = require('../assets/maxer-calc.js'), W = window, UUID = 'a'.repeat(32);
+// Écrit un sac au format du jeu.
+const chaine = s => { const b = Buffer.from(s); const n = Buffer.alloc(2); n.writeUInt16BE(b.length); return Buffer.concat([n, b]); };
+const valeur = v => typeof v === 'string' ? [8, chaine(v)] : typeof v === 'number' ? (() => { const b = Buffer.alloc(4); b.writeInt32BE(v); return [3, b]; })() : Array.isArray(v) ? (() => { const l = v.map(valeur), n = Buffer.alloc(5); n[0] = l[0]?.[0] || 0; n.writeInt32BE(v.length, 1); return [9, Buffer.concat([n, ...l.map(x => x[1])])]; })() : [10, Buffer.concat([...Object.entries(v).flatMap(([k, x]) => { const [t, b] = valeur(x); return [Buffer.from([t]), chaine(k), b]; }), Buffer.from([0])])];
+const sac = l => ({ type: 0, data: zlib.gzipSync(Buffer.concat([Buffer.from([10]), chaine(''), valeur({ i: l.map(e => e ? { id: 1, Count: 1, tag: { ExtraAttributes: e } } : {}) })[1]])).toString('base64') });
+const HACHE = { id: 'HELIX_CHOPPER', modifier: 'moonglade', upgrade_level: 5, enchantments: { absorb: 7, ultimate_first_impression: 5 }, booster_tiers: { sweep: 2 }, gems: { CITRINE_0: 'PERFECT', CITRINE_1: { quality: 'PERFECT' }, unlocked_slots: ['CITRINE_0'] } };
+const membre = { player_data: { experience: { SKILL_FORAGING: W.METIERS.niveaux.FORAGING.x[24], SKILL_COMBAT: 0 }, crafted_generators: ['WHEAT_1', 'WHEAT_7', 'INCONNU_3'] }, skill_tree: { nodes: { foraging: { sweep: 50, foraging_madness: 1, half_full: 4, toggle_sweep: true }, mining: { mining_speed: 12 } }, experience: { mining: 12000 } }, attributes: { stacks: { unity_is_strength: 96, fig_sharpening: 14 } },
+  pets_data: { pets: [{ type: 'SLOTH', tier: 'LEGENDARY', exp: 3e7, heldItem: 'WINDING_IVY' }, { type: 'JADE_DRAGON', tier: 'LEGENDARY', exp: 3e7 }] }, inventory: { inv_contents: sac([null, HACHE]), inv_armor: sac([{ id: 'HELIX_ARMOR_BOOTS', enchantments: { forest_pledge: 6 } }, { id: 'HELIX_ARMOR_LEGGINGS' }, { id: 'HELIX_ARMOR_CHESTPLATE' }, { id: 'HELIX_ARMOR_HELMET' }]), ender_chest_contents: { data: 'abîmé' }, bag_contents: { talisman_bag: sac([{ id: 'MOONGLADE_ARTIFACT' }, { id: 'FARMING_TALISMAN' }]) } },
+  collection: { LOG: 1234.5 }, slayer: { slayer_bosses: { zombie: { xp: 500 } } }, dungeons: { dungeon_types: { catacombs: { experience: 125 } } }, currencies: { coin_purse: 1e6 } };
+const rep = m => ({ success: true, profiles: [{ profile_id: 'x', cute_name: 'Kiwi', selected: false, members: {} }, { profile_id: 'y', cute_name: 'Mango', selected: true, banking: { balance: 2e6 }, members: { [UUID]: m, ['b'.repeat(32)]: { player_data: { crafted_generators: ['WHEAT_9'] } } } }] });
+
+test('profil : niveaux, objets, familiers, champs absents signalés', async () => {
+  const r = await P.lire(rep(membre), UUID, null, W.METIERS.niveaux);
+  assert.equal(r.nom, 'Mango'); assert.equal(r.niveaux.FORAGING, 25); assert.equal(r.niveaux.COMBAT, 0); assert.equal(r.niveaux.MINING, undefined); assert.equal(r.hotm, 3); assert.equal(r.hotf, null); assert.equal(r.cata, 2);
+  assert.deepEqual(r.familiers.map(f => f.n), [100, 102]); assert.equal(r.objets.length, 7); assert.ok(r.manque.includes('Ender Chest')); assert.equal(r.minions.WHEAT, 9, 'minions de la coopérative'); assert.equal(r.ap, null);
+});
+test('Tout maxer se remplit d’après le profil', async () => {
+  const r = await P.lire(rep(membre), UUID, null, W.METIERS.niveaux), x = P.maxer(r, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles), f = k => x['foraging/' + k];
+  for (const [k, n] of Object.entries({ helix: 1, etoiles: 5, moonglade: 1, 'b-hache': 1, 'b-hache2': 1, 'f-hache': undefined, absorb: 7, impression: 1, 'g-hache': 1, 'a-helix': 1, 'a-fig': undefined, pledge: 1, jacinthe: 1, sloth: 1, jade: undefined, ivy: 1, 'h-sweep': 50, 'h-madness': 1, 'h-half': 4, 'h-speed': undefined, 'e-tadgang': 10, 'e-crow': 3, 'acc-m': 1, niveau: 25 })) assert.equal(f(k), n, k);
+  assert.equal(x['mining/h-v1'], 12); assert.equal(x['farming/acc-farming'], 1); assert.equal(x['farming/niveau'], undefined);
+});
+test('règles : chacune vise une vraie ligne', () => { for (const m in P.REGLES) for (const k in P.REGLES[m]) assert.ok(W.MAXER[m].lignes.some(l => l[0] === k), m + '/' + k); });
+test('remplir : rien n’est perdu ni décoché', async () => {
+  const r = await P.lire(rep(membre), UUID, null, W.METIERS.niveaux), av = { metiers: { foraging: { budget: '5M', niveau: '3' } }, 'metiers-maxer': { 'foraging/agatha': 3 }, collections: ['m:X', 'a:MOONGLADE_TALISMAN'], 'minions-faits': { WHEAT: 11 }, 'collections-objets': { LOG: 9999 } };
+  const s = P.remplir(r, { ...W, ECLATS: M.ECLATS }, k => av[k]);
+  assert.deepEqual(s.metiers.foraging, { budget: '5M', niveau: '25' }); assert.equal(s['metiers-maxer']['foraging/agatha'], 3); assert.ok(s['metiers-pieces'].includes('HELIX_CHOPPER')); assert.deepEqual(s.collections.sort(), ['a:FARMING_TALISMAN', 'a:MOONGLADE_ARTIFACT', 'm:X']);
+  assert.deepEqual(s['minions-faits'], { WHEAT: 11 }); assert.equal(s['collections-objets'].LOG, 9999); assert.equal(s['slayers-xp'].zombie, 500); assert.equal(s.donjons.banque, '2000000'); assert.equal(s.donjons.ap, undefined);
+});
+test('profil vide ou d’un autre joueur : pas de plantage', async () => {
+  assert.equal(await P.lire(rep(membre), 'c'.repeat(32), null, W.METIERS.niveaux), null); assert.equal(await P.lire({ profiles: null }, UUID, null, {}), null);
+  const r = await P.lire(rep({}), UUID, null, W.METIERS.niveaux); assert.ok(r.manque.length >= 6); assert.deepEqual(P.maxer(r, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles), {});
+});
+test('deux appareils : clé par clé, un décochage passe, deux changements se réunissent', () => {
+  const S = require('../assets/sauvegarde.js'), stock = o => { const x = Object.fromEntries(Object.entries(o).map(([k, v]) => ['carnet.' + k, JSON.stringify(v)])); Object.defineProperties(x, { getItem: { value: k => x[k] ?? null }, setItem: { value: (k, v) => { x[k] = v; } }, removeItem: { value: k => { delete x[k]; } } }); return x; };
+  const base = S.empreintes({ a: [1, 2], b: [1], c: 'x', d: 5, f: 1 }), s = stock({ a: [1, 2], b: [1, 2], c: 'y', d: 5, e: 1, f: 2, compte: { v: 1 } });
+  assert.equal(S.reunir(s, { a: [1], b: [1, 3], c: 'x', g: 7 }, base), true);
+  assert.deepEqual({ ...s }, { 'carnet.a': '[1]', 'carnet.b': '[1,2,3]', 'carnet.c': '"y"', 'carnet.e': '1', 'carnet.f': '2', 'carnet.g': '7', 'carnet.compte': '{"v":1}' });
+});

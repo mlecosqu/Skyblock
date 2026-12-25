@@ -1,0 +1,23 @@
+# Serveur des comptes. Marche à suivre : serveur/LISEZMOI.md. Aucune clé secrète ici : le dépôt est public.
+name = "carnet-comptes"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false                  # pas d'adresse en workers.dev : le cookie y serait bloqué
+preview_urls = false
+
+[vars]
+SITE = "https://exemple.fr"          # adresse exacte du site, sans barre à la fin
+EXPEDITEUR = "Carnet SkyBlock <compte@exemple.fr>"
+OUVERT = "non"                       # « oui » ouvre l'inscription à tous. Pas avant d'avoir complété legal.html
+
+[[routes]]
+pattern = "api.exemple.fr"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "carnet"
+database_id = "a-remplir"
+
+[triggers]
+crons = ["17 3 * * *"]               # ménage quotidien

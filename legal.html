@@ -33,12 +33,24 @@
 <p>Les polices Nunito Sans et Pixelify Sans viennent de <a href="https://fonts.google.com">Google Fonts</a>.</p>
 
 <h2 id="vie-privee">Vie privée</h2><ul>
-<li><b>Pas de compte, pas de publicité, pas de mesure d'audience.</b> Le site ne dépose aucun cookie.</li>
-<li><b>Ta progression reste chez toi.</b> Quêtes, collections, fairy souls, favoris, réglages, sessions notées et prix relevés sont gardés dans ton navigateur. Ils ne sont envoyés à personne.</li>
+<li data-comptes="non"><b>Pas de compte, pas de publicité, pas de mesure d'audience.</b> Le site ne dépose aucun cookie.</li>
+<li data-comptes="oui" hidden><b>Compte facultatif, pas de publicité, pas de mesure d'audience.</b> Un seul cookie, posé quand tu te connectes, pour que tu le restes.</li>
+<li><b>Ta progression reste chez toi.</b> Quêtes, collections, fairy souls, favoris, réglages, sessions notées et prix relevés sont gardés dans ton navigateur. Ils ne sont envoyés à personne<span data-comptes="oui" hidden>, sauf si tu te connectes à un compte</span>.</li>
 <li><b>Recherche de joueur.</b> Le pseudo que tu cherches est envoyé à <a href="https://playerdb.co">PlayerDB</a>, qui donne son identifiant Minecraft. Le site n'enregistre rien sur les joueurs : leurs annonces publiques sont lues par ton navigateur, puis oubliées.</li>
 <li><b>Services appelés par ton navigateur :</b> Hypixel pour les prix, GitHub pour l'historique et Google pour les polices, plus PlayerDB si tu cherches un joueur. Comme pour toute visite, ils reçoivent ton adresse IP. Leurs propres règles s'appliquent : <a href="https://hypixel.net/privacy-policy">Hypixel</a>, <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://policies.google.com/privacy?hl=fr">Google</a>.</li></ul>
+<div data-comptes="oui" hidden><h2 id="comptes">Comptes</h2>
+<p>Le compte sert à deux choses : retrouver ta progression sur tes appareils et te conseiller d'après ton profil SkyBlock. Ces données ne servent à rien d'autre et ne sont ni vendues ni partagées.</p><ul>
+<li><b>Ce qui est gardé :</b> une empreinte de ton adresse e-mail et de ton mot de passe, ton pseudo et ton identifiant Minecraft, la date de création et de dernière visite, et ta progression sur le site. Ni ton adresse ni ton mot de passe ne sont gardés en clair, et ton mot de passe ne quitte jamais ton appareil.</li>
+<li><b>Ton profil SkyBlock :</b> lu par l'API d'Hypixel quand tu le demandes. Il passe par notre serveur sans y être gardé. Le résultat est noté dans ton navigateur et dans ta progression.</li>
+<li><b>Contre les abus :</b> une empreinte de ton adresse IP, effacée le lendemain au plus tard.</li>
+<li><b>Combien de temps :</b> tant que le compte existe. Il est effacé après deux ans sans visite. Une connexion dure 60 jours. Les copies de secours de la base disparaissent en 7 jours.</li>
+<li><b>Qui s'en occupe pour nous :</b> Cloudflare, Inc. (serveur et base de données, stockée dans l'Union européenne) et Resend, à San Francisco (envoi des e-mails : il reçoit ton adresse et le message). Ce sont des entreprises des États-Unis. Leurs règles : <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://resend.com/legal/privacy-policy">Resend</a>.</li>
+<li><b>Pourquoi nous en avons le droit :</b> pour fournir le compte que tu demandes et, pour l'adresse IP, pour protéger le service.</li>
+<li><b>Âge :</b> 15 ans, ou l'accord d'un parent.</li>
+<li><b>Tes droits :</b> dans <a href="parcours.html">Mon parcours</a>, « Mon compte » permet de télécharger tes données, de changer de pseudo et de tout supprimer. Pour une autre demande, écris au contact ci-dessous. Tu peux aussi saisir la <a href="https://www.cnil.fr">CNIL</a>.</li>
+<li><b>Responsable et contact :</b> À compléter avant l'ouverture des inscriptions.</li></ul></div>
 <h2 id="sauvegarde">Sauvegarder ta progression</h2>
-<p>Ta progression n'existe que dans ce navigateur. Garde une copie, ou emmène-la sur un autre appareil. Les prix relevés ne sont pas dans la copie.</p>
+<p><span data-comptes="non">Ta progression n'existe que dans ce navigateur. </span>Garde une copie, ou emmène-la sur un autre appareil. Les prix relevés ne sont pas dans la copie.</p>
 <p class="actions"><button type="button" id="sauver">Télécharger ma sauvegarde</button><button type="button" id="s-copier">Copier en texte</button></p>
 <p><label>Reprendre une sauvegarde<input type="file" id="s-fichier" accept=".json,application/json"></label></p>
 <details><summary>Coller une sauvegarde copiée en texte</summary><label>Texte de la sauvegarde<textarea id="s-texte" spellcheck="false"></textarea></label><p><button type="button" id="s-lire">Lire ce texte</button></p></details>
@@ -46,7 +58,7 @@
 <div id="s-choix" hidden><p class="actions"><button type="button" id="s-ajouter">Ajouter à ma progression</button><button type="button" id="s-remplacer">Remplacer ma progression</button></p><p class="releve">Ajouter garde ce qui est déjà coché ici. Remplacer efface d'abord la progression et les réglages de cet appareil.</p></div>
 
 <h2>Effacer tes données</h2>
-<p>Tu peux tout effacer de cet appareil. Ta progression sera perdue pour de bon.</p>
+<p>Tu peux tout effacer de cet appareil. Ta progression sera perdue pour de bon.<span data-comptes="oui" hidden> Pour effacer un compte et ce qu'il garde en ligne, va dans <a href="parcours.html">Mon parcours</a>.</span></p>
 <p><button type="button" id="effacer">Effacer mes données</button></p>
 <div id="confirmer" hidden><p><b>Effacer ta progression, tes réglages et tes sessions ?</b> Tu ne pourras pas revenir en arrière.</p><p class="actions"><button type="button" id="oui">Tout effacer</button><button type="button" id="non">Garder mes données</button></p></div>
 <p id="etat" role="status"></p>

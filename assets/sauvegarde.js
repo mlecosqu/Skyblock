@@ -1,7 +1,7 @@
 // Sauvegarde de la progression : un fichier (ou un texte) à reprendre sur un autre appareil. Partie pure testée par tests/sauvegarde.test.js.
 const Sauvegarde = (() => {
   // Les prix relevés sont exclus : ils se refont tout seuls et pèsent lourd.
-  const EXCLUS = ['histo', 'flips.releves', 'chrono'], MAXIMUM = ['minions-faits', 'metiers-maxer', 'collections-objets', 'resume'], CLE = /^[a-z][a-z.-]{0,40}$/;
+  const EXCLUS = ['histo', 'flips.releves', 'chrono', 'compte', 'profil'], MAXIMUM = ['minions-faits', 'metiers-maxer', 'collections-objets', 'resume'], CLE = /^[a-z][a-z.-]{0,40}$/;
   const objet = x => x && typeof x === 'object' && !Array.isArray(x), simple = l => Array.isArray(l) && l.every(x => typeof x !== 'object');
   function creer(stock, date) {
     const donnees = {};
@@ -33,7 +33,22 @@ const Sauvegarde = (() => {
       stock.setItem('carnet.' + k, JSON.stringify(fusionner(k, ici, v)));
     }
   }
-  return { creer, lire, appliquer };
+  const empreinte = v => { const s = JSON.stringify(v); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+  const empreintes = d => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, empreinte(v)]));
+  // Deux appareils, clé par clé. base : empreintes au dernier échange. Un seul côté a changé : il gagne, cases décochées comprises. Les deux : on réunit.
+  function reunir(stock, venu, base) {
+    const ici = JSON.parse(creer(stock, '')).donnees;
+    let change = false;
+    for (const k of new Set([...Object.keys(ici), ...Object.keys(venu)])) {
+      const a = k in ici ? empreinte(ici[k]) : undefined, b = k in venu ? empreinte(venu[k]) : undefined;
+      if (a === b || b === base[k]) continue;
+      if (a !== base[k] && b === undefined) continue;
+      if (b === undefined) stock.removeItem('carnet.' + k); else stock.setItem('carnet.' + k, JSON.stringify(a === base[k] ? venu[k] : fusionner(k, ici[k], venu[k])));
+      change = true;
+    }
+    return change;
+  }
+  return { creer, lire, appliquer, empreintes, reunir };
 })();
 if (typeof module === 'object') module.exports = Sauvegarde;
 else if (document.getElementById('sauver')) {

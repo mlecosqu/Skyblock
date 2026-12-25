@@ -12,6 +12,8 @@ function lireMontant(s) {
   const m = String(s).replace(/\s/g, '').replace(',', '.').toLowerCase().match(/^(\d+(?:\.\d+)?)(k|m|md|b)?$/);
   return m ? m[1] * ({ k: 1e3, m: 1e6, md: 1e9, b: 1e9 }[m[2]] || 1) : null;
 }
+// Adresse du serveur des comptes (dossier serveur/), sans barre à la fin. Vide : pas de comptes, et la page « Mon parcours » n'est pas dans le menu.
+const SERVEUR = window.SERVEUR_ESSAI ?? '';
 const memoire = {
   lire(k, d) { try { return JSON.parse(localStorage.getItem('carnet.' + k)) ?? d; } catch { return d; } },
   // Avancement affiché par l'accueil : { page: [fait, total] }, écrit par chaque page.
@@ -136,6 +138,7 @@ const Prix = {
     ['argent.html', 'Gagner des coins', 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', 'Quêtes', 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['donjons.html', 'Donjons', 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'], ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
     ['metiers.html', 'Métiers', 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
   ];
+  if (SERVEUR) pages.splice(1, 0, ['parcours.html', 'Mon parcours', 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Outils">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = document.body.dataset.page, ici = pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
@@ -145,10 +148,13 @@ const Prix = {
   addEventListener('hashchange', situer); situer();
   const lien = ([u, n]) => `<li><a href="${u}">${n}</a></li>`;
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
-    <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>Des outils gratuits et sans compte pour progresser sur Hypixel SkyBlock.</p></div>
+    <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>Des outils gratuits pour progresser sur Hypixel SkyBlock.</p></div>
     <div><h2>Outils</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
     <div><h2>À propos</h2><ul>${[['legal.html', 'Sources et mentions légales'], ['legal.html#vie-privee', 'Vie privée'], ['https://github.com/mlecosqu/Skyblock/issues', 'Signaler une erreur']].map(lien).join('')}</ul></div>
   </div><p class="pied-note">Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.</p></footer>`);
+  for (const e of document.querySelectorAll('[data-comptes]')) e.hidden = (e.dataset.comptes === 'oui') !== !!SERVEUR;
+  // Compte ouvert sur cet appareil : la progression suit d'un appareil à l'autre.
+  if (SERVEUR && document.body.dataset.page !== 'parcours.html' && memoire.lire('compte', null)) addEventListener('load', async () => { try { if (typeof Sauvegarde === 'undefined') await injecter('assets/sauvegarde.js'); await injecter('assets/synchro.js'); } catch { /* le site marche sans */ } });
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });
 }

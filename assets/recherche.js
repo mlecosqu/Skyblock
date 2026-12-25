@@ -6,6 +6,8 @@ const Recherche = (() => {
   const charger = () => attente ||= (async () => {
     try {
       for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js'], ['SLAYERS', 'data/slayers.js'], ['ECHANGES', 'data/repetables.js'], ['VOYAGES', 'data/voyages.js'], ['PALIERS', 'data/paliers.js'], ['ACCESSOIRES', 'data/accessoires.js']]) if (!window[k]) await injecter(u);
+      if (!window.APPARENCES) await injecter('data/icones.js');
+      if (typeof Icones === 'undefined') await injecter('assets/icones.js');
       if (typeof dessin === 'undefined') await injecter('assets/objets.js');
       const fiche = (type, u, n, sous, icone) => ({ type, u, n, sous, icone, b: simple(n) });
       tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].filter(i => !window.VOYAGES.some(v => v.id === i)).map(i => fiche('objet', lieu(i), joli(i), '', i)),

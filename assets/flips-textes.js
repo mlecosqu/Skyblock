@@ -1,25 +1,10 @@
-// Textes, icônes et guides de la page Flips. Dessins originaux de 12 x 12 pixels : chaque lettre est une couleur de COULEURS (assets/objets.js).
+// Textes, icônes et guides de la page Flips. Icônes : dessins originaux d'assets/icones.js (« dessin,couleurs »).
 const ICONES = {
-  budget: '....mmmm....|...mjjjjm...|....mmmm....|...mmmmmm...|..mmmmmmmm..|.mmmjjjjmmm.|.mmjjmmjjmm.|.mmjjmmmmmm.|.mmjjmmjjmm.|.mmmjjjjmmm.|..mmmmmmmm..|...mmmmmm...',
-  kat: '............|..oo....oo..|..oo....oo..|oo..o..o..oo|oo.oo..oo.oo|............|...oooooo...|..oooooooo..|.oooooooooo.|.oooooooooo.|..ooo..ooo..|............',
-  craft: 'mmmmmmmmmmmm|mooommooomma|mo.ommo.omm.|mooommooommm|mmmmmmmmmmmm|mooommooommm|mo.ommo.omm.|mooommooommm|mmmmmmmmmmmm|.mm......mm.|.mm......mm.|.mm......mm.',
-  hdv: '.rrwwrrwwrr.|.rrwwrrwwrr.|rrwwrrwwrrww|rrwwrrwwrrww|.r.w.r.w.r..|.mmmmmmmmmm.|.m..m.jjjjm.|.m..m.jjjjm.|.m..m.jjjjm.|.m..mmmmmmm.|.m..mmmmmmm.|mmmmmmmmmmmm',
-  composteur: '.....vv.....|..vv.vv.vv..|...vvvvvv...|....vvvv....|.mmmmmmmmmm.|.mbbbbbbbbm.|.mmmmmmmmmm.|.mbvbbvbbbm.|.mmmmmmmmmm.|.mbbvbbbvbm.|.mmmmmmmmmm.|.mm......mm.',
-  bazar: '..........v.|.........vvv|..........v.|.......v..v.|......vvv.v.|.r.....v..v.|rrr..j.v..v.|.r..jjjv..v.|.r...j.v..v.|.r...j.v..v.|............|gggggggggggg',
-  avance: '.....gggg...|...gg....gg.|..g........g|..g..v...v.g|.g...v...v..|.g.r.v.r.v.g|.g.r.v.r.v.g|..g.r..r..g.|..gg.....g..|.mmggggg....|mmm.........|mm..........',
-  recents: '...cccccc...|..cwwwwwwc..|.cwwwbwwwwc.|cwwwwbwwwwwc|cwwwwbwwwwwc|cwwwwbbbbwwc|cwwwwwwwwwwc|cwwwwwwwwwwc|.cwwwwwwwwc.|..cwwwwwwc..|...cccccc...|............',
-  variations: '........vvvv|..........vv|.........v.v|........v..v|...v...v....|..v.v.v.....|.v...v......|v...........|rr..........|..rr..rr....|....rr..rr.r|.........rrr',
-  guides: '.pppp..pppp.|pwwwwppwwwwp|pwbbwppwbbwp|pwwwwppwwwwp|pwbbwppwbbwp|pwwwwppwwwwp|pwbbwppwbbwp|pwwwwppwwwwp|pwwwwppwwwwp|pppppppppppp|.pppp..pppp.|............',
-  forge: '.....r......|....rr.r....|...ror.rr...|...rooror...|..rojjoor...|..rojjjor...|bbbbbbbbbbbb|.bggggggggb.|...bgggb....|...bgggb....|..bbbbbbb...|.bbbbbbbbb..',
-  maire: '....ww......|...wwww.....|..wwbwww....|...wwwbww...|....wwww....|bbbbbwwbbbbb|bccccccccccb|bccccccccccb|bccccccccccb|bccccccccccb|bccccccccccb|bbbbbbbbbbbb',
-  pnj: '...mmmmmm...|..mmmmmmmm..|..mooooooom.|..ooooooom..|..owboowbo..|..oooooooo..|..ooommooo..|..oooooooo..|...oooooo...|.vvvvvvvvvv.|vvvvvvvvvvvv|vvvvvvvvvvvv',
-  inverse: '...j........|..jj........|.jjjjjjjjjj.|jjjjjjjjjjj.|.jjjjjjjjjj.|..jj........|...j....v...|........vv..|.vvvvvvvvvv.|.vvvvvvvvvvv|.vvvvvvvvvv.|........vv..',
-  fusion: '.cc......ff.|cccc....ffff|cwcc....fwff|.cccc..ffff.|..cccppfff..|...cppppf...|...cppppf...|....pwpp....|....pppp....|.....pp.....|.....pp.....|............',
-  amelioration: '..........cc|.........ccc|........ccc.|.......ccc..|......ccc...|.m...ccc....|.mm.ccc..j..|..mmcc..jjj.|...mm....j..|..mmmm...j..|.mm..mm..j..|mm..........',
-  livres: '..........j.|.rrrrrrr.jjj|rrrrrrrr..j.|rwwwwwwr....|rrrrrrrr....|.rrrrrrr....|cccccccc....|cwwwwwwc....|cccccccc....|vvvvvvvv....|vwwwwwwv....|vvvvvvvv....',
-  ananke: '.........cc.|.......cccw.|......cccwc.|.....cccwcc.|....cccwcc..|....ccwccc..|...ccwccc...|...cwccc....|...wccc.....|..w.........|.w..........|w...........',
+  budget: 'sac,c98a3a,f2c234', kat: 'tete:bete,e4b04a,f4e2b0,9a6420', craft: 'etabli,a8783e', hdv: 'metal,f8d63a', composteur: 'pousse,5aa83c', bazar: 'emeraude,2fd060', avance: 'boussole,8a9098',
+  recents: 'montre,f0c02e,6ab0f0,20306a', variations: 'fusee', guides: 'livre,8a4a2c,f2b824', forge: 'seau,f0701a', maire: 'tete:humain,d8a27c,3a6a3a,6a4a34', pnj: 'tete:humain,c48a68,5a3a20,6a3a2a', inverse: 'pepite,f8cf3a',
+  fusion: 'cristaux,8a4ad8', amelioration: 'epee,45d3c8,f2b824', livres: 'enchante,8a4a2c,f2b824,,1', ananke: 'plume,eef0f2,,,1',
 };
-const icone = n => pixels(ICONES[n]);
+const icone = n => Icones.image(ICONES[n]);
 
 // Une carte par méthode : c = réglages affichés, h = utilise l'hôtel des ventes, aide = mode d'emploi, notes = limites.
 const METHODES = [

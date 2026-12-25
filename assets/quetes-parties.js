@@ -13,7 +13,7 @@
   }
   function slayers() {
     const s = choix, xp = nombre($('s-xp'), 1e8);
-    $('s-choix').innerHTML = S.map(x => `<button type="button" data-slayer="${x.id}" aria-pressed="${x === s}">${esc(x.type.replace(' Slayer', ''))}<small>niveau ${niveau(x, xps[x.id] || 0) || 0}</small></button>`).join('');
+    $('s-choix').innerHTML = S.map(x => `<button type="button" data-slayer="${x.id}" aria-pressed="${x === s}"><i class="mini-ic">${Icones.objet((x.id === 'spider' ? 'TARANTULA' : x.id === 'vampire' ? 'BAT' : x.id.toUpperCase()) + ';4')}</i>${esc(x.type.replace(' Slayer', ''))}<small>niveau ${niveau(x, xps[x.id] || 0) || 0}</small></button>`).join('');
     if (xp === null) { $('s-res').innerHTML = '<p class="alerte" role="alert">Entre un nombre entier, à partir de 0.</p>'; return; }
     const n = niveau(s, xp), but = +$('s-but').value, vise = s.n[but - 1][0], m = s.motes ? 'motes' : 'coins', aFaire = vise > xp;
     const l = Calc.slayer(s.t, xp, vise, { bonus: $('s-bonus').checked ? 0.25 : 0, cout: ($('s-remise').checked ? 0.96 : 1) * ($('s-moitie').checked ? 0.5 : 1) });

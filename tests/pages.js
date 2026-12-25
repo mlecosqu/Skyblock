@@ -60,6 +60,17 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#g-carburant', 'CATALYST'); await pg.selectOption('#g-am1', 'DIAMOND_SPREADING'); await pg.selectOption('#g-cat', { index: 1 }); await lire('double 1'); await pg.fill('#g-nb', '0'); await lire('erreur 1'); await pg.fill('#g-nb', '3'); await pg.click('[data-m]'); await lire('fiche'); await pg.click('[data-fermer]');
       await pg.click('[data-partie="places"]'); await lire('places'); await pg.click('[data-fait]'); for (const n of ['4', '11']) { await pg.selectOption('#e-tous', n); await lire('tous ' + n); } await pg.check('#e-xii'); await pg.fill('#e-q', 'zz'); await lire('introuvable');
     }
+    if (p === 'donjons') {
+      const etages = await pg.$$eval('#etage option', l => l.map(o => o.value)), classes = await pg.$$eval('[data-classe]', l => l.map(b => b.dataset.classe));
+      for (const c of classes) { await pg.click(`[data-classe="${c}"]`); for (const e of etages) { await pg.selectOption('#etage', e); await lire(`${c} ${e}`); } }
+      await pg.selectOption('#etage', 'F6'); await pg.fill('#budget', '15M'); await pg.fill('#cata', '3'); await pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); await pg.selectOption('#etoiles', '5'); await lire('stuff'); await pg.fill('#budget', 'zz'); await lire('erreur 1'); await pg.fill('#cata', '');
+      await pg.click('[data-mode="calcul"]');
+      for (const [c, e, x] of [['berserk', 'F6', '15M'], ['mage', 'F7', '900M'], ['tank', 'M4', '200M'], ['archer', 'F1', '3M'], ['healer', 'E', '500k'], ['mage', 'F7', '1']]) { await pg.fill('#budget', x); await pg.selectOption('#etage', e); await pg.click(`[data-classe="${c}"]`); await pg.waitForFunction(() => !/Calculating/.test(document.getElementById('res').textContent), null, { timeout: 20000 }); await lire(c === 'berserk' ? 'set' : `set 1 ${c} ${x}`); }
+      await pg.click('[data-mode="guides"]'); await pg.click('[data-partie="coffres"]'); await pg.fill('#duree', '6'); await pg.check('#cle');
+      for (const e of etages) for (const s of ['300', '0']) { await pg.selectOption('#etage', e); await pg.selectOption('#score', s); await pg.selectOption('#butin', e === 'F7' ? 'NECRON_HANDLE' : ''); await lire(`coffres ${e} ${s}`); }
+      await pg.selectOption('#etage', 'F7'); await pg.selectOption('#score', '300'); await pg.selectOption('#butin', 'NECRON_HANDLE'); await lire('coffres'); await pg.click('[data-partie="etages"]'); for (const e of etages) { await pg.selectOption('#etage', e); await lire('fiche ' + e); }
+      await pg.selectOption('#etage', 'M6'); await lire('fiche');
+    }
     if (p === 'objet') for (const i of ['EMERALD', 'HYPERION', 'GRIFFIN;4', 'ZZ_INCONNU']) { await pg.evaluate(x => { location.hash = x; }, i); await pg.waitForTimeout(600); for (let k = 0; k < 5; k++) { await pg.click(`[data-p="${k}"]`); await lire(`${i} ${k}`.replace(';', '')); } }
     if (p === 'legal') {
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
@@ -191,7 +202,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('[data-mode="guides"]');
       // Coffres et étages : chaque étage, chaque score, puis retour au stuff.
       await pg.click('[data-partie="coffres"]');
-      for (const e of ['F1', 'F4', 'F7', 'M5', 'M7']) for (const s of ['300', '270', '0']) {
+      for (const e of ['F1', 'F4', 'F7', 'M1', 'M5', 'M7']) for (const s of ['300', '270', '0']) {
         await pg.selectOption('#etage', e); await pg.selectOption('#score', s); await voir(`coffres ${e} ${s}`);
         const n = await pg.locator('#p-autres .d-ligne').count(), v = e === 'M7' ? 6 : e === 'F7' ? s === '300' ? 6 : 5 : s === '300' && e === 'M5' ? 6 : s === '0' ? 3 : 5;
         if (n !== v) pb.push(`donjons : ${n} coffres au lieu de ${v}, ${e} score ${s}`);
@@ -405,6 +416,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

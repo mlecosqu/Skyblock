@@ -114,6 +114,7 @@
   function rendu() {
     couvrir();
     const o = ONGLETS[onglet], q = sansAccent($('c-q').value.trim());
+    memoire.resumer(Object.fromEntries(Object.entries(ONGLETS).map(([k, x]) => ['c-' + k, [compte(x), total(x), x.n]])));
     $('onglets').innerHTML = Object.entries(ONGLETS).map(([k, x]) => `<a href="#${k}"${k === onglet ? ' aria-current="true"' : ''}><b>${x.n}</b><span>${compte(x)} sur ${total(x)}</span><progress max="${total(x)}" value="${compte(x)}" aria-hidden="true"></progress></a>`).join('');
     $('c-titre').textContent = o.n === 'The Fish' ? 'Les poissons « the Fish »' : o.n;
     for (const e of document.querySelectorAll('[data-o]')) if (e.closest('form') === $('c-form')) e.hidden = !e.dataset.o.split(' ').includes(onglet);

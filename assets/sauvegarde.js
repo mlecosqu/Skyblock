@@ -1,0 +1,60 @@
+// Sauvegarde de la progression : un fichier (ou un texte) à reprendre sur un autre appareil. Partie pure testée par tests/sauvegarde.test.js.
+const Sauvegarde = (() => {
+  // Les prix relevés sont exclus : ils se refont tout seuls et pèsent lourd.
+  const EXCLUS = ['histo', 'flips.releves', 'chrono'], MAXIMUM = ['minions-faits', 'collections-objets', 'resume'], CLE = /^[a-z][a-z.-]{0,40}$/;
+  const objet = x => x && typeof x === 'object' && !Array.isArray(x), simple = l => Array.isArray(l) && l.every(x => typeof x !== 'object');
+  function creer(stock, date) {
+    const donnees = {};
+    for (const [k, v] of Object.entries(stock)) if (k.startsWith('carnet.') && !EXCLUS.includes(k.slice(7))) try { donnees[k.slice(7)] = JSON.parse(v); } catch { /* valeur abîmée : ignorée */ }
+    return JSON.stringify({ carnet: 1, date, donnees });
+  }
+  // Rend { donnees, date } ou { erreur }. Un fichier peut venir de n'importe où : seuls des noms de clés et des valeurs sans balise sont acceptés.
+  function lire(texte) {
+    let j;
+    if (texte.length > 5e6) return { erreur: 'Ce fichier est trop gros pour être une sauvegarde du site.' };
+    try { j = JSON.parse(texte); } catch { return { erreur: "Ce n'est pas une sauvegarde lisible. Prends le fichier entier, sans le modifier." }; }
+    if (!objet(j) || j.carnet !== 1 || !objet(j.donnees)) return { erreur: "Ce fichier ne vient pas de ce site." };
+    const donnees = Object.fromEntries(Object.entries(j.donnees).filter(([k, v]) => CLE.test(k) && !EXCLUS.includes(k) && !/[<>]|__proto__/.test(JSON.stringify(v))));
+    return Object.keys(donnees).length ? { donnees, date: typeof j.date === 'string' ? j.date : '' } : { erreur: 'Cette sauvegarde est vide.' };
+  }
+  function fusionner(k, ici, venu) {
+    if (ici === undefined || ici === null) return venu;
+    if (simple(ici) && simple(venu)) return [...new Set([...ici, ...venu])];
+    if (!objet(ici) || !objet(venu)) return ici;
+    const r = { ...venu, ...ici };
+    if (MAXIMUM.includes(k)) for (const i of Object.keys(venu)) if (typeof venu[i] === 'number' && typeof ici[i] === 'number') r[i] = Math.max(venu[i], ici[i]);
+    return r;
+  }
+  // stock : localStorage. remplacer : efface d'abord ce qui est sauvegardable. Sinon, la progression s'ajoute et les réglages d'ici restent.
+  function appliquer(stock, donnees, remplacer) {
+    if (remplacer) for (const k of Object.keys(stock)) if (k.startsWith('carnet.') && !EXCLUS.includes(k.slice(7))) stock.removeItem(k);
+    for (const [k, v] of Object.entries(donnees)) {
+      let ici; try { ici = JSON.parse(stock.getItem('carnet.' + k)); } catch { ici = null; }
+      stock.setItem('carnet.' + k, JSON.stringify(fusionner(k, ici, v)));
+    }
+  }
+  return { creer, lire, appliquer };
+})();
+if (typeof module === 'object') module.exports = Sauvegarde;
+else if (document.getElementById('sauver')) {
+  const dire = (t, mal) => { $('s-etat').textContent = t; $('s-etat').className = mal ? 'alerte' : ''; };
+  let recu = null;
+  const texte = () => Sauvegarde.creer(localStorage, new Date().toISOString());
+  $('sauver').onclick = () => {
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([texte()], { type: 'application/json' }));
+    a.href = u; a.download = `carnet-skyblock-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
+    dire('Fichier prêt : regarde dans tes téléchargements.');
+  };
+  $('s-copier').onclick = () => copier($('s-copier'), texte());
+  const recevoir = t => {
+    recu = Sauvegarde.lire(t); $('s-choix').hidden = !!recu.erreur;
+    if (recu.erreur) return dire(recu.erreur, true);
+    const d = new Date(recu.date), n = recu.donnees, l = [[n.quetes, 'tâche de quête', 'tâches de quête'], [n.fairy, 'fairy soul', 'fairy souls'], [n.collections, 'objet de collection', 'objets de collection'], [n.favoris, 'favori', 'favoris']].filter(x => x[0]?.length).map(x => `${nf.format(x[0].length)} ${x[0].length > 1 ? x[2] : x[1]}`);
+    dire(`Sauvegarde${isNaN(d) ? '' : ' du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} : ${l.join(', ') || 'réglages seulement'}. Que veux-tu en faire ?`); $('s-ajouter').focus();
+  };
+  $('s-fichier').onchange = async e => { const f = e.target.files[0]; if (f) recevoir(f.size > 5e6 ? ' '.repeat(5e6 + 1) : await f.text()); e.target.value = ''; };
+  $('s-lire').onclick = () => recevoir($('s-texte').value.trim());
+  const appliquer = remplacer => { try { Sauvegarde.appliquer(localStorage, recu.donnees, remplacer); $('s-choix').hidden = true; $('s-texte').value = ''; dire('Ta progression est reprise sur cet appareil.'); } catch { dire("L'enregistrement a échoué : la mémoire du navigateur est pleine ou bloquée.", true); } };
+  $('s-ajouter').onclick = () => appliquer(false);
+  $('s-remplacer').onclick = () => appliquer(true);
+}

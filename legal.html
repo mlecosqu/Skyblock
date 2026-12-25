@@ -6,6 +6,10 @@
 <title>Sources et mentions légales</title>
 <meta name="claude:search" content="Sources des données, crédits, vie privée et mentions légales du site Carnet SkyBlock.">
 <meta name="description" content="Sources des données, crédits, vie privée et mentions légales du site Carnet SkyBlock.">
+<meta property="og:title" content="Sources et mentions légales">
+<meta property="og:description" content="Sources des données, crédits, vie privée et mentions légales du site Carnet SkyBlock.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -33,6 +37,15 @@
 <li><b>Ta progression reste chez toi.</b> Quêtes, collections, fairy souls, favoris, réglages, sessions notées et prix relevés sont gardés dans ton navigateur. Ils ne sont envoyés à personne.</li>
 <li><b>Recherche de joueur.</b> Le pseudo que tu cherches est envoyé à <a href="https://playerdb.co">PlayerDB</a>, qui donne son identifiant Minecraft. Le site n'enregistre rien sur les joueurs : leurs annonces publiques sont lues par ton navigateur, puis oubliées.</li>
 <li><b>Services appelés par ton navigateur :</b> Hypixel pour les prix, GitHub pour l'historique et Google pour les polices, plus PlayerDB si tu cherches un joueur. Comme pour toute visite, ils reçoivent ton adresse IP. Leurs propres règles s'appliquent : <a href="https://hypixel.net/privacy-policy">Hypixel</a>, <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://policies.google.com/privacy?hl=fr">Google</a>.</li></ul>
+<h2 id="sauvegarde">Sauvegarder ta progression</h2>
+<p>Ta progression n'existe que dans ce navigateur. Garde une copie, ou emmène-la sur un autre appareil. Les prix relevés ne sont pas dans la copie.</p>
+<p class="actions"><button type="button" id="sauver">Télécharger ma sauvegarde</button><button type="button" id="s-copier">Copier en texte</button></p>
+<p><label>Reprendre une sauvegarde<input type="file" id="s-fichier" accept=".json,application/json"></label></p>
+<details><summary>Coller une sauvegarde copiée en texte</summary><label>Texte de la sauvegarde<textarea id="s-texte" spellcheck="false"></textarea></label><p><button type="button" id="s-lire">Lire ce texte</button></p></details>
+<p id="s-etat" role="status"></p>
+<div id="s-choix" hidden><p class="actions"><button type="button" id="s-ajouter">Ajouter à ma progression</button><button type="button" id="s-remplacer">Remplacer ma progression</button></p><p class="releve">Ajouter garde ce qui est déjà coché ici. Remplacer efface d'abord la progression et les réglages de cet appareil.</p></div>
+
+<h2>Effacer tes données</h2>
 <p>Tu peux tout effacer de cet appareil. Ta progression sera perdue pour de bon.</p>
 <p><button type="button" id="effacer">Effacer mes données</button></p>
 <div id="confirmer" hidden><p><b>Effacer ta progression, tes réglages et tes sessions ?</b> Tu ne pourras pas revenir en arrière.</p><p class="actions"><button type="button" id="oui">Tout effacer</button><button type="button" id="non">Garder mes données</button></p></div>
@@ -48,6 +61,7 @@
 </section>
 </main>
 <script src="assets/commun.js"></script>
+<script src="assets/sauvegarde.js"></script>
 <script src="assets/legal.js"></script>
 </body>
 </html>

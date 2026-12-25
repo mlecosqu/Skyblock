@@ -6,6 +6,10 @@
 <title>Carnet SkyBlock</title>
 <meta name="claude:search" content="Outils gratuits en français pour les joueurs d'Hypixel SkyBlock : quêtes expliquées, coût d'un minion jusqu'au niveau 11, toutes les méthodes de flip, carte des fairy souls.">
 <meta name="description" content="Outils gratuits en français pour les joueurs d'Hypixel SkyBlock : quêtes expliquées, coût d'un minion jusqu'au niveau 11, toutes les méthodes de flip, carte des fairy souls.">
+<meta property="og:title" content="Carnet SkyBlock">
+<meta property="og:description" content="Outils gratuits en français pour les joueurs d'Hypixel SkyBlock : quêtes expliquées, coût d'un minion jusqu'au niveau 11, toutes les méthodes de flip, carte des fairy souls.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -17,11 +21,14 @@
 <div class="chercher"><label for="cherche">Chercher un objet, une quête ou un joueur</label><input id="cherche" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hyperion, ton pseudo…"><ul id="trouves" hidden></ul></div></div>
 <svg id="ile" viewBox="0 0 640 460" role="img" aria-label="Île flottante en blocs avec un arbre, un champ de blé et une fairy soul"></svg>
 </div></section>
-<section class="bande"><h2>Nouveautés du site</h2><ul class="nouveautes">
+<section class="bande"><div id="suivi" hidden><h2>Où tu en es</h2><div class="suivi" id="suivi-l"></div><p class="releve">Gardé sur cet appareil seulement. <a href="legal.html#sauvegarde">Sauvegarder ou reprendre ma progression</a></p></div>
+<h2>Nouveautés du site</h2><ul class="nouveautes">
+<li><b><a href="legal.html#sauvegarde">Sauvegarde</a> :</b> garde ta progression dans un fichier et reprends-la sur un autre appareil.</li>
 <li><b><a href="flips.html#budget">Flips selon ton budget</a> :</b> les meilleurs flips du moment, une mise répartie, un avis de fiabilité et tes favoris.</li>
 <li><b><a href="fairy-souls.html">Fairy souls</a> :</b> où regarder pour chacune, la tournée la plus rapide à pied, tes récompenses chez Tia et une saisie rapide.</li>
 <li><b><a href="collections.html#accessoires">Accessoires</a> :</b> les 168 familles, avec l'achat le moins cher par point d'Accessory Power et ce que ton budget permet.</li>
-<li><b><a href="collections.html#objets">Collections du jeu</a> :</b> paliers, déblocages et ce qu'il te manque. Cherche une recette pour savoir quelle collection la débloque.</li>
+<li><b><a href="collections.html#objets">Collections du jeu</a> :</b> paliers, déblocages et ce qu'il te manque. Cherche une recette pour savoir quelle collection la débloque.</li></ul>
+<details><summary>Voir les nouveautés précédentes</summary><ul>
 <li><b><a href="metiers.html">Métiers</a> :</b> quel stuff acheter pour Farming, Mining, Fishing et Foraging selon ton niveau et ton budget, et comment monter de niveau.</li>
 <li><b><a href="quetes.html#slayers">Slayers</a> :</b> boss à tuer, coût, attaques à éviter et récompenses de chaque niveau.</li>
 <li><b><a href="quetes.html#echanges">Contacts Abiphone</a> :</b> 68 PNJ, ce qu'ils demandent et ce que ça coûte.</li>
@@ -35,13 +42,14 @@
 <li><b><a href="collections.html">Collections</a> :</b> le musée, les poissons de Coral, les trophées et les Travel Scrolls, avec le moyen le moins cher.</li>
 <li><b>Recherche :</b> trouve un objet, une quête ou un joueur depuis la barre du haut.</li>
 <li><b><a href="argent.html">Gagner des coins</a> :</b> près de 200 activités classées par gain à l'heure.</li>
-<li><b><a href="flips.html#maire">Maires</a> :</b> l'élection en cours et ce qu'elle peut faire bouger.</li></ul>
+<li><b><a href="flips.html#maire">Maires</a> :</b> l'élection en cours et ce qu'elle peut faire bouger.</li></ul></details>
 <h2>Flips</h2><div class="raccourcis">
 <a href="flips.html#bazar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4"/></svg><b>Bazar</b><span>Garder l'écart entre achat et vente.</span></a>
 <a href="flips.html#fusion"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v3l5 4 5-4V2M8 9v5"/></svg><b>Fusion</b><span>Combiner deux éclats pour en vendre un autre.</span></a>
 <a href="flips.html#craft"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12"/></svg><b>Craft</b><span>Fabriquer un objet moins cher que son prix.</span></a>
 <a href="flips.html#inverse"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6v5H5zM3 14V9h10v5"/></svg><b>Revente aux PNJ</b><span>Acheter au bazar, revendre aux marchands.</span></a>
 </div>
+<div id="moment" hidden><h2>Flips fiables du moment</h2><div class="budgets" id="budgets" role="group" aria-label="Budget"></div><ol class="plan" id="moment-l"></ol><p class="releve" id="moment-t"></p><p><a class="bouton" href="flips.html#budget">Calculer avec mon budget</a></p></div>
 <h2>Tous les outils</h2><div class="modules">
 <div><a class="titre" href="flips.html">Toutes les méthodes de flip</a><p>Toutes les méthodes au même endroit, avec le gain après taxes et la fiabilité de chaque flip.</p></div>
 <div><a class="titre" href="flips.html#hdv">Hôtel des ventes</a><p>Les annonces récentes sous le prix du marché.</p></div>
@@ -61,15 +69,11 @@
 <p>Les prix viennent de l'API publique d'Hypixel. Le bazar est relu toutes les deux minutes quand une page de prix est ouverte.</p>
 <p>Hypixel ne donne aucun historique : le site construit le sien depuis le 25 décembre 2026. Les courbes s'allongent donc de jour en jour.</p>
 <p>Tout est gratuit et sans compte. <a href="legal.html">Voir les sources et la vie privée</a></p></section>
-<section class="bande pale"><h2>Ce qui arrive ensuite</h2><div class="suite">
-<div><h3>Stuffs de donjon</h3><p>Une compo selon ta classe, ton étage, tes niveaux et ton budget.</p></div>
-<div><h3>Stuffs de métier</h3><p>Le meilleur équipement accessible pour miner, cultiver, pêcher et couper du bois.</p></div>
-<div><h3>Slayers</h3><p>Le coût, le stuff et le gain de chaque boss.</p></div>
-</div></section>
 </main>
 <script src="assets/ile.js"></script>
 <script src="assets/commun.js"></script>
 <script src="assets/recherche.js"></script>
+<script src="data/historique/accueil.js"></script>
 <script src="assets/accueil.js"></script>
 </body>
 </html>

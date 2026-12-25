@@ -36,6 +36,7 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - `data/historique/ventes.js` (ventes conclues, 16 par signature, 7 jours) et `hdv.js` (relevé complet de l'heure, non suivi par Git ici) : écrits par `scripts/historique.js`, lus en ligne par `enLigne` (`commun.js`). L'API ne montre que les ventes de la dernière minute : trois lectures par passage, soit environ 20 % des ventes ; volume par jour déduit.
 - `data/historique/0..63.js` : historique des prix, écrit par `scripts/historique.js` (`Calc.tranche(id)` donne le fichier). Demande de Moran : prix du bazar par l'API d'Hypixel toutes les 15 minutes (hôtel des ventes une fois par heure) ; points tous gardés 2 jours, puis de plus en plus espacés. En plus, `Releves` (`commun.js`, IndexedDB) garde tout le bazar tous les quarts d'heure sur l'appareil tant qu'une page de prix est ouverte. `.github/workflows/historique.yml` le lance tous les quarts d'heure et range le résultat sur la branche `historique` (un seul commit, remplacé). Il ne tourne que depuis la branche principale ; il tourne depuis le 25 décembre 2026. La page d'objet lit d'abord `data/historique`, puis la branche sur raw.githubusercontent.com (dépôt public nécessaire ; lue comme du JSON, jamais exécutée). Ne pas interroger l'API de SkyCofl : seulement un lien vers leur page.
 - `legal.html` : sources, vie privée, mentions légales (demande de Moran, d'après SkyCofl), liée en pied de page. À mettre à jour si le site appelle un nouveau service, garde de nouvelles données ou change d'hébergeur. Ne jamais y écrire le nom ou l'adresse de Moran sans sa demande.
+- `scripts/meilleurs.js` : flips fiables du moment pour l'accueil, écrits par `scripts/historique.js` dans `data/historique/accueil.js` (même calcul que `#budget`), pour ne pas charger 500 ko sur l'accueil. `memoire.resumer` : avancement noté par chaque page, clé `carnet.resume`, affiché par l'accueil. `assets/sauvegarde.js` : copie et reprise de la progression (`legal.html#sauvegarde`), pure et testée ; une nouvelle clé `carnet.*` est sauvegardée d'office, sauf si elle est dans `EXCLUS`.
 - `index.html` : structure de l'accueil de SkyCofl (demande de Moran). Tenir « Nouveautés du site » à jour à la main. `assets/accueil.js` : Fire Sales en direct.
 - `assets/recherche.js` : barre commune (accueil, objet, joueur), objets, quêtes (`quetes.html#groupe/n` vise une tâche) puis pseudo ; charge les noms d'objets au premier clic. `joueur.html` + `HDVLecture.joueur` : annonces et offres en cours d'un joueur, en lisant tout l'hôtel des ventes (environ 60 Mo, seulement au clic). Pseudo vers identifiant : PlayerDB (Mojang refuse les appels d'un navigateur). Ne rien enregistrer sur les joueurs ; anciennes ventes : lien vers SkyCofl.
 - `collections.html` (demande de Moran) : musée (647 dons, 48 objets spéciaux au choix parmi 340), 35 poissons « the Fish » pour Coral, Trophy Fish, Trophy Frogs, timecharms. `data/collections.js` : généré par `scripts/musee.py <neu>` après `flips.py` (ne pas nommer un script `collections.py` : il masquerait un module de Python). `data/collections-textes.js` : rédigé à la main, ne pas changer un identifiant. `assets/collections.js` : `moyens(id)` réunit bazar, hôtel des ventes, craft, forge, boutiques, échanges, butins et quêtes ; un échange du menu Trades n'est jamais compté comme prix (condition d'accès inconnue).
@@ -87,8 +88,11 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Le site reste gratuit et sans publicité tant que Moran n'a pas décidé autre chose. Si cela change : `legal.html` à refaire (éditeur nommé, conditions de vente), hébergement hors GitHub Pages à étudier, et prudence avec les faits du wiki (licence non commerciale).
 - Téléphone d'abord (390 px), thèmes clair et sombre.
 
+## Mise en ligne
+
+GitHub Pages, branche `main`, dossier racine (choix de Moran, 25 décembre 2026) : tout ajout à `main` part donc en ligne. `.nojekyll` : fichiers servis tels quels. `404.html` renvoie vers `/Skyblock/`.
+
 ## Suite prévue
 
-1. Mise en ligne (GitHub Pages ou autre).
-2. Relevé de l'hôtel des ventes par script horaire (donnerait aussi un historique), puis stuffs de métier et de donjon avec budget.
-3. Quêtes : relecture par des joueurs.
+1. Retours des joueurs, surtout sur les quêtes et les compos « à vérifier ».
+2. Nom définitif du site.

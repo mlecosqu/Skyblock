@@ -77,7 +77,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? "<p cla
     const d = $('dom').value, q = sansAccent($('q').value.trim()), cache = $('cache').checked, montre = k => !cache || !fait.has(k);
     [...$('dom').options].forEach(o => { o.textContent = `${DOM[o.value]} (${compte(o.value)})`; });
     $('l-camp').style.display = d === 'factions' ? '' : 'none';
-    $('c-dom').textContent = compte(d); $('n-dom').textContent = 'dans ce domaine'; $('c-tot').textContent = compte();
+    $('c-dom').textContent = compte(d); $('n-dom').textContent = 'dans ce domaine'; $('c-tot').textContent = compte(); memoire.resumer({ quetes: compte().split('/').map(Number) });
     const jd = actives.filter(x => x.d === d && duCamp(x)), s = jd.find(x => !fait.has(x.k) && prete(x)), gs = groupes.find(g => g.d === d && g.t.some(t => !fait.has(t.k))), ts = gs?.t.find(t => !fait.has(t.k));
     $('suiv').innerHTML = s ? `À faire maintenant<b class="co">${esc(s.nom)}</b>${esc(s.ou)}<div class="actions"><a class="bouton" href="#${s.id}">Voir les étapes</a></div>` : ts ? `À faire maintenant<b class="co">${esc(ts.nom)}</b>${esc(gs.nom)}<div class="actions"><a class="bouton" href="#${gs.id}">Voir la tâche</a></div>` : 'Domaine terminé.';
     const cherche = x => sansAccent(JSON.stringify(x)).includes(q);

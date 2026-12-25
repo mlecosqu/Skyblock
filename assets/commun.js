@@ -14,6 +14,8 @@ function lireMontant(s) {
 }
 const memoire = {
   lire(k, d) { try { return JSON.parse(localStorage.getItem('carnet.' + k)) ?? d; } catch { return d; } },
+  // Avancement affiché par l'accueil : { page: [fait, total] }, écrit par chaque page.
+  resumer(l) { const r = this.lire('resume', {}), n = JSON.stringify(r); Object.assign(r, l); if (JSON.stringify(r) !== n) this.ecrire('resume', r); },
   ecrire(k, v) { try { localStorage.setItem('carnet.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
 // Garde les réglages d'un formulaire d'une visite à l'autre.

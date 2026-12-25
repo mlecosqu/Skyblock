@@ -51,4 +51,11 @@ function ajouter(t, series, releves, k, largeur, valeur) {
     fs.writeFileSync(path.join(dossier, k + '.js'), `// Généré par scripts/historique.js, ne pas modifier à la main.\n(window.HISTO||={})[${k}]=${JSON.stringify({ t, b, th, h: Object.fromEntries(Object.entries(h).map(([i, c]) => [i, c[0]])), m: x.m })};\n`);
     if (!k) console.log(`Bazar : ${t.length} relevés, le dernier du ${new Date(t.at(-1)).toISOString()}. Hôtel des ventes : ${th.length}.`);
   }
+  // Meilleurs flips pour l'accueil. Un échec ici ne doit pas perdre le relevé des prix.
+  if (!anciens.length) try {
+    if (!window.HDV) new Function('window', fs.readFileSync(path.join(dossier, 'hdv.js'), 'utf8'))(window);
+    const b = bazar[0], avant = {}, veille = b.t - 864e5;
+    for (const x of Object.values(window.HISTO)) { const i = x.t.reduce((m, t, n) => Math.abs(t - veille) < Math.abs(x.t[m] - veille) ? n : m, 0); for (const [id, [a, v]] of Object.entries(x.b)) if (a[i] && v[i]) avant[id] = (a[i] + v[i]) / 2; }
+    ecrire('accueil', 'window.MEILLEURS', require('./meilleurs.js')({ t: b.t, P: b.v, H: window.HDV.p, V: window.VENTES, avant }));
+  } catch (e) { console.log('Meilleurs flips non calculés :', e.message); }
 })();

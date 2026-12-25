@@ -212,7 +212,7 @@
         const x = Prix.p[id], h = H.p[id];
         return carte(id, null, x ? [['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']] : h ? [['Annonce la moins chère', plein(h[0])], ['En vente', nf.format(h[2])]] : [['Prix', 'Inconnu en ce moment']], { fav: k });
       }
-      if (!CALCUL[m]) return '';
+      if (!Object.hasOwn(CALCUL, m)) return '';
       const f = (faits[m] ||= CALCUL[m](o)).find(x => x.id === id);
       return f ? carte(id, null, [['Méthode', titreDe(m)], [COUT[m] || 'Coût du craft', plein(f.cout)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)]], { fav: k, lien: '#' + m + '/' + encodeURIComponent(id), s: FlipsCalc.fiabilite(f, cx) })
         : carte(id, null, [['Méthode', titreDe(m)], ['Gain', 'Pas rentable en ce moment']], { fav: k });

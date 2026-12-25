@@ -16,6 +16,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (await pg.$('#releve')) console.log(p, nom, await pg.innerText('#releve'));
     if (out) await pg.screenshot({ path: `${out}/${p}-${nom}.png`, fullPage: nom === 'tel' && p !== 'flips' });
     if (p === 'index') {
+      if (await pg.isVisible('#suivi')) pb.push('index : avancement affiché sans progression');
+      if (await pg.evaluate(() => window.MEILLEURS && Date.now() - MEILLEURS.t < 864e5) && !await pg.isVisible('#moment')) pb.push('index : flips du moment absents');
+      if (await pg.isVisible('#moment')) { const a = await pg.innerText('#moment-l'); await pg.click('#budgets button:last-child'); if (await pg.innerText('#moment-l') === a) pb.push('index : budget sans effet'); }
+      await pg.evaluate(() => { memoire.resumer({ fairy: [12, 295] }); memoire.ecrire('favoris', ['objet/EMERALD']); }); await pg.reload(); if (!/12 sur 295/.test(await pg.innerText('#suivi')) || !/1 flip ou objet/.test(await pg.innerText('#suivi'))) pb.push('index : avancement absent');
+      if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('index : déborde');
+      if (out) await pg.screenshot({ path: `${out}/index-suivi-${nom}.png`, fullPage: true });
       await pg.fill('#cherche', 'hyperion'); await pg.waitForFunction(() => document.querySelector('#trouves a')?.textContent.includes('Hyperion'), null, { timeout: 15000 });
       if (await pg.locator('#trouves a.joueur').count() !== 1) pb.push('index : recherche de joueur absente');
       if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('index : recherche déborde');
@@ -125,6 +131,11 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('donjons : budget invalide non signalé');
     }
     if (p === 'legal') {
+      await pg.evaluate(() => localStorage.setItem('carnet.fairy', '["a","b"]')); const dl = pg.waitForEvent('download'); await pg.click('#sauver'); const fic = await (await dl).path(), copie = require('fs').readFileSync(fic, 'utf8');
+      await pg.evaluate(() => localStorage.setItem('carnet.fairy', '["c"]')); await pg.setInputFiles('#s-fichier', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(copie) }); await pg.waitForSelector('#s-choix:not([hidden])');
+      if (!/2 fairy souls/.test(await pg.innerText('#s-etat'))) pb.push('legal : contenu de la sauvegarde non dit'); await pg.click('#s-ajouter'); if (await pg.evaluate(() => JSON.parse(localStorage.getItem('carnet.fairy')).length) !== 3) pb.push('legal : ajout raté');
+      await pg.click('details summary'); await pg.fill('#s-texte', copie); await pg.click('#s-lire'); await pg.click('#s-remplacer'); if (await pg.evaluate(() => localStorage.getItem('carnet.fairy')) !== '["a","b"]') pb.push('legal : remplacement raté');
+      await pg.fill('#s-texte', 'abc'); await pg.click('#s-lire'); if (await pg.isVisible('#s-choix') || !await pg.locator('#s-etat.alerte').count()) pb.push('legal : fichier illisible accepté');
       await pg.evaluate(() => { localStorage.setItem('carnet.essai', '1'); localStorage.setItem('autre', '1'); });
       await pg.click('#effacer'); await pg.click('#non'); if (await pg.evaluate(() => localStorage.getItem('carnet.essai')) !== '1') pb.push('legal : effacé sans confirmation');
       await pg.click('#effacer'); await pg.click('#oui'); await pg.waitForFunction(() => document.getElementById('etat').textContent.includes('effacées'), null, { timeout: 5000 }).catch(() => pb.push('legal : effacement sans réponse'));

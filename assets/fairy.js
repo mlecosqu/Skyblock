@@ -22,7 +22,7 @@
   function rendu() {
     const i = ile(), t = tour(i), cache = $('cache').checked;
     iles.forEach((x, k) => { $('ile').options[k].textContent = `${x.nom} (${nb(x)}/${x.souls.length})`; });
-    $('c-ile').textContent = `${nb(i)}/${t.length}`; $('c-tot').textContent = `${trouve()}/${total}`;
+    $('c-ile').textContent = `${nb(i)}/${t.length}`; $('c-tot').textContent = `${trouve()}/${total}`; memoire.resumer({ fairy: [trouve(), total] });
     const s = t.find(x => cle(i, x) === choix) || t.find(x => !trouvees.has(cle(i, x)));
     if (s && !choix) { $('suiv').innerHTML = `Prochaine : fairy soul n° ${t.indexOf(s) + 1}<b class="co">${co(s)}</b><div class="actions"><button type="button" class="fort" id="b-voir">Voir sa fiche</button></div>`; $('b-voir').onclick = () => choisir(cle(i, s)); }
     else if (!s) $('suiv').textContent = 'Île terminée : tu as trouvé toutes les fairy souls recensées ici.';

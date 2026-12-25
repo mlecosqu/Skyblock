@@ -96,3 +96,12 @@ test('chaque méthode donne des résultats valides avec les vrais prix', () => {
   for (const [k, l] of Object.entries(tout)) { assert.ok(l.length, k); for (const f of l) assert.ok(f.gain > 0 && isFinite(f.plafond) && f.cout > 0, `${k} ${f.id}`); }
   assert.ok(tout.amelioration.every(f => f.etapes.length));
 });
+test('craft en plusieurs étapes : ingrédient fabriqué si 5 % moins cher, lots entiers, stock réel', () => {
+  const v = [1e6, 1e6], P = { A: [1000, 900, ...v], B: [400, 300, ...v], C: [10, 9, ...v] }, R = { A: [{ q: 1, i: { B: 2 } }], B: [{ q: 4, i: { C: 5 } }] }, J2 = { recettes: R, pnj: {} };
+  const f = e => Calc.flipsCraft(P, J2, { ...O, etages: e }).find(x => x.id === 'A');
+  pres(f(false).cout, 800); pres(f(true).cout, 50); // 2 B demandés, un lot entier de 4 fabriqué
+  assert.deepEqual(f(true).etages, [['B', 4]]); assert.deepEqual(f(true).ing.map(i => [i.id, i.q]), [['C', 5]]);
+  P.C = [79, 70, ...v]; assert.deepEqual(f(true).etages, [['B', 4]]); // 395 contre 800
+  const H = { D: [100, 100, 1, 1, 'D'] }, l = Calc.flipsCraft({ A: P.A }, { recettes: { A: [{ q: 1, i: { D: 2 } }] }, pnj: {} }, { ...O, H });
+  assert.equal(l.length, 0); // une seule annonce, deux exemplaires demandés
+});

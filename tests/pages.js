@@ -57,16 +57,24 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       const ids = await pg.$$eval('#cartes a', l => l.map(a => a.getAttribute('href').slice(1)));
       if (ids.length !== 17) pb.push('flips : ' + ids.length + ' méthodes');
       for (const i of ids) {
-        await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('res').innerHTML);
+        await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('accueil').hidden && document.getElementById('res').innerHTML);
         const t = await pg.innerText('main');
         if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push(`flips ${i} : valeur invalide`);
         if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`flips ${i} : déborde`);
-        if (!['guides', 'maire', 'recents'].includes(i) && !await pg.$$eval('#res tbody tr', l => l.length)) pb.push(`flips ${i} : vide`);
+        if (!['guides', 'maire', 'recents'].includes(i) && !await pg.$$eval('#res tbody tr, #res .objet', l => l.length)) pb.push(`flips ${i} : vide`);
         if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
+        if (await pg.$('#res [data-k]')) {
+          await pg.click('#res [data-k]'); const d = await pg.innerText('#fiche');
+          if (!/Calcul/.test(d) || /NaN|undefined|Infinity|null|\[object/.test(d)) pb.push(`flips ${i} : détail invalide`);
+          if (await pg.$eval('#fiche', e => e.scrollWidth > e.clientWidth)) pb.push(`flips ${i} : détail déborde`);
+          if (out) await pg.screenshot({ path: `${out}/flips-${i}-detail-${nom}.png` });
+          await pg.click('[data-fermer]'); if (await pg.isVisible('#fiche')) pb.push(`flips ${i} : détail ne se ferme pas`);
+        }
         await pg.goBack(); if (!await pg.isVisible('#accueil')) pb.push(`flips ${i} : retour cassé`);
       }
       await pg.click('#cartes a[href="#bazar"]'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé');
-      await pg.click('#retour'); if (!await pg.waitForSelector('#accueil', { timeout: 3000 }).catch(() => null)) pb.push('flips : lien de retour');
+      await pg.fill('#budget', ''); await pg.fill('#gmin', '100k'); if ((await pg.$$eval('#res .gain', l => l.map(e => +e.textContent.replace(/[^\d,]/g, '').replace(',', '.')))).some(x => x < 1e5)) pb.push('flips : gain minimum ignoré');
+      await pg.fill('#gmin', ''); await pg.click('#retour'); if (!await pg.waitForSelector('#accueil', { timeout: 3000 }).catch(() => null)) pb.push('flips : lien de retour');
     }
     await pg.close();
   };

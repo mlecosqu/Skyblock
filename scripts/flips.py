@@ -167,10 +167,23 @@ livres |= {m[1]: 5 for i in bazar if (m := re.fullmatch(r'ENCHANTMENT_(ULTIMATE_
 JEU = json.loads(subprocess.check_output(['node', '-e', 'global.window={};require(process.argv[1]);console.log(JSON.stringify(window.JEU.noms))', str(ROOT / 'data' / 'jeu.js')], text=True))
 cites = set(recettes) | {k for l in recettes.values() for r in l for k in r['i']} | set(kat) | {v[0] for v in kat.values()} | {k for v in kat.values() for k in v[3]} \
     | {b[0] for b in boutiques} | {k for b in boutiques for k in b[2]} | set(pnj) | {r[0] for r in rng} | {'ANANKE_FEATHER', 'RECOMBOBULATOR_3000', 'HOT_POTATO_BOOK', 'FUMING_POTATO_BOOK'}
+# Conditions des recettes, rareté (couleur du nom) et catégorie (icône) de chaque objet.
+req = {i: re.sub(r'^Requires:? ', '', propre(neu[i]['crafttext'])) for i in sorted(recettes) if neu.get(i, {}).get('crafttext')}
+FAMILLES = {'epee': 'SWORD LONGSWORD GAUNTLET', 'arc': 'BOW ARROW ARROW_POISON', 'casque': 'HELMET CARNIVAL_MASK', 'plastron': 'CHESTPLATE', 'jambieres': 'LEGGINGS', 'bottes': 'BOOTS',
+            'bijou': 'ACCESSORY NECKLACE BELT CLOAK BRACELET GLOVES', 'outil': 'PICKAXE DRILL AXE FARMING_TOOL SPADE SHEARS CHISEL VACUUM WATERING_CAN',
+            'canne': 'FISHING_ROD FISHING_ROD_PART BAIT FISHING_NET LASSO', 'baton': 'WAND DEPLOYABLE', 'gemme': 'REFORGE_STONE', 'parchemin': 'TRAVEL_SCROLL ABILITY_SCROLL DUNGEON_PASS', 'sac': 'SACK'}
+famille = {c: f for f, l in FAMILLES.items() for c in l.split()}
+rangs, cats = collections.defaultdict(list), collections.defaultdict(list)
+for i, o in sorted(objets_api.items()):
+    if o.get('tier') not in (None, 'COMMON', 'UNOBTAINABLE'):
+        rangs[o['tier']].append(ident(i))
+    if o.get('category') in famille:
+        cats[famille[o['category']]].append(ident(i))
+rangs, cats = ({k: ','.join(v) for k, v in d.items()} for d in (rangs, cats))
 commit = subprocess.run(['git', '-C', str(NEU), 'log', '-1', '--format=%h %cs'], capture_output=True, text=True).stdout.split()
 sortie = {'source': {'commit': commit[0], 'date': commit[1]}, 'noms': {i: nom(i) for i in sorted(cites - set(JEU))}, 'recettes': dict(sorted(recettes.items())),
           'kat': dict(sorted(kat.items())), 'boutiques': boutiques, 'pnj': dict(sorted(pnj.items())), 'eclats': eclats, 'fusions': fusions,
-          'matiere': matiere, 'carburant': carburant, 'rng': rng, 'livres': dict(sorted(livres.items()))}
+          'req': req, 'rangs': rangs, 'cats': cats, 'matiere': matiere, 'carburant': carburant, 'rng': rng, 'livres': dict(sorted(livres.items()))}
 (ROOT / 'data' / 'flips.js').write_text('// Généré par scripts/flips.py, ne pas modifier à la main.\nwindow.FLIPS=' + json.dumps(sortie, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 print({k: len(v) for k, v in sortie.items()})
 print('Conditions de fusion non reconnues :', inconnues)

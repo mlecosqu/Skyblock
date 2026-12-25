@@ -123,19 +123,48 @@ const Calc = (() => {
     return h && fini(h[1]) ? { vente: h[1], net: netHdv(h[1]), ou: 'hdv', vol: null, stock: h[3] } : null;
   }
 
+  // Se procurer n exemplaires : achat, ou fabrication si o.etages et si elle coûte au moins 5 % de moins (sans dépasser un inventaire par ingrédient).
+  // Rend { c: coût, f: { id: quantité achetée }, e: [[id, quantité fabriquée]] }.
+  function procurer(M, id, n, o, vus) {
+    const a = payer(M, id, o.achat);
+    // À l'hôtel des ventes, impossible d'acheter plus d'exemplaires qu'il n'y en a.
+    let m = a && !(a.via === 'hdv' && n > M.H[id][2]) ? { c: a.pu * n, f: { [id]: n }, e: [] } : null;
+    if (!o.etages || a?.via === 'coins' || vus.length > 4 || vus.includes(id)) return m;
+    for (const r of o.etages[id] || []) {
+      if (r.f) continue;
+      const k = Math.ceil(n / r.q), t = { c: 0, f: {}, e: [] }, max = m ? m.c * 0.95 : Infinity;
+      let ok = Object.values(r.i).every(q => q * k <= 2240);
+      for (const [j, q] of ok ? Object.entries(r.i) : []) {
+        const s = procurer(M, j, q * k, o, [...vus, id]);
+        if (!s || (t.c += s.c) >= max) { ok = false; break; }
+        for (const x in s.f) t.f[x] = (t.f[x] || 0) + s.f[x];
+        t.e.push(...s.e);
+      }
+      if (ok) { t.e.push([id, k * r.q]); m = t; }
+    }
+    return m;
+  }
+
   // Réunir des ingrédients { id: quantité } pour revendre q exemplaires de « id ».
   function assembler(M, id, q, i, o, plus) {
     const r = revendre(M, id, o), ing = [];
     if (!r) return null;
     let cout = 0, volume = r.vol;
+    const achats = {}, etages = [];
     for (const [k, v] of Object.entries(i)) {
+      const s = procurer(M, k, v, o, [id]);
+      if (!s) return null;
+      for (const x in s.f) achats[x] = (achats[x] || 0) + s.f[x];
+      // Un même objet intermédiaire n'est listé qu'une fois, avec la quantité totale.
+      for (const [x, n] of s.e) { const d = etages.find(y => y[0] === x); if (d) d[1] += n; else etages.push([x, n]); }
+    }
+    for (const [k, v] of Object.entries(achats)) {
       const a = payer(M, k, o.achat);
-      if (!a) return null;
       cout += a.pu * v / q;
       if (a.vol !== undefined && volume !== null) volume = Math.min(volume, a.vol * q / v);
       ing.push({ id: k, q: v, pu: a.pu, via: a.via });
     }
-    return { id, cout, vente: r.vente, gain: r.net - cout, volume, ing, parCraft: q, ou: r.ou, stock: r.stock, ...plus };
+    return { id, cout, vente: r.vente, gain: r.net - cout, volume, ing, etages, parCraft: q, ou: r.ou, stock: r.stock, ...plus };
   }
   const garder = (l, o) => l.filter(f => f && f.cout > 0 && f.gain > 0).map(f => finir(f, o));
   const meilleur = l => l.filter(Boolean).sort((a, b) => b.gain - a.gain)[0];
@@ -143,6 +172,7 @@ const Calc = (() => {
   // Acheter les ingrédients, fabriquer (ou forger si o.forge), revendre au bazar ou, à défaut, à l'hôtel des ventes (o.H).
   function flipsCraft(P, J, o) {
     const M = { P, H: o.H, pnj: J.pnj };
+    o = { ...o, etages: o.etages && J.recettes };
     return garder(Object.entries(J.recettes).map(([id, rs]) => meilleur(rs.filter(r => !r.f === !o.forge).map(r => assembler(M, id, r.q, r.i, o, { forge: r.f || 0, req: J.req?.[id] })))), o);
   }
 

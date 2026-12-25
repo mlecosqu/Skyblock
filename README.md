@@ -4,7 +4,7 @@ Site d'outils gratuits, en français, pour les joueurs d'Hypixel SkyBlock. Site 
 
 - `quetes.html` : journal de quêtes, Chapters et guide du Rift expliqués, avec coordonnées, prix, recettes et progression.
 - `minions.html` : items et coins pour monter un minion.
-- `flips.html` : flips de craft et de bazar, prix en direct.
+- `flips.html` : 17 méthodes de flip (bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion, livres…), prix en direct.
 - `fairy-souls.html` : carte, ordre de visite et progression.
 
 ## Mettre à jour les données

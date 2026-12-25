@@ -1,8 +1,8 @@
 // node --test tests/
 const test = require('node:test'), assert = require('node:assert');
 global.window = {};
-for (const f of ['jeu', 'fairy', 'prix']) require(`../data/${f}.js`);
-const Calc = require('../assets/calc.js'), { JEU: J, PRIX, FAIRY } = window;
+for (const f of ['jeu', 'fairy', 'prix', 'flips', 'hdv']) require(`../data/${f}.js`);
+const Calc = require('../assets/calc.js'), { JEU: J, PRIX, FAIRY, FLIPS: F, HDV } = window;
 const pres = (a, b) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${a} != ${b}`);
 const mini = { pnj: { PELLE: 5 }, bruts: ['BLE'], req: {}, recettes: { BLE_E: [{ q: 1, i: { BLE: 160 } }], X_GENERATOR_1: [{ q: 1, i: { BLE: 80, PELLE: 1 } }], X_GENERATOR_2: [{ q: 1, i: { BLE_E: 8, X_GENERATOR_1: 1 } }] } };
 const P = { BLE: [2, 1, 168000, 168000, [[100, 2], [100000, 3]]], BLE_E: [1000, 400, 16800, 1680, [[1000, 1000]]] };
@@ -45,4 +45,54 @@ test('la tournée visite chaque fairy soul une fois', () => {
     const t = Calc.tournee(i.souls, i.souls[0]);
     assert.equal(new Set(t.map(String)).size, i.souls.length, i.nom);
   }
+});
+
+const O = { taxe: 1.25, budget: 1e9, achat: 'direct', vente: 'offre', niveau: 1 };
+test("taxes de l'hôtel des ventes", () => {
+  pres(Calc.netHdv(500000), 495000); // 1 % sous 10 M, rien à l'encaissement sous 1 M
+  pres(Calc.netHdv(1005000), 1005000 * 0.99 - 5000); // la taxe ne fait pas passer sous 1 M
+  pres(Calc.netHdv(5e7), 5e7 * 0.97); pres(Calc.netHdv(2e8), 2e8 * 0.965);
+});
+test('Kat : coins remisés selon le niveau, gain après taxes', () => {
+  const M = { P: {}, H: { 'X;3': [1e6, 1e6, 5, 5, 'X'], 'X;4': [4e6, 4e6, 5, 5, 'X'] }, pnj: {} }, [f] = Calc.flipsKat(M, { 'X;4': ['X;3', 1e6, 7200, {}] }, { ...O, niveau: 100 });
+  pres(f.cout, 1.7e6); pres(f.gain, 4e6 * 0.98 - 1.7e6); assert.equal(f.unites, 1);
+});
+test('livres : le niveau de départ le plus rentable, en puissances de 2', () => {
+  const v = [1e5, 1e5], [f] = Calc.flipsLivres({ ENCHANTMENT_Z_1: [10, 9, ...v], ENCHANTMENT_Z_2: [30, 29, ...v], ENCHANTMENT_Z_3: [100, 90, ...v] }, { Z: 3 }, O).filter(f => f.id.endsWith('3'));
+  pres(f.cout, 40); assert.deepEqual([f.ing[0].id, f.ing[0].q], ['ENCHANTMENT_Z_1', 4]);
+});
+test('PNJ : 640 par jour, et 500 M par jour dans l\'autre sens', () => {
+  const P = { A: [100, 90, 1e7, 1e7] };
+  assert.equal(Calc.flipsPnj({ P, H: {}, pnj: {} }, [['A', 2, { SKYBLOCK_COIN: 20 }, 'Bob']], O)[0].unites, 640);
+  assert.ok(Calc.flipsPnjInverse({ P, H: {} }, { A: 1e6 }, { ...O, budget: 1e12 })[0].unites <= 500);
+});
+test('composteur au maximum : 63 Compost par heure, 108 000 de matière et 54 000 de carburant (chiffres du wiki)', () => {
+  const r = Calc.composteur(PRIX.p, F, { ...O, vitesse: 25, multi: 25, reduction: 25 });
+  pres(r.parHeure, 63); pres(r.qM * r.m.n, 108000); pres(r.qC * r.c.n, 54000);
+});
+test('fusion : exemples du wiki', () => {
+  const { E, out } = Calc.preparerFusions(F.eclats, F.fusions), n = x => E.findIndex(e => e.n === x);
+  const donne = (a, b) => out.flatMap((l, k) => l.filter(([i, j]) => (i === n(a) && j === n(b)) || (i === n(b) && j === n(a))).map(f => [E[k].n, f[2]]));
+  assert.deepEqual(donne('Chameleon', 'Flaming Spider').map(x => x[0]).sort(), ['Kiwi', 'Sylvan', 'Zealot Bruiser']);
+  assert.deepEqual(donne('Chameleon', 'Grizzly Bear'), []);
+  assert.ok(donne('Troglobyte', 'Abyssal Lanternfish').some(x => x[0] === 'Quartzfang' && x[1] === 2));
+  assert.ok(donne('Kraken', 'Kraken').some(x => x[0] === 'Daemon'));
+  assert.equal(E[n('Mochibear')].s, 'Woodlouse');
+  for (const [k, l] of out.entries()) for (const [i, j] of l) assert.ok(k !== i && k !== j);
+});
+test("hôtel des ventes : index, comparaison et annonces dominées", () => {
+  const L = require('../assets/hdv.js'), a = (pu, e, n = 1) => ({ c: L.classer({ id: 'EPEE', ...e }), e: { id: 'EPEE', ...e }, n, pu, uuid: 'u' + pu, nom: 'Epée' });
+  const r = L.indexer([a(1e6, {}), a(2e6, {}), a(2.1e6, {}), a(2.2e6, {}), a(3e6, { rarity_upgrades: 1, hot_potato_count: 10 }), a(5e6, { rarity_upgrades: 1 }), a(9e6, { gems: {} })]);
+  assert.deepEqual(r.p.EPEE, [1e6, 1e6, 7, 4, 'Epée']);
+  assert.deepEqual(r.f[0].slice(0, 5), ['EPEE', 1e6, 2e6, 'u1000000', 4]);
+  assert.equal(r.a.length, 1); // le recombobulé à 5 M est battu par celui à 3 M, qui a en plus les livres
+  assert.equal(L.classer({ id: 'EPEE', winning_bid: 5 }).variante, true);
+  assert.ok(Object.keys(HDV.p).length > 1000 && HDV.e.maire);
+  if (HDV.e.vote) for (const c of HDV.e.vote.candidats) for (const p of c[2]) assert.ok(Array.isArray(p) && p[1].length > 5, c[0]);
+});
+test('chaque méthode donne des résultats valides avec les vrais prix', () => {
+  const M = { P: PRIX.p, H: HDV.p, pnj: J.pnj }, o = { ...O, H: HDV.p, slots: 5, rapide: 0, part: 20, duree: 24, vol: 0 }, R = { ...J, recettes: F.recettes };
+  const tout = { kat: Calc.flipsKat(M, F.kat, o), craft: Calc.flipsCraft(PRIX.p, R, o), forge: Calc.flipsForge(PRIX.p, R, o), livres: Calc.flipsLivres(PRIX.p, F.livres, o), pnj: Calc.flipsPnj(M, F.boutiques, o), inverse: Calc.flipsPnjInverse(M, F.pnj, o), avance: Calc.flipsAvance(PRIX.p, o), fusion: Calc.flipsFusion(PRIX.p, Calc.preparerFusions(F.eclats, F.fusions), o), amelioration: Calc.flipsAmelioration(M, HDV.a, F.livres, o), hdv: Calc.flipsHdv(HDV.f, o) };
+  for (const [k, l] of Object.entries(tout)) { assert.ok(l.length, k); for (const f of l) assert.ok(f.gain > 0 && isFinite(f.plafond) && f.cout > 0, `${k} ${f.id}`); }
+  assert.ok(tout.amelioration.every(f => f.etapes.length));
 });

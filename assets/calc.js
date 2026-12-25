@@ -1,5 +1,7 @@
 // Calculs purs, sans affichage : utilisés par les pages et par tests/calc.test.js.
-// Un prix P[id] = [achat immédiat, vente immédiate, achetés/semaine, vendus/semaine, carnet des ventes [[quantité, prix]…]]
+// Un prix P[id] = [achat immédiat, vente immédiate, achetés/semaine, vendus/semaine, carnet des ventes [[quantité, prix]…],
+//   [unités en offre de vente, unités demandées, nombre d'offres, nombre d'ordres d'achat]]
+// Un prix de l'hôtel des ventes H[clé] = [le plus bas, le plus bas sans amélioration, en vente, dont sans amélioration, nom]
 const Calc = (() => {
   const fini = x => typeof x === 'number' && isFinite(x);
 
@@ -8,7 +10,7 @@ const Calc = (() => {
     const p = {};
     for (const [id, x] of Object.entries(rep.products)) {
       const a = x.buy_summary, v = x.sell_summary, s = x.quick_status;
-      p[id] = [a[0]?.pricePerUnit ?? null, v[0]?.pricePerUnit ?? null, s.buyMovingWeek, s.sellMovingWeek, a.map(o => [o.amount, o.pricePerUnit])];
+      p[id] = [a[0]?.pricePerUnit ?? null, v[0]?.pricePerUnit ?? null, s.buyMovingWeek, s.sellMovingWeek, a.map(o => [o.amount, o.pricePerUnit]), [s.buyVolume, s.sellVolume, s.buyOrders, s.sellOrders]];
     }
     return { t: rep.lastUpdated, p };
   }
@@ -79,7 +81,8 @@ const Calc = (() => {
   const heure = x => (x || 0) / 168;
   function finir(f, o) {
     f.marge = f.gain / f.cout;
-    f.unites = Math.floor(Math.min(o.budget / f.cout, f.volume));
+    // Sans volume connu (hôtel des ventes), on compte un seul exemplaire.
+    f.unites = Math.floor(Math.min(o.budget / f.cout, f.volume ?? 1));
     f.plafond = f.gain * f.unites;
     f.suspect = f.marge > 1;
     return f;
@@ -96,33 +99,224 @@ const Calc = (() => {
     return l;
   }
 
-  // Acheter les ingrédients, fabriquer, revendre au bazar.
+  // Net touché pour un achat immédiat (BIN) vendu v : frais de mise en vente, puis 1 % à l'encaissement au-dessus d'1 M.
+  function netHdv(v) {
+    return v - v * (v < 1e7 ? 0.01 : v <= 1e8 ? 0.02 : 0.025) - (v > 1e6 ? Math.min(v * 0.01, v - 1e6) : 0);
+  }
+
+  // M = { P, H, pnj } : prix du bazar, de l'hôtel des ventes et des vendeurs PNJ.
+  function payer(M, id, mode) {
+    if (id === 'SKYBLOCK_COIN') return { pu: 1, via: 'coins' };
+    const x = M.P[id];
+    // Un ordre d'achat à moins de la moitié du prix immédiat a peu de chances d'être servi : on compte alors l'achat immédiat.
+    if (x) return mode === 'ordre' && fini(x[1]) && !(x[0] > 2 * x[1]) ? { pu: x[1] + 0.1, via: 'bazar', vol: heure(x[3]) } : fini(x[0]) ? { pu: x[0], via: 'bazar', vol: heure(x[2]) } : null;
+    if (fini(M.pnj?.[id])) return { pu: M.pnj[id], via: 'pnj' };
+    return fini(M.H?.[id]?.[0]) ? { pu: M.H[id][0], via: 'hdv' } : null;
+  }
+  function revendre(M, id, o) {
+    const x = M.P[id];
+    if (x) {
+      const v = o.vente === 'direct' ? x[1] : fini(x[0]) ? x[0] - 0.1 : null;
+      return fini(v) ? { vente: v, net: v * (1 - o.taxe / 100), ou: 'bazar', vol: heure(o.vente === 'direct' ? x[3] : x[2]) } : null;
+    }
+    const h = M.H?.[id];
+    return h && fini(h[1]) ? { vente: h[1], net: netHdv(h[1]), ou: 'hdv', vol: null, stock: h[3] } : null;
+  }
+
+  // Réunir des ingrédients { id: quantité } pour revendre q exemplaires de « id ».
+  function assembler(M, id, q, i, o, plus) {
+    const r = revendre(M, id, o), ing = [];
+    if (!r) return null;
+    let cout = 0, volume = r.vol;
+    for (const [k, v] of Object.entries(i)) {
+      const a = payer(M, k, o.achat);
+      if (!a) return null;
+      cout += a.pu * v / q;
+      if (a.vol !== undefined && volume !== null) volume = Math.min(volume, a.vol * q / v);
+      ing.push({ id: k, q: v, pu: a.pu, via: a.via });
+    }
+    return { id, cout, vente: r.vente, gain: r.net - cout, volume, ing, parCraft: q, ou: r.ou, stock: r.stock, ...plus };
+  }
+  const garder = (l, o) => l.filter(f => f && f.cout > 0 && f.gain > 0).map(f => finir(f, o));
+  const meilleur = l => l.filter(Boolean).sort((a, b) => b.gain - a.gain)[0];
+
+  // Acheter les ingrédients, fabriquer (ou forger si o.forge), revendre au bazar ou, à défaut, à l'hôtel des ventes (o.H).
   function flipsCraft(P, J, o) {
+    const M = { P, H: o.H, pnj: J.pnj };
+    return garder(Object.entries(J.recettes).map(([id, rs]) => meilleur(rs.filter(r => !r.f === !o.forge).map(r => assembler(M, id, r.q, r.i, o, { forge: r.f || 0, req: J.req?.[id] })))), o);
+  }
+
+  // Forge : gain par heure sur tous les emplacements, avec la réduction de durée du joueur.
+  function flipsForge(P, J, o) {
+    return flipsCraft(P, J, { ...o, forge: true }).map(f => {
+      f.duree = f.forge * (1 - o.rapide / 100);
+      f.unites = f.volume === null ? f.unites : Math.min(o.slots, Math.floor(o.budget / f.cout));
+      // À l'hôtel des ventes on ne vend pas un exemplaire par minute : au moins une heure par vente.
+      f.plafond = f.gain * f.unites / Math.max(f.duree / 3600, f.volume === null ? 1 : 1 / 60);
+      return f;
+    }).filter(f => f.volume === null || f.volume * f.duree / 3600 >= 1);
+  }
+
+  // Kat : familier acheté à l'hôtel des ventes, amélioré, revendu. Remise de 0,3 % par niveau sur les coins.
+  function flipsKat(M, K, o) {
+    return garder(Object.entries(K).map(([id, [de, prix, s, i]]) => assembler(M, id, 1, { [de]: 1, SKYBLOCK_COIN: prix * (1 - 0.003 * o.niveau), ...i }, o, { duree: s, de })), o)
+      .map(f => { f.plafond = f.unites * f.gain / Math.max(f.duree / 3600, 1); return f; });
+  }
+
+  // Livres : 2 livres identiques donnent le niveau suivant. L = niveau maximal atteignable en combinant.
+  function flipsLivres(P, L, o) {
     const l = [];
-    for (const [id, rs] of Object.entries(J.recettes)) {
-      const x = P[id];
-      if (!x) continue;
-      const vente = o.vente === 'direct' ? x[1] : fini(x[0]) ? x[0] - 0.1 : null;
-      if (!fini(vente)) continue;
-      let best = null;
-      for (const r of rs) {
-        let cout = 0, volume = heure(o.vente === 'direct' ? x[3] : x[2]);
-        const ing = [];
-        for (const [k, v] of Object.entries(r.i)) {
-          const y = P[k], bazar = y && (o.achat === 'ordre' ? fini(y[1]) : fini(y[0]));
-          const pu = bazar ? (o.achat === 'ordre' ? y[1] + 0.1 : y[0]) : !y && fini(J.pnj[k]) ? J.pnj[k] : null;
-          if (pu === null) { cout = null; break; }
-          cout += pu * v / r.q;
-          if (bazar) volume = Math.min(volume, heure(o.achat === 'ordre' ? y[3] : y[2]) * r.q / v);
-          ing.push({ id: k, q: v, pu, pnj: !bazar });
-        }
-        if (cout !== null && (!best || cout < best.cout)) best = { id, cout, vente, volume, ing, parCraft: r.q, forge: r.f || 0, req: J.req[id] };
-      }
-      if (!best) continue;
-      best.gain = vente * (1 - o.taxe / 100) - best.cout;
-      if (best.gain > 0) l.push(finir(best, o));
+    for (const [n, max] of Object.entries(L)) for (let t = 2; t <= max; t++)
+      l.push(meilleur(Array.from({ length: t - 1 }, (_, k) => assembler({ P }, `ENCHANTMENT_${n}_${t}`, 1, { [`ENCHANTMENT_${n}_${k + 1}`]: 2 ** (t - k - 1) }, o))));
+    return garder(l, o);
+  }
+
+  // Boutiques des PNJ : 640 exemplaires par jour au plus. gain par jour dans « plafond ».
+  const LIMITE_PNJ = 640;
+  function flipsPnj(M, B, o) {
+    const par = {};
+    for (const [id, q, i, pnj] of B) (par[id] ||= []).push(assembler(M, id, q, i, o, { pnj }));
+    return garder(Object.values(par).map(meilleur), o).map(f => {
+      f.unites = Math.floor(Math.min(o.budget / f.cout, f.volume === null ? 1 : f.volume * 24, LIMITE_PNJ));
+      f.plafond = f.gain * f.unites;
+      return f;
+    });
+  }
+
+  // L'inverse : acheter aux joueurs, revendre au prix fixe des PNJ, sans taxe, 500 M par jour au plus.
+  function flipsPnjInverse(M, V, o) {
+    return garder(Object.entries(V).map(([id, vente]) => {
+      const a = payer({ P: M.P, H: M.H }, id, o.achat);
+      return a && { id, cout: a.pu, vente, gain: vente - a.pu, volume: a.vol ?? null, ou: a.via, stock: M.H?.[id]?.[2] };
+    }), o).map(f => {
+      f.unites = Math.floor(Math.min(o.budget / f.cout, f.volume === null ? 1 : f.volume * 24, 5e8 / f.vente));
+      f.plafond = f.gain * f.unites;
+      return f;
+    });
+  }
+
+  // Bazar avancé : temps pour remplir un ordre puis écouler l'offre, en ne captant qu'une part du marché.
+  function flipsAvance(P, o) {
+    return flipsBazar(P, o).map(f => {
+      const x = P[f.id], c = x[5], part = o.part / 100, tA = 1 / (heure(x[3]) * part), tV = 1 / (heure(x[2]) * part);
+      f.unites = Math.floor(Math.min(o.budget / f.cout, o.duree / (tA + tV)));
+      f.tAchat = f.unites * tA; f.tVente = f.unites * tV;
+      f.plafond = f.gain * f.unites / (f.tAchat + f.tVente);
+      f.total = f.gain * f.unites;
+      // Jours d'achats déjà couverts par les offres en place : au-delà, la revente risque de traîner.
+      f.stockJours = c ? c[0] / (x[2] / 7) : null;
+      f.offres = c?.[2]; f.ordres = c?.[3];
+      return f;
+    }).filter(f => f.unites > 0);
+  }
+
+  // Variations entre deux relevés du bazar : prix moyen entre achat et vente immédiats.
+  function mouvements(P, avant) {
+    const l = [];
+    for (const [id, x] of Object.entries(P)) {
+      const m = fini(x[0]) && fini(x[1]) ? (x[0] + x[1]) / 2 : null, a = avant[id];
+      if (m && a) l.push({ id, avant: a, prix: m, ecart: m - a, pct: m / a - 1, volume: heure(Math.min(x[2], x[3])) });
     }
     return l;
+  }
+  const milieux = P => Object.fromEntries(Object.entries(P).filter(([, x]) => fini(x[0]) && fini(x[1])).map(([id, x]) => [id, +((x[0] + x[1]) / 2).toPrecision(5)]));
+
+  // Composteur : 4 000 de matière et 2 000 de carburant par compost, un compost toutes les 10 minutes, avant améliorations.
+  function composteur(P, F, o) {
+    const cout = t => Object.entries(t).map(([id, n]) => { const a = payer({ P }, id, o.achat); return a && { id, n, parUnite: a.pu / n, vol: a.vol }; }).filter(Boolean).sort((a, b) => a.parUnite - b.parUnite);
+    const parH = 6 * (1 + 0.2 * o.vitesse), reduc = 1 - 0.01 * o.reduction, produit = 1 + 0.03 * o.multi, r = revendre({ P }, 'COMPOST', o);
+    const matiere = cout(F.matiere), carburant = cout(F.carburant), besoinM = 4000 * reduc, besoinC = 2000 * reduc;
+    // On écarte ce que le marché ne fournit pas au rythme du composteur.
+    const assez = (l, b) => l.find(x => x.vol * x.n >= parH * b) || null;
+    const m = assez(matiere, besoinM), c = assez(carburant, besoinC);
+    if (!r || !m || !c) return null;
+    const cout1 = m.parUnite * besoinM + c.parUnite * besoinC;
+    return { matiere, carburant, m, c, besoinM, besoinC, parHeure: parH * produit, recette: r.net * produit, vente: r.vente, cout: cout1, gainHeure: (r.net * produit - cout1) * parH, qM: besoinM * parH / m.n, qC: besoinC * parH / c.n };
+  }
+
+  // Fusion : pour chaque éclat obtenu, toutes les paires qui le donnent. E = éclats, R = recettes [résultat, condition, condition, aussi par numéro].
+  function preparerFusions(E, R) {
+    const rang = e => 'CUREL'.indexOf(e.id[0]) * 1000 + +e.id.slice(1).split('-')[0], num = new Map(E.map((e, i) => [e.n, i])), RAR = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+    const vrai = (e, m) => {
+      if (m === '*') return true;
+      const [t, v] = [m[0], m.slice(2)];
+      if (t === 's') return e.n === v;
+      if (t === 'f') return e.f.includes(v);
+      if (t === 'c') return e.c === v;
+      if (t === 'm') return !!e.m;
+      const r = 'CUREL'.indexOf(e.id[0]), k = RAR.indexOf(v.replace('+', ''));
+      return v.endsWith('+') ? r >= k : r === k;
+    };
+    const ok = (e, [op, ...l]) => op === '|' ? l.some(m => vrai(e, m)) : l.every(m => vrai(e, m));
+    const regles = R.filter(r => num.has(r[0])).map(([n, a, b, g]) => ({ i: num.get(n), g, a: E.map(e => ok(e, a)), b: E.map(e => ok(e, b)) }))
+      .sort((x, y) => x.g - y.g || rang(E[y.i]) - rang(E[x.i]));
+    const out = E.map(() => []), cam = num.get('Chameleon');
+    for (let i = 0; i < E.length; i++) for (let j = i; j < E.length; j++) {
+      const pris = [], ajouter = (k, q) => { if (k !== undefined && k !== i && k !== j && !pris.includes(k) && pris.length < 3) { pris.push(k); out[k].push([i, j, q]); } };
+      if (i === cam || j === cam) { if (i !== j) for (const n of E[i === cam ? j : i].x) ajouter(num.get(n), 1); continue; }
+      for (const r of regles) if (pris.length < 3 && ((r.a[i] && r.b[j]) || (r.a[j] && r.b[i]))) ajouter(r.i, 2);
+      const a = E[i], b = E[j];
+      let s = a.c !== b.c ? [a.s, b.s] : a.id[0] === b.id[0] ? (a.s === b.s ? [a.s] : []) : [rang(a) > rang(b) ? a.s : b.s];
+      s = [...new Set(s.filter(Boolean).map(n => num.get(n)))].filter(k => k !== undefined && k !== i && k !== j && !pris.includes(k));
+      // Les sources ne s'accordent pas sur l'ordre des résultats : sans place pour tous, on n'en promet aucun.
+      if (s.length <= 3 - pris.length) for (const k of s) ajouter(k, 1);
+    }
+    return { E, out };
+  }
+  function flipsFusion(P, { E, out }, o) {
+    const pr = E.map(e => payer({ P }, e.b, o.achat));
+    return garder(out.map((l, k) => {
+      let b = null, c = Infinity;
+      for (const f of l) {
+        const x = pr[f[0]], y = pr[f[1]];
+        if (!x || !y) continue;
+        const n = (x.pu * E[f[0]].k + y.pu * E[f[1]].k) / f[2], v = Math.min(x.vol / E[f[0]].k, y.vol / E[f[1]].k) * f[2];
+        if (n < c && v >= (o.vol || 0)) { c = n; b = f; }
+      }
+      if (!b) return null;
+      const i = {};
+      for (const z of [b[0], b[1]]) i[E[z].b] = (i[E[z].b] || 0) + E[z].k;
+      return assembler({ P }, E[k].b, b[2], i, o);
+    }), o);
+  }
+
+  // Améliorer un objet nu (livres, livres de patate, recombobulator) puis le revendre au prix de l'annonce améliorée la moins chère.
+  function flipsAmelioration(M, A, L, o) {
+    const livre = (n, t) => {
+      const d = payer({ P: M.P }, `ENCHANTMENT_${n}_${t}`, o.achat)?.pu ?? Infinity;
+      return t > 1 && t <= (L[n] || 0) ? Math.min(d, 2 * livre(n, t - 1)) : d;
+    };
+    const cher = id => payer({ P: M.P }, id, o.achat)?.pu ?? Infinity, par = {};
+    for (const [id, vente, recomb, patates, ench] of A) {
+      const base = M.H[id]?.[1];
+      if (!fini(base)) continue;
+      const etapes = [];
+      if (recomb) etapes.push(['Recombobulator 3000', cher('RECOMBOBULATOR_3000')]);
+      if (patates) etapes.push([`${Math.min(patates, 10)} × Hot Potato Book`, Math.min(patates, 10) * cher('HOT_POTATO_BOOK')]);
+      if (patates > 10) etapes.push([`${patates - 10} × Fuming Potato Book`, (patates - 10) * cher('FUMING_POTATO_BOOK')]);
+      for (const [k, n] of Object.entries(ench)) etapes.push([`${k.replace(/^ultimate_/i, '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase())} ${n}`, livre(k.toUpperCase(), n)]);
+      const cout = etapes.reduce((a, e) => a + e[1], base);
+      if (!etapes.length || !isFinite(cout)) continue;
+      const f = { id, cout, base, vente, gain: netHdv(vente) - cout, volume: null, etapes: etapes.sort((a, b) => b[1] - a[1]), ou: 'hdv', stock: M.H[id][3] };
+      if (!par[id] || f.gain > par[id].gain) par[id] = f;
+    }
+    return garder(Object.values(par), o);
+  }
+
+  // Annonces sous le reste du marché : revente juste sous l'annonce suivante.
+  function flipsHdv(F, o) {
+    return garder(F.map(([id, cout, suivant, uuid, stock, plus]) => ({ id, cout, vente: suivant - 1, gain: netHdv(suivant - 1) - cout, volume: null, uuid, stock, plus, ou: 'hdv' })), o);
+  }
+  // Ventes récentes conclues sous l'annonce nue la moins chère du moment.
+  function flipsRecents(V, H, o) {
+    return garder(V.map(([id, cout, t, plus]) => { const v = H[id]?.[1]; return fini(v) && H[id][3] >= 3 ? { id, cout, vente: v, gain: netHdv(v) - cout, volume: null, t, plus, stock: H[id][3], ou: 'hdv' } : null; }), o);
+  }
+
+  // Ananke Feather : 150 000 points sur la jauge RNG de la table d'expérimentation.
+  function ananke(M, R, o) {
+    const plume = M.H?.ANANKE_FEATHER?.[0];
+    if (!fini(plume)) return null;
+    return { plume, liste: R.map(([id, xp]) => { const r = revendre(M, id, o), n = xp / 150000; return r && { id, xp, plumes: n, cout: n * plume, vente: r.vente, gain: r.net - n * plume, valeur: r.net / n, volume: r.vol, ou: r.ou, stock: r.stock }; }).filter(Boolean).sort((a, b) => b.valeur - a.valeur) };
   }
 
   // Ordre de visite : plus proche voisin puis 2-opt, distances à vol d'oiseau.
@@ -165,6 +359,6 @@ const Calc = (() => {
     return r;
   }
 
-  return { etapes, lirePrix, acheter, obtenir, bruts, minion, flipsBazar, flipsCraft, tournee };
+  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

@@ -36,3 +36,10 @@ Les vues de dessus et les captures de lieux du Hypixel SkyBlock Wiki ont servi d
 
 Les faits de `data/quetes.js`, `data/chapitres.js` et `data/rift.js` viennent du Hypixel SkyBlock Wiki
 (https://hypixelskyblock.minecraft.wiki), pages Quests, Chapters et Rift Guide. Le texte français est original.
+
+# Flips
+
+`data/flips.js` : recettes, boutiques et améliorations de Kat tirées de NotEnoughUpdates-REPO (licence ci-dessus), prix des PNJ
+tirés de l'API publique d'Hypixel. Les faits de `scripts/faits-wiki.json` (fusions, matière organique, carburant, jauges RNG) ont été
+relevés sur le Hypixel SkyBlock Wiki, sous licence CC BY-NC-SA 3.0 (https://hypixelskyblock.minecraft.wiki), pages Attribute Fusion,
+Attributes, Compost, Machine Fuel et RNG Meter. Les textes et les icônes de la page sont originaux.

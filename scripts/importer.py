@@ -177,8 +177,7 @@ prix = {}
 for i, p in bazar['products'].items():
     a, v, s = p['buy_summary'], p['sell_summary'], p['quick_status']
     e = [a[0]['pricePerUnit'] if a else None, v[0]['pricePerUnit'] if v else None, s['buyMovingWeek'], s['sellMovingWeek']]
-    if i in prof:
-        e.append([[x['amount'], x['pricePerUnit']] for x in a])
+    e += [[[x['amount'], x['pricePerUnit']] for x in a] if i in prof else 0, [s['buyVolume'], s['sellVolume'], s['buyOrders'], s['sellOrders']]]
     prix[i] = e
 
 
@@ -191,6 +190,12 @@ ecrire('jeu.js', 'JEU', jeu)
 ecrire('fairy.js', 'FAIRY', fairy)
 ecrire('pnj.js', 'PNJ', dict(sorted(pnjs.items())))
 ecrire('objets.js', 'OBJETS', dict(sorted(objets.items())))
+# L'ancien relevé, s'il a plus de 20 h, sert de point de comparaison aux plus fortes variations.
+LIRE = 'global.window={};require(process.argv[1]);console.log(JSON.stringify([window.PRIX.t,require(process.argv[2]).milieux(window.PRIX.p)]))'
+if (ROOT / 'data' / 'prix.js').is_file():
+    t0, milieux = json.loads(subprocess.check_output(['node', '-e', LIRE, str(ROOT / 'data' / 'prix.js'), str(ROOT / 'assets' / 'calc.js')], text=True))
+    if bazar['lastUpdated'] - t0 > 20 * 3600e3:
+        ecrire('prix-avant.js', 'PRIX_AVANT', {'t': t0, 'p': milieux})
 ecrire('prix.js', 'PRIX', {'t': bazar['lastUpdated'], 'p': prix})
 manque = sorted({i for i in utiles if not recettes.get(i) and i not in bazar['products'] and i not in pnj})
 print(f"{len(jeu['recettes'])} objets fabricables, {len(minions)} minions, {sum(len(i['souls']) for i in fairy['iles'])} fairy souls, {len(prix)} prix")

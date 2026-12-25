@@ -3,39 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flips du bazar</title>
-<meta name="claude:search" content="Trouve les flips de bazar et de craft rentables sur Hypixel SkyBlock selon ton budget, avec les prix en direct.">
-<meta name="description" content="Trouve les flips de bazar et de craft rentables sur Hypixel SkyBlock selon ton budget, avec les prix en direct.">
+<title>Flips SkyBlock : toutes les méthodes</title>
+<meta name="claude:search" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, selon ton budget.">
+<meta name="description" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, selon ton budget.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="flips.html">
 <main>
-<section class="bande"><h1>Flips du moment</h1><p id="releve" class="releve" role="status"></p>
-<div class="actions" role="group" aria-label="Type de flip"><button type="button" id="t-craft">Craft</button><button type="button" id="t-bazar">Bazar</button></div>
-<p id="aide"></p>
+<section class="bande" id="accueil"><h1>Choisis ta méthode de flip</h1>
+<p>Chaque outil calcule le gain après taxes et le limite à ton budget.</p>
+<div class="methodes" id="cartes"></div></section>
+<section class="bande" id="outil" hidden><p><a href="#" id="retour">Toutes les méthodes</a></p>
+<h1 id="titre" tabindex="-1"></h1><p id="aide"></p><p id="releve" class="releve" role="status"></p>
+<div id="b-hdv" class="etat"><p id="hdv" role="status"></p><button type="button" id="relire">Relire l'hôtel des ventes (environ 60 Mo)</button></div>
 <form class="ligne" id="form">
 <label>Budget<input id="budget" inputmode="text" value="10M" aria-describedby="err"></label>
 <label>Volume min. par heure<input id="vol" type="number" inputmode="numeric" min="0" value="10"></label>
+<label>En vente au minimum<input id="stock" type="number" inputmode="numeric" min="1" value="3"></label>
 <label>Taxe du bazar (%)<input id="taxe" type="number" inputmode="decimal" min="0" max="10" step="0.05" value="1.25"></label>
-<label>Trier par<select id="tri"><option value="plafond">Gain possible par heure</option><option value="gain">Gain par unité</option><option value="marge">Marge en %</option><option value="volume">Volume</option></select></label>
-<label class="c">Acheter les ingrédients<select id="achat"><option value="direct">Immédiatement</option><option value="ordre">Par ordre d'achat</option></select></label>
-<label class="c">Revendre<select id="vente"><option value="offre">Par offre de vente</option><option value="direct">Immédiatement</option></select></label>
+<label>Revendre où<select id="ou"><option value="">Bazar et hôtel des ventes</option><option value="bazar">Bazar seulement</option><option value="hdv">Hôtel des ventes seulement</option></select></label>
+<label>Acheter<select id="achat"><option value="direct">Immédiatement</option><option value="ordre">Par ordre d'achat</option></select></label>
+<label>Revendre au bazar<select id="vente"><option value="offre">Par offre de vente</option><option value="direct">Immédiatement</option></select></label>
+<label>Niveau du familier<input id="niveau" type="number" inputmode="numeric" min="1" max="100" value="1"></label>
+<label>Emplacements de forge<input id="slots" type="number" inputmode="numeric" min="1" max="7" value="2"></label>
+<label>Réduction de durée (%)<input id="rapide" type="number" inputmode="decimal" min="0" max="60" value="0"></label>
+<label>Part du marché captée (%)<input id="part" type="number" inputmode="numeric" min="1" max="100" value="20"></label>
+<label>Durée max. du cycle (h)<input id="duree" type="number" inputmode="numeric" min="1" value="24"></label>
+<label>Composter Speed<input id="vitesse" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
+<label>Multi Drop<input id="multi" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
+<label>Cost Reduction<input id="reduction" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
+<label>Comparer avec<select id="ref"></select></label>
+<label>Montrer<select id="sens"><option value="">Hausses et baisses</option><option value="h">Hausses</option><option value="b">Baisses</option></select></label>
+<label>Trier par<select id="tri"><option value="plafond">Gain possible</option><option value="gain">Gain par unité</option><option value="marge">Marge en %</option></select></label>
 <label>Chercher un objet<input id="q" type="search" autocomplete="off"></label>
 </form>
-<label class="coche c"><input id="forge" type="checkbox">Inclure la forge (plusieurs heures par objet)</label>
+<label class="coche"><input id="skins" type="checkbox">Montrer aussi les skins, teintures et runes, longs à revendre</label>
 <label class="coche"><input id="sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés ou périmés</label>
 <p id="err" class="alerte" role="alert"></p><div id="res"></div>
-<div class="actions"><button type="button" id="plus">Afficher plus</button></div></section>
-<section class="bande pale"><h2>Comment lire ces chiffres</h2>
-<p>Le « gain possible par heure » suppose que tu captes tout le volume échangé, jusqu'à la limite de ton budget. C'est un plafond : d'autres joueurs se placent sur les mêmes objets, donc le gain réel sera plus bas.</p>
-<p>Le volume est la moyenne horaire des sept derniers jours. Vérifie toujours le prix en jeu avant d'investir.</p>
-<p>La taxe est réglée sur 1,25 %. Baisse-la si tu as l'amélioration Bazaar Flipper.</p></section>
+<div class="actions"><button type="button" id="plus">Afficher plus</button></div>
+<div id="notes"></div></section>
 </main>
 <script src="data/jeu.js"></script>
 <script src="data/prix.js"></script>
+<script src="data/prix-avant.js"></script>
+<script src="data/flips.js"></script>
+<script src="data/hdv.js"></script>
 <script src="assets/calc.js"></script>
+<script src="assets/hdv.js"></script>
 <script src="assets/commun.js"></script>
+<script src="assets/flips-textes.js"></script>
 <script src="assets/flips.js"></script>
 </body>
 </html>

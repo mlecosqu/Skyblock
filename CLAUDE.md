@@ -22,7 +22,11 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - `assets/modeles3d.js` : modèles 3D en blocs (`M`, dimensions réelles en blocs, façade au sud), décor semé par biome (`DECOR`), roches des falaises (`ROCHE`), sols (`SOL`). Dessins originaux d'après les captures du wiki, regardées comme modèle seulement. Indépendants des dessins 2D de `terrain.js`.
 - `data/lieux.js` : rédigé à la main, monuments de la carte 3D (modèle, x, z, quart de tour, échelle, hauteur du sol). Dans une grotte, toujours donner la hauteur, sinon le monument se pose sur l'étage du haut. Un test vérifie que chaque modèle existe.
 - `data/relief.js` : généré par `scripts/relief.py <skyhanni-repo>`, à relancer après un changement de contour dans `iles.js`. Hauteurs déduites des chemins (entre deux chemins, c'est une estimation). Grottes et The End (`GROTTES`) : sols à étages au lieu d'un relief.
-- Après chaque changement : `node --test` et `node tests/pages.js`.
+- `flips.html` : grille de 17 cartes, une adresse par méthode (`#kat`), organisation reprise du « Flipping Hub » de SkyCofl à la demande de Moran, avec nos textes et icônes. `assets/flips-textes.js` : textes, icônes, guides, maires (à la main). `assets/flips.js` : affichage. Calculs dans `calc.js`. Pas de carte « proposer une méthode » : rien ne reçoit les messages.
+- `data/flips.js` : généré par `scripts/flips.py <neu>`, après l'importateur. `scripts/faits-wiki.json` : faits relevés à la main sur le wiki. Ne pas faire interroger le wiki par un script (contrôle anti-robots), ni lire ses pages `User:` (exclues par robots.txt).
+- `assets/hdv.js` : lecture de l'hôtel des ventes, commune au navigateur et à `node scripts/hdv.js [minutes]`, qui écrit `data/hdv.js` (relevé daté). Une lecture complète pèse environ 60 Mo : jamais lancée sans clic.
+- `data/prix-avant.js` : relevé de comparaison des variations, renouvelé par l'importateur quand l'ancien a plus de 20 h.
+- Après chaque changement : `node --test` et `node tests/pages.js` (`node tests/pages.js - flips` pour une seule page).
 
 ## Règles de calcul
 
@@ -30,6 +34,9 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Achat immédiat d'un minion : parcourt le carnet des ventes (30 niveaux visibles) et prévient s'il ne suffit pas.
 - Vendeur PNJ : utilisé seulement sans prix au bazar. Forge : jamais proposée d'office.
 - Taxe du bazar : 1,25 % par défaut (guide tiers, pas de source officielle), modifiable par le joueur.
+- Hôtel des ventes : prix d'un objet = annonce nue (sans amélioration) la moins chère, masqué par défaut sous 3 exemplaires. C'est un prix demandé, l'API ne donne ni volume ni historique. Frais : 1 / 2 / 2,5 % à la mise en vente, 1 % à l'encaissement au-dessus de 1 M.
+- Fusion : si les sources ne s'accordent pas sur les résultats affichés, la paire est écartée.
+- Ordre d'achat d'un ingrédient à moins de la moitié du prix immédiat : compté au prix immédiat.
 - Marge de plus de 100 % : masquée par défaut (seuil choisi arbitrairement).
 - Prix introuvable = affiché comme inconnu, jamais 0 ni estimé.
 
@@ -55,6 +62,5 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 ## Suite prévue
 
 1. Mise en ligne (GitHub Pages ou autre).
-2. Prix de l'hôtel des ventes par script horaire, puis stuffs de métier et de donjon avec budget.
-3. Flips de l'hôtel des ventes.
-4. Quêtes : relecture par des joueurs, puis slayers et factions quotidiennes.
+2. Relevé de l'hôtel des ventes par script horaire (donnerait aussi un historique), puis stuffs de métier et de donjon avec budget.
+3. Quêtes : relecture par des joueurs, puis slayers et factions quotidiennes.

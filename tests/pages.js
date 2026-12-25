@@ -1,5 +1,5 @@
-// node tests/pages.js [dossier de captures] : ouvre chaque page sur téléphone et ordinateur (demande playwright).
-const { chromium } = require('playwright'), path = require('path'), out = process.argv[2];
+// node tests/pages.js [dossier de captures ou -] [page…] : ouvre chaque page sur téléphone et ordinateur (demande playwright).
+const { chromium } = require('playwright'), path = require('path'), out = process.argv[2] === '-' ? '' : process.argv[2], choix = process.argv.slice(3);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pb = [];
   const tester = async (p, [nom, w, h, theme]) => {
@@ -53,10 +53,24 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.reload(); if ((await total())[0] !== a0 + 1 || tot < 350) pb.push('quêtes : progression perdue');
     }
     if (p === 'minions') for (const m of ['FLOWER', 'VAMPIRE', 'COD']) { await pg.selectOption('#mi', m); if (/NaN|undefined/.test(await pg.innerText('main'))) pb.push('minions ' + m); }
-    if (p === 'flips') { await pg.click('#t-bazar'); if (!await pg.$$eval('#res tbody tr', l => l.length)) pb.push('flips bazar : vide'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé'); }
+    if (p === 'flips') {
+      const ids = await pg.$$eval('#cartes a', l => l.map(a => a.getAttribute('href').slice(1)));
+      if (ids.length !== 17) pb.push('flips : ' + ids.length + ' méthodes');
+      for (const i of ids) {
+        await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('res').innerHTML);
+        const t = await pg.innerText('main');
+        if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push(`flips ${i} : valeur invalide`);
+        if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`flips ${i} : déborde`);
+        if (!['guides', 'maire', 'recents'].includes(i) && !await pg.$$eval('#res tbody tr', l => l.length)) pb.push(`flips ${i} : vide`);
+        if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
+        await pg.goBack(); if (!await pg.isVisible('#accueil')) pb.push(`flips ${i} : retour cassé`);
+      }
+      await pg.click('#cartes a[href="#bazar"]'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé');
+      await pg.click('#retour'); if (!await pg.waitForSelector('#accueil', { timeout: 3000 }).catch(() => null)) pb.push('flips : lien de retour');
+    }
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'quetes', 'minions', 'flips', 'fairy-souls'].map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'quetes', 'minions', 'flips', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

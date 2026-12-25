@@ -52,6 +52,14 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       }
       for (const a of ['enchanting', 'alchemy', 'carpentry', 'taming', 'hunting']) { await aller('autres/' + a); await lire(a); }
     }
+    if (p === 'minions') {
+      for (const m of ['FLOWER', 'VAMPIRE', 'COD', 'WHEAT']) { await pg.selectOption('#mi', m); await lire('coût 1 ' + m); }
+      await pg.selectOption('#a', '12'); await pg.fill('#nb', '30'); await pg.selectOption('#mode', 'ordre'); await lire('cout'); await pg.selectOption('#de', '11'); await pg.selectOption('#a', '3'); await lire('coût impossible 1');
+      await pg.click('[data-partie="gains"]'); await lire('gains');
+      const t = await pg.evaluate(() => { let t = ''; for (const n of ['1', '12']) { document.getElementById('g-niveau').value = n; document.getElementById('g-niveau').dispatchEvent(new Event('input', { bubbles: true })); for (const i of [...document.querySelectorAll('[data-m]')].map(b => b.dataset.m)) { document.querySelector(`[data-m="${i}"]`).click(); t += `\n${i} : ${document.getElementById('f-corps').textContent}`; document.getElementById('fiche').close(); } } return t; }), m = t.match(FRANCAIS); if (m) pb.push('en/minions fiche : ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); if (t.length < 20000 || /NaN|undefined/.test(t)) pb.push('en/minions fiche : valeur invalide');
+      await pg.selectOption('#g-carburant', 'CATALYST'); await pg.selectOption('#g-am1', 'DIAMOND_SPREADING'); await pg.selectOption('#g-cat', { index: 1 }); await lire('double 1'); await pg.fill('#g-nb', '0'); await lire('erreur 1'); await pg.fill('#g-nb', '3'); await pg.click('[data-m]'); await lire('fiche'); await pg.click('[data-fermer]');
+      await pg.click('[data-partie="places"]'); await lire('places'); await pg.click('[data-fait]'); for (const n of ['4', '11']) { await pg.selectOption('#e-tous', n); await lire('tous ' + n); } await pg.check('#e-xii'); await pg.fill('#e-q', 'zz'); await lire('introuvable');
+    }
     if (p === 'objet') for (const i of ['EMERALD', 'HYPERION', 'GRIFFIN;4', 'ZZ_INCONNU']) { await pg.evaluate(x => { location.hash = x; }, i); await pg.waitForTimeout(600); for (let k = 0; k < 5; k++) { await pg.click(`[data-p="${k}"]`); await lire(`${i} ${k}`.replace(';', '')); } }
     if (p === 'legal') {
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
@@ -397,6 +405,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

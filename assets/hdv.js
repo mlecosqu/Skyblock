@@ -4,6 +4,7 @@
 //   f = annonces sous le reste du marché : [clé, prix, annonce suivante, uuid, exemplaires sans amélioration, améliorations]
 //   a = annonces améliorées : [id, prix, recombobulator 0/1, livres de patate, { enchantement: niveau }]
 //   v = ventes toutes récentes : [clé, prix, date, améliorations]
+if (typeof L === 'undefined') require('./langue.js');
 const HDVLecture = (() => {
   const API = 'https://api.hypixel.net/v2/skyblock/', RARETES = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC'];
   const NOMS_RARETE = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
@@ -11,6 +12,10 @@ const HDVLecture = (() => {
   const NEUTRE = new Set(['id', 'uuid', 'timestamp', 'modifier', 'originTag', 'donated_museum', 'boss_tier', 'spawnedFor', 'bossId', 'dungeon_skill_req', 'anvil_uses', 'petInfo', 'td_attune_mode', 'power_ability_scroll']);
   // Champs qui ne peuvent qu'augmenter la valeur, avec leur nom affiché.
   const PLUS = { rarity_upgrades: 'recombobulé', hot_potato_count: 'livres de patate', upgrade_level: 'étoiles', enchantments: 'enchantements', gems: 'gemmes', art_of_war_count: 'The Art of War', stats_book: 'Book of Stats', ability_scroll: 'parchemins', talisman_enrichment: 'enrichissement', skin: 'skin', dye_item: 'teinture', runes: 'rune' };
+
+  // Les relevés gardent ces noms en français : traduits seulement à l'affichage.
+  const ANGLAIS = { recombobulé: 'recombobulated', 'livres de patate': 'potato books', étoiles: 'stars', enchantements: 'enchantments', gemmes: 'gemstones', parchemins: 'scrolls', enrichissement: 'enrichment', teinture: 'dye', 'objet tenu': 'held item', expérience: 'experience' };
+  const ajouts = s => EN ? s.split(', ').map(x => ANGLAIS[x] || x).join(', ') : s;
 
   function nbt(octets) {
     const d = new DataView(octets.buffer, octets.byteOffset, octets.byteLength), u = new TextDecoder();
@@ -76,7 +81,7 @@ const HDVLecture = (() => {
       let i;
       try { i = JSON.parse(e.petInfo); } catch { return { s: null, d }; }
       const n = +(brut.match(/Lvl (\d+)/)?.[1] || 1), palier = [200, 150, 100, 90, 80, 60, 30, 2].find(x => n >= x) || 1;
-      if (n > 1) d.push('Niveau ' + n); s.push('n' + palier);
+      if (n > 1) d.push(L('Niveau ', 'Level ') + n); s.push('n' + palier);
       if (i.heldItem) { d.push(mots(i.heldItem.replace(/^PET_ITEM_/, ''))); s.push(i.heldItem); }
       if (i.skin) { d.push('Skin ' + mots(i.skin)); s.push('skin' + i.skin); }
       return { s: s.join(), d };
@@ -87,15 +92,15 @@ const HDVLecture = (() => {
       if (k === 'enchantments') {
         const l = Object.entries(v).filter(([m, n]) => m.startsWith('ultimate_') || n >= 6).sort();
         for (const [m, n] of l) { s.push(m + n); d.push(`${mots(m.replace('ultimate_', ''))} ${n}`); }
-      } else if (k === 'rarity_upgrades') { s.push('recomb'); d.push('Recombobulé'); }
-      else if (k === 'upgrade_level' || k === 'dungeon_item_level') { if (v && !s.includes('e' + v)) { s.push('e' + v); d.push(`${v} étoile${v > 1 ? 's' : ''}`); } }
-      else if (k === 'hot_potato_count') { if (v >= 10) s.push(v >= 15 ? 'p15' : 'p10'); d.push(`${v} livre${v > 1 ? 's' : ''} de patate`); }
-      else if (k === 'gems') { const q = Object.values(v).map(x => x?.quality || x).filter(x => x === 'PERFECT' || x === 'FLAWLESS'), p = q.filter(x => x === 'PERFECT').length; if (q.length) { s.push(`g${p}.${q.length - p}`); d.push(`${q.length} gemme${q.length > 1 ? 's' : ''} Flawless ou Perfect`); } }
-      else if (k === 'ability_scroll') { const n = [v].flat().length; s.push('ps' + n); d.push(`${n} parchemin${n > 1 ? 's' : ''}`); }
-      else if (['skin', 'dye_item', 'color', 'talisman_enrichment', 'power_ability_scroll', 'art_of_war_count', 'wood_singularity_count'].includes(k)) { s.push(k + v); d.push({ skin: 'Skin ' + mots(String(v)), dye_item: mots(String(v)), color: 'Couleur ' + v, talisman_enrichment: 'Enrichissement ' + mots(String(v)), power_ability_scroll: mots(String(v)), art_of_war_count: 'The Art of War', wood_singularity_count: 'Wood Singularity' }[k]); }
+      } else if (k === 'rarity_upgrades') { s.push('recomb'); d.push(L('Recombobulé', 'Recombobulated')); }
+      else if (k === 'upgrade_level' || k === 'dungeon_item_level') { if (v && !s.includes('e' + v)) { s.push('e' + v); d.push(`${v} ${L('étoile', 'star')}${v > 1 ? 's' : ''}`); } }
+      else if (k === 'hot_potato_count') { if (v >= 10) s.push(v >= 15 ? 'p15' : 'p10'); d.push(L(`${v} livre${v > 1 ? 's' : ''} de patate`, `${v} potato book${v > 1 ? 's' : ''}`)); }
+      else if (k === 'gems') { const q = Object.values(v).map(x => x?.quality || x).filter(x => x === 'PERFECT' || x === 'FLAWLESS'), p = q.filter(x => x === 'PERFECT').length; if (q.length) { s.push(`g${p}.${q.length - p}`); d.push(L(`${q.length} gemme${q.length > 1 ? 's' : ''} Flawless ou Perfect`, `${q.length} Flawless or Perfect gemstone${q.length > 1 ? 's' : ''}`)); } }
+      else if (k === 'ability_scroll') { const n = [v].flat().length; s.push('ps' + n); d.push(L(`${n} parchemin${n > 1 ? 's' : ''}`, `${n} scroll${n > 1 ? 's' : ''}`)); }
+      else if (['skin', 'dye_item', 'color', 'talisman_enrichment', 'power_ability_scroll', 'art_of_war_count', 'wood_singularity_count'].includes(k)) { s.push(k + v); d.push({ skin: 'Skin ' + mots(String(v)), dye_item: mots(String(v)), color: L('Couleur ', 'Color ') + v, talisman_enrichment: L('Enrichissement ', 'Enrichment: ') + mots(String(v)), power_ability_scroll: mots(String(v)), art_of_war_count: 'The Art of War', wood_singularity_count: 'Wood Singularity' }[k]); }
       else if (!NEUTRE.has(k) && !SANS_EFFET.test(k)) connu = false;
     }
-    if (e.baseStatBoostPercentage === 50) { s.push('q50'); d.push('Qualité 50/50'); }
+    if (e.baseStatBoostPercentage === 50) { s.push('q50'); d.push(L('Qualité 50/50', '50/50 quality')); }
     return { s: connu ? s.join() : null, d };
   }
 
@@ -194,6 +199,6 @@ const HDVLecture = (() => {
       v: ventes.filter(v => r.p[v[0]]?.[1] > v[1] && r.p[v[0]][3] >= 3).sort((a, b) => b[2] - a[2]).slice(0, 300),
       e: election(e) };
   }
-  return { lire, joueur, ventes, finies, enBref, nouvelles, rapport, election, indexer, classer, signer, nbt };
+  return { lire, joueur, ventes, finies, enBref, nouvelles, rapport, election, indexer, classer, signer, ajouts, nbt };
 })();
 if (typeof module !== 'undefined') module.exports = HDVLecture;

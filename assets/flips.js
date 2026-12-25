@@ -13,11 +13,11 @@
     pnj: o => Calc.flipsPnj(marche(), F.boutiques, o), inverse: o => Calc.flipsPnjInverse(marche(), F.pnj, o), livres: o => Calc.flipsLivres(Prix.p, F.livres, o),
     fusion: o => Calc.flipsFusion(Prix.p, fusions ||= Calc.preparerFusions(F.eclats, F.fusions), o), amelioration: o => Calc.flipsAmelioration(marche(), H.a, F.livres, o),
   };
-  const PLAFOND = { bazar: 'Gain possible/h', craft: 'Gain possible/h', livres: 'Gain possible/h', fusion: 'Gain possible/h', avance: 'Gain estimé/h', forge: 'Gain possible/h', pnj: 'Gain possible/jour', inverse: 'Gain possible/jour' };
-  const COUT = { bazar: "Ordre d'achat", avance: "Ordre d'achat", recents: 'Payé', kat: 'Coût total', amelioration: 'Coût total', pnj: "Prix d'achat", inverse: "Prix d'achat" };
-  const VENTE = { inverse: 'Prix PNJ', recents: 'Moins chère en vente' };
+  const PLAFOND = { bazar: L('Gain possible/h', 'Possible profit/h'), craft: L('Gain possible/h', 'Possible profit/h'), livres: L('Gain possible/h', 'Possible profit/h'), fusion: L('Gain possible/h', 'Possible profit/h'), avance: L('Gain estimé/h', 'Estimated profit/h'), forge: L('Gain possible/h', 'Possible profit/h'), pnj: L('Gain possible/jour', 'Possible profit/day'), inverse: L('Gain possible/jour', 'Possible profit/day') };
+  const COUT = { bazar: L("Ordre d'achat", 'Buy order'), avance: L("Ordre d'achat", 'Buy order'), recents: L('Payé', 'Paid'), kat: L('Coût total', 'Total cost'), amelioration: L('Coût total', 'Total cost'), pnj: L("Prix d'achat", 'Buy price'), inverse: L("Prix d'achat", 'Buy price') };
+  const VENTE = { inverse: L('Prix PNJ', 'NPC price'), recents: L('Moins chère en vente', 'Cheapest listing') };
 
-  const OU = { bazar: 'Bazar', pnj: 'PNJ', hdv: 'Hôtel des ventes', coins: '' };
+  const OU = { bazar: L('Bazar', 'Bazaar'), pnj: L('PNJ', 'NPC'), hdv: L('Hôtel des ventes', 'Auction House'), coins: '' };
   // Conditions de l'objet et de ses étapes : pour une même collection ou un même slayer, seul le plus haut niveau est gardé.
   const ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
   const conditions = f => {
@@ -32,14 +32,14 @@
   // Fiabilité : ce que disent le bazar, les ventes conclues et le relevé d'il y a environ un jour.
   const veille = () => { const e = r => Math.abs(Prix.t - r.t - 864e5); return reference().sort((a, b) => e(a) - e(b))[0]; };
   const contexte = () => ({ P: Prix.p, H: H.p, V: window.VENTES, avant: veille()?.p });
-  const NIVEAUX = { bon: 'Fiable', moyen: 'À surveiller', risque: 'Risqué', null: 'Ventes peu connues' };
+  const NIVEAUX = { bon: L('Fiable', 'Reliable'), moyen: L('À surveiller', 'Watch out'), risque: L('Risqué', 'Risky'), null: L('Ventes peu connues', 'Few known sales') };
   const RAISONS = {
-    marge: v => `Marge de ${pct(v)} : un des prix est sans doute faux ou manipulé.`, demande: () => "Le prix de revente est celui d'un seul vendeur, aucune vente ne le confirme.",
-    ventes: v => `Les ventes conclues tournent autour de ${plein(v)}, moins que la revente affichée.`, lent: v => `Environ ${v < 0.1 ? 'moins de 0,1' : nf1.format(v)} vente par jour.`,
-    vendu: v => `La vente la plus haute que nous ayons vue : ${plein(v)}, bien moins que la revente affichée.`, aucune: v => `Aucune vente vue en ${duree(v * 60)} d'observation.`,
-    stock: v => `${nf.format(v)} exemplaire${v > 1 ? 's' : ''} seulement en vente : le prix change vite.`, volume: v => v < 1 ? "Moins d'un échange par heure." : `Peu d'échanges : ${nf1.format(v)} par heure.`,
-    prix: v => `Prix ${v > 0 ? 'en hausse' : 'en baisse'} de ${pct(Math.abs(v))} en ${duree((Prix.t - veille().t) / 1000)}.`,
-    fourchette: v => v ? `Acheter tout de suite coûte ${nf1.format(v)} fois le prix de vente immédiate : l'écart peut se refermer.` : 'Aucun acheteur en ce moment au bazar.', offres: v => `Les offres en place couvrent déjà ${nf1.format(v)} jours d'achats.`,
+    marge: v => L(`Marge de ${pct(v)} : un des prix est sans doute faux ou manipulé.`, `${pct(v)} margin: one of the prices is probably wrong or manipulated.`), demande: () => L("Le prix de revente est celui d'un seul vendeur, aucune vente ne le confirme.", 'The resale price is what one seller asks, and no sale confirms it.'),
+    ventes: v => L(`Les ventes conclues tournent autour de ${plein(v)}, moins que la revente affichée.`, `Completed sales are around ${plein(v)}, less than the resale price shown.`), lent: v => L(`${v < 0.1 ? 'Moins de 0,1' : 'Environ ' + nf1.format(v)} vente par jour.`, `${v < 0.1 ? 'Under 0.1' : 'About ' + nf1.format(v)} sales per day.`),
+    vendu: v => L(`La vente la plus haute que nous ayons vue : ${plein(v)}, bien moins que la revente affichée.`, `The highest sale we have seen: ${plein(v)}, far below the resale price shown.`), aucune: v => L(`Aucune vente vue en ${duree(v * 60)} d'observation.`, `No sale seen in ${duree(v * 60)} of tracking.`),
+    stock: v => L(`${nf.format(v)} exemplaire${v > 1 ? 's' : ''} seulement en vente : le prix change vite.`, `Only ${nf.format(v)} for sale: the price changes fast.`), volume: v => v < 1 ? L("Moins d'un échange par heure.", 'Less than one trade per hour.') : L(`Peu d'échanges : ${nf1.format(v)} par heure.`, `Few trades: ${nf1.format(v)} per hour.`),
+    prix: v => L(`Prix ${v > 0 ? 'en hausse' : 'en baisse'} de ${pct(Math.abs(v))} en ${duree((Prix.t - veille().t) / 1000)}.`, `Price ${v > 0 ? 'up' : 'down'} ${pct(Math.abs(v))} in ${duree((Prix.t - veille().t) / 1000)}.`),
+    fourchette: v => v ? L(`Acheter tout de suite coûte ${nf1.format(v)} fois le prix de vente immédiate : l'écart peut se refermer.`, `Instant buy costs ${nf1.format(v)} times the instant sell price: the gap may close.`) : L('Aucun acheteur en ce moment au bazar.', 'No buyers at the Bazaar right now.'), offres: v => L(`Les offres en place couvrent déjà ${nf1.format(v)} jours d'achats.`, `Current offers already cover ${nf1.format(v)} days of buying.`),
   };
   const badge = s => `<span class="badge fiab ${s.niveau || 'inconnu'}">${NIVEAUX[s.niveau]}</span>`;
   const raisons = s => s.l.map(x => RAISONS[x[1]](x[2]));
@@ -52,76 +52,77 @@
     return `<li class="objet">${Favoris.bouton(plus.fav || (k === null || actif?.id === 'recents' ? 'objet/' : actif.id + '/') + id, joli(id))}<h2>${k === null ? `<a href="${plus.lien || lieu(id)}"${plus.n ? ` data-prevu="${plus.n}"` : ''}>${titre}</a>` : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge || plus.s ? `<p>${plus.badge ? `<span class="badge">${plus.badge}</span> ` : ''}${plus.s ? badge(plus.s) : ''}${plus.s?.l.length ? `<small class="raison">${esc(raisons(plus.s)[0])}</small>` : ''}</p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
   }
   const grille = l => `<ul class="fiches" data-col="${val('col')}">${l.join('')}</ul>`;
-  const echanges = f => f.volume === null || f.volume === undefined ? ['En vente', nf.format(f.stock || 1)] : ['Volume', `${f.volume < 10 ? nf1.format(f.volume) : nf.format(f.volume)} par heure`];
+  const unite = n => L(n > 1 ? 'unités' : 'unité', n > 1 ? 'items' : 'item');
+  const echanges = f => f.volume === null || f.volume === undefined ? [L('En vente', 'For sale'), nf.format(f.stock || 1)] : ['Volume', (f.volume < 10 ? nf1.format(f.volume) : nf.format(f.volume)) + L(' par heure', ' per hour')];
 
   function fiche(m, f, k) {
-    const fin = [['Revente', plein(f.vente)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)]], p = PLAFOND[m];
+    const fin = [[L('Revente', 'Resale'), plein(f.vente)], [L('Gain', 'Profit'), plein(f.gain), 'gain'], [L('Marge', 'Margin'), pct(f.marge)]], p = PLAFOND[m];
     if (m === 'kat') {
       const [pet, ...reste] = f.ing, mat = reste.filter(i => i.via !== 'coins'), prix = mat.reduce((a, i) => a + i.q * i.pu, 0);
-      return carte(f.id, k, [['Achat', plein(pet.pu)], ['Amélioration', plein(f.cout - pet.pu)], ...fin, null, echanges(f), ['Rareté visée', NOMS_RANGS[rang(f.id)], 'r-' + rang(f.id)], ['Durée', duree(f.duree)], null,
-        ['Matériaux', mat.length ? plein(prix) : 'Aucun'], ...mat.slice(0, 3).map((i, n) => [n ? '' : 'Liste', `${nf.format(i.q)} × ${esc(joli(i.id))}`])], { s: f.s });
+      return carte(f.id, k, [[L('Achat', 'Purchase'), plein(pet.pu)], [L('Amélioration', 'Upgrade'), plein(f.cout - pet.pu)], ...fin, null, echanges(f), [L('Rareté visée', 'Target rarity'), NOMS_RANGS[rang(f.id)], 'r-' + rang(f.id)], [L('Durée', 'Time'), duree(f.duree)], null,
+        [L('Matériaux', 'Materials'), mat.length ? plein(prix) : L('Aucun', 'None')], ...mat.slice(0, 3).map((i, n) => [n ? '' : L('Liste', 'List'), `${nf.format(i.q)} × ${esc(joli(i.id))}`])], { s: f.s });
     }
     if (VENTE[m]) fin[0][0] = VENTE[m];
-    const total = p && [p, `${plein(f.plafond)}<small>${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}</small>`];
-    return carte(f.id, k, [[COUT[m] || 'Coût du craft', plein(f.cout)], ...fin, echanges(f), f.pnj && ['Vendeur', esc(f.pnj)], f.duree && ['Durée', duree(f.duree)],
-      m === 'avance' && ['Cycle', `${duree((f.tAchat + f.tVente) * 3600)} pour ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`], m === 'recents' && ['Vendu le', quand(f.t)], f.plus && ['Avec', esc(f.plus)],
-      f.etapes && ['À ajouter', esc(f.etapes.slice(0, 2).map(e => e[0]).join(', ')) + (f.etapes.length > 2 ? `, et ${f.etapes.length - 2} autre${f.etapes.length > 3 ? 's' : ''}` : '')], ...(total && f.volume !== null ? [null, total] : [])], {
-      badge: f.etages?.length && 'Multi-étapes', s: f.s,
-      pied: (m === 'craft' || m === 'forge' ? `<p class="req">${conditions(f).slice(0, 3).map(r => `Demande : <b>${esc(r)}</b>`).join('<br>') || 'Aucune condition connue'}</p>` : '') + '',
+    const total = p && [p, `${plein(f.plafond)}<small>${nf.format(f.unites)} ${unite(f.unites)}</small>`];
+    return carte(f.id, k, [[COUT[m] || L('Coût du craft', 'Craft cost'), plein(f.cout)], ...fin, echanges(f), f.pnj && [L('Vendeur', 'Seller'), esc(f.pnj)], f.duree && [L('Durée', 'Time'), duree(f.duree)],
+      m === 'avance' && [L('Cycle', 'Cycle'), `${duree((f.tAchat + f.tVente) * 3600)}${L(' pour ', ' for ')}${nf.format(f.unites)} ${unite(f.unites)}`], m === 'recents' && [L('Vendu le', 'Sold on'), quand(f.t)], f.plus && [L('Avec', 'With'), esc(HDVLecture.ajouts(f.plus))],
+      f.etapes && [L('À ajouter', 'To add'), esc(f.etapes.slice(0, 2).map(e => e[0]).join(', ')) + (f.etapes.length > 2 ? L(`, et ${f.etapes.length - 2} autre${f.etapes.length > 3 ? 's' : ''}`, `, and ${f.etapes.length - 2} more`) : '')], ...(total && f.volume !== null ? [null, total] : [])], {
+      badge: f.etages?.length && L('Multi-étapes', 'Multi-step'), s: f.s,
+      pied: (m === 'craft' || m === 'forge' ? `<p class="req">${conditions(f).slice(0, 3).map(r => `${L('Demande :', 'Requires:')} <b>${esc(r)}</b>`).join('<br>') || L('Aucune condition connue', 'No known requirement')}</p>` : '') + '',
     });
   }
 
   // Détail d'une carte, dans une fenêtre. Pour un craft : quantité, recette, liste d'achats et étapes, avec le choix d'acheter ou de fabriquer.
   const dl = l => `<dl>${l.filter(Boolean).map(([a, b, c]) => `<dt>${a}</dt><dd${c ? ` class="${c}"` : ''}>${b}</dd>`).join('')}</dl>`;
   const PRESSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3H3v11h10V3h-2M5 1.5h6v3H5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
-  const copie = (x, quoi, visible) => `<button type="button" class="mini" data-u="${esc(x)}" aria-label="Copier ${esc(quoi)}">${PRESSE}<span data-t>${visible}</span></button>`;
+  const copie = (x, quoi, visible) => `<button type="button" class="mini" data-u="${esc(x)}" aria-label="${L('Copier', 'Copy')} ${esc(quoi)}">${PRESSE}<span data-t>${visible}</span></button>`;
   let ouvert = null;
   // Une ligne d'objet : icône, nom (vers sa page), quantité, coût à comparer, boutons de copie.
   function article(x, niveau, plus = '') {
-    const n = x.n, prix = x.via === 'coins' ? '' : `<button type="button" class="prix" data-c="${esc(x.id)}" data-n="${n}" aria-expanded="false">${plein(x.c)} · Comparer</button>`;
-    return `<li style="--niv:${niveau}"><div class="article">${x.via === 'coins' ? `<b>${plein(n)}</b> à payer` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(n)}x)</span>${prix}${plus}${copie(nom(x.id), 'le nom', '')}${n > 1 ? copie(String(n), 'la quantité', nf.format(n)) : ''}`}</div>${x.mince ? '<small class="alerte">Plus que le carnet visible au bazar : le vrai coût sera plus haut.</small>' : ''}</li>`;
+    const n = x.n, prix = x.via === 'coins' ? '' : `<button type="button" class="prix" data-c="${esc(x.id)}" data-n="${n}" aria-expanded="false">${plein(x.c)} · ${L('Comparer', 'Compare')}</button>`;
+    return `<li style="--niv:${niveau}"><div class="article">${x.via === 'coins' ? `<b>${plein(n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(n)}x)</span>${prix}${plus}${copie(nom(x.id), L('le nom', 'the name'), '')}${n > 1 ? copie(String(n), L('la quantité', 'the quantity'), nf.format(n)) : ''}`}</div>${x.mince ? L('<small class="alerte">Plus que le carnet visible au bazar : le vrai coût sera plus haut.</small>', '<small class="alerte">More than the visible Bazaar order book: the real cost will be higher.</small>') : ''}</li>`;
   }
   const lignesArbre = (l, niveau) => l.map(d => article(d, niveau,
-    d.craft !== null && d.achat !== null ? `<button type="button" class="choix" data-choix="${esc(d.id)}" data-v="${d.fils ? 'achat' : 'craft'}">${d.fils ? 'Acheter' : 'Fabriquer'} : ${plein(d.fils ? d.achat : d.craft)}</button>` : '') + (d.fils ? lignesArbre(d.fils, niveau + 1) : '')).join('');
+    d.craft !== null && d.achat !== null ? `<button type="button" class="choix" data-choix="${esc(d.id)}" data-v="${d.fils ? 'achat' : 'craft'}">${d.fils ? L('Acheter :', 'Buy:') : L('Fabriquer :', 'Craft:')} ${plein(d.fils ? d.achat : d.craft)}</button>` : '') + (d.fils ? lignesArbre(d.fils, niveau + 1) : '')).join('');
   function detailCraft(m, f) {
     const s = ouvert, r = Calc.arbre(Prix.p, recettes, f.id, s.n, { ...options(), forge: m === 'forge', choix: s.choix, defaut: $('etages').checked ? null : 'achat' });
-    if (!r) return '<p class="alerte">Impossible de réunir cette quantité avec les prix actuels. Essaie un nombre plus petit.</p>';
+    if (!r) return L('<p class="alerte">Impossible de réunir cette quantité avec les prix actuels. Essaie un nombre plus petit.</p>', `<p class="alerte">This quantity can't be gathered at current prices. Try a smaller number.</p>`);
     const c = conditions({ id: f.id, etages: r.etages });
-    return `<h3>Recette</h3>${grilleRecette(r.d.r, f.id, r.vente ? plein(r.vente / r.n * r.d.r.q) : 'Prix inconnu')}
-      <div class="tuiles"><div><span>Coût des achats</span><b>${plein(r.cout)}</b></div><div${r.gain > 0 ? '' : ' class="perte"'}><span>Gain potentiel, après taxes</span><b>${r.vente ? plein(r.gain) : 'Inconnu'}</b></div></div>
-      ${r.n !== s.n ? `<p class="releve">Cette recette donne ${nf.format(r.d.r.q)} exemplaires à la fois : calcul pour ${nf.format(r.n)}.</p>` : ''}
-      ${c.length ? `<p>Demande : <b>${c.map(esc).join(', ')}</b></p>` : ''}${f.duree ? `<p>Durée de forge : <b>${duree(f.duree)}</b> par exemplaire et par emplacement</p>` : ''}
-      <h3>Liste d'achats</h3><p class="releve">Les ingrédients identiques sont additionnés pour tout acheter en une fois.</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => article(x, 0)).join('')}</ul>
-      <h3>Étapes de la recette</h3><p class="releve">Chaque ingrédient est fabriqué si c'est au moins 1 % moins cher. Le bouton bleu change ce choix.</p><ul class="articles">${lignesArbre(r.d.fils, 0)}</ul>
-      <h3>Calcul</h3>${dl([['Revente', r.vente ? plein(r.vente) : 'Inconnue'], r.vente && ['Taxes et frais', '−' + plein(r.frais)], ['Coût', '−' + plein(r.cout)], r.vente && ['Gain', plein(r.gain), r.gain > 0 ? 'gain' : 'baisse'], r.vente && ['Marge', pct(r.gain / r.cout)], ['Revendu', OU[r.ou] || 'Nulle part'], echanges(f)])}`;
+    return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(r.d.r, f.id, r.vente ? plein(r.vente / r.n * r.d.r.q) : L('Prix inconnu', 'Unknown price'))}
+      <div class="tuiles"><div><span>${L('Coût des achats', 'Purchase cost')}</span><b>${plein(r.cout)}</b></div><div${r.gain > 0 ? '' : ' class="perte"'}><span>${L('Gain potentiel, après taxes', 'Possible profit, after taxes')}</span><b>${r.vente ? plein(r.gain) : L('Inconnu', 'Unknown')}</b></div></div>
+      ${r.n !== s.n ? `<p class="releve">${L(`Cette recette donne ${nf.format(r.d.r.q)} exemplaires à la fois : calcul pour ${nf.format(r.n)}.`, `This recipe makes ${nf.format(r.d.r.q)} at a time: calculated for ${nf.format(r.n)}.`)}</p>` : ''}
+      ${c.length ? `<p>${L('Demande :', 'Requires:')} <b>${c.map(esc).join(', ')}</b></p>` : ''}${f.duree ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(f.duree)}</b> ${L('par exemplaire et par emplacement', 'per item and per slot')}</p>` : ''}
+      <h3>${L("Liste d'achats", 'Shopping list')}</h3><p class="releve">${L('Les ingrédients identiques sont additionnés pour tout acheter en une fois.', 'Identical ingredients are added up so you can buy everything at once.')}</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => article(x, 0)).join('')}</ul>
+      <h3>${L('Étapes de la recette', 'Recipe steps')}</h3><p class="releve">${L("Chaque ingrédient est fabriqué si c'est au moins 1 % moins cher. Le bouton bleu change ce choix.", 'Each ingredient is crafted when that is at least 1% cheaper. The blue button changes this choice.')}</p><ul class="articles">${lignesArbre(r.d.fils, 0)}</ul>
+      <h3>${L('Calcul', 'Calculation')}</h3>${dl([[L('Revente', 'Resale'), r.vente ? plein(r.vente) : L('Inconnue', 'Unknown')], r.vente && [L('Taxes et frais', 'Taxes and fees'), '−' + plein(r.frais)], [L('Coût', 'Cost'), '−' + plein(r.cout)], r.vente && [L('Gain', 'Profit'), plein(r.gain), r.gain > 0 ? 'gain' : 'baisse'], r.vente && [L('Marge', 'Margin'), pct(r.gain / r.cout)], ['Revendu', OU[r.ou] || L('Nulle part', 'Nowhere')], echanges(f)])}`;
   }
   function detailSimple(m, f) {
     const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id], fois = parLots(m, f) ? Math.ceil(ouvert.n / lot) : 1, total = fois * lot;
     // Achat immédiat : le carnet est parcouru pour toute la quantité.
     const liste = f.ing?.filter(i => i.q).map(i => { const b = i.via === 'bazar' && fini(Prix.p[i.id][0]) && val('achat') === 'direct' && Calc.acheter(Prix.p, i.id, i.q * fois, 'direct'); return { id: i.id, n: i.q * fois, c: b ? b.cout : i.pu * i.q * fois, via: i.via, mince: b && !b.profond }; }), mise = liste?.reduce((s, i) => s + i.c, 0), gagne = liste && net * total - mise;
-    return `${f.pnj ? `<p>À acheter chez <b>${esc(f.pnj)}</b>.</p>` : ''}
-      <div class="tuiles"><div><span>${COUT[m] || 'Coût'}</span><b>${plein(f.cout)}</b></div><div><span>Gain potentiel, après taxes</span><b>${plein(f.gain)}</b></div></div>
-      ${liste ? `<h3>Liste d'achats${total > 1 ? ` pour ${nf.format(total)} exemplaires` : ''}</h3><ul class="articles">${liste.map(i => article(i, 0)).join('')}</ul>${total > 1 ? dl([['Coût total', plein(mise)], ['Gain total', plein(gagne), gagne > 0 ? 'gain' : 'baisse']]) : ''}` : ''}
-      ${f.etapes ? `<h3>À faire</h3>${dl([["Acheter l'objet nu", plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}
-      <h3>Calcul${lot > 1 ? ' pour un exemplaire' : ''}</h3>${dl([[VENTE[m] || 'Revente', plein(f.vente)], f.vente - net > 0.005 && ['Taxes et frais', '−' + plein(f.vente - net)], ['Coût', '−' + plein(f.cout)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)], echanges(f), f.duree && ['Durée', duree(f.duree)], PLAFOND[m] && f.volume !== null && [PLAFOND[m], `${plein(f.plafond)}, avec ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`]])}
-      ${m === 'avance' ? `<h3>Durée du cycle</h3>${dl([['Pour acheter', duree(f.tAchat * 3600)], ['Pour vendre', duree(f.tVente * 3600)], ['Gain du cycle', plein(f.total)], f.stockJours !== null && ['Offres en place', `${nf1.format(f.stockJours)} jours d'achats, ${nf.format(f.offres)} vendeurs`, f.stockJours > 3 && 'alerte']])}` : ''}
-      ${x && f.ou !== 'hdv' ? `<h3>Au bazar en ce moment</h3>${dl([['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']])}` : ''}`;
+    return `${f.pnj ? `<p>${L('À acheter chez', 'Buy from')} <b>${esc(f.pnj)}</b>.</p>` : ''}
+      <div class="tuiles"><div><span>${COUT[m] || L('Coût', 'Cost')}</span><b>${plein(f.cout)}</b></div><div><span>${L('Gain potentiel, après taxes', 'Possible profit, after taxes')}</span><b>${plein(f.gain)}</b></div></div>
+      ${liste ? `<h3>${L("Liste d'achats", 'Shopping list')}${total > 1 ? L(` pour ${nf.format(total)} exemplaires`, ` for ${nf.format(total)} items`) : ''}</h3><ul class="articles">${liste.map(i => article(i, 0)).join('')}</ul>${total > 1 ? dl([[L('Coût total', 'Total cost'), plein(mise)], [L('Gain total', 'Total profit'), plein(gagne), gagne > 0 ? 'gain' : 'baisse']]) : ''}` : ''}
+      ${f.etapes ? `<h3>${L('À faire', 'To do')}</h3>${dl([[L("Acheter l'objet nu", 'Buy the clean item'), plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}
+      <h3>${L('Calcul', 'Calculation')}${lot > 1 ? L(' pour un exemplaire', ' for one item') : ''}</h3>${dl([[VENTE[m] || L('Revente', 'Resale'), plein(f.vente)], f.vente - net > 0.005 && [L('Taxes et frais', 'Taxes and fees'), '−' + plein(f.vente - net)], [L('Coût', 'Cost'), '−' + plein(f.cout)], [L('Gain', 'Profit'), plein(f.gain), 'gain'], [L('Marge', 'Margin'), pct(f.marge)], echanges(f), f.duree && [L('Durée', 'Time'), duree(f.duree)], PLAFOND[m] && f.volume !== null && [PLAFOND[m], `${plein(f.plafond)}${L(', avec', ', with')} ${nf.format(f.unites)} ${unite(f.unites)}`]])}
+      ${m === 'avance' ? `<h3>${L('Durée du cycle', 'Cycle time')}</h3>${dl([[L('Pour acheter', 'To buy'), duree(f.tAchat * 3600)], [L('Pour vendre', 'To sell'), duree(f.tVente * 3600)], [L('Gain du cycle', 'Profit per cycle'), plein(f.total)], f.stockJours !== null && [L('Offres en place', 'Offers in line'), L(`${nf1.format(f.stockJours)} jours d'achats, ${nf.format(f.offres)} vendeurs`, `${nf1.format(f.stockJours)} days of buying, ${nf.format(f.offres)} sellers`), f.stockJours > 3 && 'alerte']])}` : ''}
+      ${x && f.ou !== 'hdv' ? `<h3>${L('Au bazar en ce moment', 'At the Bazaar right now')}</h3>${dl([[L('Achat immédiat', 'Instant buy'), fini(x[0]) ? plein(x[0]) : L('Aucune offre', 'No offers')], [L('Vente immédiate', 'Instant sell'), fini(x[1]) ? plein(x[1]) : L('Aucun ordre', 'No orders')]])}` : ''}`;
   }
   const estCraft = m => m === 'craft' || m === 'forge';
   const parLots = (m, f) => f.ing && m !== 'kat' && !estCraft(m);
   function detail() {
     const { m, f } = ouvert, s = FlipsCalc.fiabilite(f, contexte());
-    $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${dessin(f.id)}<a class="r-${rang(f.id)}" href="${lieu(f.id)}">${esc(joli(f.id))}</a></h2>${Favoris.bouton((m === 'recents' ? 'objet' : m) + '/' + f.id, joli(f.id))}<button type="button" class="petit" data-fermer>Fermer</button></div>
-      ${estCraft(m) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label><label>Acheter<select id="f-achat">${$('achat').innerHTML}</select></label></div>` : parLots(m, f) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label></div>` : ''}
+    $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${dessin(f.id)}<a class="r-${rang(f.id)}" href="${lieu(f.id)}">${esc(joli(f.id))}</a></h2>${Favoris.bouton((m === 'recents' ? 'objet' : m) + '/' + f.id, joli(f.id))}<button type="button" class="petit" data-fermer>${L('Fermer', 'Close')}</button></div>
+      ${estCraft(m) ? `<div class="ligne"><label>${L('Quantité', 'Quantity')}<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label><label>${L('Acheter', 'Buy')}<select id="f-achat">${$('achat').innerHTML}</select></label></div>` : parLots(m, f) ? `<div class="ligne"><label>${L('Quantité', 'Quantity')}<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label></div>` : ''}
       <div id="f-detail">${estCraft(m) ? detailCraft(m, f) : detailSimple(m, f)}</div>
-      ${m === 'recents' ? '' : `<h3>Fiabilité</h3><p>${badge(s)}</p>${s.l.length ? `<ul class="signaux">${raisons(s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${s.niveau ? "Aucun signal d'alerte dans nos relevés. Vérifie quand même les prix en jeu." : "Moins de quatre ventes connues : impossible de confirmer le prix de revente."}</p>`}<p id="f-histo" class="releve"></p>`}
-      <div class="actions"><a class="bouton" href="${lieu(f.id)}">Voir l'évolution du prix</a></div>`;
+      ${m === 'recents' ? '' : `<h3>${L('Fiabilité', 'Reliability')}</h3><p>${badge(s)}</p>${s.l.length ? `<ul class="signaux">${raisons(s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${s.niveau ? L("Aucun signal d'alerte dans nos relevés. Vérifie quand même les prix en jeu.", 'No warning sign in our records. Still check the prices in game.') : L("Moins de quatre ventes connues : impossible de confirmer le prix de revente.", "Fewer than four known sales: the resale price can't be confirmed.")}</p>`}<p id="f-histo" class="releve"></p>`}
+      <div class="actions"><a class="bouton" href="${lieu(f.id)}">${L("Voir l'évolution du prix", 'See the price history')}</a></div>`;
     if ($('f-achat')) $('f-achat').value = $('achat').value;
     if (m !== 'recents') Histo.charger(Calc.tranche(f.id)).then(async () => {
       await Histo.actualiser(Calc.tranche(f.id));
       if (ouvert?.f !== f || !$('f-histo')) return;
       const l = Histo.milieux(f.id).filter(p => p[0] > Date.now() - 7 * 864e5), med = l.length >= 8 && l.at(-1)[0] - l[0][0] >= 864e5 ? Calc.mediane(l.map(p => p[1])) : null, e = med && l.at(-1)[1] / med - 1;
-      $('f-histo').textContent = med ? `Sur nos relevés des sept derniers jours, le prix actuel est ${Math.abs(e) < 0.02 ? 'proche de la médiane' : `${pct(Math.abs(e))} ${e > 0 ? 'au-dessus' : 'en dessous'} de la médiane`} (${plein(med)}).` : "Pas encore un jour complet de relevés pour cet objet : impossible de comparer avec son prix habituel.";
+      $('f-histo').textContent = med ? L(`Sur nos relevés des sept derniers jours, le prix actuel est ${Math.abs(e) < 0.02 ? 'proche de la médiane' : `${pct(Math.abs(e))} ${e > 0 ? 'au-dessus' : 'en dessous'} de la médiane`} (${plein(med)}).`, `In our records of the last seven days, the current price is ${Math.abs(e) < 0.02 ? 'close to the median' : `${pct(Math.abs(e))} ${e > 0 ? 'above' : 'below'} the median`} (${plein(med)}).`) : L("Pas encore un jour complet de relevés pour cet objet : impossible de comparer avec son prix habituel.", "Not yet a full day of records for this item: it can't be compared with its usual price.");
     });
   }
   function comparaison(b) {
@@ -129,7 +130,7 @@
     b.setAttribute('aria-expanded', !vieux);
     if (vieux) return vieux.remove();
     const l = Calc.comparer(Prix.p, recettes, id, n, options());
-    li.insertAdjacentHTML('beforeend', `<div class="compare">${dl(l.map(([t, c, mince], k) => [t, plein(c) + (mince ? '<small class="alerte">au moins : carnet visible épuisé</small>' : ''), !k && l.length > 1 && 'gain']))}</div>`);
+    li.insertAdjacentHTML('beforeend', `<div class="compare">${dl(l.map(([t, c, mince], k) => [nomFacon(t), plein(c) + (mince ? L('<small class="alerte">au moins : carnet visible épuisé</small>', '<small class="alerte">at least: visible order book used up</small>') : ''), !k && l.length > 1 && 'gain']))}</div>`);
   }
 
   // Réglages du joueur, communs aux listes et au détail.
@@ -138,7 +139,7 @@
   function liste(m) {
     const q = val('q').trim().toLowerCase(), a = k => m.c.includes(k), montant = (i, vide) => val(i).trim() ? lireMontant(val(i)) : vide;
     const budget = a('budget') ? montant('budget', Infinity) : Infinity, gmin = montant('gmin', 0);
-    $('err').textContent = budget && gmin !== null ? '' : `${budget ? 'Gain minimum' : 'Budget'} illisible. Exemples : 500k, 10M, 1,5M.`;
+    $('err').textContent = budget && gmin !== null ? '' : L(`${budget ? 'Gain minimum' : 'Budget'} illisible. Exemples : 500k, 10M, 1,5M.`, `Can't read the ${budget ? 'minimum profit' : 'budget'}. Examples: 500k, 10M, 1.5M.`);
     if (!budget || gmin === null) return null;
     const vol = a('vol') ? +val('vol') : 0, stock = a('stock') ? +val('stock') : 1;
     const o = { ...options(), budget, vol };
@@ -159,27 +160,27 @@
     s.innerHTML = l.map(r => `<option value="${r.t}">${quand(r.t)}</option>`).join('');
     s.value = l.some(r => String(r.t) === avant) ? avant : l.length ? [...l].sort((a, b) => ecart(a) - ecart(b))[0].t : '';
     const r = l.find(x => String(x.t) === s.value);
-    if (!r) return "<p>Aucun relevé assez ancien pour comparer. Reviens dans quelques heures : celui d'aujourd'hui est gardé sur ton appareil.</p>";
+    if (!r) return L("<p>Aucun relevé assez ancien pour comparer. Reviens dans quelques heures : celui d'aujourd'hui est gardé sur ton appareil.</p>", "<p>No record old enough to compare. Come back in a few hours: today's is kept on your device.</p>");
     const q = val('q').trim().toLowerCase(), sens = val('sens');
     const v = Calc.mouvements(Prix.p, r.p).filter(x => x.volume >= +val('vol') && Math.abs(x.pct) >= 0.005 && (!sens || (sens === 'h') === x.pct > 0) && (!q || joli(x.id).toLowerCase().includes(q))).sort((a, b) => Math.abs(Math.log1p(b.pct)) - Math.abs(Math.log1p(a.pct)));
     $('plus').hidden = v.length <= vus;
-    return `<p>Sur ${duree((Prix.t - r.t) / 1000)}.</p>` + (v.length ? grille(v.slice(0, vus).map(x => carte(x.id, null, [['Avant', plein(x.avant)], ['Maintenant', plein(x.prix)], ['Variation', `${x.pct > 0 ? '+' : '−'}${pct(Math.abs(x.pct))}`, x.pct > 0 ? 'gain' : 'baisse'], ['Volume', `${nf.format(x.volume)} par heure`]]))) : '<p>Aucune variation avec ces réglages. Baisse le volume minimum.</p>');
+    return `<p>${L('Sur', 'Over')} ${duree((Prix.t - r.t) / 1000)}.</p>` + (v.length ? grille(v.slice(0, vus).map(x => carte(x.id, null, [[L('Avant', 'Before'), plein(x.avant)], [L('Maintenant', 'Now'), plein(x.prix)], [L('Variation', 'Change'), `${x.pct > 0 ? '+' : '−'}${pct(Math.abs(x.pct))}`, x.pct > 0 ? 'gain' : 'baisse'], ['Volume', nf.format(x.volume) + L(' par heure', ' per hour')]]))) : L('<p>Aucune variation avec ces réglages. Baisse le volume minimum.</p>', '<p>No change with these settings. Lower the minimum volume.</p>'));
   }
 
   function composteur() {
     const r = Calc.composteur(Prix.p, F, { vitesse: nombre('vitesse', 0, 25), multi: nombre('multi', 0, 25), reduction: nombre('reduction', 0, 25), achat: val('achat'), vente: val('vente'), taxe: nombre('taxe', 0, 100) });
-    if (!r) return '<p>Prix insuffisants pour ce calcul en ce moment.</p>';
-    const t = (titre, l, besoin, pris) => `<h2>${titre}</h2><table class="stack"><thead><tr><th>Objet</th><th class="n">Prix à l'unité</th><th class="n">Quantité par compost</th><th class="n">Coût par compost</th></tr></thead><tbody>${l.slice(0, 6).map(x => `<tr><td><b>${esc(joli(x.id))}</b>${x.id === pris ? '<small>Retenu pour le calcul</small>' : ''}</td><td class="n">${coins(x.parUnite * x.n)}</td><td class="n">${nf2.format(besoin / x.n)}</td><td class="n">${coins(x.parUnite * besoin)}</td></tr>`).join('')}</tbody></table>`;
-    return `<div class="chiffres"><div><b class="${r.gainHeure > 0 ? 'gain' : 'baisse'}">${coins(r.gainHeure)}</b>de gain par heure</div><div><b>${nf1.format(r.parHeure)}</b>Compost par heure</div><div><b>${coins(r.gainHeure * 24)}</b>par jour sans interruption</div></div>
-      <p>Chaque heure : ${nf.format(r.qM)} ${esc(joli(r.m.id))} et ${nf1.format(r.qC)} ${esc(joli(r.c.id))}. Le Compost se revend ${coins(r.vente)}.</p>${t('Matière organique', r.matiere, r.besoinM, r.m.id)}${t('Carburant', r.carburant, r.besoinC, r.c.id)}`;
+    if (!r) return L('<p>Prix insuffisants pour ce calcul en ce moment.</p>', '<p>Not enough prices for this calculation right now.</p>');
+    const t = (titre, l, besoin, pris) => `<h2>${titre}</h2><table class="stack"><thead><tr><th>${L('Objet', 'Item')}</th><th class="n">${L("Prix à l'unité", 'Price per item')}</th><th class="n">${L('Quantité par compost', 'Quantity per Compost')}</th><th class="n">${L('Coût par compost', 'Cost per Compost')}</th></tr></thead><tbody>${l.slice(0, 6).map(x => `<tr><td><b>${esc(joli(x.id))}</b>${x.id === pris ? L('<small>Retenu pour le calcul</small>', '<small>Used in the calculation</small>') : ''}</td><td class="n">${coins(x.parUnite * x.n)}</td><td class="n">${nf2.format(besoin / x.n)}</td><td class="n">${coins(x.parUnite * besoin)}</td></tr>`).join('')}</tbody></table>`;
+    return `<div class="chiffres"><div><b class="${r.gainHeure > 0 ? 'gain' : 'baisse'}">${coins(r.gainHeure)}</b>${L('de gain par heure', 'profit per hour')}</div><div><b>${nf1.format(r.parHeure)}</b>${L('Compost par heure', 'Compost per hour')}</div><div><b>${coins(r.gainHeure * 24)}</b>${L('par jour sans interruption', 'per day without a break')}</div></div>
+      <p>${L('Chaque heure :', 'Every hour:')} ${nf.format(r.qM)} ${esc(joli(r.m.id))} ${L('et', 'and')} ${nf1.format(r.qC)} ${esc(joli(r.c.id))}. ${L('Le Compost se revend', 'Compost sells for')} ${coins(r.vente)}.</p>${t(L('Matière organique', 'Organic matter'), r.matiere, r.besoinM, r.m.id)}${t(L('Carburant', 'Fuel'), r.carburant, r.besoinC, r.c.id)}`;
   }
 
   function plumes() {
     const r = Calc.ananke(marche(), F.rng, { vente: val('vente'), taxe: nombre('taxe', 0, 100) }), q = val('q').trim().toLowerCase();
-    if (!r) return "<p>Aucune Ananke Feather en vente dans ce relevé : impossible de comparer.</p>";
+    if (!r) return L("<p>Aucune Ananke Feather en vente dans ce relevé : impossible de comparer.</p>", '<p>No Ananke Feather for sale in this record: nothing to compare.</p>');
     const l = r.liste.filter(x => !q || joli(x.id).toLowerCase().includes(q));
     $('plus').hidden = l.length <= vus;
-    return `<div class="chiffres"><div><b>${coins(r.plume)}</b>la plume la moins chère</div></div>${grille(l.slice(0, vus).map(x => carte(x.id, null, [['Plumes', nf2.format(x.plumes)], ['Coût des plumes', plein(x.cout)], ['Revente', plein(x.vente)], ['Gain', plein(x.gain), x.gain > 0 ? 'gain' : 'baisse'], echanges(x), null, ['Par plume', plein(x.valeur)]])))}`;
+    return `<div class="chiffres"><div><b>${coins(r.plume)}</b>${L('la plume la moins chère', 'cheapest feather')}</div></div>${grille(l.slice(0, vus).map(x => carte(x.id, null, [[L('Plumes', 'Feathers'), nf2.format(x.plumes)], [L('Coût des plumes', 'Feather cost'), plein(x.cout)], [L('Revente', 'Resale'), plein(x.vente)], [L('Gain', 'Profit'), plein(x.gain), x.gain > 0 ? 'gain' : 'baisse'], echanges(x), null, [L('Par plume', 'Per feather'), plein(x.valeur)]])))}`;
   }
 
   // Selon ton budget : toutes les méthodes chiffrées de la même façon, sur un seul cycle.
@@ -188,19 +189,19 @@
   $('parmi').addEventListener('change', () => { memoire.ecrire('flips.sans', [...document.querySelectorAll('[data-parmi]:not(:checked)')].map(x => x.dataset.parmi)); change(); });
   function selonBudget() {
     const vide = !val('budget').trim(), budget = vide ? 1e7 : lireMontant(val('budget'));
-    if (!budget) { $('err').textContent = 'Budget illisible. Exemples : 500k, 10M, 1,5M.'; return ''; }
+    if (!budget) { $('err').textContent = L('Budget illisible. Exemples : 500k, 10M, 1,5M.', "Can't read the budget. Examples: 500k, 10M, 1.5M."); return ''; }
     const l = [...document.querySelectorAll('[data-parmi]:checked')].map(x => x.dataset.parmi), base = options();
-    if (!l.length) return '<p>Coche au moins une méthode.</p>';
+    if (!l.length) return L('<p>Coche au moins une méthode.</p>', '<p>Check at least one method.</p>');
     const o = { ...base, budget, heures: +val('horizon'), part: base.part / 100 };
     const r = FlipsCalc.classer(Object.fromEntries(l.map(m => [m, CALCUL[m](base)])), o, contexte()), p = r.plan;
-    if (!r.l.length) return '<p>Aucun flip assez sûr avec ces réglages. Augmente le budget ou la durée, ou coche plus de méthodes.</p>';
+    if (!r.l.length) return L('<p>Aucun flip assez sûr avec ces réglages. Augmente le budget ou la durée, ou coche plus de méthodes.</p>', '<p>No flip is safe enough with these settings. Raise the budget or the time, or check more methods.</p>');
     $('plus').hidden = r.l.length <= vus;
-    const temps = h => h < 0.02 ? 'Tout de suite' : `Environ ${duree(h * 3600)}`, unites = x => `${nf.format(x.n)} exemplaire${x.n > 1 ? 's' : ''}`;
-    const une = x => carte(x.id, null, [['Méthode', titreDe(x.m)], ['Quantité', unites(x)], ['Mise', plein(x.mise)], ['Revente comptée', plein(x.vente)], ['Gain', plein(x.gain), 'gain'], ['Marge', pct(x.marge)], ['Durée', temps(x.heures)]], { s: x.s, lien: `#${x.m}/${encodeURIComponent(x.id)}`, fav: `${x.m}/${x.id}`, n: x.n });
-    return `${vide ? '<p>Exemple avec 10 M : indique ton budget pour un résultat à ta mesure.</p>' : ''}
-      ${p?.l.length ? `<h2>Notre répartition</h2><div class="tuiles"><div><span>Gain estimé</span><b>${plein(p.gain)}</b></div><div><span>Mise</span><b>${plein(p.mise)}</b><small>${pct(p.mise / budget)} du budget</small></div><div><span>Durée</span><b>${temps(p.heures)}</b></div></div>
-      <ol class="plan">${p.l.map(x => `<li><a href="#${x.m}/${encodeURIComponent(x.id)}" data-prevu="${x.n}">${dessin(x.id)}<span><b>${esc(joli(x.id))}</b><small>${titreDe(x.m)}, ${unites(x)}</small></span></a><span class="n"><b class="gain">+${coins(x.gain)}</b><small>${coins(x.mise)} de mise</small></span></li>`).join('')}</ol>` : ''}
-      <h2>Tous les flips, si tu mises tout sur un seul</h2><p class="releve">${nf.format(r.l.length)} flips tiennent dans ton budget et ta durée. ${nf.format(r.ecartes)} jugés risqués sont écartés. C'est une estimation : les prix bougent, et d'autres joueurs visent les mêmes objets.</p>${grille(r.l.slice(0, vus).map(une))}`;
+    const temps = h => h < 0.02 ? L('Tout de suite', 'Right away') : L('Environ ', 'About ') + duree(h * 3600), unites = x => `${nf.format(x.n)} ${L(x.n > 1 ? 'exemplaires' : 'exemplaire', x.n > 1 ? 'items' : 'item')}`;
+    const une = x => carte(x.id, null, [[L('Méthode', 'Method'), titreDe(x.m)], [L('Quantité', 'Quantity'), unites(x)], [L('Mise', 'Spent'), plein(x.mise)], [L('Revente comptée', 'Resale counted'), plein(x.vente)], [L('Gain', 'Profit'), plein(x.gain), 'gain'], [L('Marge', 'Margin'), pct(x.marge)], [L('Durée', 'Time'), temps(x.heures)]], { s: x.s, lien: `#${x.m}/${encodeURIComponent(x.id)}`, fav: `${x.m}/${x.id}`, n: x.n });
+    return `${vide ? L('<p>Exemple avec 10 M : indique ton budget pour un résultat à ta mesure.</p>', '<p>Example with 10M: enter your budget to get your own result.</p>') : ''}
+      ${p?.l.length ? `<h2>${L('Notre répartition', 'Our split')}</h2><div class="tuiles"><div><span>${L('Gain estimé', 'Estimated profit')}</span><b>${plein(p.gain)}</b></div><div><span>${L('Mise', 'Spent')}</span><b>${plein(p.mise)}</b><small>${pct(p.mise / budget)} ${L('du budget', 'of the budget')}</small></div><div><span>${L('Durée', 'Time')}</span><b>${temps(p.heures)}</b></div></div>
+      <ol class="plan">${p.l.map(x => `<li><a href="#${x.m}/${encodeURIComponent(x.id)}" data-prevu="${x.n}">${dessin(x.id)}<span><b>${esc(joli(x.id))}</b><small>${titreDe(x.m)}, ${unites(x)}</small></span></a><span class="n"><b class="gain">+${coins(x.gain)}</b><small>${L(`${coins(x.mise)} de mise`, `${coins(x.mise)} spent`)}</small></span></li>`).join('')}</ol>` : ''}
+      <h2>${L('Tous les flips, si tu mises tout sur un seul', 'All flips, if you put everything on one')}</h2><p class="releve">${L(`${nf.format(r.l.length)} flips tiennent dans ton budget et ta durée. ${nf.format(r.ecartes)} jugés risqués sont écartés. C'est une estimation : les prix bougent, et d'autres joueurs visent les mêmes objets.`, `${nf.format(r.l.length)} flips fit your budget and your time. ${nf.format(r.ecartes)} rated risky are left out. This is an estimate: prices move, and other players want the same items.`)}</p>${grille(r.l.slice(0, vus).map(une))}`;
   }
   // Favoris, en haut de la grille des méthodes.
   function favoris() {
@@ -210,14 +211,14 @@
       const [m, ...reste] = k.split('/'), id = reste.join('/');
       if (m === 'objet') {
         const x = Prix.p[id], h = H.p[id];
-        return carte(id, null, x ? [['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']] : h ? [['Annonce la moins chère', plein(h[0])], ['En vente', nf.format(h[2])]] : [['Prix', 'Inconnu en ce moment']], { fav: k });
+        return carte(id, null, x ? [[L('Achat immédiat', 'Instant buy'), fini(x[0]) ? plein(x[0]) : L('Aucune offre', 'No offers')], [L('Vente immédiate', 'Instant sell'), fini(x[1]) ? plein(x[1]) : L('Aucun ordre', 'No orders')]] : h ? [[L('Annonce la moins chère', 'Cheapest auction'), plein(h[0])], [L('En vente', 'For sale'), nf.format(h[2])]] : [[L('Prix', 'Price'), L('Inconnu en ce moment', 'Unknown right now')]], { fav: k });
       }
       if (!Object.hasOwn(CALCUL, m)) return '';
       const f = (faits[m] ||= CALCUL[m](o)).find(x => x.id === id);
-      return f ? carte(id, null, [['Méthode', titreDe(m)], [COUT[m] || 'Coût du craft', plein(f.cout)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)]], { fav: k, lien: '#' + m + '/' + encodeURIComponent(id), s: FlipsCalc.fiabilite(f, cx) })
-        : carte(id, null, [['Méthode', titreDe(m)], ['Gain', 'Pas rentable en ce moment']], { fav: k });
+      return f ? carte(id, null, [[L('Méthode', 'Method'), titreDe(m)], [COUT[m] || L('Coût du craft', 'Craft cost'), plein(f.cout)], [L('Gain', 'Profit'), plein(f.gain), 'gain'], [L('Marge', 'Margin'), pct(f.marge)]], { fav: k, lien: '#' + m + '/' + encodeURIComponent(id), s: FlipsCalc.fiabilite(f, cx) })
+        : carte(id, null, [[L('Méthode', 'Method'), titreDe(m)], [L('Gain', 'Profit'), L('Pas rentable en ce moment', 'Not profitable right now')]], { fav: k });
     }).join('');
-    $('favoris').innerHTML = l.length ? `<h2>Tes favoris</h2><ul class="fiches">${cartes}</ul><h2>Toutes les méthodes</h2>` : '';
+    $('favoris').innerHTML = l.length ? `<h2>${L('Tes favoris', 'Your favorites')}</h2><ul class="fiches">${cartes}</ul><h2>${L('Toutes les méthodes', 'All methods')}</h2>` : '';
   }
   document.addEventListener('favoris', () => { if (!actif) { favoris(); $('favoris').querySelector('.etoile')?.focus({ preventScroll: true }); } });
 
@@ -226,7 +227,7 @@
   const LIBRES = { budget: selonBudget, hdv: () => '', variations, composteur, ananke: plumes, maire, guides: () => GUIDES };
   function etatHdv() {
     const age = (Date.now() - H.t) / 1000;
-    $('hdv').textContent = `Hôtel des ventes : ${direct ? 'lu en direct' : 'relevé enregistré'} le ${quand(H.t)}, il y a ${duree(age)}.`;
+    $('hdv').textContent = L(`Hôtel des ventes : ${direct ? 'lu en direct' : 'relevé enregistré'} le ${quand(H.t)}, il y a ${duree(age)}.`, `Auction House: ${direct ? 'read live' : 'saved record from'} ${quand(H.t)}, ${duree(age)} ago.`);
     $('hdv').className = age > 900 && actif?.id === 'recents' ? 'alerte' : '';
   }
   function rendu() {
@@ -237,8 +238,8 @@
     const l = liste(m);
     if (!l) return;
     $('plus').hidden = l.length <= vus;
-    $('res').innerHTML = l.length ? grille((affiches = l.slice(0, vus)).map((f, k) => fiche(m.id, f, k))) : `<p>Aucun flip ne correspond. ${m.id === 'recents' ? 'Laisse la page ouverte : les ventes arrivent chaque minute.' : 'Baisse le volume ou le nombre en vente, ou augmente le budget.'}</p>`;
-    $('consigne').textContent = 'Clique sur une carte pour voir le détail.' + (caches ? ` ${nf.format(caches)} flip${caches > 1 ? 's' : ''} ${val('fiab') === 'b' ? 'moins sûr' : 'risqué'}${caches > 1 ? 's' : ''} caché${caches > 1 ? 's' : ''} : change « Fiabilité » pour ${caches > 1 ? 'les' : 'le'} voir.` : '');
+    $('res').innerHTML = l.length ? grille((affiches = l.slice(0, vus)).map((f, k) => fiche(m.id, f, k))) : `<p>${L('Aucun flip ne correspond.', 'No flip matches.')} ${m.id === 'recents' ? L('Laisse la page ouverte : les ventes arrivent chaque minute.', 'Leave the page open: sales come in every minute.') : L('Baisse le volume ou le nombre en vente, ou augmente le budget.', 'Lower the volume or the number for sale, or raise the budget.')}</p>`;
+    $('consigne').textContent = L('Clique sur une carte pour voir le détail.', 'Click a card to see the details.') + (caches ? L(` ${nf.format(caches)} flip${caches > 1 ? 's' : ''} ${val('fiab') === 'b' ? 'moins sûr' : 'risqué'}${caches > 1 ? 's' : ''} caché${caches > 1 ? 's' : ''} : change « Fiabilité » pour ${caches > 1 ? 'les' : 'le'} voir.`, ` ${nf.format(caches)} ${val('fiab') === 'b' ? 'less safe' : 'risky'} flip${caches > 1 ? 's' : ''} hidden: change "Reliability" to see ${caches > 1 ? 'them' : 'it'}.`) : '');
   }
   const change = () => { vus = PAS; rendu(); };
 
@@ -262,7 +263,7 @@
     if (deplacer && actif && avant === actif) return montrer(cle);
     if (boite.open) boite.close();
     $('accueil').hidden = !!actif; $('outil').hidden = !actif;
-    document.title = (actif ? actif.t + ' : ' : '') + 'Flips SkyBlock' + (actif ? '' : ' : toutes les méthodes');
+    document.title = actif ? L(`${actif.t} : Flips SkyBlock`, `${actif.t}: SkyBlock flips`) : L('Flips SkyBlock : toutes les méthodes', 'SkyBlock flips: every method');
     clearInterval(suivi);
     $('ah').hidden = actif?.id !== 'hdv'; Encheres[actif?.id === 'hdv' ? 'ouvrir' : 'fermer']();
     if (actif) {
@@ -298,8 +299,8 @@
     const b = $('relire'), t = b.textContent;
     b.disabled = true;
     try {
-      H = window.HDV = { ...await HDVLecture.lire((n, k) => { b.textContent = `Lecture : page ${n} sur ${k}`; }) }; direct = true; rendu();
-    } catch { etatHdv(); $('hdv').textContent += " La lecture en direct a échoué : l'API d'Hypixel n'est pas joignable depuis cette page."; $('hdv').className = 'alerte'; }
+      H = window.HDV = { ...await HDVLecture.lire((n, k) => { b.textContent = L(`Lecture : page ${n} sur ${k}`, `Reading: page ${n} of ${k}`); }) }; direct = true; rendu();
+    } catch { etatHdv(); $('hdv').textContent += L(" La lecture en direct a échoué : l'API d'Hypixel n'est pas joignable depuis cette page.", " Live reading failed: the Hypixel API can't be reached from this page."); $('hdv').className = 'alerte'; }
     b.disabled = false; b.textContent = t;
   };
   document.addEventListener('click', e => {

@@ -14,6 +14,9 @@ for (const e of window.FLIPS.eclats) { rangs[e.b] = RANGS['CUREL'.indexOf(e.id[0
 const rang = i => /;\d$/.test(i) && !/_RUNE;/.test(i) ? RANGS[+i.at(-1)] || 'COMMON' : rangs[i] || 'COMMON';
 // Montant en toutes lettres sur les cartes : 2 000 000 coins.
 const plein = x => `${Math.abs(x) < 100 ? nf1.format(x) : nf.format(x)} coins`;
+// Noms donnés par Calc.comparer : clés en français dans les calculs, traduites à l'affichage.
+const FACONS = { 'Achat immédiat au bazar': 'Instant buy at the Bazaar', "Ordre d'achat au bazar": 'Buy order at the Bazaar', 'Vendeur PNJ': 'NPC shop', 'Hôtel des ventes': 'Auction House', Fabrication: 'Crafting' };
+const nomFacon = n => EN && FACONS[n] || n;
 const lieu = i => 'objet.html#' + encodeURIComponent(i);
 const dessin = i => `<span class="dessin r-${rang(i)}">${Icones.objet(i, rang(i), cats[i])}</span>`;
 // Recette dans sa grille de 3 x 3 (ou simple liste), partagée par Flips et Collections.

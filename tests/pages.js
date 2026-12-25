@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   const anglais = async (p, [nom, w, h, theme]) => {
     const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`en/${p} : introuvable ${r.url()}`); });
     await pg.goto('file://' + path.resolve(__dirname, '../en', p + '.html')); await pg.waitForTimeout(500);
-    const lire = async quoi => { const t = (await pg.evaluate(() => { const c = document.body.cloneNode(true); for (const x of c.querySelectorAll('script,style,[lang=fr]')) x.remove(); return [c.textContent, ...[...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(x => ['aria-label', 'title', 'placeholder'].map(a => x.getAttribute(a) || '').join(' '))].join('\n').replace(/Stillgore Château/g, ''); })), m = t.match(FRANCAIS); if (m) pb.push(`en/${p} ${nom} ${quoi} : reste du français « ${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')} »`); if (/NaN|undefined/.test(t)) pb.push(`en/${p} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`en/${p} ${nom} ${quoi} : déborde`); if (out) await pg.screenshot({ path: `${out}/en-${p}-${quoi}-${nom}.png`, fullPage: true }); };
+    const lire = async quoi => { const t = (await pg.evaluate(() => { const c = document.body.cloneNode(true); for (const x of c.querySelectorAll('script,style,[lang=fr]')) x.remove(); return [c.textContent, ...[...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(x => ['aria-label', 'title', 'placeholder'].map(a => x.getAttribute(a) || '').join(' '))].join('\n').replace(/Stillgore Château/g, ''); })), m = t.match(FRANCAIS); if (m) pb.push(`en/${p} ${nom} ${quoi} : reste du français « ${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')} »`); if (/NaN|undefined/.test(t)) pb.push(`en/${p} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`en/${p} ${nom} ${quoi} : déborde`); if (out && !/\d/.test(quoi)) await pg.screenshot({ path: `${out}/en-${p}-${quoi}-${nom}.png`, fullPage: true }); };
     await lire('ouverture');
     if (await pg.evaluate(() => [...document.querySelectorAll('a[href]:not(#langue)')].some(a => { const x = /^([a-z-]+\.html)/.exec(a.getAttribute('href'))?.[1]; return x && !TRADUITES.includes(x); }))) pb.push(`en/${p} : lien vers une page absente`);
     if (p === 'index') {
@@ -16,6 +16,21 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForURL(/Skyblock\/quetes\.html#/, { timeout: 8000 }).catch(() => pb.push('en : recherche de quête')); await pg.click('#langue'); await pg.waitForURL(/en\/index\.html/).catch(() => pb.push('retour à l’anglais'));
       await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/en\/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('en : recherche de joueur')); await pg.waitForTimeout(300); await lire('joueur');
     }
+    if (p === 'flips') {
+      const aller = async h => { await pg.evaluate(x => { location.hash = x; }, h); await pg.waitForTimeout(150); };
+      await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD', 'bazar/ENCHANTED_DIAMOND', 'craft/ZZ']));
+      for (const m of await pg.evaluate(() => METHODES.map(x => x.id))) {
+        await aller(m); await lire(m);
+        // Trois fenêtres par méthode, avec la comparaison des façons d'acheter.
+        for (let k = 0; k < 3 && await pg.locator('#res [data-k]').count() > k; k++) { await pg.locator('#res [data-k]').nth(k).click(); await pg.waitForSelector('#fiche[open]'); if (await pg.locator('#fiche [data-c]').count()) await pg.locator('#fiche [data-c]').first().click(); if (await pg.locator('#f-n').count()) await pg.fill('#f-n', '640'); await lire(`${m} fenêtre ${k}`); await pg.click('[data-fermer]'); await pg.waitForFunction(() => !location.hash.includes('/')); }
+        if (m === 'budget') { await pg.fill('#budget', '20M'); await lire('budget 20M'); await pg.fill('#budget', 'zz'); await lire('budget illisible'); await pg.fill('#budget', ''); }
+        if (m === 'craft') { await pg.selectOption('#fiab', ''); await pg.check('#sus', { force: true }).catch(() => {}); await lire('craft tout'); await pg.selectOption('#fiab', 'r'); }
+        if (m === 'maire') { const n = await pg.locator('#m-choix option').count(); for (let i = 0; i < n; i++) { await pg.selectOption('#m-choix', { index: i }); await lire('maire ' + i); } }
+        if (m === 'hdv') { await pg.waitForSelector('#a-cartes [data-a]', { timeout: 25000 }).catch(() => pb.push('en : aucune annonce')); await pg.check('#a-avance'); for (let i = 0; i < 4 && await pg.locator('#a-cartes [data-a]').count() > i; i++) { await pg.locator('#a-cartes [data-a]').nth(i).click(); await pg.click('#a-comparer'); await lire('hdv annonce ' + i); } }
+      }
+      await aller(''); await lire('favoris');
+    }
+    if (p === 'objet') for (const i of ['EMERALD', 'HYPERION', 'GRIFFIN;4', 'ZZ_INCONNU']) { await pg.evaluate(x => { location.hash = x; }, i); await pg.waitForTimeout(600); for (let k = 0; k < 5; k++) { await pg.click(`[data-p="${k}"]`); await lire(`${i} ${k}`.replace(';', '')); } }
     if (p === 'legal') {
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
       await pg.goto(pg.url().split('#')[0] + '#vie-privee'); await pg.click('#langue'); await pg.waitForURL(/Skyblock\/legal\.html#vie-privee/, { timeout: 4000 }).catch(() => pb.push('langue : endroit perdu'));
@@ -360,6 +375,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

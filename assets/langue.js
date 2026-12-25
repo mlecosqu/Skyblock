@@ -10,5 +10,5 @@
   g.DOSSIERS = { fr: '', en: 'en/' };
   g.RACINE = doc?.currentScript?.getAttribute('src').replace(/assets\/langue\.js.*$/, '') ?? '';
   // Pages déjà traduites. Les autres ouvrent la version française depuis les pages anglaises. À vider quand tout sera traduit.
-  g.TRADUITES = ['index.html', 'joueur.html', 'legal.html'];
+  g.TRADUITES = ['flips.html', 'index.html', 'joueur.html', 'legal.html', 'objet.html'];
 }

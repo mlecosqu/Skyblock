@@ -47,3 +47,6 @@ th{text-align:left;font-size:14px;color:var(--doux);border-bottom:2px solid var(
 #res h2:not(:first-child){margin-top:40px}
 @media(max-width:1000px){.modules.quatre{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.modules.quatre{grid-template-columns:minmax(0,1fr)}.quete dl{grid-template-columns:minmax(0,1fr);gap:0}.quete dd{margin-bottom:8px}}
+.taches li{border-top:1px solid var(--trait);padding:6px 0 12px}.taches .corps{padding-left:44px;font-size:15px}.taches .corps p,.quete .corps>p{margin:0 0 8px;max-width:68ch}
+.bloc{margin:0 0 12px}.bloc h3{font-family:inherit;font-size:14px;font-weight:700;color:var(--doux);margin:0 0 2px}.bloc ul{list-style:none;margin:0;padding:0}.bloc li{margin:0;padding:3px 0;border:0;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.bloc li small{display:inline;font-size:14px}.xyz{font-variant-numeric:tabular-nums;font-weight:700;color:var(--fee)}
+.objet{padding:3px 0 7px}.objet p{margin:0!important;font-size:15px}

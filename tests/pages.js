@@ -24,10 +24,15 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (/NaN|undefined|null/.test(await pg.innerText('main'))) pb.push('quêtes ' + d);
         if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('quêtes ' + d + ' déborde');
       }
+      await pg.fill('#q', 'better pickaxe');
+      const pioche = await pg.innerText('#res');
+      for (const x of ['Thomas Pickson Jr.', 'X -4, Y 68, Z -265', '25 coins']) if (!pioche.includes(x)) pb.push('Better Pickaxe : ' + x);
+      if (out) await pg.screenshot({ path: `${out}/pioche-${nom}.png`, fullPage: true });
+      await pg.fill('#q', '');
       await pg.selectOption('#dom', 'foraging'); await pg.check('[data-k="j:foraging-tutorial"]');
       if ((await total())[0] !== a0 + 1) pb.push('quêtes : progression non comptée');
       if (!(await pg.innerText('#suiv')).includes('Into the Woods')) pb.push('quêtes : la suivante ne suit pas');
-      await pg.click('#suiv a'); if (!await pg.$('#into-the-woods details[open]')) pb.push('quêtes : lien vers la quête');
+      await pg.click('#suiv a'); if (!await pg.waitForSelector('#into-the-woods details[open]', { timeout: 3000 }).catch(() => null)) pb.push('quêtes : lien vers la quête');
       if (out) await pg.screenshot({ path: `${out}/quetes-detail-${nom}.png` });
       await pg.fill('#q', 'ryan'); if (!await pg.$('#the-campfire-cult')) pb.push('quêtes : recherche');
       await pg.reload(); if ((await total())[0] !== a0 + 1 || tot < 350) pb.push('quêtes : progression perdue');

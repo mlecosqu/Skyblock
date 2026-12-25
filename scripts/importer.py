@@ -43,7 +43,7 @@ for p in glob.glob(str(NEU / 'items' / '*.json')):
     d = json.load(open(p, encoding='utf-8'))
     neu[ident(d['internalname'])] = d
 
-recettes, pnj = collections.defaultdict(list), {}
+recettes, pnj, boutiques, kat = collections.defaultdict(list), {}, collections.defaultdict(list), {}
 for i, d in neu.items():
     ancien = any('Legacy Item' in l for l in d.get('lore', []))
     for r in ([dict(d['recipe'], type='crafting')] if d.get('recipe') else []) + d.get('recipes', []):
@@ -61,7 +61,13 @@ for i, d in neu.items():
                 e['f'] = r['duration']
             if e not in recettes[sortie]:
                 recettes[sortie].append(e)
-        elif r['type'] == 'npc_shop' and len(r['cost']) == 1 and r['cost'][0].startswith('SKYBLOCK_COIN:'):
+        elif r['type'] == 'katgrade':
+            kat[ident(r['output'])] = [ident(r['input']), r['coins'], r['time'], dict(lot(x) for x in r['items'])]
+        if r['type'] == 'npc_shop':
+            k, q = lot(r['result'])
+            vendeur = re.sub(r' \((Rift )?NPC\)$', lambda m: ' (Rift)' if m[1] else '', propre(d['displayname']))
+            boutiques[k].append([vendeur, dict(lot(x) for x in r['cost']), q])
+        if r['type'] == 'npc_shop' and len(r['cost']) == 1 and r['cost'][0].startswith('SKYBLOCK_COIN:'):
             k, q = lot(r['result'])
             pu = float(r['cost'][0].split(':')[1]) / q
             pnj[k] = min(pu, pnj.get(k, pu))
@@ -93,6 +99,9 @@ while pile:
 
 
 def nom(i):
+    if i in neu and re.match(r'\[Lvl', propre(neu[i]['displayname'])):
+        r = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'][int(i.rpartition(';')[2])]
+        return re.sub(r'^\[Lvl[^\]]*\] ', '', propre(neu[i]['displayname'])) + f' ({r})'
     if i in neu:
         n = propre(neu[i]['displayname'])
         if n and 'Enchanted Book' not in n:
@@ -133,6 +142,29 @@ for d in neu.values():
         n = propre(d['displayname']).replace(' (NPC)', '').replace(' (Rift NPC)', ' (Rift)')
         pnjs[n] = [d['x'], d['y'], d['z'], iles['area_names'].get(d.get('island'), d.get('island'))]
 
+# Objets cités dans reperes.js et quetes.js, avec tout ce qu'il faut pour les obtenir.
+LISTE = '''global.window = {}; for (const f of ['reperes', 'quetes']) require(process.argv[1] + '/data/' + f + '.js');
+console.log(JSON.stringify([...Object.values(window.REPERES).flatMap(r => r.i || []), ...window.QUETES.journal.flatMap(q => Object.keys(q.items || {}))]))'''
+pile = json.loads(subprocess.check_output(['node', '-e', LISTE, str(ROOT)], text=True))
+MONNAIES = {'SKYBLOCK_COIN': 'coins', 'SKYBLOCK_MOTE': 'motes', 'SKYBLOCK_COPPER': 'copper', 'ESSENCE_FOREST': 'Forest Essence'}
+objets = {}
+while pile:
+    i = pile.pop()
+    if i in objets:
+        continue
+    e = objets[i] = {'n': MONNAIES.get(i) or nom(i)}
+    if i in MONNAIES or i not in neu:
+        continue
+    if recettes.get(i) and '_GENERATOR_' not in i:
+        e['r'] = recettes[i]
+    if neu[i].get('crafttext'):
+        e['req'] = re.sub(r'^Requires:? ', '', propre(neu[i]['crafttext']))
+    if boutiques.get(i):
+        e['v'] = boutiques[i]
+    if i in kat:
+        e['k'] = kat[i]
+    pile += [k for x in e.get('r', []) for k in x['i']] + [k for v in e.get('v', []) for k in v[1]] + ([e['k'][0], *e['k'][3]] if 'k' in e else [])
+
 # Le carnet d'ordres complet n'est gardé que pour les ingrédients de minions.
 prof = set()
 pile = [i for i in recettes if '_GENERATOR_' in i]
@@ -158,6 +190,7 @@ def ecrire(f, var, d):
 ecrire('jeu.js', 'JEU', jeu)
 ecrire('fairy.js', 'FAIRY', fairy)
 ecrire('pnj.js', 'PNJ', dict(sorted(pnjs.items())))
+ecrire('objets.js', 'OBJETS', dict(sorted(objets.items())))
 ecrire('prix.js', 'PRIX', {'t': bazar['lastUpdated'], 'p': prix})
 manque = sorted({i for i in utiles if not recettes.get(i) and i not in bazar['products'] and i not in pnj})
 print(f"{len(jeu['recettes'])} objets fabricables, {len(minions)} minions, {sum(len(i['souls']) for i in fairy['iles'])} fairy souls, {len(prix)} prix")

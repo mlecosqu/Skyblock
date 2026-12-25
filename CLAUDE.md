@@ -11,6 +11,7 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Une page HTML par outil, sans étape de construction. Scripts classiques (pas de modules) pour que l'ouverture en `file://` marche.
 - `assets/calc.js` : calculs purs, testés. `assets/commun.js` : en-tête, pied, formats, `localStorage` (clés `carnet.*`, ne pas les renommer), prix en direct.
 - `data/*.js` : générés par `scripts/importer.py`, ne pas modifier à la main. `prix.js` est un relevé de secours, affiché avec sa date si l'API ne répond pas.
+- `data/reperes.js` : rédigé à la main, relie chaque tâche à ses lieux, PNJ et objets. `data/objets.js` est généré à partir de ces objets (vendeurs, recettes, Kat) : relancer l'importateur après un ajout.
 - `data/quetes.js`, `chapitres.js`, `rift.js` : rédigés à la main, à modifier directement. Ne jamais changer un `id` ni un nom de tâche : la progression des joueurs en dépend. `data/pnj.js` est généré.
 - Après chaque changement : `node --test` et `node tests/pages.js`.
 
@@ -30,6 +31,9 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 
 - Quêtes : 73 du journal, 267 tâches de Chapters, 63 objectifs du Rift, d'après le wiki consulté le 25 décembre 2026. Rien n'a été vérifié en jeu. Le wiki dit que sa section minage est dépassée (`vieux`) et manque de détails sur d'autres quêtes (`flou`). Deep Caverns : 20 tâches listées, 21 annoncées.
 - Absents : slayers, quêtes quotidiennes de faction, échanges uniques avec des PNJ.
+
+- « Better Pickaxe » : aucun objet ne porte ce nom. Thomas Pickson Jr. vend trois pioches possibles ; la page conseille celle en fer et le dit.
+- Environ 50 tâches n'ont pas de lieu précis (surtout des créatures à pêcher ou à chasser partout sur une île).
 
 ## Décisions
 

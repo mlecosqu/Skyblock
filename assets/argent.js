@@ -9,7 +9,7 @@
   const icone = t => dessin(VUES[t.id] || BOSS[t.id.split('-')[0]] || (/^[fm]\d$/.test(t.id) ? 'WITHER_SKELETON;4' : /^kuudra/.test(t.id) ? 'KUUDRA;4' : t.c?.[0]?.[0]) || (t.o?.startsWith('SHARD_') ? t.o : '') || 'SHARD_' + t.nom.replace(/^Pest ?: /, '').toUpperCase().replace(/ /g, '_'));
   const rythmes = memoire.lire('rythmes', {}), mesures = memoire.lire('mesures', {}), boite = $('fiche');
   const chrono = memoire.lire('chrono', null) || {};
-  const cats = [...new Set(T.map(t => t.cat))], UNITE = t => t.d || t.cat === 'Kuudra' ? 'run' : t.id === 'diana' ? L('terrier', 'burrow') : t.c || t.b ? L('bloc', 'block') : t.t ? 'boss' : t.k ? t.cat === 'Boss' ? 'boss' : L('créature', 'creature') : t.o?.startsWith('SHARD_') ? L('éclat', 'shard') : L('objet', 'item');
+  const cats = [...new Set(T.map(t => t.cat))], UNITE = t => t.d || t.cat === 'Kuudra' ? 'run' : t.id === 'diana' ? L('terrier', 'burrow') : t.c || t.b ? L('bloc', 'block') : t.t ? 'boss' : t.k ? t.cat === L('Boss', 'Bosses') ? 'boss' : L('créature', 'creature') : t.o?.startsWith('SHARD_') ? L('éclat', 'shard') : L('objet', 'item');
   const VIA = { bazar: L('vente immédiate au bazar', 'instant sell at the Bazaar'), ordre: L('ordre de vente au bazar', 'sell order at the Bazaar'), pnj: L('vente à un PNJ', 'sold to an NPC'), hdv: L("annonce à l'hôtel des ventes", 'listed at the Auction House') };
   const nombre = x => x < 0.01 ? L('< 0,01', '< 0.01') : x < 10 ? nf2.format(x) : nf.format(x);
   let r = null, ouverte = null;

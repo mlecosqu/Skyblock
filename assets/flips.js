@@ -5,16 +5,16 @@
   const releves = memoire.lire('flips.releves', []);
   const val = i => $(i).value, nombre = (i, min, max) => Math.min(max, Math.max(min, +val(i) || 0));
   const marche = () => ({ P: Prix.p, H: H.p, pnj: J.pnj });
-  const champs = [...document.querySelectorAll('#form input, #form select, .coche input')].map(e => e.id);
+  const champs = [...document.querySelectorAll('#form input, #form select')].map(e => e.id);
 
   const CALCUL = {
     kat: o => Calc.flipsKat(marche(), F.kat, o), craft: o => Calc.flipsCraft(Prix.p, recettes, o), forge: o => Calc.flipsForge(Prix.p, recettes, o),
-    hdv: o => Calc.flipsHdv(H.f, o), recents: o => Calc.flipsRecents(H.v, H.p, o), bazar: o => Calc.flipsBazar(Prix.p, o), avance: o => Calc.flipsAvance(Prix.p, o),
+    recents: o => Calc.flipsRecents(H.v, H.p, o), bazar: o => Calc.flipsBazar(Prix.p, o), avance: o => Calc.flipsAvance(Prix.p, o),
     pnj: o => Calc.flipsPnj(marche(), F.boutiques, o), inverse: o => Calc.flipsPnjInverse(marche(), F.pnj, o), livres: o => Calc.flipsLivres(Prix.p, F.livres, o),
     fusion: o => Calc.flipsFusion(Prix.p, fusions ||= Calc.preparerFusions(F.eclats, F.fusions), o), amelioration: o => Calc.flipsAmelioration(marche(), H.a, F.livres, o),
   };
   const PLAFOND = { bazar: 'Gain possible/h', craft: 'Gain possible/h', livres: 'Gain possible/h', fusion: 'Gain possible/h', avance: 'Gain estimé/h', forge: 'Gain possible/h', pnj: 'Gain possible/jour', inverse: 'Gain possible/jour' };
-  const COUT = { bazar: "Ordre d'achat", avance: "Ordre d'achat", hdv: 'Annonce', recents: 'Payé', kat: 'Coût total', amelioration: 'Coût total', pnj: "Prix d'achat", inverse: "Prix d'achat" };
+  const COUT = { bazar: "Ordre d'achat", avance: "Ordre d'achat", recents: 'Payé', kat: 'Coût total', amelioration: 'Coût total', pnj: "Prix d'achat", inverse: "Prix d'achat" };
   const VENTE = { inverse: 'Prix PNJ', recents: 'Moins chère en vente' };
 
   const OU = { bazar: 'Bazar', pnj: 'PNJ', hdv: 'Hôtel des ventes', coins: '' };
@@ -53,7 +53,7 @@
       m === 'avance' && ['Cycle', `${duree((f.tAchat + f.tVente) * 3600)} pour ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`], m === 'recents' && ['Vendu le', quand(f.t)], f.plus && ['Avec', esc(f.plus)],
       f.etapes && ['À ajouter', esc(f.etapes.slice(0, 2).map(e => e[0]).join(', ')) + (f.etapes.length > 2 ? `, et ${f.etapes.length - 2} autre${f.etapes.length > 3 ? 's' : ''}` : '')], ...(total && f.volume !== null ? [null, total] : [])], {
       badge: f.etages?.length && 'Multi-étapes',
-      pied: (m === 'craft' || m === 'forge' ? `<p class="req">${conditions(f).slice(0, 3).map(r => `Demande : <b>${esc(r)}</b>`).join('<br>') || 'Aucune condition connue'}</p>` : '') + (f.uuid ? `<button type="button" class="petit" data-u="/viewauction ${esc(f.uuid)}">Copier la commande</button>` : ''),
+      pied: (m === 'craft' || m === 'forge' ? `<p class="req">${conditions(f).slice(0, 3).map(r => `Demande : <b>${esc(r)}</b>`).join('<br>') || 'Aucune condition connue'}</p>` : '') + '',
     });
   }
 
@@ -100,11 +100,11 @@
   }
   const estCraft = m => m === 'craft' || m === 'forge';
   function detail() {
-    const { m, f } = ouvert, cmd = f.uuid && '/viewauction ' + f.uuid;
+    const { m, f } = ouvert;
     $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${dessin(f.id)}<a class="r-${rang(f.id)}" href="${lieu(f.id)}">${esc(joli(f.id))}</a></h2><button type="button" class="petit" data-fermer>Fermer</button></div>
       ${estCraft(m) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label><label>Acheter<select id="f-achat">${$('achat').innerHTML}</select></label></div>` : ''}
       ${f.suspect ? '<p class="alerte">Marge inhabituelle : vérifie les prix en jeu avant d\'acheter.</p>' : ''}<div id="f-detail">${estCraft(m) ? detailCraft(m, f) : detailSimple(m, f)}</div>
-      <div class="actions"><a class="bouton" href="${lieu(f.id)}">Voir l'évolution du prix</a>${cmd ? `<button type="button" data-u="${esc(cmd)}">Copier la commande</button>` : ''}</div>`;
+      <div class="actions"><a class="bouton" href="${lieu(f.id)}">Voir l'évolution du prix</a></div>`;
     if ($('f-achat')) $('f-achat').value = $('achat').value;
   }
   function comparaison(b) {
@@ -173,11 +173,11 @@
       ${e.vote ? `<h2>Vote en cours, année ${e.vote.annee}</h2><p>Changement de maire vers le ${quand(fin)}, d'après le calendrier du jeu.</p><div class="methodes">${[...e.vote.candidats].sort((a, b) => b[1] - a[1]).map(([n, v, p]) => `<article class="methode"><h3>${esc(n)}<span>${total ? pct(v / total) : ''}</span></h3><div class="corps"><ul>${av(p)}</ul>${prix(n) ? `<p class="releve">À surveiller, prix d'achat immédiat</p><ul class="prix">${prix(n)}</ul>` : ''}</div></article>`).join('')}</div>` : "<p>Aucun vote n'est ouvert en ce moment.</p>"}`;
   }
 
-  const LIBRES = { variations, composteur, ananke: plumes, maire, guides: () => GUIDES };
+  const LIBRES = { hdv: () => '', variations, composteur, ananke: plumes, maire, guides: () => GUIDES };
   function etatHdv() {
     const age = (Date.now() - H.t) / 1000;
     $('hdv').textContent = `Hôtel des ventes : ${direct ? 'lu en direct' : 'relevé enregistré'} le ${quand(H.t)}, il y a ${duree(age)}.`;
-    $('hdv').className = age > 900 && ['hdv', 'recents'].includes(actif?.id) ? 'alerte' : '';
+    $('hdv').className = age > 900 && actif?.id === 'recents' ? 'alerte' : '';
   }
   function rendu() {
     if (!actif) return;
@@ -192,7 +192,7 @@
   const change = () => { vus = PAS; rendu(); };
 
   // Une adresse par méthode (flips.html#kat) : le bouton retour du navigateur ramène à la grille.
-  const boite = $('fiche'), cleDe = f => f.uuid || f.id + (f.t ? '@' + f.t : '');
+  const boite = $('fiche'), cleDe = f => f.id + (f.t ? '@' + f.t : '');
   // flips.html#craft/OBJET ouvre la fenêtre de cet objet : le bouton retour y ramène depuis la page d'un ingrédient.
   function montrer(cle) {
     if (!cle) { if (boite.open) boite.close(); return; }
@@ -210,9 +210,10 @@
     $('accueil').hidden = !!actif; $('outil').hidden = !actif;
     document.title = (actif ? actif.t + ' : ' : '') + 'Flips SkyBlock' + (actif ? '' : ' : toutes les méthodes');
     clearInterval(suivi);
+    $('ah').hidden = actif?.id !== 'hdv'; Encheres[actif?.id === 'hdv' ? 'ouvrir' : 'fermer']();
     if (actif) {
       const m = actif;
-      $('titre').textContent = m.t; $('aide').textContent = m.aide; $('b-hdv').hidden = !m.h; $('releve').hidden = m.id === 'guides';
+      $('titre').textContent = m.t; $('aide').textContent = m.aide; $('b-hdv').hidden = !m.h; $('releve').hidden = ['guides', 'hdv'].includes(m.id);
       const reg = [...m.c, ...(m.c.includes('q') ? ['col'] : []), ...(CALCUL[m.id] ? ['gmin'] : [])];
       $('reglages').hidden = !champs.some(i => reg.includes(i) && $(i).closest('#reglages')); $('consigne').hidden = !CALCUL[m.id];
       for (const i of champs) $(i).closest('label').hidden = !reg.includes(i);
@@ -266,6 +267,8 @@
   for (const i of ['q', 'ref']) $(i).addEventListener('input', change);
   addEventListener('hashchange', () => ouvrir(true));
   ouvrir(false);
+  // Relevé de l'hôtel des ventes refait chaque heure par GitHub : remplace celui du site s'il est plus récent.
+  enLigne('hdv.js').then(h => { if (h?.p && h.t > H.t) { H = window.HDV = h; if (h.e?.t > election.t) election = h.e; rendu(); } });
   Prix.suivre(() => {
     // Un relevé toutes les 6 heures, cinq au plus : c'est tout l'historique disponible.
     if (Prix.direct && Prix.t - (releves.at(-1)?.t || 0) > 6 * 3600e3) { releves.push({ t: Prix.t, p: Calc.milieux(Prix.p) }); while (releves.length > 5) releves.shift(); memoire.ecrire('flips.releves', releves); }

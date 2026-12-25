@@ -43,7 +43,7 @@ const HDVLecture = (() => {
     for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
     const flux = new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip')));
     const i = nbt(new Uint8Array(await flux.arrayBuffer())).i[0];
-    return { n: i.Count || 1, e: i.tag?.ExtraAttributes || {} };
+    return { n: i.Count || 1, e: i.tag?.ExtraAttributes || {}, brut: i.tag?.display?.Name || '' };
   }
 
   // Clé de marché, présence d'améliorations, et « variante » quand les exemplaires ne sont pas comparables entre eux.
@@ -63,6 +63,40 @@ const HDVLecture = (() => {
     if (id === 'RUNE') { const r = Object.entries(e.runes || {}); return r.length === 1 ? { cle: `${r[0][0]}_RUNE;${r[0][1]}`, plus, variante } : null; }
     for (const k in e) if (!NEUTRE.has(k)) { if (PLUS[k]) plus.push(PLUS[k]); else variante = true; }
     return { cle: id, plus, variante };
+  }
+
+  // Ce qui compte pour comparer deux exemplaires d'un même objet : { s: signature, d: améliorations à afficher }.
+  // s vaut null si l'objet porte un champ inconnu : on ne sait pas le comparer. Reforge, runes et enchantements courants sont ignorés.
+  const SANS_EFFET = /^(item_tier|dungeon_item|soulbound|runes|stats_book|backpack_color|yearObtained|baseStatBoostPercentage)$|_kills$|_xp$|_fuel$/;
+  const mots = s => s.toLowerCase().split('_').filter(Boolean).map(m => m[0].toUpperCase() + m.slice(1)).join(' ');
+  function signer(e, brut = '') {
+    const s = [], d = [];
+    let connu = true;
+    if (e.id === 'PET') {
+      let i;
+      try { i = JSON.parse(e.petInfo); } catch { return { s: null, d }; }
+      const n = +(brut.match(/Lvl (\d+)/)?.[1] || 1), palier = [200, 150, 100, 90, 80, 60, 30, 2].find(x => n >= x) || 1;
+      if (n > 1) d.push('Niveau ' + n); s.push('n' + palier);
+      if (i.heldItem) { d.push(mots(i.heldItem.replace(/^PET_ITEM_/, ''))); s.push(i.heldItem); }
+      if (i.skin) { d.push('Skin ' + mots(i.skin)); s.push('skin' + i.skin); }
+      return { s: s.join(), d };
+    }
+    if (e.id === 'RUNE') return { s: '', d };
+    for (const k of Object.keys(e).sort()) {
+      const v = e[k];
+      if (k === 'enchantments') {
+        const l = Object.entries(v).filter(([m, n]) => m.startsWith('ultimate_') || n >= 6).sort();
+        for (const [m, n] of l) { s.push(m + n); d.push(`${mots(m.replace('ultimate_', ''))} ${n}`); }
+      } else if (k === 'rarity_upgrades') { s.push('recomb'); d.push('Recombobulé'); }
+      else if (k === 'upgrade_level' || k === 'dungeon_item_level') { if (v && !s.includes('e' + v)) { s.push('e' + v); d.push(`${v} étoile${v > 1 ? 's' : ''}`); } }
+      else if (k === 'hot_potato_count') { if (v >= 10) s.push(v >= 15 ? 'p15' : 'p10'); d.push(`${v} livre${v > 1 ? 's' : ''} de patate`); }
+      else if (k === 'gems') { const q = Object.values(v).map(x => x?.quality || x).filter(x => x === 'PERFECT' || x === 'FLAWLESS'), p = q.filter(x => x === 'PERFECT').length; if (q.length) { s.push(`g${p}.${q.length - p}`); d.push(`${q.length} gemme${q.length > 1 ? 's' : ''} Flawless ou Perfect`); } }
+      else if (k === 'ability_scroll') { const n = [v].flat().length; s.push('ps' + n); d.push(`${n} parchemin${n > 1 ? 's' : ''}`); }
+      else if (['skin', 'dye_item', 'color', 'talisman_enrichment', 'power_ability_scroll', 'art_of_war_count', 'wood_singularity_count'].includes(k)) { s.push(k + v); d.push({ skin: 'Skin ' + mots(String(v)), dye_item: mots(String(v)), color: 'Couleur ' + v, talisman_enrichment: 'Enrichissement ' + mots(String(v)), power_ability_scroll: mots(String(v)), art_of_war_count: 'The Art of War', wood_singularity_count: 'Wood Singularity' }[k]); }
+      else if (!NEUTRE.has(k) && !SANS_EFFET.test(k)) connu = false;
+    }
+    if (e.baseStatBoostPercentage === 50) { s.push('q50'); d.push('Qualité 50/50'); }
+    return { s: connu ? s.join() : null, d };
   }
 
   const nomPropre = (s, c) => s.replace(/§./g, '').replace(/^\[Lvl[^\]]*\] /, '').replace(/[✪➊➋➌➍➎⚚✦]/g, '').trim() + (c.pet >= 0 ? ` (${NOMS_RARETE[c.pet]})` : '');
@@ -99,15 +133,27 @@ const HDVLecture = (() => {
 
   async function decoder(x, prix) {
     try {
-      const { n, e } = await objet(x.item_bytes), c = classer(e);
-      return c && { c, e, n, pu: prix / n, uuid: x.uuid, nom: x.item_name ? nomPropre(x.item_name, c) : '' };
+      const { n, e, brut } = await objet(x.item_bytes), c = classer(e);
+      return c && { c, e, n, brut, x, pu: prix / n, uuid: x.uuid, nom: x.item_name ? nomPropre(x.item_name, c) : '' };
     } catch { return null; } // annonce illisible : ignorée
   }
 
-  async function ventes() {
-    const l = [];
-    for (const x of (await json('auctions_ended')).auctions) if (x.bin) { const o = await decoder(x, x.price); if (o && !o.c.variante) l.push([o.c.cle, Math.round(o.pu), x.timestamp, o.c.plus.join(', ')]); }
-    return l;
+  // Ventes de la dernière minute : { t, l: [{ cle, s, pu, t, uuid, plus, comparable }] }.
+  async function finies() {
+    const j = await json('auctions_ended'), l = await Promise.all(j.auctions.filter(x => x.bin).map(x => decoder(x, x.price)));
+    return { t: j.lastUpdated, tout: j.auctions.map(x => x.auction_id), l: l.filter(Boolean).map(o => ({ cle: o.c.cle, s: signer(o.e, o.brut).s, pu: Math.round(o.pu), t: o.x.timestamp, plus: o.c.plus.join(', '), comparable: !o.c.variante })) };
+  }
+  const enBref = f => f.l.filter(o => o.comparable).map(o => [o.cle, o.pu, o.t, o.plus]);
+  const ventes = async () => enBref(await finies());
+
+  // Les 1 000 annonces les plus récentes (l'API les classe de la plus récente à la plus ancienne), une seule page à lire.
+  async function nouvelles() {
+    const j = await json('auctions?page=0');
+    const l = await Promise.all(j.auctions.filter(x => x.bin || !x.bids.length).map(x => decoder(x, x.starting_bid)));
+    return { t: j.lastUpdated, l: l.filter(Boolean).map(o => {
+      const { s, d } = signer(o.e, o.brut), x = o.x;
+      return { cle: o.c.cle, s, d, pu: o.pu, n: o.n, uuid: o.uuid, nom: o.nom, titre: x.item_name, bin: !!x.bin, variante: o.c.variante, plus: o.c.plus.length > 0, tier: x.tier, cat: x.category, debut: x.start, fin: x.end, e: o.e };
+    }) };
   }
 
   // Lit toutes les pages. suivi(faites, total) sert à afficher l'avancement.
@@ -124,6 +170,13 @@ const HDVLecture = (() => {
     await Promise.all([1, 2, 3, 4].map(async () => { while (suivante < total) { const n = suivante++; await traiter(await json('auctions?page=' + n)); } }));
     return { t: p0.lastUpdated, ...indexer(liste), v: await ventes() };
   }
-  return { lire, ventes, indexer, classer, nbt };
+  // Allège un relevé complet pour l'enregistrer : ventes utiles seulement, élection en cours, prix arrondis.
+  function rapport(r, ventes, e) {
+    const c = l => l.map(p => [p.name, p.description.replace(/§./g, '')]);
+    return { ...r, p: Object.fromEntries(Object.entries(r.p).map(([k, l]) => [k, l.map(x => typeof x === 'number' ? Math.round(x * 10) / 10 : x)])),
+      v: ventes.filter(v => r.p[v[0]]?.[1] > v[1] && r.p[v[0]][3] >= 3).sort((a, b) => b[2] - a[2]).slice(0, 300),
+      e: { t: e.lastUpdated, maire: e.mayor.name, perks: c(e.mayor.perks), ministre: e.mayor.minister && [e.mayor.minister.name, ...c([e.mayor.minister.perk])], vote: e.current && { annee: e.current.year, candidats: e.current.candidates.map(x => [x.name, x.votes || 0, c(x.perks)]) } } };
+  }
+  return { lire, ventes, finies, enBref, nouvelles, rapport, indexer, classer, signer, nbt };
 })();
 if (typeof module !== 'undefined') module.exports = HDVLecture;

@@ -27,9 +27,9 @@ const METHODES = [
     notes: [["Quel niveau de Taming faut-il ?", "Kat ne s'occupe que d'un familier à la fois et demande un niveau de Taming : 5 pour Rare, 10 pour Epic, 20 pour Legendary, 25 pour Mythic."], ["Le niveau du familier change-t-il le prix ?", "Elle retire 0,3 % des coins par niveau du familier. Les points d'expérience sont gardés, mais le niveau affiché peut baisser."]] },
   { id: 'craft', t: 'Craft', d: "Acheter les ingrédients, fabriquer l'objet et le revendre au bazar ou à l'hôtel des ventes.", b: 'Voir les crafts', h: 1, c: ['budget', 'vol', 'stock', 'ou', 'achat', 'vente', 'taxe', 'tri', 'q', 'etages', 'sus'],
     aide: 'Achète les ingrédients listés, assemble-les, puis revends le résultat.', notes: [["Que veut dire « Multi-étapes » ?", "Un ou plusieurs ingrédients reviennent au moins 1 % moins cher fabriqués qu'achetés. Clique sur la carte pour voir chaque étape, et choisir toi-même ce que tu achètes ou fabriques."], ["Puis-je fabriquer tous ces objets ?", "Vérifie que tu as débloqué la recette : la condition est indiquée quand la base la connaît."]] },
-  { id: 'hdv', t: 'Hôtel des ventes', d: 'Repérer une annonce nettement sous les autres exemplaires du même objet et la remettre en vente.', b: 'Voir les annonces', h: 1, c: ['budget', 'stock', 'tri', 'q', 'skins', 'sus'],
-    aide: "Compare l'annonce la moins chère à la suivante du même objet. Relis l'hôtel des ventes juste avant d'acheter : ces annonces partent en quelques secondes.",
-    notes: [["Comment le prix de revente est-il calculé ?", "La revente est comptée juste sous l'annonce suivante, qui est un prix demandé et pas une vente faite."], ["Comment ouvrir l'annonce en jeu ?", "Copie la commande et colle-la dans le jeu pour ouvrir l'annonce."]] },
+  { id: 'hdv', t: 'Hôtel des ventes', d: 'Repérer une annonce nettement sous les autres exemplaires du même objet et la remettre en vente.', b: 'Voir les annonces', c: [],
+    aide: "Chaque minute, les nouvelles annonces sont comparées au prix du marché. Celles qui sont en dessous s'ajoutent ici.",
+    notes: [] },
   { id: 'composteur', t: 'Composteur', d: 'Transformer des récoltes et du carburant en Compost dans le Garden.', b: 'Calculer mon composteur', c: ['vitesse', 'multi', 'reduction', 'achat', 'vente', 'taxe'],
     aide: 'Indique les niveaux de tes trois améliorations : le calcul choisit la récolte et le carburant les moins chers.',
     notes: [["Que consomme un composteur sans amélioration ?", 'Sans amélioration, un Compost demande 4 000 de matière organique, 2 000 de carburant et 10 minutes.'], ["Qu'est-ce qui n'est pas compté ?", "Le prix des améliorations du composteur n'est pas compté. Une récolte trop peu vendue pour suivre ton rythme est écartée."]] },
@@ -104,3 +104,19 @@ const SURVEILLER = {
   Diana: ['ANCIENT_CLAW', 'GRIFFIN_FEATHER', 'DAEDALUS_STICK', 'BRAIDED_GRIFFIN_FEATHER', 'GRIFFIN_UPGRADE_STONE_LEGENDARY'], Diaz: ['STOCK_OF_STONKS'], Foxy: ['GREEN_CANDY', 'PURPLE_CANDY', 'WHITE_GIFT', 'RED_GIFT', 'PARTY_GIFT'],
   Marina: ['SHARK_FIN', 'ENCHANTED_SHARK_FIN', 'BLUE_SHARK_TOOTH', 'GREAT_WHITE_SHARK_TOOTH'], Paul: ['RECOMBOBULATOR_3000', 'FUMING_POTATO_BOOK', 'KISMET_FEATHER', 'DUNGEON_CHEST_KEY'], Finnegan: ['COMPOST', 'ENCHANTED_HAY_BALE', 'FERMENTO', 'MUTANT_NETHER_STALK'],
 };
+
+// Hôtel des ventes : questions et conseils sous l'outil.
+const HDV_QUESTIONS = [
+  ["Comment les bonnes affaires sont-elles trouvées ?", "Chaque nouvelle annonce est comparée à deux prix : la médiane des ventes conclues d'exemplaires semblables, et l'annonce la moins chère du même objet. Par défaut, l'outil retient le plus bas des deux. Le gain est donné après les frais de l'hôtel des ventes."],
+  ["Qu'est-ce qu'un exemplaire semblable ?", "Même objet, mêmes étoiles, recombobulator, livres de patate, enchantements ultimes ou de niveau 6 et plus, gemmes Flawless et Perfect, skin et teinture. Pour un familier : même tranche de niveau et même objet tenu. La reforge, les runes et les enchantements courants ne sont pas comptés : vérifie-les."],
+  ["Est-ce fiable ?", "C'est une estimation. Elle dépend du nombre de ventes connues, affiché sur chaque carte : à moins de dix ventes, méfie-toi. Clique sur « Comparer aux ventes conclues » pour voir les ventes utilisées."],
+  ["Pourquoi l'annonce est-elle déjà vendue ?", "Hypixel ne renouvelle ses données que toutes les minutes environ, donc une annonce arrive ici avec une à deux minutes de retard. Les meilleures partent souvent avant. L'étiquette « Vendu » apparaît quand la vente a été vue."],
+  ["Faut-il payer ou se connecter ?", "Non. Tout est gratuit et tous les réglages sont ouverts. Rien n'est caché ni retardé."],
+  ["Que veulent dire les étiquettes ?", "« BIN » : achat immédiat au prix affiché. « Enchère » : prix de départ, d'autres joueurs peuvent surenchérir. « Médiane » : la revente vient des ventes conclues. « Annonce » : elle vient de l'annonce la moins chère, donc d'un prix demandé."],
+  ["Comment le volume est-il compté ?", "Hypixel ne montre que les ventes de la dernière minute. L'outil en relève une partie et en déduit un nombre par jour : c'est un ordre de grandeur."],
+  ["Faut-il acheter un objet peu vendu ?", "Évite si tu débutes. L'argent peut rester bloqué plusieurs jours, et un prix fondé sur peu de ventes se trompe plus souvent."],
+];
+const HDV_CONSEILS = `<h2>Quand choisir l'hôtel des ventes</h2><ul><li>Tu vises de plus gros gains par objet : équipement, familiers, objets améliorés.</li><li>Tu acceptes de garder un objet quelques heures ou quelques jours.</li><li>Tu sais reconnaître une amélioration qui se paie.</li></ul>
+<h2>Une bonne affaire</h2><ul><li>L'objet se vend plusieurs fois par jour.</li><li>Plusieurs ventes récentes confirment le prix de revente.</li><li>L'écart reste intéressant si tu dois baisser ton prix de 5 %.</li></ul>
+<h2>Éviter les pièges</h2><p>Un joueur peut mettre plusieurs annonces très chères pour faire croire qu'un objet vaut plus. Regarde les ventes conclues, pas seulement les annonces. Si tu ne vois pas qui achèterait l'objet à ce prix, passe à la suivante.</p>
+<h2>Outils liés</h2><ul><li><a href="#recents">Flips récents</a> : ce que les joueurs viennent d'acheter sous le marché.</li><li><a href="#amelioration">Amélioration</a> : ajouter toi-même les améliorations qui rapportent.</li><li><a href="#guides">Guides</a> : choisir une méthode selon ton budget.</li><li><a href="objet.html">Prix d'un objet</a> : son évolution.</li></ul>`;

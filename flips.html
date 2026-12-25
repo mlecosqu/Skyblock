@@ -17,6 +17,34 @@
 <section class="bande" id="outil" hidden><p><a href="#" id="retour">Toutes les méthodes</a></p>
 <h1 id="titre" tabindex="-1"></h1><p id="aide"></p><div id="questions" class="questions"></div>
 <p id="releve" class="releve" role="status"></p>
+<div id="ah" hidden>
+<div class="panneau"><div class="p-tete"><h2>Nouvelles annonces sous le marché</h2><p id="a-etat" role="status"></p><button type="button" id="a-marche">Mettre en pause</button></div>
+<form id="a-form"><div class="ligne">
+<label>Gain minimum<input id="a-gmin" inputmode="text" value="50k" aria-describedby="a-err"></label>
+<label>Gain calculé sur<select id="a-mode"><option value="auto">Le plus prudent des deux</option><option value="ventes">Ventes conclues</option><option value="annonces">Annonce la moins chère</option></select></label>
+<div class="boutons"><button type="button" data-volet="a-filtres" aria-expanded="false" aria-controls="a-filtres">Filtres</button><button type="button" data-volet="a-reglages" aria-expanded="false" aria-controls="a-reglages">Réglages</button></div>
+</div>
+<label class="coche"><input id="a-bin" type="checkbox" checked>BIN seulement</label><label class="coche"><input id="a-avance" type="checkbox">Mode avancé</label>
+<div id="a-filtres" class="volet" hidden><div class="ligne">
+<label>Budget par objet<input id="a-budget" inputmode="text" placeholder="Sans limite" aria-describedby="a-err"></label>
+<label>Marge minimum (%)<input id="a-marge" type="number" inputmode="numeric" min="0" value="5"></label>
+<label>Ventes par jour, au moins<input id="a-vol" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>Catégorie<select id="a-cat"><option value="">Toutes</option><option value="weapon">Armes</option><option value="armor">Armures</option><option value="accessories">Accessoires</option><option value="pet">Familiers</option><option value="consumables">Consommables</option><option value="misc">Divers</option></select></label>
+<label>Rareté<select id="a-rang"><option value="">Toutes</option><option value="COMMON">Common</option><option value="UNCOMMON">Uncommon</option><option value="RARE">Rare</option><option value="EPIC">Epic</option><option value="LEGENDARY">Legendary</option><option value="MYTHIC">Mythic</option></select></label>
+<label>Seulement les noms contenant<input id="a-oui" autocomplete="off" placeholder="necron, storm"></label>
+<label>Jamais les noms contenant<input id="a-non" autocomplete="off" placeholder="skin, minion"></label>
+</div><label class="coche"><input id="a-skins" type="checkbox">Montrer aussi les skins, teintures et runes, longs à revendre</label>
+<label class="coche"><input id="a-sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés</label></div>
+<div id="a-reglages" class="volet" hidden><label class="coche"><input id="a-son" type="checkbox">Jouer un son à chaque trouvaille</label><label class="coche"><input id="a-vendus" type="checkbox" checked>Garder les annonces vendues, avec l'étiquette « Vendu »</label></div>
+<p id="a-err" class="alerte" role="alert"></p></form>
+<div class="barre"><label class="coche"><input id="a-suivre" type="checkbox" checked>Défilement automatique</label><button type="button" id="a-vider">Vider la liste</button></div>
+<ul id="a-cartes" class="ruban" tabindex="0" aria-label="Annonces trouvées, de la plus ancienne à la plus récente"></ul>
+<p class="releve">Tout est gratuit et sans compte. Les annonces arrivent une à deux minutes après leur mise en vente, le temps qu'Hypixel publie ses données. La recherche lit environ 1,5 Mo par minute et s'arrête quand l'onglet est masqué.</p>
+<p class="barre">Remettre les réglages de départ <button type="button" id="a-defaut">Réinitialiser</button></p></div>
+<div id="a-detail" class="panneau" tabindex="-1"></div>
+<div class="panneau"><div class="p-tete"><h2>Résumé de la recherche</h2></div><dl id="a-resume"></dl></div>
+<h2>Questions fréquentes</h2><div id="a-questions" class="questions"></div><div id="a-conseils"></div>
+</div>
 <div id="b-hdv" class="etat"><p id="hdv" role="status"></p><button type="button" id="relire">Relire l'hôtel des ventes (environ 60 Mo)</button></div>
 <form id="form"><div class="ligne">
 <label>Nom de l'objet<input id="q" type="search" autocomplete="off"></label>
@@ -60,6 +88,8 @@
 <script src="assets/commun.js"></script>
 <script src="assets/objets.js"></script>
 <script src="assets/flips-textes.js"></script>
+<script src="data/historique/ventes.js"></script>
+<script src="assets/encheres.js"></script>
 <script src="assets/flips.js"></script>
 </body>
 </html>

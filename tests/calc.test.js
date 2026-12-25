@@ -132,3 +132,32 @@ test('historique : fichiers, éclaircissement et médiane', () => {
   require(`../data/historique/${Calc.tranche('EMERALD')}.js`);
   const x = window.HISTO[Calc.tranche('EMERALD')]; assert.ok(x.b.EMERALD[0].length === x.t.length && x.t.every((d, i) => !i || d > x.t[i - 1]));
 });
+
+test('Hôtel des ventes : signature, ventes de référence et estimation', () => {
+  const L = require('../assets/hdv.js'), s = e => L.signer({ id: 'EPEE', ...e }).s;
+  assert.equal(s({ modifier: 'spicy', enchantments: { sharpness: 5 } }), '');
+  assert.equal(s({ upgrade_level: 5, enchantments: { ender_slayer: 6, ultimate_wise: 2, sharpness: 5 }, hot_potato_count: 10 }), 'ender_slayer6,ultimate_wise2,p10,e5');
+  assert.equal(s({ champ_inconnu: 3 }), null);
+  const pet = L.signer({ id: 'PET', petInfo: '{"heldItem":"PET_ITEM_X"}' }, '§7[Lvl 95] §6Chien');
+  assert.equal(pet.s, 'n90,PET_ITEM_X');
+
+  const V = { o: [], s: {} }, vente = (m, pu, sig = '') => ({ cle: 'EPEE', s: sig, pu, t: m * 6e4 });
+  Calc.noterVentes(V, 1000 * 6e4, [vente(1000, 100e3), vente(1000, 110e3)]); Calc.noterVentes(V, 1000 * 6e4, [vente(1000, 1)]);
+  assert.equal(V.s.EPEE.length, 2, 'une minute déjà lue ne compte pas deux fois');
+  Calc.noterVentes(V, 1001 * 6e4, [vente(1001, 120e3), vente(1001, 130e3), vente(1001, 9e6, null)]);
+  assert.equal(Calc.volumeVentes(V, 'EPEE'), 2 * 1440); assert.equal(Object.keys(V.s).length, 1);
+
+  const x = (uuid, pu, plus = {}) => ({ uuid, cle: 'EPEE', s: '', pu, n: 1, bin: true, variante: false, ...plus });
+  const un = (l, H, mode) => Calc.encheres(l, H, V, mode).find(f => f.uuid === 'a');
+  const H = { EPEE: [105e3, 105e3, 9, 9] };
+  assert.equal(un([x('a', 50e3)], H, 'auto').par, 'annonces', 'la référence la plus basse gagne');
+  assert.equal(un([x('a', 50e3)], H, 'ventes').vente, 115e3);
+  assert.equal(un([x('a', 50e3), x('b', 60e3)], H, 'auto').vente, 60e3 - 1, 'une autre annonce récente moins chère fixe le prix');
+  assert.equal(un([x('a', 50e3), x('b', 50e3)], H, 'auto'), undefined, 'deux annonces au même prix : aucun gain');
+  assert.equal(un([x('a', 50e3, { variante: true, s: null })], H, 'auto'), undefined, 'objet non comparable écarté');
+  assert.equal(un([x('a', 50e3)], { EPEE: [105e3, 105e3, 2, 2] }, 'annonces'), undefined, 'trop peu d\'annonces');
+  assert.equal(un([x('a', 50e3)], {}, 'auto').par, 'ventes');
+  for (let m = 1002; m < 1040; m++) Calc.noterVentes(V, m * 6e4, [vente(m, 100e3)]);
+  assert.equal(V.s.EPEE.length, 16); assert.equal(Calc.volumeVentes(V, 'EPEE'), 1440);
+  Calc.elaguerVentes(V, (1040 + 8 * 1440) * 6e4); assert.deepEqual(V, { o: [], s: {} });
+});

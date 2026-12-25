@@ -389,9 +389,54 @@ const Calc = (() => {
     return garder(Object.values(par), o);
   }
 
-  // Annonces sous le reste du marché : revente juste sous l'annonce suivante.
+  // Annonces d'un relevé sous le reste du marché : revente juste sous l'annonce suivante. Secours de l'outil Hôtel des ventes quand l'API est injoignable.
   function flipsHdv(F, o) {
     return garder(F.map(([id, cout, suivant, uuid, stock, plus]) => ({ id, cout, vente: suivant - 1, gain: netHdv(suivant - 1) - cout, volume: null, uuid, stock, plus, ou: 'hdv' })), o);
+  }
+  // Ventes conclues, pour les prix de référence. V = { o: [minutes observées], s: { 'clé|signature': [[minute, prix], …] } }, 16 ventes par signature et 7 jours au plus.
+  // L'API ne montre que la dernière minute : un relevé vaut une minute d'observation, le volume par jour en est déduit.
+  const cleVente = (cle, s) => s ? `${cle}|${s}` : cle;
+  function noterVentes(V, t, ventes) {
+    const m = Math.round(t / 6e4);
+    if (V.o.includes(m)) return V;
+    V.o.push(m); V.o.sort((a, b) => a - b);
+    for (const v of ventes) {
+      if (v.s === null) continue;
+      const l = V.s[cleVente(v.cle, v.s)] ||= [], p = +v.pu.toPrecision(4), q = Math.round(v.t / 6e4);
+      l.push([q, p]); l.sort((a, b) => a[0] - b[0]); if (l.length > 16) l.shift();
+    }
+    return V;
+  }
+  function elaguerVentes(V, t, max = 8000) {
+    const m = t / 6e4 - 7 * 1440;
+    V.o = V.o.filter(x => x > m);
+    V.s = Object.fromEntries(Object.entries(V.s).map(([k, l]) => [k, l.filter(x => x[0] > m)]).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length || b[1].at(-1)[0] - a[1].at(-1)[0]).slice(0, max));
+    return V;
+  }
+  // Ventes par jour d'une signature, ou null si rien n'a été observé.
+  function volumeVentes(V, k) {
+    const l = V.s[k] || [], depuis = l.length === 16 ? l[0][0] : -Infinity, minutes = V.o.filter(m => m >= depuis).length;
+    return minutes ? l.length / minutes * 1440 : null;
+  }
+  // Prix de revente d'une annonce x. bas : annonce la moins chère d'un exemplaire comparable, fiable : assez d'annonces pour s'y fier seule, mode : 'auto' (la plus prudente des deux références), 'annonces' ou 'ventes'.
+  function estimer(x, bas, fiable, V, mode = 'auto') {
+    const k = cleVente(x.cle, x.s), l = x.s === null ? [] : V.s[k] || [], med = l.length >= 4 ? mediane(l.map(v => v[1])) : null;
+    const choix = [mode !== 'ventes' && fini(bas) && (fiable || mode === 'auto' && med !== null) && ['annonces', bas - 1], mode !== 'annonces' && med !== null && ['ventes', med]].filter(Boolean).sort((a, b) => a[1] - b[1])[0];
+    if (!choix) return null;
+    const vente = choix[1] * (x.n || 1), cout = x.pu * (x.n || 1), gain = netHdv(vente) - cout;
+    return { par: choix[0], vente, cout, gain, marge: gain / cout, bas: fini(bas) ? bas : null, med, ventes: l, parJour: x.s === null ? null : volumeVentes(V, k) };
+  }
+  // Annonces nouvelles sous leur prix de référence. H : { clé: [plus bas, plus bas nu, nombre, dont nus] }.
+  function encheres(L, H, V, mode) {
+    const autres = {};
+    for (const x of L) if (x.bin) (autres[x.cle] ||= []).push(x);
+    return L.map(x => {
+      const h = H[x.cle], nus = h && fini(h[1]) && h[3] >= 3;
+      // Un exemplaire amélioré vaut au moins le prix du nu : la référence reste prudente. Une variante inconnue n'est comparée à rien.
+      const a = (autres[x.cle] || []).filter(y => y.uuid !== x.uuid && !y.variante).map(y => y.pu), l = [...(nus ? [h[0], h[1]] : []), ...a];
+      const r = estimer(x, l.length && !x.variante ? Math.min(...l) : null, nus || a.length >= 3, V, mode);
+      return r && r.gain > 0 ? { ...x, ...r, stock: h?.[2] ?? null } : null;
+    }).filter(Boolean);
   }
   // Ventes récentes conclues sous l'annonce nue la moins chère du moment.
   function flipsRecents(V, H, o) {
@@ -445,6 +490,6 @@ const Calc = (() => {
     return r;
   }
 
-  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane };
+  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

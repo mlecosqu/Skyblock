@@ -68,11 +68,22 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       const ids = await pg.$$eval('#cartes a', l => l.map(a => a.getAttribute('href').slice(1)));
       if (ids.length !== 17) pb.push('flips : ' + ids.length + ' méthodes');
       for (const i of ids) {
-        await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('accueil').hidden && document.getElementById('res').innerHTML);
+        await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('accueil').hidden && (document.getElementById('res').innerHTML || !document.getElementById('ah').hidden));
         const t = await pg.innerText('main');
         if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push(`flips ${i} : valeur invalide`);
         if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`flips ${i} : déborde`);
-        if (!['guides', 'maire', 'recents'].includes(i) && !await pg.$$eval('#res tbody tr, #res .objet', l => l.length)) pb.push(`flips ${i} : vide`);
+        if (i === 'hdv') {
+          await pg.waitForSelector('#a-cartes [data-a]', { timeout: 25000 }).catch(() => pb.push('hdv : aucune annonce'));
+          await pg.click('#a-cartes li:last-child [data-a]'); if (!/Revente visée/.test(await pg.innerText('#a-detail'))) pb.push('hdv : détail absent');
+          await pg.click('#a-comparer'); if (!await pg.locator('#a-detail .compare').count()) pb.push('hdv : comparaison absente');
+          if (!await pg.isVisible('#a-bin') || !await pg.isVisible('#a-suivre')) pb.push('hdv : cases masquées');
+          await pg.click('[data-volet="a-filtres"]'); await pg.fill('#a-non', 'a,e,i,o,u,y'); if (await pg.locator('#a-cartes [data-a]').count()) pb.push('hdv : filtre sans effet');
+          if (out) await pg.screenshot({ path: `${out}/hdv-filtres-${nom}.png`, fullPage: true });
+          await pg.click('#a-defaut'); if (!await pg.locator('#a-cartes [data-a]').count()) pb.push('hdv : réinitialisation sans effet');
+          await pg.click('#a-marche'); if (!/En pause/.test(await pg.innerText('#a-etat'))) pb.push('hdv : pause sans effet');
+          const t = await pg.innerText('#ah'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`hdv ${nom} : valeur invalide`);
+        }
+        if (!['guides', 'maire', 'recents', 'hdv'].includes(i) && !await pg.$$eval('#res tbody tr, #res .objet', l => l.length)) pb.push(`flips ${i} : vide`);
         if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
         if (await pg.$('#res [data-k]')) {
           await pg.click('#res [data-k]'); await pg.waitForSelector('#fiche[open]'); const d = await pg.innerText('#fiche');

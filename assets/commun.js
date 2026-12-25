@@ -25,6 +25,15 @@ function souvenir(cle, ids, change) {
     e.addEventListener('input', () => { v[i] = c ? e.checked : e.value; memoire.ecrire(cle, v); change(i); });
   }
 }
+// Fichier tenu à jour par GitHub (branche « historique » du dépôt public). Lu comme des données, jamais exécuté ; null s'il est injoignable ou illisible.
+async function enLigne(fichier) {
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/mlecosqu/Skyblock/historique/' + fichier, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const s = await r.text();
+    return JSON.parse(s.slice(s.search(/=\{"/) + 1, s.lastIndexOf('}') + 1));
+  } catch { return null; }
+}
 async function copier(bouton, texte) {
   const t = bouton.textContent;
   try { await navigator.clipboard.writeText(texte); bouton.textContent = 'Copié'; } catch { bouton.textContent = 'Copie refusée'; }

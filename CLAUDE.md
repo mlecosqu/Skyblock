@@ -16,6 +16,8 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - `data/iles.js` : géographie des 16 îles (contours, zones, rivières, routes, monuments, noms), en coordonnées du jeu, simplifiée à la main. À modifier directement. Coordonnées calées sur SkyHanni-REPO, vues de dessus du wiki regardées comme modèle seulement (« <île> (Top View).png »).
 - `assets/terrain.js` : peint ces îles en pixel art sur canevas. `B` = biomes (couleurs, décor), `D` = dessins. Arbres et petits décors placés librement, la page le dit.
 - `data/zones.js` : généré par `scripts/zones.py <skyhanni-repo>` après l'importateur : zone de chaque fairy soul (188 sur 277), portails et warps à jour. SkyHanni l'emporte sur NEU ; `/warp jungle` et `/warp howl` retirés (à plus de 15 blocs de tout chemin connu).
+- `assets/carte3d.js` : vue 3D de la carte (WebGL 2, sans bibliothèque), par défaut ; repli sur le plan 2D sans WebGL. `D` = modèles en blocs, mêmes noms que dans `terrain.js` (un test vérifie qu'il n'en manque pas). Les marqueurs restent en SVG par-dessus.
+- `data/relief.js` : généré par `scripts/relief.py <skyhanni-repo>`, à relancer après un changement de contour dans `iles.js`. Hauteurs déduites des chemins (entre deux chemins, c'est une estimation). Grottes et The End (`GROTTES`) : sols à étages au lieu d'un relief.
 - Après chaque changement : `node --test` et `node tests/pages.js`.
 
 ## Règles de calcul

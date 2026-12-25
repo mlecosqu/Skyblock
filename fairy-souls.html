@@ -18,9 +18,13 @@
 <div id="suiv" class="suivante" aria-live="polite"></div>
 <label class="coche"><input id="cache" type="checkbox">Masquer celles que j'ai trouvées</label>
 <label class="coche"><input id="trajet" type="checkbox">Afficher l'ordre de visite</label>
-</div><div><div class="cadre"><div id="defile" class="defile" tabindex="-1"><div id="toile" class="toile"><canvas id="decor" aria-hidden="true"></canvas><svg id="carte" class="carte" role="group" aria-label="Carte illustrée vue de dessus, nord en haut"></svg></div></div>
-<div class="zoom"><button type="button" id="plus" aria-label="Agrandir la carte">+</button><button type="button" id="moins" aria-label="Réduire la carte" disabled>−</button></div></div>
-<p class="releve">Nord en haut. Rose : fairy soul (grise une fois trouvée). Violet : portail. Jaune : warp. Les formes, les rivières et les lieux suivent la géographie du jeu, en simplifié ; les arbres et les petits décors sont placés librement. Dans les grottes à étages, regarde la zone et la hauteur (Y) de chaque fairy soul.</p></div></div></section>
+</div><div><div class="cadre"><div id="defile" class="defile" tabindex="-1"><div id="toile" class="toile"><canvas id="decor" aria-hidden="true"></canvas><canvas id="trois" aria-hidden="true" hidden></canvas><svg id="carte" class="carte" role="group" aria-label="Carte illustrée vue de dessus, nord en haut"></svg></div></div>
+<div class="vues" role="group" aria-label="Type de vue"><button type="button" id="v3">Relief 3D</button><button type="button" id="v2">Plan</button></div>
+<div class="zoom"><button type="button" id="nord" aria-label="Remettre le nord en haut et recadrer"><span>▲<br>N</span></button><button type="button" id="gauche" aria-label="Tourner la carte">↻</button><button type="button" id="pencher" aria-label="Changer l'inclinaison">⤒</button><button type="button" id="plus" aria-label="Agrandir la carte">+</button><button type="button" id="moins" aria-label="Réduire la carte" disabled>−</button></div></div>
+<p class="releve etages" id="etages" hidden></p>
+<label class="coche" id="l-coupe" hidden><input id="coupe" type="checkbox">Couper les étages au-dessus de la fairy soul en cours</label>
+<p class="releve" id="a3" hidden>Fais glisser pour tourner. Pour te déplacer : deux doigts, ou clic droit. Pour zoomer : pince, + et −, ou Ctrl + molette.</p>
+<p class="releve">Rose : fairy soul (grise une fois trouvée). Violet : portail. Jaune : warp. En relief, contour pointillé : sous la surface. Les formes, les hauteurs, les rivières et les lieux suivent la géographie du jeu, en simplifié ; les hauteurs loin des chemins sont estimées, et les arbres et petits décors sont placés librement. Dans les grottes à étages, regarde la zone et la hauteur (Y) de chaque fairy soul.</p></div></div></section>
 <section class="bande pale"><h2>Choisis une île</h2><div id="iles" class="iles"></div></section>
 <section class="bande"><h2>Toutes les positions de l'île</h2><p>Les numéros suivent un ordre de visite calculé à vol d'oiseau : il ne tient pas compte des murs ni des chemins.</p>
 <ul id="liste" class="liste"></ul><div class="actions"><button type="button" id="tout"></button></div></section>
@@ -29,9 +33,11 @@
 <script src="data/fairy.js"></script>
 <script src="data/iles.js"></script>
 <script src="data/zones.js"></script>
+<script src="data/relief.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/commun.js"></script>
 <script src="assets/terrain.js"></script>
+<script src="assets/carte3d.js"></script>
 <script src="assets/fairy.js"></script>
 </body>
 </html>

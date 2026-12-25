@@ -87,12 +87,10 @@ const Terrain = (() => {
     return q.flatMap((a, k) => { const b = q[(k + 1) % q.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); return Array.from({ length: n }, (_, j) => { const x = mix(a[0], b[0], j / n), y = mix(a[1], b[1], j / n); return [x + (bruit(x / 7, y / 7, g) - .5) * 5, y + (bruit(x / 7, y / 7, g + 1) - .5) * 5]; }); });
   }
 
-  // Peint l'île sur un canevas de w × h pixels de dessin. Un point (x, z) du jeu tombe en (x·e + ox, z·e + oy).
-  function peindre(cv, i, w, h, ox, oy, e) {
-    const X = x => x * e + ox, Y = z => z * e + oy;
-    const m = carte(i), [haut, bas, fond] = m.ciel, c = cv.getContext('2d'), graine = [...i.id].reduce((a, k) => a * 31 + k.charCodeAt(0) | 0, 7);
-    const cles = Object.keys(B), num = Object.fromEntries(cles.map((k, n) => [k, n + 1])), pal = cles.map(k => [B[k][0].map(rgb), B[k][1].map(rgb)]);
-    cv.width = w; cv.height = h;
+  // Répartit les biomes sur une grille de w × h cases. Sert à la carte 2D et à la carte 3D.
+  const cles = Object.keys(B), num = Object.fromEntries(cles.map((k, n) => [k, n + 1])), grainer = i => [...i.id].reduce((a, k) => a * 31 + k.charCodeAt(0) | 0, 7);
+  function tracer(i, w, h, ox, oy, e) {
+    const m = carte(i), graine = grainer(i), X = x => x * e + ox, Y = z => z * e + oy;
     const sol = new Uint8Array(w * h), socle = new Uint8Array(w * h);
     // Remplit un polygone ligne par ligne ; hors « libre », seulement là où il y a déjà de la terre.
     const remplir = (pts, id, libre) => {
@@ -115,6 +113,16 @@ const Terrain = (() => {
       const n = Math.max(2, Math.ceil(Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) / 2)), droit = ['pont', 'dalle', 'rail', 'tapis', 'tuyau'].includes(b);
       for (let j = 0; j <= n; j++) { const x = mix(p[k], p[k + 2], j / n), z = mix(p[k + 1], p[k + 3], j / n), d = droit ? 0 : 6; rond(X(x + (bruit(x / 14, z / 14, graine + 5) - .5) * d), Y(z + (bruit(x / 14, z / 14, graine + 6) - .5) * d), Math.max(.75, l * e / 2), num[b], b === 'pont' && 1); }
     }
+    return { sol, socle, cles };
+  }
+
+  // Peint l'île sur un canevas de w × h pixels de dessin. Un point (x, z) du jeu tombe en (x·e + ox, z·e + oy).
+  function peindre(cv, i, w, h, ox, oy, e) {
+    const X = x => x * e + ox, Y = z => z * e + oy;
+    const m = carte(i), [haut, bas, fond] = m.ciel, c = cv.getContext('2d'), graine = grainer(i);
+    const pal = cles.map(k => [B[k][0].map(rgb), B[k][1].map(rgb)]);
+    cv.width = w; cv.height = h;
+    const { sol, socle } = tracer(i, w, h, ox, oy, e);
     const im = c.createImageData(w, h), px = im.data, A = rgb(haut), Z = rgb(bas), clair = fond === 'nuages' || fond === 'neige';
     const met = (k, q, f = 1, a = 0) => { for (let j = 0; j < 3; j++) px[k * 4 + j] = Math.min(255, q[j] * f + a); px[k * 4 + 3] = 255; };
     const liquide = new Set(['eau', 'eauprofonde', 'glace', 'lagon', 'etang', 'acide', 'lave', 'gouffre', 'veine'].map(k => num[k])), plat = new Set(['dalle', 'dallerouge', 'pont', 'plancher', 'ordalle', 'tapis', 'rail', 'orrail', 'chemin', 'sentiersable', 'sentier', 'sentierolive'].map(k => num[k]));
@@ -160,6 +168,6 @@ const Terrain = (() => {
     for (const [s, x, y] of [...pose, ...place].sort((p, q) => p[2] - q[2])) D[s]((a, b, l, k, f) => { c.fillStyle = f; c.fillRect(x + a, y + b, l, k); });
   }
   const verifier = () => [...Object.entries(B).flatMap(([k, b]) => Object.keys(b[2]).filter(d => !D[d]).map(d => k + ':' + d)), ...Object.entries(window.ILES).flatMap(([k, m]) => [...[...m.terres, ...m.zones, ...m.taches, ...m.lignes].filter(x => !B[x[0]]), ...m.objets.filter(x => !D[x[0]])].map(x => k + ':' + x[0]))];
-  return { peindre, cadre, noms, verifier };
+  return { peindre, tracer, biomes: B, cadre, noms, verifier, rgb, hasard, bruit };
 })();
 if (typeof module !== 'undefined') module.exports = Terrain;

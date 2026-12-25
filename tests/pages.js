@@ -1,7 +1,7 @@
 // node tests/pages.js [dossier de captures] : ouvre chaque page sur téléphone et ordinateur (demande playwright).
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2];
 (async () => {
-  const b = await chromium.launch(), pb = [];
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pb = [];
   const tester = async (p, [nom, w, h, theme]) => {
     const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme });
     pg.on('pageerror', e => pb.push(`${p} ${nom} : ${e.message}`));
@@ -15,6 +15,13 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (p === 'fairy-souls') {
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');
+      // Relief 3D : bouton par défaut, îles non vides, rotation, choix par clic, puis retour au plan.
+      if (await pg.getAttribute('#v3', 'aria-pressed') !== 'true') pb.push('fairy : relief absent');
+      for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) { await pg.selectOption('#ile', i); if (await pg.evaluate(() => Carte3D.etat().triangles) < 5000) pb.push('fairy : relief vide ' + i); }
+      await pg.selectOption('#ile', 'mining_2'); await pg.click('#nord'); if (await pg.evaluate(() => Carte3D.etat().yaw) !== 0) pb.push('fairy : nord cassé');
+      const autre = pg.locator('.soul:not(.active)').last(), id = await autre.getAttribute('data-s'); await autre.click(); if (await pg.getAttribute('.soul.active', 'data-s') !== id) pb.push('fairy : choix en relief cassé');
+      if (!(await pg.innerText('#etages')).includes('Lapis Quarry')) pb.push('fairy : étages absents');
+      await pg.selectOption('#ile', 'hub'); await pg.click('#v2');
       await pg.click('#plus'); if (!await pg.evaluate(() => { const d = document.getElementById('defile'), a = document.querySelector('.soul.active').getBoundingClientRect(), c = d.getBoundingClientRect(); return d.scrollWidth > d.clientWidth * 1.9 && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top; })) pb.push('fairy : zoom ou suivi cassé');
       for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) await pg.selectOption('#ile', i);
     }

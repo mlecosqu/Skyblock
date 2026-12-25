@@ -42,7 +42,7 @@ const Prix = {
     } catch { this.etat = 'echec'; }
   },
   // Charge les prix, puis les relit toutes les 2 minutes tant que l'onglet est visible.
-  suivre(rendu) {
+  suivre(rendu, repeter = true) {
     const dire = () => {
       const d = new Date(this.t), q = d.toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
       $('releve').textContent = this.direct ? `Prix du bazar en direct, relevés le ${q}.` + (this.etat === 'echec' ? ' La dernière mise à jour a échoué.' : '')
@@ -50,11 +50,11 @@ const Prix = {
     };
     const maj = async () => { await this.charger(); dire(); rendu(); };
     dire(); rendu(); maj();
-    setInterval(() => { if (!document.hidden) maj(); }, 120000);
+    if (repeter) setInterval(() => { if (!document.hidden) maj(); }, 120000);
   },
 };
 {
-  const ici = document.body.dataset.page, pages = [['minions.html', 'Minions'], ['flips.html', 'Flips'], ['fairy-souls.html', 'Fairy souls']];
+  const ici = document.body.dataset.page, pages = [['quetes.html', 'Quêtes'], ['minions.html', 'Minions'], ['flips.html', 'Flips'], ['fairy-souls.html', 'Fairy souls']];
   document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><nav aria-label="Outils">${pages.map(([u, n]) => `<a href="${u}"${u === ici ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav></header>`);
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande"><p>Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux. Prix : API publique d'Hypixel. Recettes et positions : <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO">NotEnoughUpdates-REPO</a>, licence MIT.</p></footer>`);
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.

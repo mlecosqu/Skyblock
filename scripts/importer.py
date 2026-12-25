@@ -127,6 +127,12 @@ fairy = {'source': jeu['source'], 'annonce': souls['Max Souls'], 'iles': [
      'warps': [[w['x'], w['y'], w['z'], '/warp ' + w['warp']] for w in iles['island_warps'] if w['mode'] == k]}
     for k, v in souls.items() if isinstance(v, list)]}
 
+pnjs = {}
+for d in neu.values():
+    if d['internalname'].endswith('_NPC') and 'x' in d:
+        n = propre(d['displayname']).replace(' (NPC)', '').replace(' (Rift NPC)', ' (Rift)')
+        pnjs[n] = [d['x'], d['y'], d['z'], iles['area_names'].get(d.get('island'), d.get('island'))]
+
 # Le carnet d'ordres complet n'est gardé que pour les ingrédients de minions.
 prof = set()
 pile = [i for i in recettes if '_GENERATOR_' in i]
@@ -151,6 +157,7 @@ def ecrire(f, var, d):
 
 ecrire('jeu.js', 'JEU', jeu)
 ecrire('fairy.js', 'FAIRY', fairy)
+ecrire('pnj.js', 'PNJ', dict(sorted(pnjs.items())))
 ecrire('prix.js', 'PRIX', {'t': bazar['lastUpdated'], 'p': prix})
 manque = sorted({i for i in utiles if not recettes.get(i) and i not in bazar['products'] and i not in pnj})
 print(f"{len(jeu['recettes'])} objets fabricables, {len(minions)} minions, {sum(len(i['souls']) for i in fairy['iles'])} fairy souls, {len(prix)} prix")

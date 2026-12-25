@@ -16,11 +16,27 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');
     }
+    if (p === 'quetes') {
+      const total = async () => (await pg.innerText('#c-tot')).split('/').map(Number);
+      const [a0, tot] = await total();
+      for (const d of await pg.$$eval('#dom option', l => l.map(o => o.value))) {
+        await pg.selectOption('#dom', d);
+        if (/NaN|undefined|null/.test(await pg.innerText('main'))) pb.push('quêtes ' + d);
+        if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('quêtes ' + d + ' déborde');
+      }
+      await pg.selectOption('#dom', 'foraging'); await pg.check('[data-k="j:foraging-tutorial"]');
+      if ((await total())[0] !== a0 + 1) pb.push('quêtes : progression non comptée');
+      if (!(await pg.innerText('#suiv')).includes('Into the Woods')) pb.push('quêtes : la suivante ne suit pas');
+      await pg.click('#suiv a'); if (!await pg.$('#into-the-woods details[open]')) pb.push('quêtes : lien vers la quête');
+      if (out) await pg.screenshot({ path: `${out}/quetes-detail-${nom}.png` });
+      await pg.fill('#q', 'ryan'); if (!await pg.$('#the-campfire-cult')) pb.push('quêtes : recherche');
+      await pg.reload(); if ((await total())[0] !== a0 + 1 || tot < 350) pb.push('quêtes : progression perdue');
+    }
     if (p === 'minions') for (const m of ['FLOWER', 'VAMPIRE', 'COD']) { await pg.selectOption('#mi', m); if (/NaN|undefined/.test(await pg.innerText('main'))) pb.push('minions ' + m); }
     if (p === 'flips') { await pg.click('#t-bazar'); if (!await pg.$$eval('#res tbody tr', l => l.length)) pb.push('flips bazar : vide'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé'); }
     await pg.close();
   };
-  // Quatre pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'minions', 'flips', 'fairy-souls'].map(p => tester(p, f)));
+  // Cinq pages à la fois, un format après l'autre.
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'quetes', 'minions', 'flips', 'fairy-souls'].map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

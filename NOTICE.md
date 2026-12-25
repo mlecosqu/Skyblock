@@ -25,3 +25,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+# Quêtes
+
+Les faits de `data/quetes.js`, `data/chapitres.js` et `data/rift.js` viennent du Hypixel SkyBlock Wiki
+(https://hypixelskyblock.minecraft.wiki), pages Quests, Chapters et Rift Guide. Le texte français est original.

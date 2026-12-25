@@ -11,6 +11,7 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Une page HTML par outil, sans étape de construction. Scripts classiques (pas de modules) pour que l'ouverture en `file://` marche.
 - `assets/calc.js` : calculs purs, testés. `assets/commun.js` : en-tête, pied, formats, `localStorage` (clés `carnet.*`, ne pas les renommer), prix en direct.
 - `data/*.js` : générés par `scripts/importer.py`, ne pas modifier à la main. `prix.js` est un relevé de secours, affiché avec sa date si l'API ne répond pas.
+- `data/quetes.js`, `chapitres.js`, `rift.js` : rédigés à la main, à modifier directement. Ne jamais changer un `id` ni un nom de tâche : la progression des joueurs en dépend. `data/pnj.js` est généré.
 - Après chaque changement : `node --test` et `node tests/pages.js`.
 
 ## Règles de calcul
@@ -27,7 +28,12 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Fairy souls : 277 positions dans la base, qui en annonce 295 ; le wiki dit 273. Écart affiché sur la page, non expliqué.
 - Flower et Snow Minion : niveau 1 non fabricable.
 
+- Quêtes : 73 du journal, 267 tâches de Chapters, 63 objectifs du Rift, d'après le wiki consulté le 25 décembre 2026. Rien n'a été vérifié en jeu. Le wiki dit que sa section minage est dépassée (`vieux`) et manque de détails sur d'autres quêtes (`flou`). Deep Caverns : 20 tâches listées, 21 annoncées.
+- Absents : slayers, quêtes quotidiennes de faction, échanges uniques avec des PNJ.
+
 ## Décisions
+
+- Le wiki est sous licence CC BY-NC-SA 3.0 : reprendre les faits avec nos mots et citer la page, ne jamais copier son texte.
 
 - Pas de textures de Mojang ou d'Hypixel : illustrations originales.
 - La politique de l'API Hypixel (https://developer.hypixel.net/policies) interdit l'usage commercial. Rester gratuit et sans publicité tant qu'Hypixel n'a pas répondu. Aucun message ne leur a encore été envoyé.
@@ -37,4 +43,5 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 
 1. Mise en ligne (GitHub Pages ou autre).
 2. Prix de l'hôtel des ventes par script horaire, puis stuffs de métier et de donjon avec budget.
-3. Quêtes, puis flips de l'hôtel des ventes.
+3. Flips de l'hôtel des ventes.
+4. Quêtes : relecture par des joueurs, puis slayers et factions quotidiennes.

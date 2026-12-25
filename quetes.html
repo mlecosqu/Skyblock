@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide des quêtes</title>
+<meta name="claude:search" content="Toutes les quêtes d'Hypixel SkyBlock expliquées en français : journal, Chapters et guide du Rift, avec étapes, coordonnées, objets à apporter et suivi de progression.">
+<meta name="description" content="Toutes les quêtes d'Hypixel SkyBlock expliquées en français : journal, Chapters et guide du Rift, avec étapes, coordonnées, objets à apporter et suivi de progression.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="quetes.html">
+<main>
+<section class="bande"><h1>Guide des quêtes</h1>
+<div class="outil"><div class="colonne">
+<label>Domaine<select id="dom"></select></label>
+<label id="l-camp">Ta faction<select id="camp"><option value="">Pas encore choisie</option><option value="Mage">Mage</option><option value="Barbarian">Barbarian</option></select></label>
+<label>Chercher une quête, un lieu ou un PNJ<input id="q" type="search" autocomplete="off"></label>
+<label class="coche"><input id="cache" type="checkbox">Masquer ce qui est fait</label>
+<div class="chiffres"><div><b id="c-dom"></b><span id="n-dom"></span></div><div><b id="c-tot"></b>en tout</div></div>
+<div id="suiv" class="suivante" aria-live="polite"></div>
+</div><div id="res"></div></div></section>
+<section class="bande pale"><h2>D'où viennent ces informations</h2>
+<p id="source"></p>
+<p>Les quêtes de slayer, les quêtes quotidiennes de faction et quelques échanges uniques avec des PNJ ne font pas partie du journal du jeu : ils ne sont pas encore ici.</p>
+<p id="releve" class="releve" role="status"></p></section>
+</main>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/pnj.js"></script>
+<script src="data/quetes.js"></script>
+<script src="data/chapitres.js"></script>
+<script src="data/rift.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/quetes.js"></script>
+</body>
+</html>

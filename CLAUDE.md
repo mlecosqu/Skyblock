@@ -1,6 +1,6 @@
 # Projet : Carnet SkyBlock
 
-Répondre en français. Site d'outils pour les joueurs d'Hypixel SkyBlock. Le projet est reparti de zéro le 25 décembre 2026 à la demande de Moran ; l'ancien « mélangeur de stuff mage » reste dans l'historique Git (commit `ef6a071`). « Carnet SkyBlock » est un nom provisoire.
+Répondre en français. Le site est en deux langues. Site d'outils pour les joueurs d'Hypixel SkyBlock. Le projet est reparti de zéro le 25 décembre 2026 à la demande de Moran ; l'ancien « mélangeur de stuff mage » reste dans l'historique Git (commit `ef6a071`). « Carnet SkyBlock » est un nom provisoire.
 
 ## Vision de Moran
 
@@ -8,6 +8,7 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 
 ## Fichiers
 
+- **Deux langues** (choix de Moran, 25 décembre 2026) : anglais par défaut à terme, français en option. Traduction en cours, un onglet à la fois ; pages françaises à la racine, anglaises dans `en/`. `assets/langue.js`, chargé en premier : `L('français', 'English')`, `EN`, `LOCALE`, `RACINE`, `DOSSIERS`, `TRADUITES` (pages déjà faites ; les autres liens anglais ouvrent la page française). Tout nouveau texte s'écrit dans les deux langues, côte à côte, sauf les pages HTML : même structure dans `en/`, `tests/langues.test.js` le vérifie. `tests/pages.js` cherche les restes de français. Fait : accueil, recherche, joueur, mentions légales, sauvegarde. Dernière étape : intervertir les dossiers pour mettre l'anglais à la racine (`DOSSIERS`), traduire « Mon parcours », les messages du serveur et l'e-mail. Anglais américain, phrases courtes ; noms du jeu exacts (Bazaar, Auction House, Skills).
 - Une page HTML par outil, sans étape de construction. Scripts classiques (pas de modules) pour que l'ouverture en `file://` marche.
 - `assets/calc.js` : calculs purs, testés. `assets/commun.js` : en-tête, pied, formats, `localStorage` (clés `carnet.*`, ne pas les renommer), prix en direct.
 - Menu à gauche à partir de 1 100 px (`--menu`), derrière un bouton « Menu » en dessous : demande de Moran, d'après SkyCofl. Seulement des pages qui existent. Liste dans `commun.js`.

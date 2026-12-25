@@ -2,9 +2,9 @@
 const COULEURS = { b: '#22303f', w: '#ffffff', g: '#8b98a8', o: '#f2a03d', j: '#ffd84d', r: '#d9483b', v: '#4fae4a', c: '#3fa7d6', m: '#8a5a34', f: '#e0218a', p: '#8d4fe0', X: 'currentColor' };
 const pixels = s => `<svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">${s.split('|').map((l, y) => [...l].map((c, x) => COULEURS[c] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${COULEURS[c]}"/>` : '').join('')).join('')}</svg>`;
 const nom = i => window.JEU.noms[i] || window.FLIPS.noms[i] || window.COLLECTIONS?.noms[i] || window.HDV?.p[i]?.[4] || i.replace(/_/g, ' ').toLowerCase();
-const joli = i => nom(i).replace(/^[^\x20-\x7e]+ +/, '').replace(/^Shard (.+)$/, 'Éclat de $1').trim();
-const duree = s => s >= 172800 ? nf1.format(s / 86400) + ' j' : s >= 3600 ? nf1.format(s / 3600) + ' h' : s >= 60 ? nf.format(s / 60) + ' min' : nf.format(s) + ' s';
-const pct = x => nf1.format(x * 100) + ' %', quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const joli = i => nom(i).replace(/^[^\x20-\x7e]+ +/, '').replace(/^Shard (.+)$/, L('Éclat de $1', '$1 Shard')).trim();
+const duree = s => s >= 172800 ? nf1.format(s / 86400) + L(' j', ' d') : s >= 3600 ? nf1.format(s / 3600) + ' h' : s >= 60 ? nf.format(s / 60) + ' min' : nf.format(s) + ' s';
+const pct = x => nf1.format(x * 100) + L(' %', '%'), quand = t => new Date(t).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 // Rareté (couleur du nom) et icône de chaque objet.
 const eclater = d => Object.fromEntries(Object.entries(d).flatMap(([k, l]) => l.split(',').map(i => [i, k])));

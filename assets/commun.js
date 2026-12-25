@@ -1,15 +1,15 @@
 // En-tête, pied de page, formats, mémoire locale et prix partagés par toutes les pages.
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const $ = id => document.getElementById(id);
-const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }), nf2 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }), nf2 = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 function coins(x) {
-  if (typeof x !== 'number' || !isFinite(x)) return 'prix inconnu';
+  if (typeof x !== 'number' || !isFinite(x)) return L('prix inconnu', 'unknown price');
   const a = Math.abs(x);
-  return a >= 1e9 ? nf2.format(x / 1e9) + ' Md' : a >= 999500 ? nf2.format(x / 1e6) + ' M' : a >= 1e5 ? nf.format(x / 1e3) + ' k' : a >= 100 ? nf.format(x) : nf1.format(x);
+  return a >= 1e9 ? nf2.format(x / 1e9) + L(' Md', 'B') : a >= 999500 ? nf2.format(x / 1e6) + L(' M', 'M') : a >= 1e5 ? nf.format(x / 1e3) + L(' k', 'k') : a >= 100 ? nf.format(x) : nf1.format(x);
 }
-// Accepte « 1,5M », « 200k », « 1 000 000 »
+// Accepte « 1,5M », « 200k », « 1 000 000 », et « 1,000,000 » en anglais.
 function lireMontant(s) {
-  const m = String(s).replace(/\s/g, '').replace(',', '.').toLowerCase().match(/^(\d+(?:\.\d+)?)(k|m|md|b)?$/);
+  const m = String(s).replace(/\s/g, '').replace(EN ? /,(?=\d{3}(\D|$))/g : /(?!)/, '').replace(',', '.').toLowerCase().match(/^(\d+(?:\.\d+)?)(k|m|md|b)?$/);
   return m ? m[1] * ({ k: 1e3, m: 1e6, md: 1e9, b: 1e9 }[m[2]] || 1) : null;
 }
 // Adresse du serveur des comptes (dossier serveur/), sans barre à la fin. Vide : pas de comptes, et la page « Mon parcours » n'est pas dans le menu.
@@ -30,7 +30,7 @@ function souvenir(cle, ids, change) {
   }
 }
 // Charge à la demande un script du site.
-const injecter = u => new Promise((ok, non) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = non; document.head.append(s); });
+const injecter = u => new Promise((ok, non) => { const s = document.createElement('script'); s.src = RACINE + u; s.onload = ok; s.onerror = non; document.head.append(s); });
 // Fichier tenu à jour par GitHub (branche « historique » du dépôt public). Lu comme des données, jamais exécuté ; null s'il est injoignable ou illisible.
 async function enLigne(fichier) {
   try {
@@ -43,7 +43,7 @@ async function enLigne(fichier) {
 // Historique des prix : la copie du site (data/historique), puis la version en ligne si elle est plus récente.
 const Histo = {
   vus: {},
-  charger: k => window.HISTO?.[k] ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = `data/historique/${k}.js`; s.onload = s.onerror = ok; document.head.append(s); }),
+  charger: k => window.HISTO?.[k] ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = `${RACINE}data/historique/${k}.js`; s.onload = s.onerror = ok; document.head.append(s); }),
   // Rend vrai si quelque chose a changé.
   async actualiser(k) {
     if (Date.now() - (this.vus[k] || 0) < 5 * 60e3) return false;
@@ -64,7 +64,7 @@ const Favoris = {
   liste: () => memoire.lire('favoris', []).filter(x => typeof x === 'string' && x.includes('/')),
   bouton(cle, quoi) {
     const oui = this.liste().includes(cle);
-    return `<button type="button" class="etoile" data-fav="${esc(cle)}" aria-pressed="${oui}" aria-label="${esc(quoi)} dans mes favoris" title="${oui ? 'Retirer des favoris' : 'Ajouter aux favoris'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.5l-3.9 2.1.9-4.3-3.2-3 4.3-.5z"/></svg></button>`;
+    return `<button type="button" class="etoile" data-fav="${esc(cle)}" aria-pressed="${oui}" aria-label="${esc(quoi)}${L(' dans mes favoris', ' in my favorites')}" title="${oui ? L('Retirer des favoris', 'Remove from favorites') : L('Ajouter aux favoris', 'Add to favorites')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.5l-3.9 2.1.9-4.3-3.2-3 4.3-.5z"/></svg></button>`;
   },
 };
 document.addEventListener('click', e => {
@@ -72,12 +72,12 @@ document.addEventListener('click', e => {
   if (!b) return;
   const cle = b.dataset.fav, l = Favoris.liste(), oui = !l.includes(cle);
   memoire.ecrire('favoris', oui ? [...l, cle].slice(-60) : l.filter(x => x !== cle));
-  for (const x of document.querySelectorAll('[data-fav]')) if (x.dataset.fav === cle) { x.setAttribute('aria-pressed', oui); x.title = oui ? 'Retirer des favoris' : 'Ajouter aux favoris'; }
+  for (const x of document.querySelectorAll('[data-fav]')) if (x.dataset.fav === cle) { x.setAttribute('aria-pressed', oui); x.title = oui ? L('Retirer des favoris', 'Remove from favorites') : L('Ajouter aux favoris', 'Add to favorites'); }
   document.dispatchEvent(new CustomEvent('favoris'));
 });
 async function copier(bouton, texte) {
   const t = bouton.textContent;
-  try { await navigator.clipboard.writeText(texte); bouton.textContent = 'Copié'; } catch { bouton.textContent = 'Copie refusée'; }
+  try { await navigator.clipboard.writeText(texte); bouton.textContent = L('Copié', 'Copied'); } catch { bouton.textContent = L('Copie refusée', 'Copy blocked'); }
   setTimeout(() => { bouton.textContent = t; }, 1500);
 }
 // Historique gardé sur l'appareil : tout le bazar, un relevé par quart d'heure tant qu'une page de prix est ouverte.
@@ -120,9 +120,9 @@ const Prix = {
   // Charge les prix, puis les relit toutes les 2 minutes tant que l'onglet est visible.
   suivre(rendu, repeter = true) {
     const dire = () => {
-      const d = new Date(this.t), q = d.toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-      $('releve').textContent = this.direct ? `Prix du bazar en direct, relevés le ${q}.` + (this.etat === 'echec' ? ' La dernière mise à jour a échoué.' : '')
-        : this.etat === 'charge' ? 'Chargement des prix en direct…' : `Prix en direct indisponibles : calcul fait avec le relevé enregistré le ${q}.`;
+      const d = new Date(this.t), q = d.toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+      $('releve').textContent = this.direct ? L(`Prix du bazar en direct, relevés le ${q}.`, `Live Bazaar prices, read on ${q}.`) + (this.etat === 'echec' ? L(' La dernière mise à jour a échoué.', ' The last update failed.') : '')
+        : this.etat === 'charge' ? L('Chargement des prix en direct…', 'Loading live prices…') : L(`Prix en direct indisponibles : calcul fait avec le relevé enregistré le ${q}.`, `Live prices are unavailable. These numbers use the prices saved on ${q}.`);
     };
     const maj = async () => { await this.charger(); dire(); rendu(); };
     dire(); rendu(); maj();
@@ -132,29 +132,37 @@ const Prix = {
 {
   // Menu : à gauche sur grand écran, derrière le bouton « Menu » sur téléphone. [adresse, nom, icône dessinée dans un carré de 16].
   const pages = [
-    ['index.html', 'Accueil', 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
-    ['flips.html#hdv', 'Hôtel des ventes', 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', "Prix d'un objet", 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
-    ['joueur.html', 'Joueurs', 'M5 2h6v5H5zM3 14V9h10v5'],
-    ['argent.html', 'Gagner des coins', 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', 'Quêtes', 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['donjons.html', 'Donjons', 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'], ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
-    ['metiers.html', 'Métiers', 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
+    ['index.html', L('Accueil', 'Home'), 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
+    ['flips.html#hdv', L('Hôtel des ventes', 'Auction House'), 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', L("Prix d'un objet", 'Item prices'), 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
+    ['joueur.html', L('Joueurs', 'Players'), 'M5 2h6v5H5zM3 14V9h10v5'],
+    ['argent.html', L('Gagner des coins', 'Make coins'), 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', L('Quêtes', 'Quests'), 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['donjons.html', L('Donjons', 'Dungeons'), 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'], ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
+    ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
   ];
-  if (SERVEUR) pages.splice(1, 0, ['parcours.html', 'Mon parcours', 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Outils">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
+  if (SERVEUR) pages.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
+  // Autre langue : la même page si elle est traduite, au même endroit (#…).
+  const autre = L('en', 'fr'), page = document.body.dataset.page, ailleurs = RACINE + DOSSIERS[autre] + (autre === 'fr' || TRADUITES.includes(page) ? page : 'index.html');
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = document.body.dataset.page, ici = pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
   $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
   tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
   addEventListener('hashchange', situer); situer();
+  $('langue').onclick = e => { if (ailleurs.endsWith(page)) e.currentTarget.href = ailleurs + location.hash; };
   const lien = ([u, n]) => `<li><a href="${u}">${n}</a></li>`;
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
-    <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>Des outils gratuits pour progresser sur Hypixel SkyBlock.</p></div>
-    <div><h2>Outils</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
-    <div><h2>À propos</h2><ul>${[['legal.html', 'Sources et mentions légales'], ['legal.html#vie-privee', 'Vie privée'], ['https://github.com/mlecosqu/Skyblock/issues', 'Signaler une erreur']].map(lien).join('')}</ul></div>
-  </div><p class="pied-note">Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.</p></footer>`);
+    <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
+    <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
+    <div><h2>${L('À propos', 'About')}</h2><ul>${[['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['https://github.com/mlecosqu/Skyblock/issues', L('Signaler une erreur', 'Report a mistake')]].map(lien).join('')}</ul></div>
+  </div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
   for (const e of document.querySelectorAll('[data-comptes]')) e.hidden = (e.dataset.comptes === 'oui') !== !!SERVEUR;
   // Compte ouvert sur cet appareil : la progression suit d'un appareil à l'autre.
   if (SERVEUR && document.body.dataset.page !== 'parcours.html' && memoire.lire('compte', null)) addEventListener('load', async () => { try { if (typeof Sauvegarde === 'undefined') await injecter('assets/sauvegarde.js'); await injecter('assets/synchro.js'); } catch { /* le site marche sans */ } });
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });
+  // Le temps de la traduction : depuis une page anglaise, un lien vers une page pas encore traduite ouvre la version française, et le dit (style.css).
+  if (EN) {
+    const suivre = () => { for (const a of document.querySelectorAll('a[href]:not([hreflang])')) { const p = /^([a-z-]+\.html)/.exec(a.getAttribute('href'))?.[1]; if (p && !TRADUITES.includes(p)) { a.href = RACINE + DOSSIERS.fr + a.getAttribute('href'); a.hreflang = 'fr'; } } };
+    suivre(); new MutationObserver(suivre).observe(document.body, { childList: true, subtree: true });
+  }
 }

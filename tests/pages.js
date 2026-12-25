@@ -2,6 +2,26 @@
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2] === '-' ? '' : process.argv[2], choix = process.argv.slice(3);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pb = [];
+  // Pages anglaises : aucun mot français visible, sauf le bouton de langue ; liens et recherche au bon endroit.
+  const FRANCAIS = /[àâçèéêëîïôùû«»]|\b(les|des|une|pour|avec|dans|sur|ton|tes|est|sont|et|du|voir|prix|aucun)\b/i;
+  const anglais = async (p, [nom, w, h, theme]) => {
+    const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`en/${p} : introuvable ${r.url()}`); });
+    await pg.goto('file://' + path.resolve(__dirname, '../en', p + '.html')); await pg.waitForTimeout(500);
+    const lire = async quoi => { const t = (await pg.evaluate(() => { const c = document.body.cloneNode(true); for (const x of c.querySelectorAll('script,style,[lang=fr]')) x.remove(); return [c.textContent, ...[...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(x => ['aria-label', 'title', 'placeholder'].map(a => x.getAttribute(a) || '').join(' '))].join('\n').replace(/Stillgore Château/g, ''); })), m = t.match(FRANCAIS); if (m) pb.push(`en/${p} ${nom} ${quoi} : reste du français « ${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')} »`); if (/NaN|undefined/.test(t)) pb.push(`en/${p} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`en/${p} ${nom} ${quoi} : déborde`); if (out) await pg.screenshot({ path: `${out}/en-${p}-${quoi}-${nom}.png`, fullPage: true }); };
+    await lire('ouverture');
+    if (await pg.evaluate(() => [...document.querySelectorAll('a[href]:not(#langue)')].some(a => { const x = /^([a-z-]+\.html)/.exec(a.getAttribute('href'))?.[1]; return x && !TRADUITES.includes(x); }))) pb.push(`en/${p} : lien vers une page absente`);
+    if (p === 'index') {
+      await pg.evaluate(() => { memoire.resumer({ fairy: [12, 295], 'c-musee': [3, 647, 'Musée'] }); memoire.ecrire('favoris', ['objet/EMERALD']); }); await pg.reload(); await lire('suivi');
+      for (const q of ['hyperion', 'shard', 'better pickaxe', 'crimson isle', 'travel']) { await pg.fill('#cherche', q); await pg.waitForSelector('#trouves [data-type]', { timeout: 15000 }); await lire('recherche ' + q); }
+      await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForURL(/Skyblock\/quetes\.html#/, { timeout: 8000 }).catch(() => pb.push('en : recherche de quête')); await pg.click('#langue'); await pg.waitForURL(/en\/index\.html/).catch(() => pb.push('retour à l’anglais'));
+      await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/en\/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('en : recherche de joueur')); await pg.waitForTimeout(300); await lire('joueur');
+    }
+    if (p === 'legal') {
+      await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
+      await pg.goto(pg.url().split('#')[0] + '#vie-privee'); await pg.click('#langue'); await pg.waitForURL(/Skyblock\/legal\.html#vie-privee/, { timeout: 4000 }).catch(() => pb.push('langue : endroit perdu'));
+    }
+    await pg.close();
+  };
   const tester = async (p, [nom, w, h, theme]) => {
     const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme });
     pg.on('pageerror', e => pb.push(`${p} ${nom} : ${e.message}`));
@@ -340,6 +360,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

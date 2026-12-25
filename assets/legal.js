@@ -10,6 +10,6 @@
       try { const r = indexedDB.deleteDatabase('carnet'); r.onsuccess = () => f(ok); r.onerror = r.onblocked = () => f(false); } catch { f(false); }
     });
     montrer(false);
-    $('etat').textContent = ok ? 'Tes données sont effacées de cet appareil.' : "Tout n'a pas pu être effacé. Ferme les autres onglets du site, puis réessaie.";
+    $('etat').textContent = ok ? L('Tes données sont effacées de cet appareil.', 'Your data has been erased from this device.') : L("Tout n'a pas pu être effacé. Ferme les autres onglets du site, puis réessaie.", 'Some data could not be erased. Close any other tabs of this site, then try again.');
   };
 }

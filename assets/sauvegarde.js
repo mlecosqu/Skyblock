@@ -1,4 +1,5 @@
 // Sauvegarde de la progression : un fichier (ou un texte) à reprendre sur un autre appareil. Partie pure testée par tests/sauvegarde.test.js.
+if (typeof L === 'undefined') require('./langue.js');
 const Sauvegarde = (() => {
   // Les prix relevés sont exclus : ils se refont tout seuls et pèsent lourd.
   const EXCLUS = ['histo', 'flips.releves', 'chrono', 'compte', 'profil'], MAXIMUM = ['minions-faits', 'metiers-maxer', 'collections-objets', 'resume'], CLE = /^[a-z][a-z.-]{0,40}$/;
@@ -11,11 +12,11 @@ const Sauvegarde = (() => {
   // Rend { donnees, date } ou { erreur }. Un fichier peut venir de n'importe où : seuls des noms de clés et des valeurs sans balise sont acceptés.
   function lire(texte) {
     let j;
-    if (texte.length > 5e6) return { erreur: 'Ce fichier est trop gros pour être une sauvegarde du site.' };
-    try { j = JSON.parse(texte); } catch { return { erreur: "Ce n'est pas une sauvegarde lisible. Prends le fichier entier, sans le modifier." }; }
-    if (!objet(j) || j.carnet !== 1 || !objet(j.donnees)) return { erreur: "Ce fichier ne vient pas de ce site." };
+    if (texte.length > 5e6) return { erreur: L('Ce fichier est trop gros pour être une sauvegarde du site.', 'This file is too big to be a backup from this site.') };
+    try { j = JSON.parse(texte); } catch { return { erreur: L("Ce n'est pas une sauvegarde lisible. Prends le fichier entier, sans le modifier.", 'This backup cannot be read. Use the whole file, unedited.') }; }
+    if (!objet(j) || j.carnet !== 1 || !objet(j.donnees)) return { erreur: L('Ce fichier ne vient pas de ce site.', 'This file does not come from this site.') };
     const donnees = Object.fromEntries(Object.entries(j.donnees).filter(([k, v]) => CLE.test(k) && !EXCLUS.includes(k) && !/[<>]|__proto__/.test(JSON.stringify(v))));
-    return Object.keys(donnees).length ? { donnees, date: typeof j.date === 'string' ? j.date : '' } : { erreur: 'Cette sauvegarde est vide.' };
+    return Object.keys(donnees).length ? { donnees, date: typeof j.date === 'string' ? j.date : '' } : { erreur: L('Cette sauvegarde est vide.', 'This backup is empty.') };
   }
   function fusionner(k, ici, venu) {
     if (ici === undefined || ici === null) return venu;
@@ -58,18 +59,19 @@ else if (document.getElementById('sauver')) {
   $('sauver').onclick = () => {
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([texte()], { type: 'application/json' }));
     a.href = u; a.download = `carnet-skyblock-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
-    dire('Fichier prêt : regarde dans tes téléchargements.');
+    dire(L('Fichier prêt : regarde dans tes téléchargements.', 'Your file is ready. Look in your downloads.'));
   };
   $('s-copier').onclick = () => copier($('s-copier'), texte());
   const recevoir = t => {
     recu = Sauvegarde.lire(t); $('s-choix').hidden = !!recu.erreur;
     if (recu.erreur) return dire(recu.erreur, true);
-    const d = new Date(recu.date), n = recu.donnees, l = [[n.quetes, 'tâche de quête', 'tâches de quête'], [n.fairy, 'fairy soul', 'fairy souls'], [n.collections, 'objet de collection', 'objets de collection'], [n.favoris, 'favori', 'favoris']].filter(x => x[0]?.length).map(x => `${nf.format(x[0].length)} ${x[0].length > 1 ? x[2] : x[1]}`);
-    dire(`Sauvegarde${isNaN(d) ? '' : ' du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} : ${l.join(', ') || 'réglages seulement'}. Que veux-tu en faire ?`); $('s-ajouter').focus();
+    const d = new Date(recu.date), n = recu.donnees, l = [[n.quetes, L('tâche de quête', 'quest task'), L('tâches de quête', 'quest tasks')], [n.fairy, 'fairy soul', 'fairy souls'], [n.collections, L('objet de collection', 'collected item'), L('objets de collection', 'collected items')], [n.favoris, L('favori', 'favorite'), L('favoris', 'favorites')]].filter(x => x[0]?.length).map(x => `${nf.format(x[0].length)} ${x[0].length > 1 ? x[2] : x[1]}`);
+    const le = isNaN(d) ? '' : L(' du ', ' from ') + d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
+    dire(L(`Sauvegarde${le} : ${l.join(', ') || 'réglages seulement'}. Que veux-tu en faire ?`, `Backup${le}: ${l.join(', ') || 'settings only'}. What do you want to do with it?`)); $('s-ajouter').focus();
   };
   $('s-fichier').onchange = async e => { const f = e.target.files[0]; if (f) recevoir(f.size > 5e6 ? ' '.repeat(5e6 + 1) : await f.text()); e.target.value = ''; };
   $('s-lire').onclick = () => recevoir($('s-texte').value.trim());
-  const appliquer = remplacer => { try { Sauvegarde.appliquer(localStorage, recu.donnees, remplacer); $('s-choix').hidden = true; $('s-texte').value = ''; dire('Ta progression est reprise sur cet appareil.'); } catch { dire("L'enregistrement a échoué : la mémoire du navigateur est pleine ou bloquée.", true); } };
+  const appliquer = remplacer => { try { Sauvegarde.appliquer(localStorage, recu.donnees, remplacer); $('s-choix').hidden = true; $('s-texte').value = ''; dire(L('Ta progression est reprise sur cet appareil.', 'Your progress has been restored on this device.')); } catch { dire(L("L'enregistrement a échoué : la mémoire du navigateur est pleine ou bloquée.", 'Saving failed: your browser storage is full or blocked.'), true); } };
   $('s-ajouter').onclick = () => appliquer(false);
   $('s-remplacer').onclick = () => appliquer(true);
 }

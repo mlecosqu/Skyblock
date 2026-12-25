@@ -13,6 +13,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (await pg.$('#releve')) console.log(p, nom, await pg.innerText('#releve'));
     if (out) await pg.screenshot({ path: `${out}/${p}-${nom}.png`, fullPage: nom === 'tel' && p !== 'flips' });
     if (p === 'fairy-souls') {
+      await pg.click('#b-voir'); if (!(await pg.innerText('#fiche')).includes('Chemin depuis')) pb.push('fairy : chemin absent');
+      await pg.waitForFunction(() => document.getElementById('p-texte').textContent.includes('carte'), null, { timeout: 20000 }).catch(() => pb.push('fairy : image absente'));
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');
       // Relief 3D : bouton par défaut, îles non vides, rotation, choix par clic, puis retour au plan.
@@ -20,6 +22,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) { await pg.selectOption('#ile', i); if (await pg.evaluate(() => Carte3D.etat().triangles) < 5000) pb.push('fairy : relief vide ' + i); }
       await pg.selectOption('#ile', 'mining_2'); await pg.click('#nord'); if (await pg.evaluate(() => Carte3D.etat().yaw) !== 0) pb.push('fairy : nord cassé');
       const autre = pg.locator('.soul:not(.active)').last(), id = await autre.getAttribute('data-s'); await autre.click(); if (await pg.getAttribute('.soul.active', 'data-s') !== id) pb.push('fairy : choix en relief cassé');
+      const xyz = (await pg.textContent('.bulle')).replace(/[^\d-]+/g, ' ').trim(); if (id !== 'mining_2:' + xyz.split(' ').join(',')) pb.push('fairy : coordonnées sur la carte ' + xyz);
+      await pg.click('#pas-0'); if (await pg.getAttribute('#pas-0', 'aria-pressed') !== 'true') pb.push('fairy : étape cassée');
       if (!(await pg.innerText('#etages')).includes('Lapis Quarry')) pb.push('fairy : étages absents');
       await pg.selectOption('#ile', 'hub'); await pg.click('#v2');
       await pg.click('#plus'); if (!await pg.evaluate(() => { const d = document.getElementById('defile'), a = document.querySelector('.soul.active').getBoundingClientRect(), c = d.getBoundingClientRect(); return d.scrollWidth > d.clientWidth * 1.9 && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top; })) pb.push('fairy : zoom ou suivi cassé');

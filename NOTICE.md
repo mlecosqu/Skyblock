@@ -28,7 +28,7 @@ SOFTWARE.
 
 # Îles, zones, portails et warps
 
-`data/zones.js` et `data/relief.js` (hauteurs) sont tirés de SkyHanni-REPO (https://github.com/hannibal002/SkyHanni-REPO), et `data/iles.js` est calé sur ses coordonnées.
+`data/zones.js`, `data/chemins.js` et `data/relief.js` (hauteurs) sont tirés de SkyHanni-REPO (https://github.com/hannibal002/SkyHanni-REPO), et `data/iles.js` est calé sur ses coordonnées.
 MIT License, Copyright (c) 2022 hannibal2. Les conditions sont celles du texte MIT ci-dessus.
 Les vues de dessus et les captures de lieux du Hypixel SkyBlock Wiki ont servi de modèle visuel ; aucune image n'est reprise, les dessins sont originaux.
 

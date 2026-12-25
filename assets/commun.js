@@ -22,7 +22,7 @@ function souvenir(cle, ids, change) {
   for (const i of ids) {
     const e = $(i), c = e.type === 'checkbox';
     if (i in v) { const avant = e.value; if (c) e.checked = v[i]; else { e.value = v[i]; if (e.tagName === 'SELECT' && !e.value) e.value = avant; } }
-    e.addEventListener('input', () => { v[i] = c ? e.checked : e.value; memoire.ecrire(cle, v); change(); });
+    e.addEventListener('input', () => { v[i] = c ? e.checked : e.value; memoire.ecrire(cle, v); change(i); });
   }
 }
 async function copier(bouton, texte) {

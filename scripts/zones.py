@@ -64,7 +64,7 @@ for ile in iles:
         if math.dist(pos[k], s) > 8:
             loin.append((ile['id'], s))
         elif zone.get(k, 'no_area') != 'no_area':
-            zones[f"{ile['id']}:{','.join(map(str, s))}"] = zone[k][0].upper() + zone[k][1:]
+            zones[f"{ile['id']}:{','.join(f'{v:g}' for v in s)}"] = zone[k][0].upper() + zone[k][1:]
 commit = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h %cs'], capture_output=True, text=True).stdout.strip()
 (ROOT / 'data' / 'zones.js').write_text('// Généré par scripts/zones.py, ne pas modifier à la main. Source : SkyHanni-REPO ' + commit + '.\nwindow.ZONES='
                                         + json.dumps(zones, ensure_ascii=False, separators=(',', ':')) + ';\nwindow.POINTS=' + json.dumps(points, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')

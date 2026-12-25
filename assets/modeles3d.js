@@ -5,7 +5,12 @@ const Modeles3D = (() => {
   const oct = (b, x, y, z, d, h, c) => { if (d > 30) { for (const t of [.12, .32, .52, .72, .95, 1.2, 1.42]) b(x, y, z, d * Math.cos(t), h, d * Math.sin(t), c); return; } b(x, y, z, d, h, d * .46, c); b(x, y, z, d * .46, h, d, c); b(x, y, z, d * .77, h, d * .77, c); };
   const cone = (b, x, y, z, d, h, c, c2, n = 6) => { for (let k = 0; k < n; k++) oct(b, x, y + k * h / n, z, d * (1 - k / n) + .6, h / n, k % 2 ? c2 || c : c); };
   const dome = (b, x, y, z, d, h, c, c2, n = 4) => { for (let k = 0; k < n; k++) oct(b, x, y + k * h / n, z, d * Math.sqrt(1 - (k / n) ** 2), h / n, k > n / 2 ? c2 || c : c); };
-  const boule = (b, x, y, z, d, h, c, c2, n = 5) => { for (let k = 0; k < n; k++) { const t = (k + .5) / n * 2 - .7; oct(b, x, y + k * h / n, z, d * Math.sqrt(Math.max(.12, 1 - t * t)), h / n + .1, k > n / 2 ? c2 : c); } };
+// Feuillage : amas irrégulier de blocs. Le « ~ » indique au rendu une matière de feuilles.
+  const boule = (b, x, y, z, d, h, c, c2) => {
+    const n = Math.max(6, Math.min(24, Math.round(d * .8))), al = k => { const v = Math.sin(k * 127.1 + d * 31.7 + x * 7.3 + z * 3.1) * 43758.5; return v - Math.floor(v); };
+    b(x, y + h * .18, z, d * .62, h * .6, d * .62, c + '~');
+    for (let k = 0; k < n; k++) { const t = k * 2.4 + al(k) * .8, u = al(k + 20), r = d * .34 * Math.sqrt((k + .6) / n), v = d * (.2 + .2 * al(k + 40)) * (d > 18 ? .8 : 1), y1 = y + h * (.05 + .6 * u * (1 - (r / d) ** 2 * 3)); b(x + Math.cos(t) * r, y1, z + Math.sin(t) * r, v, h * (.3 + .2 * al(k + 60)), v * (.8 + .4 * al(k + 80)), (u > .5 ? c2 : c) + '~'); }
+  };
   // Toit : l = longueur du faîte, p = portée, axe 1 = pignon en façade. Le mur du pignon reste visible.
   const toit = (b, x, y, z, l, p, h, c, mur, axe = 0, faite) => {
     const n = Math.max(3, Math.round(h / 1.6)), e = h / n, B = (u, w, L, P, yy, hh, k) => axe ? b(x + w, yy, z + u, P, hh, L, k) : b(x + u, yy, z + w, L, hh, P, k);
@@ -31,7 +36,7 @@ const Modeles3D = (() => {
   // Grand arbre plat à branches, comme à Moonglade, au Park ou dans la Wilderness.
   const parasol = (tr, a, c, d, h, lianes) => b => { oct(b, 0, -2, 0, d * .1 + 1, h, tr); anneau(5, d * .24, (x, z, k) => { boule(b, x, h - 3 + (k % 2) * 2, z, d * .56, d * .24, a, c, 4); if (lianes) { b(x * 1.7, h - 3 - d * .22, z * 1.7, .8, d * .26, .8, lianes); b(x * 1.4, h - 3 - d * .14, -z * 1.7, .8, d * .18, .8, lianes); } }); boule(b, 0, h, 0, d * .62, d * .28, a, c, 4); };
   const sapin = (a, c, n = 5) => b => { b(0, -1, 0, 1.4, 4, 1.4, '#5a4029'); for (let k = 0; k < n; k++) { const d = 8.5 - k * 7 / n; oct(b, 0, 2 + k * 3, 0, d, 1.9, a); oct(b, 0, 3.9 + k * 3, 0, d * .74, 1.2, c); } b(0, 2 + n * 3, 0, 1, 2, 1, c); };
-  const mort = (tr, f) => b => { b(0, -1, 0, 1.8, 10, 1.8, tr); for (const [x, y, z] of [[3.4, 7, 1], [-3.4, 8, -1], [1, 9.4, -3.4], [-1, 6, 3]]) { b(x / 2, y, z / 2, Math.abs(x) + 1, 1, Math.abs(z) + 1, tr); if (f) { b(x * 1.3, y + 1, z * 1.3, 4, 1.4, 4, f); } else b(x, y, z, 1, 3, 1, tr); } if (f) b(0, 10, 0, 5, 1.6, 5, f); };
+  const mort = (tr, f) => b => { b(0, -1, 0, 1.8, 10, 1.8, tr); for (const [x, y, z] of [[3.4, 7, 1], [-3.4, 8, -1], [1, 9.4, -3.4], [-1, 6, 3]]) { b(x / 2, y, z / 2, Math.abs(x) + 1, 1, Math.abs(z) + 1, tr); if (f) { b(x * 1.3, y + 1, z * 1.3, 4, 1.4, 4, f + '~'); } else b(x, y, z, 1, 3, 1, tr); } if (f) b(0, 10, 0, 5, 1.6, 5, f + '~'); };
   const auvent = (b, x, z, c, c2, l = 7, y = 0) => { for (const s of [-1, 1]) for (const t of [-1, 1]) b(x + s * l * .42, y, z + t * 2.4, .7, 5, .7, '#6b4a2e'); for (let k = 0; k < 4; k++) b(x - l / 2 + (k + .5) * l / 4, y + 5, z, l / 4, .9, 6.4, k % 2 ? c2 : c); b(x, y, z, l * .8, 2.2, 3, '#8a6238'); };
   const feu = (b, x, y, z, s = 1) => { b(x, y, z, 2.6 * s, 1.6 * s, 2.6 * s, '#ff8a2b'); b(x, y + 1.6 * s, z, 1.6 * s, 1.8 * s, 1.6 * s, '#ffc23d'); b(x, y + 3.4 * s, z, .8 * s, 1.2 * s, .8 * s, '#ffe98a'); };
   const OS = '#e9dfc2', OS2 = '#cfc19a', NETH = '#4a2024', NETH2 = '#612a2c', BRUN = '#4b3323';

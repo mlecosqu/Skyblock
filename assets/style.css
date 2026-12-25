@@ -6,9 +6,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans"
 h1,h2,.marque{font-family:"Pixelify Sans","Nunito Sans",sans-serif;line-height:1.08;font-weight:600;text-wrap:balance}
 h1{font-size:clamp(34px,6vw,52px);margin:0 0 10px}h2{font-size:clamp(25px,4vw,32px);margin:0 0 14px}h3{font-size:18px;margin:0 0 6px}
 p{max-width:68ch;margin:0 0 12px}a{color:inherit;text-underline-offset:3px}
-.bande{padding:clamp(26px,4vw,52px) max(16px,calc((100vw - 1200px)/2))}
+.bande{padding:clamp(26px,4vw,52px) max(16px,calc((100vw - var(--menu,0px) - 1200px)/2))}
 .ciel{background:linear-gradient(var(--ciel),var(--ciel2))}.pale{background:var(--champ)}
-.tete{background:var(--ciel);padding:8px max(16px,calc((100vw - 1200px)/2));display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}
+.tete{background:var(--ciel);padding:8px max(16px,calc((100vw - var(--menu,0px) - 1200px)/2));display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}
 .marque{font-size:22px;text-decoration:none;padding:8px 0}
 nav{display:flex;flex-wrap:wrap;gap:0 18px}nav a{padding:10px 0;font-weight:700;text-decoration:none;border-bottom:3px solid transparent}nav a:hover,nav a[aria-current]{border-color:var(--fee)}
 footer{color:var(--doux);font-size:14px}
@@ -49,7 +49,7 @@ th{text-align:left;font-size:14px;color:var(--doux);border-bottom:2px solid var(
 .quete ol{margin:0 0 12px;padding-left:22px}.quete li{margin-bottom:5px;max-width:68ch}.quete dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:15px}.quete dt{color:var(--doux)}.quete dd{margin:0}
 .chap{border-bottom:1px solid var(--trait)}.taches{list-style:none;margin:0 0 12px;padding:0}.taches label{display:grid;grid-template-columns:44px minmax(0,1fr);padding:7px 0;font-size:16px}.taches input{width:22px;height:22px;accent-color:var(--fee);margin:2px auto}.taches small{font-weight:400;font-size:14px}
 #res h2:not(:first-child){margin-top:40px}
-@media(max-width:1000px){.modules.quatre{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1240px){.modules.quatre{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.modules.quatre{grid-template-columns:minmax(0,1fr)}.quete dl{grid-template-columns:minmax(0,1fr);gap:0}.quete dd{margin-bottom:8px}}
 .taches li{border-top:1px solid var(--trait);padding:6px 0 12px}.taches .corps{padding-left:44px;font-size:15px}.taches .corps p,.quete .corps>p{margin:0 0 8px;max-width:68ch}
 .bloc{margin:0 0 12px}.bloc h3{font-family:inherit;font-size:14px;font-weight:700;color:var(--doux);margin:0 0 2px}.bloc ul{list-style:none;margin:0;padding:0}.bloc li{margin:0;padding:3px 0;border:0;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.bloc li small{display:inline;font-size:14px}.xyz{font-variant-numeric:tabular-nums;font-weight:700;color:var(--fee)}
@@ -82,7 +82,7 @@ h1,h2,.marque{font-variant-ligatures:none}td .petit{display:flex;width:max-conte
 .objet .req{margin-top:auto;padding-top:10px;text-align:end;font-size:14px;color:var(--doux)}.objet .req b{color:var(--ink)}.objet .petit{position:relative;align-self:flex-start}
 .questions{margin:0 0 16px}summary{cursor:pointer;min-height:32px;padding:4px 0}.questions summary:hover{text-decoration:underline}.questions p{margin:0 0 10px 18px}#reglages{margin-bottom:12px}#reglages summary{font-weight:700;min-height:44px;padding:10px 0}
 #fiche{border:2px solid var(--trait);border-radius:14px;background:var(--bg);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}#fiche::backdrop{background:rgb(0 0 0/.6)}#f-corps{padding:18px}.f-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#fiche h3{margin:20px 0 6px;font:800 16px/1.3 "Nunito Sans",sans-serif}#fiche .n{white-space:normal}
-@media(max-width:1000px){.fiches,.fiches[data-col]{--col:2}}@media(max-width:600px){.fiches,.fiches[data-col]{--col:1}.colonnes{display:none!important}}
+@media(max-width:1240px){.fiches,.fiches[data-col]{--col:2}}@media(max-width:600px){.fiches,.fiches[data-col]{--col:1}.colonnes{display:none!important}}
 .objet h2 a,#outil .objet h2 a{display:flex;align-items:center;gap:10px;text-decoration:none}.f-tete a{text-decoration:none}.f-tete a:hover,.article a:hover{text-decoration:underline}#fiche{width:min(840px,calc(100vw - 24px))}#fiche h3{font-size:20px}#fiche .releve{margin:0 0 8px}
 .recette{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;padding:8px 0 18px}.grille3{display:grid;grid-template-columns:repeat(3,56px);gap:3px}.ingredients{display:flex;flex-wrap:wrap;gap:3px;max-width:180px}.case{position:relative;width:56px;height:56px;display:grid;place-items:center;background:var(--ciel2);border:2px solid var(--trait);border-radius:4px}.case:is(a):hover{border-color:var(--fee)}.case svg{width:36px;height:36px;display:block}.case b{position:absolute;right:3px;bottom:0;font-size:13px;line-height:1.3;color:var(--ink);background:var(--bg);border-radius:3px;padding:0 3px}.case b:empty{display:none}
 .fleche{width:44px;height:26px;background:var(--doux);clip-path:polygon(0 32%,58% 32%,58% 0,100% 50%,58% 100%,58% 68%,0 68%)}
@@ -105,3 +105,5 @@ h1,h2,.marque{font-variant-ligatures:none}td .petit{display:flex;width:max-conte
 #a-detail .d-nom{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:800 20px/1.3 "Nunito Sans",sans-serif;margin:0 0 10px}#ah dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 12px;margin:0;font-size:15px}#ah .objet dl.haut{display:block}#ah dt{color:var(--doux)}#ah dd{margin:0;overflow-wrap:anywhere}#a-detail dl ul{margin:0;padding-left:18px}.ultime{color:var(--fee);font-weight:700}#a-detail .actions{margin:0 0 14px}#a-detail .compare{margin-bottom:14px}#a-conseils{max-width:70ch}#a-conseils h2{font-size:24px;margin:28px 0 8px}
 #outil .barre,#outil .p-tete p,#outil .objet .bas{max-width:none}.objet .bas span{flex:1;min-width:0}.objet .bas b{flex:none}.boutons{flex-wrap:nowrap}.objet>ul{list-style:disc}#a-detail dl+h3{margin-top:18px}
 @media(max-width:600px){#ah .boutons{grid-column:1/-1}#ah .boutons button{flex:1}}
+.tete{justify-content:space-between}#nav{display:none;width:100%;flex-direction:column;gap:0;padding-bottom:8px}.ouvert #nav{display:flex}#nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 10px;border:0;border-left:4px solid transparent;border-radius:4px}#nav a:hover{border-color:var(--fee)}#nav a[aria-current]{border-color:var(--fee);background:var(--bg)}#nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+@media(min-width:1100px){:root{--menu:216px}body{padding-left:var(--menu)}.tete{position:fixed;inset:0 auto 0 0;width:var(--menu);padding:18px 10px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:12px;overflow-y:auto;border-right:2px solid var(--trait);z-index:5}.tete .marque{font-size:21px;padding:4px 10px 14px;border-bottom:2px solid var(--trait)}#menu{display:none}#nav{display:flex}}

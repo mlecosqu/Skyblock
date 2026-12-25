@@ -89,8 +89,20 @@ const Prix = {
   },
 };
 {
-  const ici = document.body.dataset.page, pages = [['quetes.html', 'Quêtes'], ['minions.html', 'Minions'], ['flips.html', 'Flips'], ['objet.html', 'Prix'], ['fairy-souls.html', 'Fairy souls']];
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><nav aria-label="Outils">${pages.map(([u, n]) => `<a href="${u}"${u === ici ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav></header>`);
+  // Menu : à gauche sur grand écran, derrière le bouton « Menu » sur téléphone. [adresse, nom, icône dessinée dans un carré de 16].
+  const pages = [
+    ['index.html', 'Accueil', 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
+    ['flips.html#hdv', 'Hôtel des ventes', 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', "Prix d'un objet", 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
+    ['quetes.html', 'Quêtes', 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
+    ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
+  ];
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Outils">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
+  const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
+  const situer = () => { const p = document.body.dataset.page, ici = pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
+  $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
+  $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
+  tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
+  addEventListener('hashchange', situer); situer();
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande"><p>Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux. Prix : API publique d'Hypixel. Recettes et positions : <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO">NotEnoughUpdates-REPO</a>, licence MIT.</p></footer>`);
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });

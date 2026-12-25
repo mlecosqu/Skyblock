@@ -1,5 +1,4 @@
-// Textes, icônes et guides de la page Flips. Dessins originaux de 12 x 12 pixels : chaque lettre est une couleur de COULEURS.
-const COULEURS = { b: '#22303f', w: '#ffffff', g: '#8b98a8', o: '#f2a03d', j: '#ffd84d', r: '#d9483b', v: '#4fae4a', c: '#3fa7d6', m: '#8a5a34', f: '#e0218a', p: '#8d4fe0', X: 'currentColor' };
+// Textes, icônes et guides de la page Flips. Dessins originaux de 12 x 12 pixels : chaque lettre est une couleur de COULEURS (assets/objets.js).
 const ICONES = {
   kat: '............|..oo....oo..|..oo....oo..|oo..o..o..oo|oo.oo..oo.oo|............|...oooooo...|..oooooooo..|.oooooooooo.|.oooooooooo.|..ooo..ooo..|............',
   craft: 'mmmmmmmmmmmm|mooommooomma|mo.ommo.omm.|mooommooommm|mmmmmmmmmmmm|mooommooommm|mo.ommo.omm.|mooommooommm|mmmmmmmmmmmm|.mm......mm.|.mm......mm.|.mm......mm.',
@@ -19,7 +18,6 @@ const ICONES = {
   livres: '..........j.|.rrrrrrr.jjj|rrrrrrrr..j.|rwwwwwwr....|rrrrrrrr....|.rrrrrrr....|cccccccc....|cwwwwwwc....|cccccccc....|vvvvvvvv....|vwwwwwwv....|vvvvvvvv....',
   ananke: '.........cc.|.......cccw.|......cccwc.|.....cccwcc.|....cccwcc..|....ccwccc..|...ccwccc...|...cwccc....|...wccc.....|..w.........|.w..........|w...........',
 };
-const pixels = s => `<svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">${s.split('|').map((l, y) => [...l].map((c, x) => COULEURS[c] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${COULEURS[c]}"/>` : '').join('')).join('')}</svg>`;
 const icone = n => pixels(ICONES[n]);
 
 // Une carte par méthode : c = réglages affichés, h = utilise l'hôtel des ventes, aide = mode d'emploi, notes = limites.
@@ -28,7 +26,7 @@ const METHODES = [
     aide: "Achète le familier et ses ingrédients, confie-le à Kat au Hub, puis revends-le une fois l'amélioration finie.",
     notes: [["Quel niveau de Taming faut-il ?", "Kat ne s'occupe que d'un familier à la fois et demande un niveau de Taming : 5 pour Rare, 10 pour Epic, 20 pour Legendary, 25 pour Mythic."], ["Le niveau du familier change-t-il le prix ?", "Elle retire 0,3 % des coins par niveau du familier. Les points d'expérience sont gardés, mais le niveau affiché peut baisser."]] },
   { id: 'craft', t: 'Craft', d: "Acheter les ingrédients, fabriquer l'objet et le revendre au bazar ou à l'hôtel des ventes.", b: 'Voir les crafts', h: 1, c: ['budget', 'vol', 'stock', 'ou', 'achat', 'vente', 'taxe', 'tri', 'q', 'etages', 'sus'],
-    aide: 'Achète les ingrédients listés, assemble-les, puis revends le résultat.', notes: [["Que veut dire « Multi-étapes » ?", "Un ou plusieurs ingrédients coûtent au moins 5 % de moins fabriqués qu'achetés. Clique sur la carte pour voir ce qu'il faut fabriquer d'abord. Tu peux couper ce calcul dans les réglages."], ["Puis-je fabriquer tous ces objets ?", "Vérifie que tu as débloqué la recette : la condition est indiquée quand la base la connaît."]] },
+    aide: 'Achète les ingrédients listés, assemble-les, puis revends le résultat.', notes: [["Que veut dire « Multi-étapes » ?", "Un ou plusieurs ingrédients reviennent au moins 1 % moins cher fabriqués qu'achetés. Clique sur la carte pour voir chaque étape, et choisir toi-même ce que tu achètes ou fabriques."], ["Puis-je fabriquer tous ces objets ?", "Vérifie que tu as débloqué la recette : la condition est indiquée quand la base la connaît."]] },
   { id: 'hdv', t: 'Hôtel des ventes', d: 'Repérer une annonce nettement sous les autres exemplaires du même objet et la remettre en vente.', b: 'Voir les annonces', h: 1, c: ['budget', 'stock', 'tri', 'q', 'skins', 'sus'],
     aide: "Compare l'annonce la moins chère à la suivante du même objet. Relis l'hôtel des ventes juste avant d'acheter : ces annonces partent en quelques secondes.",
     notes: [["Comment le prix de revente est-il calculé ?", "La revente est comptée juste sous l'annonce suivante, qui est un prix demandé et pas une vente faite."], ["Comment ouvrir l'annonce en jeu ?", "Copie la commande et colle-la dans le jeu pour ouvrir l'annonce."]] },
@@ -74,30 +72,12 @@ const METHODES = [
 
 // Questions communes aux méthodes qui donnent une liste d'objets.
 const COMMUNES = [
+  ["Le prix change-t-il si j'achète beaucoup ?", "Oui, et c'est compté : en achat immédiat, le calcul descend dans le carnet du bazar, donc le prix moyen monte avec la quantité. Hypixel ne montre que les 30 premiers niveaux ; au-delà, le dernier prix visible est repris et la fenêtre le signale."],
   ["Comment le gain est-il calculé ?", "Prix de revente, moins la taxe du bazar ou les frais de l'hôtel des ventes, moins tout ce que tu achètes. La marge compare ce gain au coût."],
   ["Qu'est-ce que le volume ?", "Au bazar : combien d'exemplaires s'échangent par heure, en moyenne sur sept jours. À l'hôtel des ventes, Hypixel ne donne pas cette information : la carte indique combien d'exemplaires sont en vente en ce moment."],
   ["Pourquoi pas de prix médian ?", "Il faut un historique des ventes, qu'Hypixel ne fournit pas et que ce site n'enregistre pas encore. À la place, la revente reprend l'annonce sans amélioration la moins chère, qui est un prix demandé. Si un craft demande plusieurs exemplaires achetés à l'hôtel des ventes, tous sont comptés au prix du moins cher : le coût réel sera un peu plus haut."],
 ];
 
-// Icônes d'objets, dessins originaux par catégorie. X prend la couleur de la rareté.
-const OBJETS = {
-  cube: '............|.....XX.....|...XXXXXX...|.XXXXXXXXXX.|.ggXXXXXXbb.|.ggggXXbbbb.|.gggggbbbbb.|.gggggbbbbb.|.gggggbbbbb.|...gggbbb...|.....gb.....|............',
-  epee: '..........XX|.........XXX|........XXX.|.......XXX..|......XXX...|.b...XXX....|.bb.XXX.....|..bbXX......|...bb.......|..mmbb......|.mm..bb.....|mm..........',
-  arc: '...mmmmm....|..X....mm...|...X....mm..|....X....mm.|.....X....m.|......X...m.|.......X..m.|........X.m.|.........Xm.|..........X.|............|............',
-  casque: '............|............|..XXXXXXXX..|.XXXXXXXXXX.|.XXXXXXXXXX.|.XXXXXXXXXX.|.XXXbbbbXXX.|.XXb....bXX.|.XXb....bXX.|.XX......XX.|............|............',
-  plastron: '............|.XX......XX.|XXXX....XXXX|XXXXXXXXXXXX|XXXXXXXXXXXX|..XXXXXXXX..|..XXXbbXXX..|..XXXXXXXX..|..XXXbbXXX..|..XXXXXXXX..|..XXXXXXXX..|............',
-  jambieres: '............|..XXXXXXXX..|..XXbXXbXX..|..XXXXXXXX..|..XXXXXXXX..|..XXX..XXX..|..XXX..XXX..|..XXX..XXX..|..XXX..XXX..|..XXX..XXX..|..XXX..XXX..|............',
-  bottes: '............|............|............|..XXX..XXX..|..XXX..XXX..|..XXX..XXX..|..XXX..XXX..|.XXXX..XXXX.|XXXXX..XXXXX|bbbbb..bbbbb|............|............',
-  bijou: '....XXXX....|....XwXX....|....XXXX....|.....XX.....|...jjjjjj...|..jj....jj..|.jj......jj.|.jj......jj.|.jj......jj.|..jj....jj..|...jjjjjj...|............',
-  outil: '...XXXXX....|..XXXXXXXX..|......mXXX..|......mmXXX.|.....mm..XX.|....mm...XX.|....mm...XX.|...mm.......|..mm........|..mm........|.mm.........|............',
-  canne: '.........mm.|........mmg.|.......mm.g.|......mm..g.|.....mm...g.|....mm....g.|...mm.....g.|..mm......g.|.mm......XX.|mm.......XX.|m.......gXX.|............',
-  baton: '........XXX.|.......XXwXX|.......XXXXX|.......XXXXX|......mmXXX.|.....mm.....|....mm......|...mm.......|..mm........|.mm.........|mm..........|............',
-  gemme: '............|...XXXXXX...|..XXwXXXXX..|.XXwXXXXXXX.|.bbbbbbbbbb.|.XXXXXXXXXX.|..XXXXXXXX..|...XXXXXX...|....XXXX....|.....XX.....|............|............',
-  parchemin: '............|.mmmmmmmmmm.|.mwwwwwwwwm.|..wXXXXXXw..|..wwwwwwww..|..wXXXXXww..|..wwwwwwww..|..wXXXXXXw..|..wwwwwwww..|.mwwwwwwwwm.|.mmmmmmmmmm.|............',
-  sac: '....mmmm....|.....mm.....|....jjjj....|...XXXXXX...|..XXXXXXXX..|.XXXXXXXXXX.|.XXXXXXXXXX.|.XXXbbbbXXX.|.XXXbbbbXXX.|.XXXXXXXXXX.|..XXXXXXXX..|............',
-  livre: '............|.XXXXXXXXX..|.XXXXXXXXXX.|.XXjjjjjXXw.|.XXjXXXjXXw.|.XXjjjjjXXw.|.XXXXXXXXXw.|.XXXXXXXXXw.|.XXXXXXXXXw.|.Xwwwwwwwww.|.XXXXXXXXX..|............',
-  patte: '............|...XX..XX...|...XX..XX...|.XX.XXXX.XX.|.XX......XX.|....XXXX....|...XXXXXX...|..XXXXXXXX..|..XXXXXXXX..|...XX..XX...|............|............',
-};
 const GUIDES = `<div class="guide">
 <h2>Par où commencer</h2><table class="stack"><thead><tr><th>Budget</th><th>Méthodes</th><th>Pourquoi</th></tr></thead><tbody>
 <tr><td><b>Moins de 1 M</b></td><td><a href="#pnj">Vendeurs PNJ</a>, <a href="#inverse">Revente aux PNJ</a></td><td>Un des deux prix est fixe, donc peu de surprises.</td></tr>

@@ -25,7 +25,7 @@ test('flips : taxe, volume et budget', () => {
   const [f] = Calc.flipsBazar({ BLE_E: P.BLE_E }, { taxe: 1.25, budget: 2000 });
   pres(f.gain, 999.9 * 0.9875 - 400.1); pres(f.volume, 10); assert.equal(f.unites, 4);
   const [c] = Calc.flipsCraft(P, mini, { taxe: 1.25, budget: 1e6, achat: 'direct', vente: 'offre' });
-  pres(c.cout, 320); pres(c.volume, 1000 / 160);
+  pres(c.cout, 380); /* 100 à 2, puis 60 à 3 */ pres(c.volume, 1000 / 160);
 });
 test('Wheat Minion 1 à 11 : quantités de blé recomptées à la main depuis les recettes', () => {
   let ble = 0;
@@ -96,7 +96,7 @@ test('chaque méthode donne des résultats valides avec les vrais prix', () => {
   for (const [k, l] of Object.entries(tout)) { assert.ok(l.length, k); for (const f of l) assert.ok(f.gain > 0 && isFinite(f.plafond) && f.cout > 0, `${k} ${f.id}`); }
   assert.ok(tout.amelioration.every(f => f.etapes.length));
 });
-test('craft en plusieurs étapes : ingrédient fabriqué si 5 % moins cher, lots entiers, stock réel', () => {
+test("craft en plusieurs étapes : ingrédient fabriqué si c'est moins cher, lots entiers, stock réel", () => {
   const v = [1e6, 1e6], P = { A: [1000, 900, ...v], B: [400, 300, ...v], C: [10, 9, ...v] }, R = { A: [{ q: 1, i: { B: 2 } }], B: [{ q: 4, i: { C: 5 } }] }, J2 = { recettes: R, pnj: {} };
   const f = e => Calc.flipsCraft(P, J2, { ...O, etages: e }).find(x => x.id === 'A');
   pres(f(false).cout, 800); pres(f(true).cout, 50); // 2 B demandés, un lot entier de 4 fabriqué
@@ -104,4 +104,31 @@ test('craft en plusieurs étapes : ingrédient fabriqué si 5 % moins cher, lots
   P.C = [79, 70, ...v]; assert.deepEqual(f(true).etages, [['B', 4]]); // 395 contre 800
   const H = { D: [100, 100, 1, 1, 'D'] }, l = Calc.flipsCraft({ A: P.A }, { recettes: { A: [{ q: 1, i: { D: 2 } }] }, pnj: {} }, { ...O, H });
   assert.equal(l.length, 0); // une seule annonce, deux exemplaires demandés
+});
+test("détail d'un craft : quantité, choix d'acheter ou de fabriquer, liste regroupée", () => {
+  const v = [1e6, 1e6], P = { A: [1000, 900, ...v], B: [400, 300, ...v], C: [10, 9, ...v] }, R = { recettes: { A: [{ q: 1, i: { B: 2, C: 1 } }], B: [{ q: 4, i: { C: 5 } }] }, pnj: {} };
+  const a = Calc.arbre(P, R, 'A', 1, O), b = Calc.arbre(P, R, 'A', 1, { ...O, choix: { B: 'achat' } });
+  pres(a.cout, 60); assert.deepEqual(a.liste.map(x => [x.id, x.n]), [['C', 6]]); pres(a.d.fils[0].achat, 800); pres(a.d.fils[0].craft, 50);
+  pres(b.cout, 810); assert.equal(b.d.fils[0].fils, null); pres(b.gain, 999.9 * 0.9875 - 810);
+  pres(Calc.arbre(P, R, 'A', 4, O).cout, 140); // 8 B = 2 lots de 5 C, plus 4 C
+  assert.deepEqual(Calc.comparer(P, R, 'B', 4, O).map(x => x[0]), ['Fabrication', "Ordre d'achat au bazar", 'Achat immédiat au bazar']);
+});
+test('le détail et la carte donnent le même coût pour tous les crafts', () => {
+  const R = { ...J, recettes: F.recettes }, o = { ...O, H: HDV.p, etages: true, budget: Infinity };
+  for (const f of Calc.flipsCraft(PRIX.p, R, o)) { const a = Calc.arbre(PRIX.p, R, f.id, f.parCraft, o); assert.ok(Math.abs(a.cout / a.n - f.cout) < 1e-6 * f.cout, f.id); }
+});
+test('grilles de recette : chaque case renvoie à un ingrédient et les quantités tombent juste', () => {
+  for (const [id, l] of Object.entries(F.recettes)) for (const r of l) if (!r.f) {
+    const ids = Object.keys(r.i), somme = {}; assert.equal(r.g.length, 9, id);
+    [...r.g].forEach((c, k) => { if (c !== '.') { const i = ids[c.charCodeAt(0) - 97]; somme[i] = (somme[i] || 0) + (r.n ? r.n[k] : r.i[i] / [...r.g].filter(x => x === c).length); } });
+    assert.deepEqual(somme, r.i, id);
+  }
+});
+test('historique : fichiers, éclaircissement et médiane', () => {
+  assert.ok(Object.keys(PRIX.p).every(i => Calc.tranche(i) >= 0 && Calc.tranche(i) < 64));
+  const H1 = 3600e3, fin = 1e12, t = Array.from({ length: 24 * 60 }, (_, i) => fin - (24 * 60 - 1 - i) * H1), g = Calc.eclaircir(t, fin);
+  assert.equal(g.at(-1), t.length - 1); assert.ok(g.filter(i => fin - t[i] <= 8 * 864e5).length === 193 && g.length < 193 + 110 + 28);
+  assert.equal(Calc.mediane([5, 1, 3]), 3); assert.equal(Calc.mediane([4, null, 2]), 3); assert.equal(Calc.mediane([]), null);
+  require(`../data/historique/${Calc.tranche('EMERALD')}.js`);
+  const x = window.HISTO[Calc.tranche('EMERALD')]; assert.ok(x.b.EMERALD[0].length === x.t.length && x.t.every((d, i) => !i || d > x.t[i - 1]));
 });

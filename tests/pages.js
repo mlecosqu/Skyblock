@@ -53,6 +53,17 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.reload(); if ((await total())[0] !== a0 + 1 || tot < 350) pb.push('quêtes : progression perdue');
     }
     if (p === 'minions') for (const m of ['FLOWER', 'VAMPIRE', 'COD']) { await pg.selectOption('#mi', m); if (/NaN|undefined/.test(await pg.innerText('main'))) pb.push('minions ' + m); }
+    if (p === 'objet') {
+      const saine = async quoi => { const t = await pg.innerText('main'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`objet ${nom} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`objet ${nom} ${quoi} : déborde`); };
+      if (!(await pg.innerText('#titre')).includes('Emerald')) pb.push('objet : Emerald attendu par défaut');
+      await pg.click('[data-p="4"]'); if (await pg.locator('#graphe path').count() !== 2) pb.push('objet : deux courbes attendues');
+      await pg.hover('#graphe svg'); if (!/coins/.test(await pg.innerText('.bulle-g'))) pb.push('objet : bulle absente');
+      if (out) await pg.screenshot({ path: `${out}/objet-graphe-${nom}.png`, fullPage: true });
+      await pg.click('[data-s="vente"]'); if (await pg.locator('#graphe path').count() !== 1) pb.push('objet : courbe non masquée'); await saine('bazar');
+      for (const k of [0, 1, 2, 3]) { await pg.click(`[data-p="${k}"]`); await saine('période ' + k); }
+      await pg.fill('#cherche', 'hyperion'); await pg.click('#trouves a'); await pg.waitForFunction(() => document.getElementById('titre').textContent.includes('Hyperion') && document.getElementById('actuel').textContent.includes('Annonce')); await saine('hôtel des ventes');
+      await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '..', 'objet.html') + '#N_EXISTE_PAS'); await pg.waitForFunction(() => document.getElementById('graphe').textContent); await saine('inconnu');
+    }
     if (p === 'flips') {
       const ids = await pg.$$eval('#cartes a', l => l.map(a => a.getAttribute('href').slice(1)));
       if (ids.length !== 17) pb.push('flips : ' + ids.length + ' méthodes');
@@ -64,21 +75,28 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (!['guides', 'maire', 'recents'].includes(i) && !await pg.$$eval('#res tbody tr, #res .objet', l => l.length)) pb.push(`flips ${i} : vide`);
         if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
         if (await pg.$('#res [data-k]')) {
-          await pg.click('#res [data-k]'); const d = await pg.innerText('#fiche');
-          if (!/Calcul/.test(d) || /NaN|undefined|Infinity|null|\[object/.test(d)) pb.push(`flips ${i} : détail invalide`);
+          await pg.click('#res [data-k]'); await pg.waitForSelector('#fiche[open]'); const d = await pg.innerText('#fiche');
+          if (!/Gain potentiel/.test(d) || /NaN|undefined|Infinity|null|\[object/.test(d)) pb.push(`flips ${i} : détail invalide`);
           if (await pg.$eval('#fiche', e => e.scrollWidth > e.clientWidth)) pb.push(`flips ${i} : détail déborde`);
           if (out) await pg.screenshot({ path: `${out}/flips-${i}-detail-${nom}.png` });
-          await pg.click('[data-fermer]'); if (await pg.isVisible('#fiche')) pb.push(`flips ${i} : détail ne se ferme pas`);
+          await pg.click('[data-fermer]'); await pg.waitForFunction(() => !location.hash.includes('/')); if (await pg.isVisible('#fiche')) pb.push(`flips ${i} : détail ne se ferme pas`);
         }
         await pg.goBack(); if (!await pg.isVisible('#accueil')) pb.push(`flips ${i} : retour cassé`);
       }
       await pg.click('#cartes a[href="#bazar"]'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé');
       await pg.fill('#budget', ''); await pg.fill('#gmin', '100k'); if ((await pg.$$eval('#res .gain', l => l.map(e => +e.textContent.replace(/[^\d,]/g, '').replace(',', '.')))).some(x => x < 1e5)) pb.push('flips : gain minimum ignoré');
-      await pg.fill('#gmin', ''); await pg.click('#retour'); if (!await pg.waitForSelector('#accueil', { timeout: 3000 }).catch(() => null)) pb.push('flips : lien de retour');
+      await pg.fill('#gmin', ''); await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '..', 'flips.html') + '#craft/PLASMAFLUX_POWER_ORB'); await pg.waitForSelector('#fiche[open]').catch(() => pb.push('craft : lien direct cassé'));
+      const montant = async () => +(await pg.innerText('#fiche .tuiles b')).replace(/\D/g, ''), un = await montant();
+      if (await pg.locator('#fiche .grille3 .case').count() !== 9) pb.push('craft : grille');
+      await pg.click('#fiche [data-c]'); if (!/bazar|ventes|PNJ/i.test(await pg.innerText('.compare'))) pb.push('craft : comparaison absente');
+      const choix = pg.locator('#fiche [data-choix]').first(), avant = await choix.innerText(); await choix.click(); if (await pg.locator('#fiche [data-choix]').first().innerText() === avant) pb.push('craft : choix sans effet');
+      await pg.fill('#f-n', '3'); if (await montant() < un * 2.5) pb.push('craft : quantité sans effet');
+      await pg.locator('#fiche .articles a').first().click(); await pg.waitForFunction(() => document.getElementById('graphe')?.textContent); await pg.goBack(); await pg.waitForSelector('#fiche[open]').catch(() => pb.push('craft : retour vers la fenêtre cassé'));
+      await pg.click('[data-fermer]'); await pg.click('#retour'); if (!await pg.waitForSelector('#accueil', { timeout: 3000 }).catch(() => null)) pb.push('flips : lien de retour');
     }
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'quetes', 'minions', 'flips', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

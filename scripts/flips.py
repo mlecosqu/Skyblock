@@ -69,8 +69,14 @@ for i, d in neu.items():
             e = {'q': int(float(r.get('count') or 1)), 'i': dict(ing)}
             if r['type'] == 'forge':
                 e['f'] = r['duration']
+            else:
+                # Grille 3 x 3 : une lettre par case (rang de l'ingrédient dans « i »), un point si vide ; « n » si les cases n'ont pas toutes la même quantité.
+                cases = [lot(r[c]) if r.get(c) else None for c in CASES]
+                e['g'] = ''.join('.' if not c else chr(97 + list(ing).index(c[0])) for c in cases)
+                if any(c and c[1] * e['g'].count(chr(97 + list(ing).index(c[0]))) != ing[c[0]] for c in cases):
+                    e['n'] = [c[1] if c else 0 for c in cases]
             # Un objet qui se transforme en lui-même et les minions (non revendables au bazar) ne servent pas ici.
-            if ing and sortie not in ing and '_GENERATOR_' not in sortie and e not in recettes[sortie]:
+            if ing and sortie not in ing and '_GENERATOR_' not in sortie and not any(x['q'] == e['q'] and x['i'] == e['i'] and x.get('f') == e.get('f') for x in recettes[sortie]):
                 recettes[sortie].append(e)
         elif r['type'] == 'katgrade':
             kat[ident(r['output'])] = [ident(r['input']), r['coins'], r['time'], dict(lot(x) for x in r['items'])]

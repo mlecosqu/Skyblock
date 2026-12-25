@@ -1,11 +1,8 @@
 {
   const J = window.JEU, F = window.FLIPS, PAS = 30, recettes = { ...J, recettes: F.recettes }, API = 'https://api.hypixel.net/v2/';
+  const fini = Number.isFinite;
   let H = window.HDV, direct = false, actif = null, vus = PAS, fusions = null, election = H.e, suivi = 0;
   const releves = memoire.lire('flips.releves', []);
-  const nom = i => J.noms[i] || F.noms[i] || H.p[i]?.[4] || i.replace(/_/g, ' ').toLowerCase();
-  const joli = i => nom(i).replace(/^[^\x20-\x7e]+ +/, '').replace(/^Shard (.+)$/, 'Éclat de $1').trim();
-  const duree = s => s >= 172800 ? nf1.format(s / 86400) + ' j' : s >= 3600 ? nf1.format(s / 3600) + ' h' : s >= 60 ? nf.format(s / 60) + ' min' : nf.format(s) + ' s';
-  const pct = x => nf1.format(x * 100) + ' %', quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const val = i => $(i).value, nombre = (i, min, max) => Math.min(max, Math.max(min, +val(i) || 0));
   const marche = () => ({ P: Prix.p, H: H.p, pnj: J.pnj });
   const champs = [...document.querySelectorAll('#form input, #form select, .coche input')].map(e => e.id);
@@ -20,15 +17,6 @@
   const COUT = { bazar: "Ordre d'achat", avance: "Ordre d'achat", hdv: 'Annonce', recents: 'Payé', kat: 'Coût total', amelioration: 'Coût total', pnj: "Prix d'achat", inverse: "Prix d'achat" };
   const VENTE = { inverse: 'Prix PNJ', recents: 'Moins chère en vente' };
 
-  // Rareté (couleur du nom) et icône de chaque objet.
-  const inverse = d => Object.fromEntries(Object.entries(d).flatMap(([k, l]) => l.split(',').map(i => [i, k])));
-  const RANGS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'], NOMS_RANGS = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary', MYTHIC: 'Mythic', DIVINE: 'Divine' };
-  const rangs = inverse(F.rangs), cats = inverse(F.cats);
-  for (const e of F.eclats) { rangs[e.b] = RANGS['CUREL'.indexOf(e.id[0])]; cats[e.b] = 'gemme'; }
-  const rang = i => /;\d$/.test(i) && !/_RUNE;/.test(i) ? RANGS[+i.at(-1)] || 'COMMON' : rangs[i] || 'COMMON';
-  const dessin = i => `<span class="r-${rang(i)}">${pixels(OBJETS[cats[i] || (/^ENCHANTMENT_/.test(i) ? 'livre' : /_RUNE;|_GEM$/.test(i) ? 'gemme' : /;\d$/.test(i) ? 'patte' : 'cube')])}</span>`;
-  // Montant en toutes lettres sur les cartes : 2 000 000 coins.
-  const plein = x => `${Math.abs(x) < 100 ? nf1.format(x) : nf.format(x)} coins`;
   const OU = { bazar: 'Bazar', pnj: 'PNJ', hdv: 'Hôtel des ventes', coins: '' };
   // Conditions de l'objet et de ses étapes : pour une même collection ou un même slayer, seul le plus haut niveau est gardé.
   const ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
@@ -47,7 +35,7 @@
     const dl = l => l.length ? `<dl>${l.map(([a, b, c]) => `<dt>${a}</dt><dd${c ? ` class="${c}"` : ''}>${b}</dd>`).join('')}</dl>` : '', groupes = [[]];
     for (const l of lignes) if (l) groupes.at(-1).push(l); else if (l === null) groupes.push([]);
     const titre = `${dessin(id)}<span class="r-${rang(id)}">${esc(joli(id))}</span>`;
-    return `<li class="objet"><h2>${k === null ? titre : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge ? `<p><span class="badge">${plus.badge}</span></p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
+    return `<li class="objet"><h2>${k === null ? `<a href="${lieu(id)}">${titre}</a>` : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge ? `<p><span class="badge">${plus.badge}</span></p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
   }
   const grille = l => `<ul class="fiches" data-col="${val('col')}">${l.join('')}</ul>`;
   const echanges = f => f.volume === null || f.volume === undefined ? ['En vente', nf.format(f.stock || 1)] : ['Volume', `${f.volume < 10 ? nf1.format(f.volume) : nf.format(f.volume)} par heure`];
@@ -69,24 +57,66 @@
     });
   }
 
-  // Détail d'une carte : tout ce qu'il faut acheter, dans quel ordre fabriquer, et le calcul du gain.
-  function detail(m, f) {
-    const t = (tetes, l) => `<table class="stack"><thead><tr>${tetes.map((x, i) => `<th${i ? ' class="n"' : ''}>${x}</th>`).join('')}</tr></thead><tbody>${l.map(r => `<tr>${r.map((x, i) => `<td${i ? ' class="n"' : ''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id], cmd = f.uuid ? '/viewauction ' + f.uuid : x && !/^(ENCHANTMENT|SHARD)_/.test(f.id) ? '/bz ' + nom(f.id) : '';
-    const dl = l => `<dl>${l.filter(Boolean).map(([a, b, c]) => `<dt>${a}</dt><dd${c ? ` class="${c}"` : ''}>${b}</dd>`).join('')}</dl>`;
-    return `<div class="f-tete"><h2 id="f-titre">${dessin(f.id)}<span class="r-${rang(f.id)}">${esc(joli(f.id))}</span></h2><button type="button" class="petit" data-fermer>Fermer</button></div>
-      ${f.suspect ? '<p class="alerte">Marge inhabituelle : vérifie les prix en jeu avant d\'acheter.</p>' : ''}
-      ${f.pnj ? `<p>À acheter chez <b>${esc(f.pnj)}</b>.</p>` : ''}
-      ${f.ing ? `<h3>À acheter${lot > 1 ? ` pour ${nf.format(lot)} exemplaires` : ''}</h3>${t(['Objet', 'Prix à l\'unité', 'Total', 'Où'], f.ing.filter(i => i.q).map(i => i.via === 'coins' ? ['<b>Coins</b>', '', plein(i.q), ''] : [`<b>${nf.format(i.q)} × ${esc(joli(i.id))}</b>`, plein(i.pu), plein(i.pu * i.q), OU[i.via]]))}` : ''}
-      ${f.etages?.length ? `<h3>À fabriquer, dans l'ordre</h3><ol>${[...f.etages, [f.id, lot]].map(([i, n]) => `<li>${nf.format(n)} × ${esc(joli(i))}${F.req[i] ? ` <small>demande ${esc(F.req[i])}</small>` : ''}</li>`).join('')}</ol>` : conditions(f).length ? `<p>Demande : <b>${conditions(f).map(esc).join(', ')}</b></p>` : ''}
-      ${f.etapes ? `<h3>À faire</h3>${t(['Étape', 'Coût'], [['<b>Acheter l\'objet nu</b>', plein(f.base)], ...f.etapes.map(([n, c]) => [`<b>${esc(n)}</b>`, plein(c)])])}` : ''}
-      <h3>Calcul${lot > 1 ? ' pour un exemplaire' : ''}</h3>${dl([['Coût', plein(f.cout)], [VENTE[m] || 'Revente', plein(f.vente)], f.vente - net > 0.005 && ['Taxes et frais', '−' + plein(f.vente - net)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)], echanges(f), f.duree && ['Durée', duree(f.duree)], PLAFOND[m] && f.volume !== null && [PLAFOND[m], `${plein(f.plafond)}, avec ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`]])}
-      ${m === 'avance' ? `<h3>Durée du cycle</h3>${dl([['Pour acheter', duree(f.tAchat * 3600)], ['Pour vendre', duree(f.tVente * 3600)], ['Gain du cycle', plein(f.total)], f.stockJours !== null && ['Offres en place', `${nf1.format(f.stockJours)} jours d'achats, ${nf.format(f.offres)} vendeurs`, f.stockJours > 3 && 'alerte']])}` : ''}
-      ${x && f.ou !== 'hdv' ? `<h3>Au bazar en ce moment</h3>${dl([['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']])}` : ''}
-      ${cmd ? `<div class="actions"><button type="button" data-u="${esc(cmd)}">Copier ${esc(cmd.length > 40 ? '/viewauction' : cmd)}</button></div>` : ''}`;
+  // Détail d'une carte, dans une fenêtre. Pour un craft : quantité, recette, liste d'achats et étapes, avec le choix d'acheter ou de fabriquer.
+  const dl = l => `<dl>${l.filter(Boolean).map(([a, b, c]) => `<dt>${a}</dt><dd${c ? ` class="${c}"` : ''}>${b}</dd>`).join('')}</dl>`;
+  const PRESSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3H3v11h10V3h-2M5 1.5h6v3H5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const copie = (x, quoi, visible) => `<button type="button" class="mini" data-u="${esc(x)}" aria-label="Copier ${esc(quoi)}">${PRESSE}<span data-t>${visible}</span></button>`;
+  let ouvert = null;
+  // Une ligne d'objet : icône, nom (vers sa page), quantité, coût à comparer, boutons de copie.
+  function article(x, niveau, plus = '') {
+    const n = x.n, prix = x.via === 'coins' ? '' : `<button type="button" class="prix" data-c="${esc(x.id)}" data-n="${n}" aria-expanded="false">${plein(x.c)} · Comparer</button>`;
+    return `<li style="--niv:${niveau}"><div class="article">${x.via === 'coins' ? `<b>${plein(n)}</b> à payer` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(n)}x)</span>${prix}${plus}${copie(nom(x.id), 'le nom', '')}${n > 1 ? copie(String(n), 'la quantité', nf.format(n)) : ''}`}</div>${x.mince ? '<small class="alerte">Plus que le carnet visible au bazar : le vrai coût sera plus haut.</small>' : ''}</li>`;
   }
-  const fini = Number.isFinite;
+  const lignesArbre = (l, niveau) => l.map(d => article(d, niveau,
+    d.craft !== null && d.achat !== null ? `<button type="button" class="choix" data-choix="${esc(d.id)}" data-v="${d.fils ? 'achat' : 'craft'}">${d.fils ? 'Acheter' : 'Fabriquer'} : ${plein(d.fils ? d.achat : d.craft)}</button>` : '') + (d.fils ? lignesArbre(d.fils, niveau + 1) : '')).join('');
+  const case1 = (i, n) => `<a class="case" href="${lieu(i)}" title="${esc(joli(i))}" aria-label="${nf.format(n)} ${esc(joli(i))}">${dessin(i)}<b>${n > 1 ? nf.format(n) : ''}</b></a>`;
 
+  function grilleRecette(r, id, prix) {
+    const ids = Object.keys(r.i), par = c => r.i[ids[c.charCodeAt(0) - 97]] / [...r.g].filter(x => x === c).length;
+    const cases = r.g ? `<div class="grille3">${[...r.g].map((c, k) => c === '.' ? '<span class="case"></span>' : case1(ids[c.charCodeAt(0) - 97], r.n ? r.n[k] : par(c))).join('')}</div>` : `<div class="ingredients">${ids.map(i => i === 'SKYBLOCK_COIN' ? '' : case1(i, r.i[i])).join('')}</div>`;
+    return `<div class="recette">${cases}<span class="fleche" aria-hidden="true"></span>${case1(id, r.q)}<b class="badge">${prix}</b></div>`;
+  }
+  function detailCraft(m, f) {
+    const s = ouvert, r = Calc.arbre(Prix.p, recettes, f.id, s.n, { ...options(), forge: m === 'forge', choix: s.choix, defaut: $('etages').checked ? null : 'achat' });
+    if (!r) return '<p class="alerte">Impossible de réunir cette quantité avec les prix actuels. Essaie un nombre plus petit.</p>';
+    const c = conditions({ id: f.id, etages: r.etages });
+    return `<h3>Recette</h3>${grilleRecette(r.d.r, f.id, r.vente ? plein(r.vente / r.n * r.d.r.q) : 'Prix inconnu')}
+      <div class="tuiles"><div><span>Coût des achats</span><b>${plein(r.cout)}</b></div><div${r.gain > 0 ? '' : ' class="perte"'}><span>Gain potentiel, après taxes</span><b>${r.vente ? plein(r.gain) : 'Inconnu'}</b></div></div>
+      ${r.n !== s.n ? `<p class="releve">Cette recette donne ${nf.format(r.d.r.q)} exemplaires à la fois : calcul pour ${nf.format(r.n)}.</p>` : ''}
+      ${c.length ? `<p>Demande : <b>${c.map(esc).join(', ')}</b></p>` : ''}${f.duree ? `<p>Durée de forge : <b>${duree(f.duree)}</b> par exemplaire et par emplacement</p>` : ''}
+      <h3>Liste d'achats</h3><p class="releve">Les ingrédients identiques sont additionnés pour tout acheter en une fois.</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => article(x, 0)).join('')}</ul>
+      <h3>Étapes de la recette</h3><p class="releve">Chaque ingrédient est fabriqué si c'est au moins 1 % moins cher. Le bouton bleu change ce choix.</p><ul class="articles">${lignesArbre(r.d.fils, 0)}</ul>
+      <h3>Calcul</h3>${dl([['Revente', r.vente ? plein(r.vente) : 'Inconnue'], r.vente && ['Taxes et frais', '−' + plein(r.frais)], ['Coût', '−' + plein(r.cout)], r.vente && ['Gain', plein(r.gain), r.gain > 0 ? 'gain' : 'baisse'], r.vente && ['Marge', pct(r.gain / r.cout)], ['Revendu', OU[r.ou] || 'Nulle part'], echanges(f)])}`;
+  }
+  function detailSimple(m, f) {
+    const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id];
+    return `${f.pnj ? `<p>À acheter chez <b>${esc(f.pnj)}</b>.</p>` : ''}
+      <div class="tuiles"><div><span>${COUT[m] || 'Coût'}</span><b>${plein(f.cout)}</b></div><div><span>Gain potentiel, après taxes</span><b>${plein(f.gain)}</b></div></div>
+      ${f.ing ? `<h3>Liste d'achats${lot > 1 ? ` pour ${nf.format(lot)} exemplaires` : ''}</h3><ul class="articles">${f.ing.filter(i => i.q).map(i => article({ id: i.id, n: i.q, c: i.pu * i.q, via: i.via }, 0)).join('')}</ul>` : ''}
+      ${f.etapes ? `<h3>À faire</h3>${dl([["Acheter l'objet nu", plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}
+      <h3>Calcul${lot > 1 ? ' pour un exemplaire' : ''}</h3>${dl([[VENTE[m] || 'Revente', plein(f.vente)], f.vente - net > 0.005 && ['Taxes et frais', '−' + plein(f.vente - net)], ['Coût', '−' + plein(f.cout)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)], echanges(f), f.duree && ['Durée', duree(f.duree)], PLAFOND[m] && f.volume !== null && [PLAFOND[m], `${plein(f.plafond)}, avec ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`]])}
+      ${m === 'avance' ? `<h3>Durée du cycle</h3>${dl([['Pour acheter', duree(f.tAchat * 3600)], ['Pour vendre', duree(f.tVente * 3600)], ['Gain du cycle', plein(f.total)], f.stockJours !== null && ['Offres en place', `${nf1.format(f.stockJours)} jours d'achats, ${nf.format(f.offres)} vendeurs`, f.stockJours > 3 && 'alerte']])}` : ''}
+      ${x && f.ou !== 'hdv' ? `<h3>Au bazar en ce moment</h3>${dl([['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']])}` : ''}`;
+  }
+  const estCraft = m => m === 'craft' || m === 'forge';
+  function detail() {
+    const { m, f } = ouvert, cmd = f.uuid && '/viewauction ' + f.uuid;
+    $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${dessin(f.id)}<a class="r-${rang(f.id)}" href="${lieu(f.id)}">${esc(joli(f.id))}</a></h2><button type="button" class="petit" data-fermer>Fermer</button></div>
+      ${estCraft(m) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label><label>Acheter<select id="f-achat">${$('achat').innerHTML}</select></label></div>` : ''}
+      ${f.suspect ? '<p class="alerte">Marge inhabituelle : vérifie les prix en jeu avant d\'acheter.</p>' : ''}<div id="f-detail">${estCraft(m) ? detailCraft(m, f) : detailSimple(m, f)}</div>
+      <div class="actions"><a class="bouton" href="${lieu(f.id)}">Voir l'évolution du prix</a>${cmd ? `<button type="button" data-u="${esc(cmd)}">Copier la commande</button>` : ''}</div>`;
+    if ($('f-achat')) $('f-achat').value = $('achat').value;
+  }
+  function comparaison(b) {
+    const li = b.closest('li'), vieux = li.querySelector('.compare'), id = b.dataset.c, n = +b.dataset.n;
+    b.setAttribute('aria-expanded', !vieux);
+    if (vieux) return vieux.remove();
+    const l = Calc.comparer(Prix.p, recettes, id, n, options());
+    li.insertAdjacentHTML('beforeend', `<div class="compare">${dl(l.map(([t, c, mince], k) => [t, plein(c) + (mince ? '<small class="alerte">au moins : carnet visible épuisé</small>' : ''), !k && l.length > 1 && 'gain']))}</div>`);
+  }
+
+  // Réglages du joueur, communs aux listes et au détail.
+  const options = () => ({ budget: Infinity, H: H.p, etages: $('etages').checked, taxe: nombre('taxe', 0, 100), achat: val('achat'), vente: val('vente'), niveau: nombre('niveau', 1, 100), slots: nombre('slots', 1, 7), rapide: nombre('rapide', 0, 90), part: nombre('part', 1, 100), duree: nombre('duree', 1, 1e4) });
   // Méthodes à liste : mêmes filtres et mêmes cartes.
   function liste(m) {
     const q = val('q').trim().toLowerCase(), a = k => m.c.includes(k), montant = (i, vide) => val(i).trim() ? lireMontant(val(i)) : vide;
@@ -94,7 +124,7 @@
     $('err').textContent = budget && gmin !== null ? '' : `${budget ? 'Gain minimum' : 'Budget'} illisible. Exemples : 500k, 10M, 1,5M.`;
     if (!budget || gmin === null) return null;
     const vol = a('vol') ? +val('vol') : 0, stock = a('stock') ? +val('stock') : 1;
-    const o = { budget, H: H.p, vol, etages: $('etages').checked, taxe: nombre('taxe', 0, 100), achat: val('achat'), vente: val('vente'), niveau: nombre('niveau', 1, 100), slots: nombre('slots', 1, 7), rapide: nombre('rapide', 0, 90), part: nombre('part', 1, 100), duree: nombre('duree', 1, 1e4) };
+    const o = { ...options(), budget, vol };
     const tri = a('tri') ? val('tri') : m.id === 'recents' ? 't' : 'gain';
     return CALCUL[m.id](o).filter(f => f.unites > 0 && f.gain >= gmin && (f.volume === null ? (f.stock || 1) >= stock : f.volume >= vol) && ($('sus').checked || !f.suspect)
       && (!a('ou') || !val('ou') || f.ou === val('ou')) && (!a('skins') || $('skins').checked || !/SKIN|^DYE_|_RUNE;/.test(f.id) && !/ Skin$/.test(nom(f.id))) && (!q || joli(f.id).toLowerCase().includes(q)))
@@ -162,9 +192,21 @@
   const change = () => { vus = PAS; rendu(); };
 
   // Une adresse par méthode (flips.html#kat) : le bouton retour du navigateur ramène à la grille.
+  const boite = $('fiche'), cleDe = f => f.uuid || f.id + (f.t ? '@' + f.t : '');
+  // flips.html#craft/OBJET ouvre la fenêtre de cet objet : le bouton retour y ramène depuis la page d'un ingrédient.
+  function montrer(cle) {
+    if (!cle) { if (boite.open) boite.close(); return; }
+    const k = decodeURIComponent(cle), est = f => cleDe(f) === k, f = affiches.find(est) || (CALCUL[actif.id] && CALCUL[actif.id](options()).find(est));
+    if (!f) return history.replaceState(null, '', '#' + actif.id);
+    if (ouvert?.cle !== k || ouvert.m !== actif.id) ouvert = { cle: k, m: actif.id, n: f.parCraft || 1, choix: {} };
+    ouvert.f = f; detail();
+    if (!boite.open) { boite.showModal(); boite.scrollTop = 0; }
+  }
   function ouvrir(deplacer) {
-    const avant = actif;
-    actif = METHODES.find(m => '#' + m.id === location.hash) || null;
+    const avant = actif, [mid, cle] = location.hash.slice(1).split('/');
+    actif = METHODES.find(m => m.id === mid) || null;
+    if (deplacer && actif && avant === actif) return montrer(cle);
+    if (boite.open) boite.close();
     $('accueil').hidden = !!actif; $('outil').hidden = !actif;
     document.title = (actif ? actif.t + ' : ' : '') + 'Flips SkyBlock' + (actif ? '' : ' : toutes les méthodes');
     clearInterval(suivi);
@@ -180,7 +222,8 @@
       if (m.id === 'recents') { const lire = async () => { try { const n = await HDVLecture.ventes(), v = new Map([...n, ...H.v].map(x => [x.join(), x])); H.v = [...v.values()].slice(0, 5000); if (actif === m) rendu(); } catch { /* API absente : on garde le relevé */ } }; lire(); suivi = setInterval(() => { if (!document.hidden) lire(); }, 60000); }
       if (m.id === 'maire') lireElection();
     }
-    if (deplacer) { scrollTo(0, 0); if (actif) $('titre').focus({ preventScroll: true }); else if (avant) document.querySelector(`#cartes a[href="#${avant.id}"]`)?.focus(); }
+    if (actif && cle) montrer(cle);
+    else if (deplacer) { scrollTo(0, 0); if (actif) $('titre').focus({ preventScroll: true }); else if (avant) document.querySelector(`#cartes a[href="#${avant.id}"]`)?.focus(); }
   }
   async function lireElection() {
     try {
@@ -195,18 +238,27 @@
     const b = $('relire'), t = b.textContent;
     b.disabled = true;
     try {
-      H = { ...await HDVLecture.lire((n, k) => { b.textContent = `Lecture : page ${n} sur ${k}`; }) }; direct = true; rendu();
+      H = window.HDV = { ...await HDVLecture.lire((n, k) => { b.textContent = `Lecture : page ${n} sur ${k}`; }) }; direct = true; rendu();
     } catch { etatHdv(); $('hdv').textContent += " La lecture en direct a échoué : l'API d'Hypixel n'est pas joignable depuis cette page."; $('hdv').className = 'alerte'; }
     b.disabled = false; b.textContent = t;
   };
-  const boite = $('fiche');
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-u]'), k = e.target.closest('[data-k]');
-    if (b) copier(b, b.dataset.u);
-    else if (k) { $('f-corps').innerHTML = detail(actif.id, affiches[k.dataset.k]); boite.showModal(); boite.scrollTop = 0; }
-    else if (e.target === boite || e.target.closest('[data-fermer]')) boite.close();
+    const q = s => e.target.closest(s), u = q('[data-u]'), k = q('[data-k]'), c = q('[data-c]'), x = q('[data-choix]');
+    if (u) copier(u.querySelector('[data-t]') || u, u.dataset.u);
+    else if (k) { history.replaceState('liste', ''); location.hash = `${actif.id}/${encodeURIComponent(cleDe(affiches[k.dataset.k]))}`; history.replaceState('fiche', ''); }
+    else if (c) comparaison(c);
+    else if (x) { const id = x.dataset.choix, h = boite.scrollTop; ouvert.choix[id] = x.dataset.v; $('f-detail').innerHTML = detailCraft(ouvert.m, ouvert.f); boite.scrollTop = h; [...document.querySelectorAll('[data-choix]')].find(b => b.dataset.choix === id)?.focus({ preventScroll: true }); }
+    else if (e.target === boite || q('[data-fermer]')) boite.close();
   });
-  addEventListener('hashchange', () => boite.close());
+  boite.addEventListener('close', () => { // Ouverte par un clic : on revient à la liste. Ouverte par un lien direct : il n'y a rien derrière.
+    if (!location.hash.includes('/')) return;
+    if (history.state === 'fiche') history.back(); else history.replaceState(null, '', location.hash.split('/')[0]);
+  });
+  boite.addEventListener('input', e => {
+    if (e.target.id === 'f-achat') { $('achat').value = e.target.value; $('achat').dispatchEvent(new Event('input')); }
+    else if (e.target.id === 'f-n') { if (!(+e.target.value >= 1)) return; ouvert.n = Math.min(9999, Math.floor(+e.target.value)); } else return;
+    $('f-detail').innerHTML = detailCraft(ouvert.m, ouvert.f);
+  });
   $('plus').onclick = () => { vus += PAS; rendu(); };
   $('form').addEventListener('submit', e => e.preventDefault());
   $('retour').onclick = e => { e.preventDefault(); location.hash = ''; };

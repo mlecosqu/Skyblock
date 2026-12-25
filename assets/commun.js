@@ -54,7 +54,7 @@ const Prix = {
   },
 };
 {
-  const ici = document.body.dataset.page, pages = [['quetes.html', 'Quêtes'], ['minions.html', 'Minions'], ['flips.html', 'Flips'], ['fairy-souls.html', 'Fairy souls']];
+  const ici = document.body.dataset.page, pages = [['quetes.html', 'Quêtes'], ['minions.html', 'Minions'], ['flips.html', 'Flips'], ['objet.html', 'Prix'], ['fairy-souls.html', 'Fairy souls']];
   document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><nav aria-label="Outils">${pages.map(([u, n]) => `<a href="${u}"${u === ici ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav></header>`);
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande"><p>Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux. Prix : API publique d'Hypixel. Recettes et positions : <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO">NotEnoughUpdates-REPO</a>, licence MIT.</p></footer>`);
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.

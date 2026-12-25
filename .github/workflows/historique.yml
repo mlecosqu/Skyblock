@@ -1,0 +1,37 @@
+# Relève les prix chaque heure et les range sur la branche « historique ».
+# GitHub ne lance une tâche programmée que si ce fichier est sur la branche principale.
+# La branche ne garde qu'un seul commit, remplacé à chaque relevé, pour ne pas faire grossir le dépôt.
+name: Historique des prix
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: historique
+jobs:
+  relever:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reprendre l'historique existant
+        run: |
+          if git ls-remote --exit-code origin refs/heads/historique; then
+            git fetch --depth 1 origin historique
+            rm -rf data/historique && mkdir -p data/historique
+            git archive FETCH_HEAD | tar -x -C data/historique
+          else
+            test $? -eq 2
+          fi
+      - run: node scripts/historique.js
+      - name: Enregistrer
+        run: |
+          cd data/historique
+          git init -q -b historique
+          git add .
+          git -c user.name=historique -c user.email=actions@users.noreply.github.com commit -qm "Relevé des prix"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" historique

@@ -123,26 +123,67 @@ const Calc = (() => {
     return h && fini(h[1]) ? { vente: h[1], net: netHdv(h[1]), ou: 'hdv', vol: null, stock: h[3] } : null;
   }
 
-  // Se procurer n exemplaires : achat, ou fabrication si o.etages et si elle coûte au moins 5 % de moins (sans dépasser un inventaire par ingrédient).
-  // Rend { c: coût, f: { id: quantité achetée }, e: [[id, quantité fabriquée]] }.
-  function procurer(M, id, n, o, vus) {
-    const a = payer(M, id, o.achat);
+  // Coût d'achat de n exemplaires. En achat immédiat au bazar, le carnet des ventes est parcouru : le prix monte avec la quantité.
+  function achat(M, id, n, mode) {
+    const a = payer(M, id, mode);
     // À l'hôtel des ventes, impossible d'acheter plus d'exemplaires qu'il n'y en a.
-    let m = a && !(a.via === 'hdv' && n > M.H[id][2]) ? { c: a.pu * n, f: { [id]: n }, e: [] } : null;
-    if (!o.etages || a?.via === 'coins' || vus.length > 4 || vus.includes(id)) return m;
-    for (const r of o.etages[id] || []) {
-      if (r.f) continue;
-      const k = Math.ceil(n / r.q), t = { c: 0, f: {}, e: [] }, max = m ? m.c * 0.95 : Infinity;
-      let ok = Object.values(r.i).every(q => q * k <= 2240);
-      for (const [j, q] of ok ? Object.entries(r.i) : []) {
-        const s = procurer(M, j, q * k, o, [...vus, id]);
-        if (!s || (t.c += s.c) >= max) { ok = false; break; }
-        for (const x in s.f) t.f[x] = (t.f[x] || 0) + s.f[x];
-        t.e.push(...s.e);
+    if (!a || (a.via === 'hdv' && n > M.H[id][2])) return null;
+    const b = a.via === 'bazar' && a.pu === M.P[id][0] ? acheter(M.P, id, n, 'direct') : { cout: a.pu * n, profond: true };
+    return { ...a, c: b.cout, mince: !b.profond && !!M.P[id][4]?.length };
+  }
+
+  // Se procurer n exemplaires : achat, ou fabrication si o.etages (les recettes) et si elle revient au moins 1 % moins cher.
+  // Rend un arbre { id, n, achat, craft, c, fils, k, r } : fils = ingrédients si l'objet est fabriqué, k = quantité obtenue par lots entiers.
+  // o.choix[id] impose 'achat' ou 'craft' ; o.tout calcule les deux coûts partout, même quand l'un est battu.
+  const MAX_ORDRE = 71680;
+  function procurer(M, id, n, o, vus) {
+    const a = achat(M, id, n, o.achat), d = { id, n, achat: a ? a.c : null, via: a?.via, mince: a?.mince, craft: null, c: a ? a.c : Infinity, fils: null };
+    if (o.etages && a?.via !== 'coins' && vus.length < 5 && !vus.includes(id)) {
+      const choix = o.choix?.[id] || (vus.length ? o.defaut : 'craft');
+      let fils = null;
+      for (const r of o.etages[id] || []) {
+        // La forge n'est proposée que pour l'objet demandé, jamais pour un ingrédient.
+        if (!r.f === !!(o.forge && !vus.length)) continue;
+        const k = Math.ceil(n / r.q), l = [], max = o.tout ? Infinity : Math.min(d.craft ?? Infinity, d.c);
+        let c = 0, ok = true;
+        for (const [j, q] of Object.entries(r.i)) {
+          const s = q * k <= MAX_ORDRE ? procurer(M, j, q * k, o, [...vus, id]) : null;
+          if (!s || (c += s.c) >= max) { ok = false; break; }
+          l.push(s);
+        }
+        if (ok && c < (d.craft ?? Infinity)) { d.craft = c; d.k = k * r.q; d.r = r; fils = l; }
       }
-      if (ok) { t.e.push([id, k * r.q]); m = t; }
+      if (fils && (choix === 'craft' || (choix !== 'achat' && d.craft < d.c * 0.99) || d.achat === null)) { d.fils = fils; d.c = d.craft; }
     }
-    return m;
+    return isFinite(d.c) ? d : null;
+  }
+  // Additionne ce qu'il faut acheter (achats) et fabriquer (etages, ingrédients avant résultat).
+  function aplatir(d, achats, etages) {
+    if (!d.fils) { achats[d.id] = (achats[d.id] || 0) + d.n; return; }
+    for (const f of d.fils) aplatir(f, achats, etages);
+    const e = etages.find(y => y[0] === d.id);
+    if (e) e[1] += d.k; else etages.push([d.id, d.k]);
+  }
+
+  // Détail d'un craft pour n exemplaires : arbre des étapes, liste d'achats regroupée, coût et gain.
+  function arbre(P, J, id, n, o) {
+    const M = { P, H: o.H, pnj: J.pnj }, d = procurer(M, id, n, { ...o, etages: J.recettes, tout: true, choix: { ...o.choix, [id]: 'craft' } }, []);
+    if (!d?.fils) return null;
+    const achats = {}, etages = [], r = revendre(M, id, o);
+    aplatir(d, achats, etages);
+    const liste = Object.entries(achats).map(([i, q]) => ({ id: i, n: q, ...achat(M, i, q, o.achat) })), cout = liste.reduce((s, x) => s + (x.c ?? Infinity), 0);
+    return { d, liste, etages, cout, n: d.k, vente: r && r.vente * d.k, gain: r && r.net * d.k - cout, frais: r && (r.vente - r.net) * d.k, ou: r?.ou, stock: r?.stock };
+  }
+  // Toutes les façons d'obtenir n exemplaires, pour comparer.
+  function comparer(P, J, id, n, o) {
+    const M = { P, H: o.H, pnj: J.pnj }, l = [], x = P[id];
+    if (x && fini(x[0])) { const b = acheter(P, id, n, 'direct'); l.push(['Achat immédiat au bazar', b.cout, !b.profond && !!x[4]?.length]); }
+    if (x && fini(x[1])) l.push(["Ordre d'achat au bazar", (x[1] + 0.1) * n]);
+    if (fini(J.pnj?.[id])) l.push(['Vendeur PNJ', J.pnj[id] * n]);
+    if (!x && M.H?.[id] && n <= M.H[id][2]) l.push(['Hôtel des ventes', M.H[id][0] * n]);
+    const c = procurer(M, id, n, { ...o, etages: J.recettes, tout: true, choix: {} }, []);
+    if (c?.craft != null) l.push(['Fabrication', c.craft]);
+    return l.sort((a, b) => a[1] - b[1]);
   }
 
   // Réunir des ingrédients { id: quantité } pour revendre q exemplaires de « id ».
@@ -154,17 +195,32 @@ const Calc = (() => {
     for (const [k, v] of Object.entries(i)) {
       const s = procurer(M, k, v, o, [id]);
       if (!s) return null;
-      for (const x in s.f) achats[x] = (achats[x] || 0) + s.f[x];
-      // Un même objet intermédiaire n'est listé qu'une fois, avec la quantité totale.
-      for (const [x, n] of s.e) { const d = etages.find(y => y[0] === x); if (d) d[1] += n; else etages.push([x, n]); }
+      aplatir(s, achats, etages);
     }
     for (const [k, v] of Object.entries(achats)) {
-      const a = payer(M, k, o.achat);
-      cout += a.pu * v / q;
+      const a = achat(M, k, v, o.achat);
+      if (!a) return null;
+      cout += a.c / q;
       if (a.vol !== undefined && volume !== null) volume = Math.min(volume, a.vol * q / v);
-      ing.push({ id: k, q: v, pu: a.pu, via: a.via });
+      ing.push({ id: k, q: v, pu: a.c / v, via: a.via });
     }
     return { id, cout, vente: r.vente, gain: r.net - cout, volume, ing, etages, parCraft: q, ou: r.ou, stock: r.stock, ...plus };
+  }
+
+  // Historique des prix : 64 fichiers, chaque objet toujours dans le même.
+  const tranche = id => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 64, 7);
+  // Au plus un point par heure sur 8 jours, un toutes les 6 heures sur 35 jours, puis un par jour. Rend les index gardés.
+  function eclaircir(t, maintenant) {
+    let dernier = null;
+    return t.map((x, i) => i).filter(i => {
+      const age = (maintenant - t[i]) / 864e5, pas = age <= 8 ? 0 : age <= 35 ? 216e5 : 864e5, c = pas ? pas + ':' + Math.floor(t[i] / pas) : null;
+      if (c && c === dernier) return false;
+      dernier = c; return true;
+    });
+  }
+  function mediane(l) {
+    const s = l.filter(fini).sort((a, b) => a - b), m = s.length >> 1;
+    return s.length ? s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 : null;
   }
   const garder = (l, o) => l.filter(f => f && f.cout > 0 && f.gain > 0).map(f => finir(f, o));
   const meilleur = l => l.filter(Boolean).sort((a, b) => b.gain - a.gain)[0];
@@ -389,6 +445,6 @@ const Calc = (() => {
     return r;
   }
 
-  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke };
+  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

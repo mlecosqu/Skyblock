@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prix d'un objet SkyBlock</title>
+<meta name="claude:search" content="Évolution du prix de chaque objet d'Hypixel SkyBlock, au bazar et à l'hôtel des ventes.">
+<meta name="description" content="Évolution du prix de chaque objet d'Hypixel SkyBlock, au bazar et à l'hôtel des ventes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="objet.html">
+<main><section class="bande">
+<div class="chercher"><label for="cherche">Chercher un objet</label><input id="cherche" type="search" autocomplete="off" placeholder="Emerald, Hyperion…"><ul id="trouves" hidden></ul></div>
+<div class="f-tete o-tete"><h1 id="titre" tabindex="-1"></h1><div class="actions" id="liens"></div></div>
+<p id="releve" class="releve" role="status"></p>
+<div class="tuiles" id="actuel"></div>
+<div class="periodes" id="periodes" role="group" aria-label="Période"></div>
+<h2 id="g-titre"></h2><div class="legende" id="legende" role="group" aria-label="Courbes affichées"></div>
+<div class="graphe" id="graphe"></div><p id="g-note" class="releve"></p>
+<div class="tuiles" id="moyennes"></div>
+<details><summary>Voir les chiffres en tableau</summary><div id="tableau" class="scroll"></div></details>
+</section></main>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/flips.js"></script>
+<script src="data/hdv.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/objets.js"></script>
+<script src="assets/objet.js"></script>
+</body>
+</html>

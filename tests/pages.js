@@ -30,6 +30,14 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       }
       await aller(''); await lire('favoris');
     }
+    if (p === 'argent') {
+      const n = await pg.locator('#res [data-t]').count(); if (n < 190) pb.push('en/argent : tâches manquantes');
+      // Toutes les fiches, lues d'un coup, puis une fiche remplie avec ses erreurs.
+      const t = await pg.evaluate(() => { let t = ''; for (const i of [...document.querySelectorAll('#res [data-t]')].map(b => b.dataset.t)) { document.querySelector(`[data-t="${i}"]`).click(); const c = document.getElementById('f-corps'); t += `\n${i} : ${c.textContent}`; document.getElementById('fiche').close(); } return t; }), m = t.match(FRANCAIS); if (m) pb.push('en/argent fiche : ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); if (/NaN|undefined/.test(t)) pb.push('en/argent fiche : valeur invalide');
+      await pg.click('[data-t="zombie-5"]'); await pg.fill('#rythme', '7'); await pg.press('#rythme', 'Enter'); await pg.click('[data-chrono]'); await lire('chrono'); await pg.click('[data-chrono]'); await pg.click('#f-mesure [type=submit]'); await lire('vide');
+      await pg.fill('#m-min', '30'); await pg.fill('#m-coins', '1.5M'); await pg.fill('.m-objet', 'zz'); await pg.click('#f-mesure [type=submit]'); await lire('objet inconnu'); await pg.fill('.m-objet', ''); await pg.click('#f-mesure [type=submit]'); await lire('session'); if (!/3M/.test(await pg.innerText('.f-tete + .tuiles'))) pb.push('en/argent : session mal comptée');
+      await pg.click('[data-fermer]'); await pg.click('#reglages summary'); await pg.fill('#vitesse', ''); await lire('erreur'); await pg.fill('#vitesse', '3000'); await pg.fill('#q', 'zz'); await lire('recherche vide');
+    }
     if (p === 'objet') for (const i of ['EMERALD', 'HYPERION', 'GRIFFIN;4', 'ZZ_INCONNU']) { await pg.evaluate(x => { location.hash = x; }, i); await pg.waitForTimeout(600); for (let k = 0; k < 5; k++) { await pg.click(`[data-p="${k}"]`); await lire(`${i} ${k}`.replace(';', '')); } }
     if (p === 'legal') {
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
@@ -375,6 +383,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

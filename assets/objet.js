@@ -86,7 +86,7 @@
     const n = joli(id), fam = id.match(/^(.+);\d$/), tag = fam ? (/_RUNE$/.test(fam[1]) ? null : 'PET_' + fam[1]) : id;
     document.title = `${n} : prix SkyBlock`;
     $('titre').innerHTML = `${dessin(id)}<span class="r-${rang(id)}">${esc(n)}</span>`;
-    $('liens').innerHTML = `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/?search=${encodeURIComponent(n.replace(/ \(.*\)$/, ''))}">Wiki</a>${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">Historique sur SkyCofl</a>` : ''}<button type="button" id="export">Exporter</button><button type="button" id="partage">Copier le lien</button>`;
+    $('liens').innerHTML = `${Favoris.bouton('objet/' + id, n)}<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/?search=${encodeURIComponent(n.replace(/ \(.*\)$/, ''))}">Wiki</a>${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">Historique sur SkyCofl</a>` : ''}<button type="button" id="export">Exporter</button><button type="button" id="partage">Copier le lien</button>`;
     $('export').onclick = () => { const a = document.createElement('a'), s = SERIES[genre()]; a.href = URL.createObjectURL(new Blob([['date', ...s.map(x => x[1])].join(';') + '\n' + points.map(p => [new Date(p[0]).toISOString(), ...s.map((_, i) => p[i + 1] ?? '')].join(';')).join('\n')], { type: 'text/csv' })); a.download = id.replace(/\W+/g, '_') + '.csv'; a.click(); };
     $('partage').onclick = e => copier(e.target, location.href);
     const [, g] = await Promise.all([Histo.charger(Calc.tranche(id)), Releves.lire(id)]);

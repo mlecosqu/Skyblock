@@ -261,7 +261,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (liens.length < 15 || morts.length) pb.push('flips : liens de conseils ' + morts);
       for (const h of liens.filter(x => x.startsWith('#guides/'))) { await pg.click(`#conseils a[href="${h}"]`); await pg.waitForFunction(i => document.activeElement?.id === i, 'g-' + h.split('/')[1], { timeout: 4000 }).catch(() => pb.push('guide introuvable : ' + h)); await pg.goBack(); await pg.waitForFunction(() => !document.getElementById('accueil').hidden); }
       if (out) await pg.screenshot({ path: `${out}/hub-${nom}.png`, fullPage: true });
-      if (ids.length !== 17) pb.push('flips : ' + ids.length + ' méthodes');
+      if (ids.length !== 18) pb.push('flips : ' + ids.length + ' méthodes');
       for (const i of ids) {
         await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('accueil').hidden && (document.getElementById('res').innerHTML || !document.getElementById('ah').hidden));
         const t = await pg.innerText('main');
@@ -287,6 +287,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (!['guides', 'maire', 'recents', 'hdv'].includes(i) && !await pg.$$eval('#res tbody tr, #res .objet', l => l.length)) pb.push(`flips ${i} : vide`);
         if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
         if (await pg.$('#res [data-k]')) {
+          if (i !== 'recents' && !await pg.locator('#res .fiab').count()) pb.push(`flips ${i} : fiabilité absente`);
           await pg.click('#res [data-k]'); await pg.waitForSelector('#fiche[open]'); const d = await pg.innerText('#fiche');
           if (!/Gain potentiel/.test(d) || /NaN|undefined|Infinity|null|\[object/.test(d)) pb.push(`flips ${i} : détail invalide`);
           if (await pg.$eval('#fiche', e => e.scrollWidth > e.clientWidth)) pb.push(`flips ${i} : détail déborde`);
@@ -295,6 +296,16 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         }
         await pg.goBack(); if (!await pg.isVisible('#accueil')) pb.push(`flips ${i} : retour cassé`);
       }
+      // Selon ton budget : répartition dans le budget, détail avec la bonne quantité, retour, favoris.
+      await pg.click('#cartes a[href="#budget"]'); await pg.fill('#budget', '20M'); const nombre = s => +s.replace(/[^\d]/g, '');
+      const tuiles = await pg.$$eval('#res .tuiles b', l => l.map(b => b.textContent)); if (!(nombre(tuiles[1]) > 0 && nombre(tuiles[1]) <= 2e7)) pb.push('budget : mise ' + tuiles[1]);
+      if (await pg.locator('#res .fiab.risque').count()) pb.push('budget : flip risqué proposé');
+      for (const c of await pg.$$('[data-parmi]')) if (await c.getAttribute('data-parmi') !== 'bazar') await c.uncheck(); if (await pg.locator('#res dd', { hasText: 'Fusion' }).count()) pb.push('budget : méthode décochée encore là');
+      for (const c of await pg.$$('[data-parmi]')) await c.check();
+      const prem = pg.locator('.plan a').first(), vers = await prem.getAttribute('href'); await prem.click(); await pg.waitForSelector('#fiche[open]').catch(() => pb.push('budget : détail absent')); if (!pg.url().endsWith(vers)) pb.push('budget : mauvais détail');
+      if (!/Fiabilité/.test(await pg.innerText('#fiche'))) pb.push('budget : fiabilité absente du détail'); await pg.click('#fiche .etoile'); await pg.click('[data-fermer]'); await pg.waitForFunction(() => location.hash === '#budget', null, { timeout: 4000 }).catch(() => pb.push('budget : retour cassé'));
+      await pg.click('#retour'); await pg.waitForFunction(() => !document.getElementById('accueil').hidden); if (await pg.locator('#favoris .objet').count() !== 1) pb.push('favoris : absent'); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('favoris : déborde');
+      await pg.click('#favoris .etoile'); if (await pg.isVisible('#favoris')) pb.push('favoris : non retiré');
       await pg.click('#cartes a[href="#bazar"]'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé');
       await pg.fill('#budget', ''); await pg.fill('#gmin', '100k'); if ((await pg.$$eval('#res .gain', l => l.map(e => +e.textContent.replace(/[^\d,]/g, '').replace(',', '.')))).some(x => x < 1e5)) pb.push('flips : gain minimum ignoré');
       await pg.fill('#gmin', ''); await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '..', 'flips.html') + '#craft/PLASMAFLUX_POWER_ORB'); await pg.waitForSelector('#fiche[open]').catch(() => pb.push('craft : lien direct cassé'));

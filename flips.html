@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flips SkyBlock : toutes les méthodes</title>
-<meta name="claude:search" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, selon ton budget.">
-<meta name="description" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, selon ton budget.">
+<meta name="claude:search" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, favoris et flips selon ton budget.">
+<meta name="description" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, favoris et flips selon ton budget.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -13,6 +13,7 @@
 <main>
 <section class="bande" id="accueil"><h1>Choisis ta méthode de flip</h1>
 <p>Chaque outil calcule le gain après taxes et le limite à ton budget.</p>
+<div id="favoris" hidden></div>
 <div class="methodes" id="cartes"></div><div id="conseils" class="guide"></div></section>
 <section class="bande" id="outil" hidden><p><a href="#" id="retour">Toutes les méthodes</a></p>
 <h1 id="titre" tabindex="-1"></h1><p id="aide"></p><div id="questions" class="questions"></div>
@@ -51,6 +52,8 @@
 <label>Trier par<select id="tri"><option value="gain">Gain</option><option value="marge">Marge en %</option><option value="plafond">Gain total possible</option></select></label>
 <label>Gain minimum<input id="gmin" inputmode="text" placeholder="Aucun" aria-describedby="err"></label>
 <label>Budget<input id="budget" inputmode="text" placeholder="Sans limite" aria-describedby="err"></label>
+<label>Coins bloqués au plus<select id="horizon"><option value="1">1 heure</option><option value="6">6 heures</option><option value="24" selected>1 jour</option><option value="72">3 jours</option><option value="168">7 jours</option></select></label>
+<label>Fiabilité<select id="fiab"><option value="r">Cacher les flips risqués</option><option value="b">Seulement les fiables</option><option value="">Tout montrer</option></select></label>
 <label>Niveau du familier<input id="niveau" type="number" inputmode="numeric" min="1" max="100" value="1"></label>
 <label>Emplacements de forge<input id="slots" type="number" inputmode="numeric" min="1" max="7" value="2"></label>
 <label>Composter Speed<input id="vitesse" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
@@ -73,6 +76,7 @@
 <label class="coche"><input id="etages" type="checkbox" checked>Fabriquer aussi les ingrédients quand c'est moins cher</label>
 <label class="coche"><input id="skins" type="checkbox">Montrer aussi les skins, teintures et runes, longs à revendre</label>
 <label class="coche"><input id="sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés ou périmés</label></details></form>
+<fieldset id="parmi" class="parmi" hidden><legend>Méthodes à comparer</legend></fieldset>
 <p id="err" class="alerte" role="alert"></p><p id="consigne" class="releve">Clique sur une carte pour voir le détail.</p><div id="res"></div>
 <div class="actions"><button type="button" id="plus">Afficher plus</button></div>
 </section>
@@ -84,6 +88,7 @@
 <script src="data/flips.js"></script>
 <script src="data/hdv.js"></script>
 <script src="assets/calc.js"></script>
+<script src="assets/flips-calc.js"></script>
 <script src="assets/hdv.js"></script>
 <script src="assets/commun.js"></script>
 <script src="assets/objets.js"></script>

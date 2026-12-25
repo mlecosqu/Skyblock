@@ -1,5 +1,6 @@
 // Textes, icônes et guides de la page Flips. Dessins originaux de 12 x 12 pixels : chaque lettre est une couleur de COULEURS (assets/objets.js).
 const ICONES = {
+  budget: '....mmmm....|...mjjjjm...|....mmmm....|...mmmmmm...|..mmmmmmmm..|.mmmjjjjmmm.|.mmjjmmjjmm.|.mmjjmmmmmm.|.mmjjmmjjmm.|.mmmjjjjmmm.|..mmmmmmmm..|...mmmmmm...',
   kat: '............|..oo....oo..|..oo....oo..|oo..o..o..oo|oo.oo..oo.oo|............|...oooooo...|..oooooooo..|.oooooooooo.|.oooooooooo.|..ooo..ooo..|............',
   craft: 'mmmmmmmmmmmm|mooommooomma|mo.ommo.omm.|mooommooommm|mmmmmmmmmmmm|mooommooommm|mo.ommo.omm.|mooommooommm|mmmmmmmmmmmm|.mm......mm.|.mm......mm.|.mm......mm.',
   hdv: '.rrwwrrwwrr.|.rrwwrrwwrr.|rrwwrrwwrrww|rrwwrrwwrrww|.r.w.r.w.r..|.mmmmmmmmmm.|.m..m.jjjjm.|.m..m.jjjjm.|.m..m.jjjjm.|.m..mmmmmmm.|.m..mmmmmmm.|mmmmmmmmmmmm',
@@ -22,6 +23,9 @@ const icone = n => pixels(ICONES[n]);
 
 // Une carte par méthode : c = réglages affichés, h = utilise l'hôtel des ventes, aide = mode d'emploi, notes = limites.
 const METHODES = [
+  { id: 'budget', t: 'Selon ton budget', d: 'Donner tes coins et ton temps : la page classe les flips de huit méthodes et répartit ta mise.', b: 'Trouver mes flips', h: 1, c: ['budget', 'horizon', 'part', 'niveau', 'slots', 'rapide', 'achat', 'vente', 'taxe', 'etages', 'col'],
+    aide: 'Indique ce que tu peux miser et combien de temps tes coins peuvent rester bloqués.',
+    notes: [["Pourquoi le gain est-il plus bas que dans les autres outils ?", "Ici, tout est compté avec prudence. Au bazar, la revente est prise à mi-chemin entre achat et vente immédiats, car d'autres vendeurs baissent leur prix avant toi. À l'hôtel des ventes, c'est le plus bas entre l'annonce la moins chère et la médiane des ventes conclues."], ["Quels flips sont écartés ?", "Ceux jugés risqués, ceux dont le prix d'achat immédiat dépasse une fois et demie le prix de vente immédiate, et les objets de l'hôtel des ventes dont on connaît moins de quatre ventes. L'amélioration d'objets et les annonces en direct n'y sont pas : leur revente est trop incertaine pour être classée."], ["Comment la durée est-elle estimée ?", "Avec le volume moyen des sept derniers jours et la part du marché que tu captes, 20 % au départ. Un seul cycle est compté : achat, attente éventuelle, revente."], ["Comment la mise est-elle répartie ?", "40 % au plus sur un seul flip, cinq flips au plus, jamais deux fois le même ingrédient. Ces limites sont notre choix, et la recherche est rapide, pas exhaustive."], ["Puis-je tout faire ?", "Pas forcément : certaines recettes et boutiques demandent un niveau. Ouvre le détail pour voir la condition, et décoche les méthodes que tu n'as pas débloquées."]] },
   { id: 'kat', t: 'Kat', d: 'Acheter un familier, le confier à Kat pour monter sa rareté, puis le revendre plus cher.', b: 'Voir les familiers', h: 1, c: ['budget', 'stock', 'niveau', 'achat', 'tri', 'q', 'sus'],
     aide: "Achète le familier et ses ingrédients, confie-le à Kat au Hub, puis revends-le une fois l'amélioration finie.",
     notes: [["Quel niveau de Taming faut-il ?", "Kat ne s'occupe que d'un familier à la fois et demande un niveau de Taming : 5 pour Rare, 10 pour Epic, 20 pour Legendary, 25 pour Mythic."], ["Le niveau du familier change-t-il le prix ?", "Elle retire 0,3 % des coins par niveau du familier. Les points d'expérience sont gardés, mais le niveau affiché peut baisser."]] },
@@ -75,11 +79,12 @@ const COMMUNES = [
   ["Le prix change-t-il si j'achète beaucoup ?", "Oui, et c'est compté : en achat immédiat, le calcul descend dans le carnet du bazar, donc le prix moyen monte avec la quantité. Hypixel ne montre que les 30 premiers niveaux ; au-delà, le dernier prix visible est repris et la fenêtre le signale."],
   ["Comment le gain est-il calculé ?", "Prix de revente, moins la taxe du bazar ou les frais de l'hôtel des ventes, moins tout ce que tu achètes. La marge compare ce gain au coût."],
   ["Qu'est-ce que le volume ?", "Au bazar : combien d'exemplaires s'échangent par heure, en moyenne sur sept jours. À l'hôtel des ventes, Hypixel ne donne pas cette information : la carte indique combien d'exemplaires sont en vente en ce moment."],
-  ["Pourquoi pas de prix médian ?", "Il faut un historique des ventes, qu'Hypixel ne fournit pas et que ce site n'enregistre pas encore. À la place, la revente reprend l'annonce sans amélioration la moins chère, qui est un prix demandé. Si un craft demande plusieurs exemplaires achetés à l'hôtel des ventes, tous sont comptés au prix du moins cher : le coût réel sera un peu plus haut."],
+  ["Comment la fiabilité est-elle jugée ?", "Au bazar : le volume, l'écart entre achat et vente, les offres déjà en place et la variation depuis le dernier relevé. À l'hôtel des ventes : les ventes conclues que le site a vues et le nombre d'annonces. Les seuils sont notre choix. « Fiable » veut dire qu'aucun signal d'alerte n'a été trouvé, pas que le gain est garanti."],
+  ["Pourquoi pas de prix médian ?", "Le site n'enregistre qu'une partie des ventes, environ 20 %, depuis le 25 décembre 2026. Quand au moins quatre ventes d'un objet sont connues, leur médiane sert à juger la fiabilité du flip, et la carte te prévient si le prix en est loin. La revente affichée reprend l'annonce sans amélioration la moins chère, qui est un prix demandé. Si un craft demande plusieurs exemplaires achetés à l'hôtel des ventes, tous sont comptés au prix du moins cher : le coût réel sera un peu plus haut."],
 ];
 
 const GUIDES = `<div class="guide">
-<h2 id="g-budget" tabindex="-1">Par où commencer</h2><table class="stack"><thead><tr><th>Budget</th><th>Méthodes</th><th>Pourquoi</th></tr></thead><tbody>
+<h2 id="g-budget" tabindex="-1">Par où commencer</h2><p>Le plus simple : <a href="#budget">donne ton budget</a>, la page classe les flips du moment. Sinon, voici par quelles méthodes commencer.</p><table class="stack"><thead><tr><th>Budget</th><th>Méthodes</th><th>Pourquoi</th></tr></thead><tbody>
 <tr><td><b>Moins de 1 M</b></td><td><a href="#pnj">Vendeurs PNJ</a>, <a href="#inverse">Revente aux PNJ</a></td><td>Un des deux prix est fixe, donc peu de surprises.</td></tr>
 <tr><td><b>De 1 M à 20 M</b></td><td><a href="#bazar">Bazar</a>, <a href="#livres">Livres</a>, <a href="#craft">Craft</a></td><td>Beaucoup d'échanges : tu récupères vite ton argent.</td></tr>
 <tr><td><b>De 20 M à 200 M</b></td><td><a href="#kat">Kat</a>, <a href="#forge">Forge</a>, <a href="#fusion">Fusion</a></td><td>L'argent est bloqué des heures ou des jours, mais la concurrence est moindre.</td></tr>
@@ -94,6 +99,7 @@ const GUIDES = `<div class="guide">
 // Conseils sous la grille des méthodes.
 const HUB_CONSEILS = `<p>Certaines méthodes vont vite, comme le bazar. D'autres bloquent ton argent plus longtemps, mais rapportent plus à chaque vente. Voici comment t'y retrouver.</p>
 <h2>Quelle méthode choisir ?</h2><ul>
+<li><b>Tu ne sais pas par où commencer :</b> <a href="#budget">Selon ton budget</a>.</li>
 <li><b>Simple et à répéter, avec un petit budget :</b> <a href="#bazar">Bazar</a>, <a href="#pnj">Vendeurs PNJ</a>, <a href="#inverse">Revente aux PNJ</a>.</li>
 <li><b>Transformer pour revendre plus cher :</b> <a href="#craft">Craft</a>, <a href="#livres">Livres enchantés</a>, <a href="#forge">Forge</a>, <a href="#fusion">Fusion d'éclats</a>, <a href="#composteur">Composteur</a>.</li>
 <li><b>Tu connais bien les objets et tu peux attendre :</b> <a href="#hdv">Hôtel des ventes</a>, <a href="#amelioration">Amélioration d'objets</a>, <a href="#kat">Kat</a>.</li>

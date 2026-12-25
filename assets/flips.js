@@ -28,14 +28,28 @@
     }
     return [...haut.values()].map(x => x[1]);
   };
-  let affiches = [];
+  let affiches = [], caches = 0;
+  // Fiabilité : ce que disent le bazar, les ventes conclues et le relevé d'il y a environ un jour.
+  const veille = () => { const e = r => Math.abs(Prix.t - r.t - 864e5); return reference().sort((a, b) => e(a) - e(b))[0]; };
+  const contexte = () => ({ P: Prix.p, H: H.p, V: window.VENTES, avant: veille()?.p });
+  const NIVEAUX = { bon: 'Fiable', moyen: 'À surveiller', risque: 'Risqué', null: 'Ventes peu connues' };
+  const RAISONS = {
+    marge: v => `Marge de ${pct(v)} : un des prix est sans doute faux ou manipulé.`, demande: () => "Le prix de revente est celui d'un seul vendeur, aucune vente ne le confirme.",
+    ventes: v => `Les ventes conclues tournent autour de ${plein(v)}, moins que la revente affichée.`, lent: v => `Environ ${v < 0.1 ? 'moins de 0,1' : nf1.format(v)} vente par jour.`,
+    vendu: v => `La vente la plus haute que nous ayons vue : ${plein(v)}, bien moins que la revente affichée.`, aucune: v => `Aucune vente vue en ${duree(v * 60)} d'observation.`,
+    stock: v => `${nf.format(v)} exemplaire${v > 1 ? 's' : ''} seulement en vente : le prix change vite.`, volume: v => v < 1 ? "Moins d'un échange par heure." : `Peu d'échanges : ${nf1.format(v)} par heure.`,
+    prix: v => `Prix ${v > 0 ? 'en hausse' : 'en baisse'} de ${pct(Math.abs(v))} en ${duree((Prix.t - veille().t) / 1000)}.`,
+    fourchette: v => v ? `Acheter tout de suite coûte ${nf1.format(v)} fois le prix de vente immédiate : l'écart peut se refermer.` : 'Aucun acheteur en ce moment au bazar.', offres: v => `Les offres en place couvrent déjà ${nf1.format(v)} jours d'achats.`,
+  };
+  const badge = s => `<span class="badge fiab ${s.niveau || 'inconnu'}">${NIVEAUX[s.niveau]}</span>`;
+  const raisons = s => s.l.map(x => RAISONS[x[1]](x[2]));
 
   // Une carte : titre, étiquettes, lignes [libellé, valeur, classe], null = trait de séparation.
   function carte(id, k, lignes, plus = {}) {
     const dl = l => l.length ? `<dl>${l.map(([a, b, c]) => `<dt>${a}</dt><dd${c ? ` class="${c}"` : ''}>${b}</dd>`).join('')}</dl>` : '', groupes = [[]];
     for (const l of lignes) if (l) groupes.at(-1).push(l); else if (l === null) groupes.push([]);
     const titre = `${dessin(id)}<span class="r-${rang(id)}">${esc(joli(id))}</span>`;
-    return `<li class="objet"><h2>${k === null ? `<a href="${lieu(id)}">${titre}</a>` : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge ? `<p><span class="badge">${plus.badge}</span></p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
+    return `<li class="objet">${Favoris.bouton(plus.fav || (k === null || actif?.id === 'recents' ? 'objet/' : actif.id + '/') + id, joli(id))}<h2>${k === null ? `<a href="${plus.lien || lieu(id)}"${plus.n ? ` data-prevu="${plus.n}"` : ''}>${titre}</a>` : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge || plus.s ? `<p>${plus.badge ? `<span class="badge">${plus.badge}</span> ` : ''}${plus.s ? badge(plus.s) : ''}${plus.s?.l.length ? `<small class="raison">${esc(raisons(plus.s)[0])}</small>` : ''}</p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
   }
   const grille = l => `<ul class="fiches" data-col="${val('col')}">${l.join('')}</ul>`;
   const echanges = f => f.volume === null || f.volume === undefined ? ['En vente', nf.format(f.stock || 1)] : ['Volume', `${f.volume < 10 ? nf1.format(f.volume) : nf.format(f.volume)} par heure`];
@@ -45,14 +59,14 @@
     if (m === 'kat') {
       const [pet, ...reste] = f.ing, mat = reste.filter(i => i.via !== 'coins'), prix = mat.reduce((a, i) => a + i.q * i.pu, 0);
       return carte(f.id, k, [['Achat', plein(pet.pu)], ['Amélioration', plein(f.cout - pet.pu)], ...fin, null, echanges(f), ['Rareté visée', NOMS_RANGS[rang(f.id)], 'r-' + rang(f.id)], ['Durée', duree(f.duree)], null,
-        ['Matériaux', mat.length ? plein(prix) : 'Aucun'], ...mat.slice(0, 3).map((i, n) => [n ? '' : 'Liste', `${nf.format(i.q)} × ${esc(joli(i.id))}`])]);
+        ['Matériaux', mat.length ? plein(prix) : 'Aucun'], ...mat.slice(0, 3).map((i, n) => [n ? '' : 'Liste', `${nf.format(i.q)} × ${esc(joli(i.id))}`])], { s: f.s });
     }
     if (VENTE[m]) fin[0][0] = VENTE[m];
     const total = p && [p, `${plein(f.plafond)}<small>${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}</small>`];
     return carte(f.id, k, [[COUT[m] || 'Coût du craft', plein(f.cout)], ...fin, echanges(f), f.pnj && ['Vendeur', esc(f.pnj)], f.duree && ['Durée', duree(f.duree)],
       m === 'avance' && ['Cycle', `${duree((f.tAchat + f.tVente) * 3600)} pour ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`], m === 'recents' && ['Vendu le', quand(f.t)], f.plus && ['Avec', esc(f.plus)],
       f.etapes && ['À ajouter', esc(f.etapes.slice(0, 2).map(e => e[0]).join(', ')) + (f.etapes.length > 2 ? `, et ${f.etapes.length - 2} autre${f.etapes.length > 3 ? 's' : ''}` : '')], ...(total && f.volume !== null ? [null, total] : [])], {
-      badge: f.etages?.length && 'Multi-étapes',
+      badge: f.etages?.length && 'Multi-étapes', s: f.s,
       pied: (m === 'craft' || m === 'forge' ? `<p class="req">${conditions(f).slice(0, 3).map(r => `Demande : <b>${esc(r)}</b>`).join('<br>') || 'Aucune condition connue'}</p>` : '') + '',
     });
   }
@@ -82,23 +96,33 @@
       <h3>Calcul</h3>${dl([['Revente', r.vente ? plein(r.vente) : 'Inconnue'], r.vente && ['Taxes et frais', '−' + plein(r.frais)], ['Coût', '−' + plein(r.cout)], r.vente && ['Gain', plein(r.gain), r.gain > 0 ? 'gain' : 'baisse'], r.vente && ['Marge', pct(r.gain / r.cout)], ['Revendu', OU[r.ou] || 'Nulle part'], echanges(f)])}`;
   }
   function detailSimple(m, f) {
-    const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id];
+    const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id], fois = parLots(m, f) ? Math.ceil(ouvert.n / lot) : 1, total = fois * lot;
+    // Achat immédiat : le carnet est parcouru pour toute la quantité.
+    const liste = f.ing?.filter(i => i.q).map(i => { const b = i.via === 'bazar' && fini(Prix.p[i.id][0]) && val('achat') === 'direct' && Calc.acheter(Prix.p, i.id, i.q * fois, 'direct'); return { id: i.id, n: i.q * fois, c: b ? b.cout : i.pu * i.q * fois, via: i.via, mince: b && !b.profond }; }), mise = liste?.reduce((s, i) => s + i.c, 0), gagne = liste && net * total - mise;
     return `${f.pnj ? `<p>À acheter chez <b>${esc(f.pnj)}</b>.</p>` : ''}
       <div class="tuiles"><div><span>${COUT[m] || 'Coût'}</span><b>${plein(f.cout)}</b></div><div><span>Gain potentiel, après taxes</span><b>${plein(f.gain)}</b></div></div>
-      ${f.ing ? `<h3>Liste d'achats${lot > 1 ? ` pour ${nf.format(lot)} exemplaires` : ''}</h3><ul class="articles">${f.ing.filter(i => i.q).map(i => article({ id: i.id, n: i.q, c: i.pu * i.q, via: i.via }, 0)).join('')}</ul>` : ''}
+      ${liste ? `<h3>Liste d'achats${total > 1 ? ` pour ${nf.format(total)} exemplaires` : ''}</h3><ul class="articles">${liste.map(i => article(i, 0)).join('')}</ul>${total > 1 ? dl([['Coût total', plein(mise)], ['Gain total', plein(gagne), gagne > 0 ? 'gain' : 'baisse']]) : ''}` : ''}
       ${f.etapes ? `<h3>À faire</h3>${dl([["Acheter l'objet nu", plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}
       <h3>Calcul${lot > 1 ? ' pour un exemplaire' : ''}</h3>${dl([[VENTE[m] || 'Revente', plein(f.vente)], f.vente - net > 0.005 && ['Taxes et frais', '−' + plein(f.vente - net)], ['Coût', '−' + plein(f.cout)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)], echanges(f), f.duree && ['Durée', duree(f.duree)], PLAFOND[m] && f.volume !== null && [PLAFOND[m], `${plein(f.plafond)}, avec ${nf.format(f.unites)} ${f.unites > 1 ? 'unités' : 'unité'}`]])}
       ${m === 'avance' ? `<h3>Durée du cycle</h3>${dl([['Pour acheter', duree(f.tAchat * 3600)], ['Pour vendre', duree(f.tVente * 3600)], ['Gain du cycle', plein(f.total)], f.stockJours !== null && ['Offres en place', `${nf1.format(f.stockJours)} jours d'achats, ${nf.format(f.offres)} vendeurs`, f.stockJours > 3 && 'alerte']])}` : ''}
       ${x && f.ou !== 'hdv' ? `<h3>Au bazar en ce moment</h3>${dl([['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']])}` : ''}`;
   }
   const estCraft = m => m === 'craft' || m === 'forge';
+  const parLots = (m, f) => f.ing && m !== 'kat' && !estCraft(m);
   function detail() {
-    const { m, f } = ouvert;
-    $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${dessin(f.id)}<a class="r-${rang(f.id)}" href="${lieu(f.id)}">${esc(joli(f.id))}</a></h2><button type="button" class="petit" data-fermer>Fermer</button></div>
-      ${estCraft(m) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label><label>Acheter<select id="f-achat">${$('achat').innerHTML}</select></label></div>` : ''}
-      ${f.suspect ? '<p class="alerte">Marge inhabituelle : vérifie les prix en jeu avant d\'acheter.</p>' : ''}<div id="f-detail">${estCraft(m) ? detailCraft(m, f) : detailSimple(m, f)}</div>
+    const { m, f } = ouvert, s = FlipsCalc.fiabilite(f, contexte());
+    $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${dessin(f.id)}<a class="r-${rang(f.id)}" href="${lieu(f.id)}">${esc(joli(f.id))}</a></h2>${Favoris.bouton((m === 'recents' ? 'objet' : m) + '/' + f.id, joli(f.id))}<button type="button" class="petit" data-fermer>Fermer</button></div>
+      ${estCraft(m) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label><label>Acheter<select id="f-achat">${$('achat').innerHTML}</select></label></div>` : parLots(m, f) ? `<div class="ligne"><label>Quantité<input id="f-n" type="number" inputmode="numeric" min="1" max="9999" value="${ouvert.n}"></label></div>` : ''}
+      <div id="f-detail">${estCraft(m) ? detailCraft(m, f) : detailSimple(m, f)}</div>
+      ${m === 'recents' ? '' : `<h3>Fiabilité</h3><p>${badge(s)}</p>${s.l.length ? `<ul class="signaux">${raisons(s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${s.niveau ? "Aucun signal d'alerte dans nos relevés. Vérifie quand même les prix en jeu." : "Moins de quatre ventes connues : impossible de confirmer le prix de revente."}</p>`}<p id="f-histo" class="releve"></p>`}
       <div class="actions"><a class="bouton" href="${lieu(f.id)}">Voir l'évolution du prix</a></div>`;
     if ($('f-achat')) $('f-achat').value = $('achat').value;
+    if (m !== 'recents') Histo.charger(Calc.tranche(f.id)).then(async () => {
+      await Histo.actualiser(Calc.tranche(f.id));
+      if (ouvert?.f !== f || !$('f-histo')) return;
+      const l = Histo.milieux(f.id).filter(p => p[0] > Date.now() - 7 * 864e5), med = l.length >= 8 && l.at(-1)[0] - l[0][0] >= 864e5 ? Calc.mediane(l.map(p => p[1])) : null, e = med && l.at(-1)[1] / med - 1;
+      $('f-histo').textContent = med ? `Sur nos relevés des sept derniers jours, le prix actuel est ${Math.abs(e) < 0.02 ? 'proche de la médiane' : `${pct(Math.abs(e))} ${e > 0 ? 'au-dessus' : 'en dessous'} de la médiane`} (${plein(med)}).` : "Pas encore un jour complet de relevés pour cet objet : impossible de comparer avec son prix habituel.";
+    });
   }
   function comparaison(b) {
     const li = b.closest('li'), vieux = li.querySelector('.compare'), id = b.dataset.c, n = +b.dataset.n;
@@ -118,9 +142,11 @@
     if (!budget || gmin === null) return null;
     const vol = a('vol') ? +val('vol') : 0, stock = a('stock') ? +val('stock') : 1;
     const o = { ...options(), budget, vol };
+    const cx = contexte(), fi = m.id === 'recents' ? '' : val('fiab'); caches = 0;
     const tri = a('tri') ? val('tri') : m.id === 'recents' ? 't' : 'gain';
     return CALCUL[m.id](o).filter(f => f.unites > 0 && f.gain >= gmin && (f.volume === null ? (f.stock || 1) >= stock : f.volume >= vol) && ($('sus').checked || !f.suspect)
       && (!a('ou') || !val('ou') || f.ou === val('ou')) && (!a('skins') || $('skins').checked || !/SKIN|^DYE_|_RUNE;/.test(f.id) && !/ Skin$/.test(nom(f.id))) && (!q || joli(f.id).toLowerCase().includes(q)))
+      .filter(f => { if (m.id !== 'recents') f.s = FlipsCalc.fiabilite(f, cx); const cache = fi === 'r' && f.s.niveau === 'risque' || fi === 'b' && f.s.niveau !== 'bon'; caches += cache; return !cache; })
       .sort((x, y) => y[tri] - x[tri]);
   }
 
@@ -156,16 +182,55 @@
     return `<div class="chiffres"><div><b>${coins(r.plume)}</b>la plume la moins chère</div></div>${grille(l.slice(0, vus).map(x => carte(x.id, null, [['Plumes', nf2.format(x.plumes)], ['Coût des plumes', plein(x.cout)], ['Revente', plein(x.vente)], ['Gain', plein(x.gain), x.gain > 0 ? 'gain' : 'baisse'], echanges(x), null, ['Par plume', plein(x.valeur)]])))}`;
   }
 
+  // Selon ton budget : toutes les méthodes chiffrées de la même façon, sur un seul cycle.
+  const PARMI = ['bazar', 'craft', 'forge', 'kat', 'pnj', 'inverse', 'livres', 'fusion'], titreDe = m => METHODES.find(x => x.id === m).t;
+  $('parmi').insertAdjacentHTML('beforeend', PARMI.map(m => `<label class="coche"><input type="checkbox" data-parmi="${m}"${memoire.lire('flips.sans', []).includes(m) ? '' : ' checked'}>${titreDe(m)}</label>`).join(''));
+  $('parmi').addEventListener('change', () => { memoire.ecrire('flips.sans', [...document.querySelectorAll('[data-parmi]:not(:checked)')].map(x => x.dataset.parmi)); change(); });
+  function selonBudget() {
+    const vide = !val('budget').trim(), budget = vide ? 1e7 : lireMontant(val('budget'));
+    if (!budget) { $('err').textContent = 'Budget illisible. Exemples : 500k, 10M, 1,5M.'; return ''; }
+    const l = [...document.querySelectorAll('[data-parmi]:checked')].map(x => x.dataset.parmi), base = options();
+    if (!l.length) return '<p>Coche au moins une méthode.</p>';
+    const o = { ...base, budget, heures: +val('horizon'), part: base.part / 100 };
+    const r = FlipsCalc.classer(Object.fromEntries(l.map(m => [m, CALCUL[m](base)])), o, contexte()), p = r.plan;
+    if (!r.l.length) return '<p>Aucun flip assez sûr avec ces réglages. Augmente le budget ou la durée, ou coche plus de méthodes.</p>';
+    $('plus').hidden = r.l.length <= vus;
+    const temps = h => h < 0.02 ? 'Tout de suite' : `Environ ${duree(h * 3600)}`, unites = x => `${nf.format(x.n)} exemplaire${x.n > 1 ? 's' : ''}`;
+    const une = x => carte(x.id, null, [['Méthode', titreDe(x.m)], ['Quantité', unites(x)], ['Mise', plein(x.mise)], ['Revente comptée', plein(x.vente)], ['Gain', plein(x.gain), 'gain'], ['Marge', pct(x.marge)], ['Durée', temps(x.heures)]], { s: x.s, lien: `#${x.m}/${encodeURIComponent(x.id)}`, fav: `${x.m}/${x.id}`, n: x.n });
+    return `${vide ? '<p>Exemple avec 10 M : indique ton budget pour un résultat à ta mesure.</p>' : ''}
+      ${p?.l.length ? `<h2>Notre répartition</h2><div class="tuiles"><div><span>Gain estimé</span><b>${plein(p.gain)}</b></div><div><span>Mise</span><b>${plein(p.mise)}</b><small>${pct(p.mise / budget)} du budget</small></div><div><span>Durée</span><b>${temps(p.heures)}</b></div></div>
+      <ol class="plan">${p.l.map(x => `<li><a href="#${x.m}/${encodeURIComponent(x.id)}" data-prevu="${x.n}">${dessin(x.id)}<span><b>${esc(joli(x.id))}</b><small>${titreDe(x.m)}, ${unites(x)}</small></span></a><span class="n"><b class="gain">+${coins(x.gain)}</b><small>${coins(x.mise)} de mise</small></span></li>`).join('')}</ol>` : ''}
+      <h2>Tous les flips, si tu mises tout sur un seul</h2><p class="releve">${nf.format(r.l.length)} flips tiennent dans ton budget et ta durée. ${nf.format(r.ecartes)} jugés risqués sont écartés. C'est une estimation : les prix bougent, et d'autres joueurs visent les mêmes objets.</p>${grille(r.l.slice(0, vus).map(une))}`;
+  }
+  // Favoris, en haut de la grille des méthodes.
+  function favoris() {
+    const l = Favoris.liste(), cx = contexte(), o = options(), faits = {};
+    $('favoris').hidden = !l.length;
+    const cartes = l.map(k => {
+      const [m, ...reste] = k.split('/'), id = reste.join('/');
+      if (m === 'objet') {
+        const x = Prix.p[id], h = H.p[id];
+        return carte(id, null, x ? [['Achat immédiat', fini(x[0]) ? plein(x[0]) : 'Aucune offre'], ['Vente immédiate', fini(x[1]) ? plein(x[1]) : 'Aucun ordre']] : h ? [['Annonce la moins chère', plein(h[0])], ['En vente', nf.format(h[2])]] : [['Prix', 'Inconnu en ce moment']], { fav: k });
+      }
+      if (!CALCUL[m]) return '';
+      const f = (faits[m] ||= CALCUL[m](o)).find(x => x.id === id);
+      return f ? carte(id, null, [['Méthode', titreDe(m)], [COUT[m] || 'Coût du craft', plein(f.cout)], ['Gain', plein(f.gain), 'gain'], ['Marge', pct(f.marge)]], { fav: k, lien: '#' + m + '/' + encodeURIComponent(id), s: FlipsCalc.fiabilite(f, cx) })
+        : carte(id, null, [['Méthode', titreDe(m)], ['Gain', 'Pas rentable en ce moment']], { fav: k });
+    }).join('');
+    $('favoris').innerHTML = l.length ? `<h2>Tes favoris</h2><ul class="fiches">${cartes}</ul><h2>Toutes les méthodes</h2>` : '';
+  }
+  document.addEventListener('favoris', () => { if (!actif) { favoris(); $('favoris').querySelector('.etoile')?.focus({ preventScroll: true }); } });
+
   const maire = () => Maires.rendu(election, { carte, grille });
 
-  const LIBRES = { hdv: () => '', variations, composteur, ananke: plumes, maire, guides: () => GUIDES };
+  const LIBRES = { budget: selonBudget, hdv: () => '', variations, composteur, ananke: plumes, maire, guides: () => GUIDES };
   function etatHdv() {
     const age = (Date.now() - H.t) / 1000;
     $('hdv').textContent = `Hôtel des ventes : ${direct ? 'lu en direct' : 'relevé enregistré'} le ${quand(H.t)}, il y a ${duree(age)}.`;
     $('hdv').className = age > 900 && actif?.id === 'recents' ? 'alerte' : '';
   }
   function rendu() {
-    if (!actif) return;
+    if (!actif) return favoris();
     $('plus').hidden = true; $('err').textContent = ''; etatHdv();
     const m = actif;
     if (LIBRES[m.id]) { $('res').innerHTML = LIBRES[m.id](); return; }
@@ -173,6 +238,7 @@
     if (!l) return;
     $('plus').hidden = l.length <= vus;
     $('res').innerHTML = l.length ? grille((affiches = l.slice(0, vus)).map((f, k) => fiche(m.id, f, k))) : `<p>Aucun flip ne correspond. ${m.id === 'recents' ? 'Laisse la page ouverte : les ventes arrivent chaque minute.' : 'Baisse le volume ou le nombre en vente, ou augmente le budget.'}</p>`;
+    $('consigne').textContent = 'Clique sur une carte pour voir le détail.' + (caches ? ` ${nf.format(caches)} flip${caches > 1 ? 's' : ''} ${val('fiab') === 'b' ? 'moins sûr' : 'risqué'}${caches > 1 ? 's' : ''} caché${caches > 1 ? 's' : ''} : change « Fiabilité » pour ${caches > 1 ? 'les' : 'le'} voir.` : '');
   }
   const change = () => { vus = PAS; rendu(); };
 
@@ -184,10 +250,12 @@
     if (actif.id === 'guides') { const g = $('g-' + cle); g?.scrollIntoView(); g?.focus({ preventScroll: true }); return; }
     const k = decodeURIComponent(cle), est = f => cleDe(f) === k, f = affiches.find(est) || (CALCUL[actif.id] && CALCUL[actif.id](options()).find(est));
     if (!f) return history.replaceState(null, '', '#' + actif.id);
-    if (ouvert?.cle !== k || ouvert.m !== actif.id) ouvert = { cle: k, m: actif.id, n: f.parCraft || 1, choix: {} };
+    if (ouvert?.cle !== k || ouvert.m !== actif.id) ouvert = { cle: k, m: actif.id, n: prevu || f.parCraft || 1, choix: {} };
+    prevu = 0;
     ouvert.f = f; detail();
     if (!boite.open) { boite.showModal(); boite.scrollTop = 0; }
   }
+  let prevu = 0, hauteur = 0;
   function ouvrir(deplacer) {
     const avant = actif, [mid, cle] = location.hash.slice(1).split('/');
     actif = METHODES.find(m => m.id === mid) || null;
@@ -200,7 +268,8 @@
     if (actif) {
       const m = actif;
       $('titre').textContent = m.t; $('aide').textContent = m.aide; $('b-hdv').hidden = !m.h; $('releve').hidden = ['guides', 'hdv'].includes(m.id);
-      const reg = [...m.c, ...(m.c.includes('q') ? ['col'] : []), ...(CALCUL[m.id] ? ['gmin'] : [])];
+      const reg = [...m.c, ...(m.c.includes('q') ? ['col'] : []), ...(CALCUL[m.id] ? ['gmin', ...(m.id === 'recents' ? [] : ['fiab'])] : [])];
+      $('parmi').hidden = m.id !== 'budget';
       $('reglages').hidden = !champs.some(i => reg.includes(i) && $(i).closest('#reglages')); $('consigne').hidden = !CALCUL[m.id];
       for (const i of champs) $(i).closest('label').hidden = !reg.includes(i);
       $('form').hidden = !m.c.length;
@@ -209,7 +278,11 @@
       if (m.id === 'recents') { const lire = async () => { try { const n = await HDVLecture.ventes(), v = new Map([...n, ...H.v].map(x => [x.join(), x])); H.v = [...v.values()].slice(0, 5000); if (actif === m) rendu(); } catch { /* API absente : on garde le relevé */ } }; lire(); suivi = setInterval(() => { if (!document.hidden) lire(); }, 60000); }
       if (m.id === 'maire') { lireElection(); Maires.charger(() => { if (actif?.id === 'maire') rendu(); }); }
     }
-    if (actif && cle) montrer(cle);
+    else rendu();
+    // Venu d'un favori ou de « Selon ton budget » : fermer la fenêtre y ramène.
+    if (actif && cle && deplacer && (!avant || avant.id === 'budget') && actif.id !== 'guides') { history.replaceState('fiche', ''); montrer(cle); }
+    else if (actif && cle) montrer(cle);
+    else if (deplacer && hauteur && (!actif || actif.id === 'budget')) { scrollTo(0, hauteur); hauteur = 0; }
     else if (deplacer) { scrollTo(0, 0); if (actif) $('titre').focus({ preventScroll: true }); else if (avant) document.querySelector(`#cartes a[href="#${avant.id}"]`)?.focus(); }
   }
   async function lireElection() {
@@ -231,6 +304,8 @@
   };
   document.addEventListener('click', e => {
     const q = s => e.target.closest(s), u = q('[data-u]'), k = q('[data-k]'), c = q('[data-c]'), x = q('[data-choix]');
+    const p = q('a[href^="#"]');
+    if (p && p.closest('.objet, .plan')) { prevu = +p.dataset.prevu || 0; hauteur = scrollY; }
     if (u) copier(u.querySelector('[data-t]') || u, u.dataset.u);
     else if (k) { history.replaceState('liste', ''); location.hash = `${actif.id}/${encodeURIComponent(cleDe(affiches[k.dataset.k]))}`; history.replaceState('fiche', ''); }
     else if (c) comparaison(c);
@@ -244,7 +319,7 @@
   boite.addEventListener('input', e => {
     if (e.target.id === 'f-achat') { $('achat').value = e.target.value; $('achat').dispatchEvent(new Event('input')); }
     else if (e.target.id === 'f-n') { if (!(+e.target.value >= 1)) return; ouvert.n = Math.min(9999, Math.floor(+e.target.value)); } else return;
-    $('f-detail').innerHTML = detailCraft(ouvert.m, ouvert.f);
+    $('f-detail').innerHTML = (estCraft(ouvert.m) ? detailCraft : detailSimple)(ouvert.m, ouvert.f);
   });
   $('plus').onclick = () => { vus += PAS; rendu(); };
   $('form').addEventListener('submit', e => e.preventDefault());
@@ -255,6 +330,8 @@
   ouvrir(false);
   // Relevé de l'hôtel des ventes refait chaque heure par GitHub : remplace celui du site s'il est plus récent.
   enLigne('hdv.js').then(h => { if (h?.p && h.t > H.t) { H = window.HDV = h; if (h.e?.t > election.t) election = h.e; rendu(); } });
+  // Ventes conclues les plus récentes : elles servent à juger la fiabilité.
+  enLigne('ventes.js').then(v => { if (v?.s && (v.o?.at(-1) || 0) > (window.VENTES?.o?.at(-1) || 0)) { window.VENTES = v; rendu(); } });
   Prix.suivre(() => {
     // Un relevé toutes les 6 heures, cinq au plus : c'est tout l'historique disponible.
     if (Prix.direct && Prix.t - (releves.at(-1)?.t || 0) > 6 * 3600e3) { releves.push({ t: Prix.t, p: Calc.milieux(Prix.p) }); while (releves.length > 5) releves.shift(); memoire.ecrire('flips.releves', releves); }

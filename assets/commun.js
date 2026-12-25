@@ -55,6 +55,22 @@ const Histo = {
     return (b ? x.t.map((t, i) => [t, b[0][i] !== null && b[1][i] !== null ? (b[0][i] + b[1][i]) / 2 : null]) : h ? x.th.map((t, i) => [t, h[i]]) : []).filter(p => p[1] !== null);
   },
 };
+// Favoris gardés sur l'appareil : 'craft/HYPERION' pour un flip, 'objet/EMERALD' pour un objet. Même adresse partout, 60 au plus.
+const Favoris = {
+  liste: () => memoire.lire('favoris', []).filter(x => typeof x === 'string' && x.includes('/')),
+  bouton(cle, quoi) {
+    const oui = this.liste().includes(cle);
+    return `<button type="button" class="etoile" data-fav="${esc(cle)}" aria-pressed="${oui}" aria-label="${esc(quoi)} dans mes favoris" title="${oui ? 'Retirer des favoris' : 'Ajouter aux favoris'}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.5l-3.9 2.1.9-4.3-3.2-3 4.3-.5z"/></svg></button>`;
+  },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]');
+  if (!b) return;
+  const cle = b.dataset.fav, l = Favoris.liste(), oui = !l.includes(cle);
+  memoire.ecrire('favoris', oui ? [...l, cle].slice(-60) : l.filter(x => x !== cle));
+  for (const x of document.querySelectorAll('[data-fav]')) if (x.dataset.fav === cle) { x.setAttribute('aria-pressed', oui); x.title = oui ? 'Retirer des favoris' : 'Ajouter aux favoris'; }
+  document.dispatchEvent(new CustomEvent('favoris'));
+});
 async function copier(bouton, texte) {
   const t = bouton.textContent;
   try { await navigator.clipboard.writeText(texte); bouton.textContent = 'Copié'; } catch { bouton.textContent = 'Copie refusée'; }

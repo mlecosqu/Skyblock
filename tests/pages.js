@@ -64,6 +64,15 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.reload(); if (!await pg.locator('.d-ligne [data-p]:checked').count() || await pg.inputValue('#etage') !== 'F6') pb.push('donjons : réglages perdus');
       await pg.click('[data-classe="archer"]'); for (const b of ['0', '3M', '40M']) for (const e of ['F1', 'F5', 'F7', 'M4']) { await pg.selectOption('#etage', e); await pg.fill('#budget', b); if (await total() > parseFloat(b) * 1e6) pb.push(`donjons : budget ${b} dépassé ${e}`); }
       await pg.fill('#combat', '5'); await pg.selectOption('#etage', 'F1'); if (/Superior/.test(await pg.innerText('[data-ligne="armure"] .d-titre'))) pb.push('donjons : niveau de Combat ignoré');
+      const set = async () => { await pg.waitForFunction(() => !/en cours/.test(document.getElementById('res').textContent), null, { timeout: 20000 }); };
+      await pg.fill('#combat', ''); await pg.click('[data-mode="calcul"]');
+      for (const [c, e, b] of [['berserk', 'F6', '15M'], ['mage', 'F7', '900M'], ['tank', 'M4', '200M'], ['archer', 'F1', '3M'], ['healer', 'E', '500k']]) {
+        await pg.fill('#budget', b); await pg.selectOption('#etage', e); await pg.click(`[data-classe="${c}"]`); await set(); await voir('set ' + c + ' ' + e);
+        if (await pg.locator('[data-but]').count() !== 3) { pb.push(`donjons : pas de set ${c} ${e}`); continue; }
+        for (const k of ['degats', 'survie', 'equilibre']) { await pg.click(`[data-but="${k}"]`); const t = await total(); if (!(t <= parseFloat(b) * (b.endsWith('k') ? 1e3 : 1e6))) pb.push(`donjons : set ${c} ${e} ${k} au-dessus du budget`); }
+        if (out && c === 'berserk') await pg.screenshot({ path: `${out}/donjons-set-${nom}.png`, fullPage: true });
+      }
+      await pg.click('[data-mode="guides"]');
       await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('donjons : budget invalide non signalé');
     }
     if (p === 'legal') {

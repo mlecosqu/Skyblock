@@ -4,10 +4,14 @@
   const D = window.DONJONS.pieces, K = window.COMPOS, { meilleur, vider } = Moyens, fini = Number.isFinite;
   const RANG = Object.fromEntries(K.etages.map((e, i) => [e.id, i])), BOSS = { Bonzo: 'BONZO', Scarf: 'SCARF', 'The Professor': 'PROFESSOR', Thorn: 'THORN', Livid: 'LIVID', Sadan: 'SADAN', Necron: 'NECRON' };
   const PRIORITE = ['arme', 'armure', 'familier', 'soin', 'collier', 'cape', 'ceinture', 'gants'];
-  const SLAYER = { zombie: 'Zombie', enderman: 'Enderman', spider: 'Spider', wolf: 'Wolf', blaze: 'Blaze', vampire: 'Vampire' }, SKILL = { COMBAT: 'Combat' };
+  const SLAYER = { zombie: 'Zombie', enderman: 'Enderman', spider: 'Spider', wolf: 'Wolf', blaze: 'Blaze', vampire: 'Vampire' }, SKILL = { COMBAT: 'Combat', FISHING: 'Fishing' };
   const possede = new Set(memoire.lire('donjons-pieces', []));
   let classe = memoire.lire('donjons-classe', 'berserk'), ouverts = new Set();
   if (!K.classes[classe]) classe = 'berserk';
+  let mode = memoire.lire('donjons-mode', 'guides') === 'calcul' ? 'calcul' : 'guides', but = memoire.lire('donjons-but', 'equilibre');
+  const T = window.STATS, PLACES = ['casque', 'plastron', 'jambieres', 'bottes', 'collier', 'cape', 'ceinture', 'gants'];
+  const BUTS = { degats: ['Dégâts', .9], equilibre: ['Équilibré', .5], survie: ['Survie', .1] };
+  if (!BUTS[but]) but = 'equilibre';
 
   $('etage').innerHTML = K.etages.map(e => `<option value="${e.id}">${e.nom}${e.boss ? ' : ' + e.boss : ''}</option>`).join('');
   $('etage').value = 'F1';
@@ -16,8 +20,8 @@
   // État du joueur, ou un message d'erreur.
   function joueur() {
     const e = K.etages[RANG[$('etage').value]], b = $('budget').value.trim();
-    const j = { e, n: RANG[e.id], fini: $('fini').checked, cata: lireNiveau('cata', 200), combat: lireNiveau('combat', 60), zombie: lireNiveau('zombie', 9), enderman: lireNiveau('enderman', 9), budget: b ? lireMontant(b) : null, etoiles: +$('etoiles').value };
-    j.err = b && j.budget === null ? 'Budget non compris. Exemples : 500k, 20M, 1,5Md.' : ['cata', 'combat', 'zombie', 'enderman'].some(k => Number.isNaN(j[k])) ? 'Un niveau doit être un nombre entier possible en jeu.' : '';
+    const j = { e, n: RANG[e.id], fini: $('fini').checked, cata: lireNiveau('cata', 200), combat: lireNiveau('combat', 60), zombie: lireNiveau('zombie', 9), enderman: lireNiveau('enderman', 9), budget: b ? lireMontant(b) : null, etoiles: +$('etoiles').value, nclasse: lireNiveau('nclasse', 50), ap: lireNiveau('ap', 3000), mining: lireNiveau('mining', 60), nfam: lireNiveau('nfam', 200), banque: $('banque').value.trim() ? lireMontant($('banque').value.trim()) : 0 };
+    j.err = b && j.budget === null ? 'Budget non compris. Exemples : 500k, 20M, 1,5Md.' : j.banque === null ? 'Coins en banque non compris. Exemples : 500k, 20M, 1,5Md.' : ['cata', 'combat', 'zombie', 'enderman', 'nclasse', 'ap', 'nfam', 'mining'].some(k => Number.isNaN(j[k])) ? 'Un niveau doit être un nombre entier possible en jeu.' : '';
     j.cataSaisi = j.cata !== null;
     j.cata ??= e.cata;
     return j;
@@ -73,12 +77,101 @@
     return `<li><label class="coche"><input type="checkbox" data-p="${esc(x.id)}"${x.a ? ' checked' : ''} aria-label="J'ai déjà ${esc(nomPiece(x.id))}"></label><a href="${lieu(x.id)}">${dessin(x.id)}<span><b class="r-${D[x.id]?.r || rang(x.id)}">${esc(nomPiece(x.id))}</b></span></a><span class="col-prix"><b>${x.a ? 'Déjà à toi' : x.c === null ? 'Prix inconnu' : plein(x.c + x.plus)}</b></span>${x.a ? '' : `<small class="d-note">${esc(d || 'À gagner en jeu : aucun moyen de l\'acheter connu')}${craft ? `. <a href="flips.html#craft/${encodeURIComponent(x.id)}">Voir la recette</a>` : ''}</small>`}</li>`;
   }
 
+  // --- Sets calculés : toutes les pièces permises et chiffrées, avec leurs reforges, leur familier et leur pouvoir.
+  const ARMES = { archer: (p, a) => a?.f, mage: (p, a, j) => j.jeu === 'gauche' ? p.a !== 'BOW' && p.s.DAMAGE : a?.b && a.t <= 1 }, epee = p => (p.a === 'SWORD' || p.a === 'LONGSWORD') && p.s.DAMAGE;
+  const TYPES = { casque: ['ARMOR', 'HELMET'], plastron: ['ARMOR', 'CHESTPLATE'], jambieres: ['ARMOR'], bottes: ['ARMOR'], collier: ['EQUIPMENT'], cape: ['EQUIPMENT', 'CLOAK'], ceinture: ['EQUIPMENT', 'BELT'], gants: ['EQUIPMENT'] };
+  // Écarte aussi ce qui demande une autre compétence que le Combat ou une condition que la page ne sait pas lire.
+  const permis = (id, j) => possede.has(id) || !((D[id]?.c || []).some(([t, a]) => t === 'skill' ? a !== 'COMBAT' : !['cata', 'etage', 'slayer'].includes(t)) || conditions(id, { ...j, combat: j.combat ?? 20 }).some(x => x[1] === false));
+  const DEP = ['HYPERION', 'VALKYRIE', 'ASTRAEA', 'SCYLLA'], PARCHEMINS = ['IMPLOSION_SCROLL', 'WITHER_SHIELD_SCROLL', 'SHADOW_WARP_SCROLL'];
+  function options(j) {
+    const s = { classe, cata: j.cata, combat: j.combat ?? 20, etoiles: j.etoiles, boss: BOSS[j.e.boss], niveauClasse: j.nclasse ?? Math.min(j.cata, 50), familier: j.nfam ?? 100, banque: j.banque, jeu: $('jeu').value };
+    const RIEN = { id: null, c: 0, v: Sets.vec() }, l = Object.fromEntries([...PLACES, 'arme', 'familier', 'pouvoir'].map(p => [p, [RIEN]]));
+    const pierre = Object.fromEntries(Object.entries(T.reforges).map(([n, r]) => [n, r.i ? Prix.p[r.i]?.[0] ?? null : 0]));
+    const ajouter = (place, id, p, types, plus, extra = 0) => {
+      if (!Object.keys(p.s).length || !permis(id, j)) return;
+      const x = piece(id, { sans: {} }, j); if (x.c === null || x.trou) return;
+      const b = Sets.piece(id, p, s), o = { ...b, ...plus, id, x, c: x.c + (x.plus || 0) + extra, ens: Sets.ensemble(id) };
+      l[place].push(o);
+      for (const [n, r] of Object.entries(T.reforges)) {
+        const f = types.includes(r.e) && pierre[n] !== null && !(j.mining !== null && r.m > j.mining) && Sets.reforge(n, r, p.r, s); if (!f) continue;
+        l[place].push({ ...o, ...f, v: o.v.map((v, i) => v + f.v[i]), r: n, cr: pierre[n] + (r.k?.[p.r] || 0), c: o.c + pierre[n] + (r.k?.[p.r] || 0) });
+      }
+    };
+    for (const [id, p] of Object.entries(D)) {
+      if (PLACES.includes(p.e)) ajouter(p.e, id, p, TYPES[p.e], {});
+      else if (p.e === 'arme') {
+        const a = T.armes[id], types = [p.a === 'BOW' ? 'BOW' : 'SWORD'];
+        if ((ARMES[classe] || epee)(p, a, s)) ajouter('arme', id, p, types, { arme: a || {} });
+        // Avec les trois parchemins, ces épées lancent Wither Impact (wiki : 10 000 dégâts, 300 de mana, part d'Intelligence 0,3).
+        if (classe === 'mage' && s.jeu !== 'gauche' && DEP.includes(id)) {
+          const prix = PARCHEMINS.map(q => Prix.p[q]?.[0]); if (!prix.every(fini)) continue;
+          ajouter('arme', id, { ...p, s: { ...p.s, WEAPON_ABILITY_DAMAGE: 10000 } }, types, { arme: { x: .3, m: 300, t: .15 }, parch: prix.reduce((a, b) => a + b) }, prix.reduce((a, b) => a + b));
+        }
+      }
+    }
+    if (l.arme.length > 1) l.arme.shift();
+    for (const [k, f] of Object.entries(T.familiers)) { const id = k + ';4', m = possede.has(id) ? { c: 0 } : meilleur(id); if (m) l.familier.push({ ...Sets.familier(k, f, s), id, x: { id, c: m.c, m, a: possede.has(id), plus: 0 }, c: m.c }); }
+    for (const [n, p] of Object.entries(T.pouvoirs)) {
+      const u = p.i ? Prix.p[p.i]?.[0] : 0; if (!fini(u) || (j.combat ?? 20) < p.c) continue;
+      l.pouvoir.push({ id: n, v: Sets.pouvoir(p, j.ap ?? 250), c: u * 9, p });
+    }
+    return { l, s };
+  }
+  const STATS = [['pv', 'Vie'], ['def', 'Défense'], ['force', 'Force'], ['cc', 'Chance critique', '%'], ['dc', 'Dégâts critiques', '%'], ['int', 'Intelligence'], ['dcap', 'Dégâts des capacités', '%'], ['va', "Vitesse d'attaque", '%'], ['fero', 'Ferocity']];
+  const ecart = (a, b) => { const p = Math.round((a / b - 1) * 100); return `${p >= 0 ? '+' : '−'}${nf.format(Math.abs(p))} %`; };
+  let garde = {}, minuteur;
+  const cleCalcul = j => JSON.stringify([classe, j, $('jeu').value, [...possede]]), pret = j => garde.cle === cleCalcul(j) && garde.prix === Prix.p;
+  // Calcul par étapes, pour ne pas figer la page ; fin() quand tout est prêt.
+  function calcul(j, retenus, fin) {
+    const cle = cleCalcul(j), prix = Prix.p, { l, s } = options(j), r = {}, guide = {}, ranger = x => { garde = { cle, prix, r: x }; fin(); };
+    if (!l.arme[0]?.id) return ranger(null);
+    // Même calcul avec les seules pièces des guides, pour comparer à budget égal.
+    const g = new Set(retenus.flatMap(c => c.pieces.map(x => x.id))), lg = Object.fromEntries(Object.entries(l).map(([k, o]) => [k, k === 'pouvoir' ? o : o.filter(x => !x.id || g.has(x.id))]));
+    const comparable = lg.arme.some(x => x.id) && PLACES.slice(0, 4).every(p => lg[p].length > 1), buts = Object.entries(BUTS);
+    const etape = i => {
+      const [k, [, p]] = buts[i];
+      r[k] = Sets.chercher(l, j.budget, p, s);
+      if (comparable) guide[k] = Sets.chercher(lg, j.budget, p, s);
+      if (i + 1 < buts.length) minuteur = setTimeout(() => etape(i + 1), 0); else ranger({ r, guide, s });
+    };
+    etape(0);
+  }
+  function vueCalcul(j, retenus) {
+    const x = garde.r;
+    if (!x || !x.r[but]) return `<p>Aucune arme de ta classe ne rentre dans ce budget avec un prix connu. Augmente le budget, ou regarde le stuff des guides.</p>`;
+    const { r, guide, s } = x, t = r[but], g = guide[but], droit = classe === 'mage' && s.jeu !== 'gauche';
+    const unite = droit ? 'Dégâts en 5 secondes' : 'Dégâts par seconde';
+    const ligne = (p, nom) => {
+      const o = t.choix[p]; if (!o?.id) return `<li class="d-vide"><span>${nom}</span><b>Rien dans ce budget</b></li>`;
+      return lignePiece(o.x) + (o.r || o.parch ? `<li class="d-ref">${o.r ? `<span>Reforge <b>${esc(o.r)}</b>${T.reforges[o.r].i ? ` avec ${esc(joli(T.reforges[o.r].i))}${T.reforges[o.r].m ? ` (Mining ${T.reforges[o.r].m})` : ''}` : ' chez le Blacksmith'}</span>${o.cr ? `<b>${plein(o.cr)}</b>` : ''}` : ''}${o.parch ? `<span>Trois parchemins, pour Wither Impact</span><b>${plein(o.parch)}</b>` : ''}</li>` : '');
+    };
+    const bloc = (nom, ps) => `<article class="d-ligne"><header><h3>${nom}</h3><b>${plein(ps.reduce((a, [p]) => a + (t.choix[p]?.c || 0), 0))}</b></header><ul class="col-liste">${ps.map(([p, n]) => ligne(p, n)).join('')}</ul></article>`;
+    const pw = t.choix.pouvoir, verif = [...new Set(Object.values(t.choix).flatMap(o => o.x && !o.x.a && D[o.id] ? conditions(o.id, { ...j, combat: j.combat ?? 20 }).filter(c => c[1] === null).map(c => c[0]) : []))];
+    return `<div class="d-buts" role="group" aria-label="But du set">${Object.entries(BUTS).map(([k, [n]]) => `<button type="button" data-but="${k}" aria-pressed="${k === but}"><b>${n}</b>${r[k] ? `<span>${coins(r[k].degats)} de dégâts</span><span>${coins(r[k].survie)} de vie effective</span>` : ''}</button>`).join('')}</div>
+      <div class="tuiles"><div><span>À acheter</span><b>${plein(t.cout)}</b></div><div><span>${unite}</span><b>${coins(t.degats)}</b></div><div><span>Vie effective</span><b>${coins(t.survie)}</b></div></div>
+      ${g ? `<p class="d-ecart">Face aux pièces des guides, au même budget et avec les mêmes reforges possibles : <b>${ecart(t.degats, g.degats)}</b> de dégâts, <b>${ecart(t.survie, g.survie)}</b> de vie effective.</p>` : "<p class=\"d-note\">Pas de comparaison avec les guides ici : leur arme ou leur armure n'a pas de prix connu dans ce budget, ou ne se calcule pas ici.</p>"}
+      ${verif.length ? `<p class="d-note">À vérifier de ton côté : ${esc(verif.join(', '))}.</p>` : ''}
+      <div class="d-lignes">${bloc('Arme', [['arme', 'Arme']])}${bloc('Armure', [['casque', 'Casque'], ['plastron', 'Plastron'], ['jambieres', 'Jambières'], ['bottes', 'Bottes']])}${bloc('Équipement', [['collier', 'Collier'], ['cape', 'Cape'], ['ceinture', 'Ceinture'], ['gants', 'Gants']])}${bloc('Familier', [['familier', 'Familier']])}
+      <article class="d-ligne"><header><h3>Pouvoir de Maxwell</h3><b>${pw.c ? plein(pw.c) : 'Gratuit'}</b></header><p class="d-titre">${pw.id ? esc(pw.id) : 'Aucun'}</p>${pw.id ? `<p>${pw.p.i ? `Se débloque avec 9 ${esc(joli(pw.p.i))} chez le Thaumaturgist, dans le Hub.` : 'Disponible sans pierre.'} Calculé pour ${nf.format(j.ap ?? 250)} d'Accessory Power.</p>` : ''}</article></div>
+      <h2>Stats en donjon</h2><dl class="d-stats">${STATS.map(([k, n, u]) => `<div><dt>${n}</dt><dd>${nf.format(Math.round(t.s[k]))}${u ? ' ' + u : ''}</dd></div>`).join('')}</dl>
+      <h2>Comment c'est calculé</h2><ul class="origines">
+      <li><b>À quoi ça sert :</b> comparer des tenues entre elles. En jeu, tes chiffres seront différents : tes compétences, talismans, réglages, gemmes et potions ne sont pas comptés.</li>
+      <li><b>Compté :</b> stats de l'API, bonus des Catacombs (+${nf.format(Math.round(Sets.bonusCata(j.cata) * 100))} % au niveau ${j.cata}) et des étoiles, passifs de classe au niveau ${s.niveauClasse}, Combat ${s.combat}${j.combat === null ? ' (supposé, précise le tien)' : ''}, familier Legendary niveau ${s.familier}, et des enchantements courants de niveau V : ${classe === 'archer' ? 'Power' : 'Sharpness, Critical'}, Growth et Protection.</li>
+      <li><b>Dégâts :</b> ${droit ? "total de 5 secondes de sorts en partant d'une barre de mana pleine, sur une cible sans défense. Cette durée est notre choix, comme la limite de cinq clics par seconde. Seules les armes utilisables au moins une fois par seconde sont comparées." : "moyenne par seconde sur une seule cible sans défense, coups critiques et vitesse d'attaque compris."}</li>
+      <li><b>Pas compté :</b> les effets qui dépendent d'une situation (dans le dos, après une téléportation, par monstre tué, plusieurs cibles, contre les Withers), les soins et le confort de jeu. ${classe === 'berserk' ? 'Le Terminator joué en Berserk non plus.' : classe === 'archer' ? 'Seuls les arcs courts sont comparés.' : classe === 'healer' ? "Le calcul ne voit donc pas l'intérêt d'une tenue de soin." : ''}</li>
+      <li><b>Absent :</b> les pièces dont les stats dépendent de l'exemplaire (Skeleton Master, Heavy, Rotten…), les pièces sans prix connu, sauf si tu les coches dans le stuff des guides, celles qui demandent une autre compétence que le Combat, et les frais du Blacksmith.</li>
+      <li><b>Prix des familiers :</b> l'annonce la moins chère, souvent un familier de bas niveau. Le monter au niveau ${s.familier} reste à ta charge.</li>
+      <li><b>Règles de calcul :</b> relevées sur le wiki (<a href="https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation">dégâts</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Stats">stats</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Powers">pouvoirs</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Classes">classes</a>) le 25 décembre 2026. Le wiki signale que sa page sur les dégâts date un peu. Résultats non vérifiés en jeu.</li></ul>`;
+  }
+
   function rendu() {
     const j = joueur(), C = K.classes[classe], e = j.e;
     $('err').textContent = j.err;
     $('classes').innerHTML = Object.entries(K.classes).map(([k, c]) => `<button type="button" data-classe="${k}" aria-pressed="${k === classe}">${c.nom}</button>`).join('');
     $('d-classe').textContent = C.d + (C.note ? ' ' + C.note : '');
     $('cata').placeholder = e.cata ? `${e.cata}, le minimum` : 'Non précisé';
+    $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    $('d-calcul').hidden = mode !== 'calcul'; $('l-jeu').hidden = classe !== 'mage';
     if (j.err) { $('res').innerHTML = ''; return; }
     const noms = PRIORITE.filter(k => C.lignes[k]);
     const tout = noms.map(k => C.lignes[k].filter(o => RANG[o.de] <= j.n && j.n <= RANG[o.a]).map(o => choix(o, j)));
@@ -89,6 +182,12 @@
     if (e.conseil > j.cata) avis.push(`Le jeu te laisse entrer dès Catacombs ${e.cata}, mais le wiki conseille le niveau ${e.conseil} pour une première victoire.`);
     if (e.id === 'E') avis.push("L'entrée demande Combat 15.");
     if (e.id === 'M6' || e.id === 'M7') avis.push("Les guides détaillent peu cet étage : ce stuff reprend celui des étages d'avant.");
+    clearTimeout(minuteur);
+    if (mode === 'calcul') {
+      // Le calcul prend un instant : la page affiche d'abord un message.
+      if (!pret(j)) { $('res').innerHTML = '<p role="status">Calcul des sets en cours…</p>'; minuteur = setTimeout(() => calcul(j, retenus, rendu), 120); return; }
+      $('res').innerHTML = `${avis.length ? `<ul class="d-avis">${avis.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}<h2>${C.nom}, ${e.nom.toLowerCase()}</h2>${vueCalcul(j, retenus)}`; return;
+    }
     // Prochains achats : pour chaque ligne, le choix suivant au-dessus de celui retenu.
     const suite = tout.flatMap((l, k) => {
       const r = retenus[k], s = l.slice(l.indexOf(r) + 1)[0];
@@ -119,6 +218,8 @@
   }
 
   $('classes').addEventListener('click', ev => { const b = ev.target.closest('[data-classe]'); if (!b) return; classe = b.dataset.classe; memoire.ecrire('donjons-classe', classe); rendu(); $('classes').querySelector(`[data-classe="${classe}"]`).focus(); });
+  $('modes').addEventListener('click', ev => { const b = ev.target.closest('[data-mode]'); if (!b) return; mode = b.dataset.mode; memoire.ecrire('donjons-mode', mode); rendu(); });
+  $('res').addEventListener('click', ev => { const b = ev.target.closest('[data-but]'); if (!b) return; but = b.dataset.but; memoire.ecrire('donjons-but', but); rendu(); $('res').querySelector(`[data-but="${but}"]`).focus({ preventScroll: true }); });
   $('res').addEventListener('change', ev => {
     const p = ev.target.dataset.p; if (!p) return;
     if (ev.target.checked) possede.add(p); else possede.delete(p);
@@ -127,6 +228,6 @@
   });
   $('res').addEventListener('toggle', ev => { const k = ev.target.dataset?.d; if (k) ouverts[ev.target.open ? 'add' : 'delete'](k); }, true);
   $('d-form').addEventListener('submit', ev => ev.preventDefault());
-  souvenir('donjons', ['etage', 'budget', 'cata', 'combat', 'fini', 'zombie', 'enderman', 'etoiles'], rendu);
+  souvenir('donjons', ['etage', 'budget', 'cata', 'combat', 'fini', 'zombie', 'enderman', 'etoiles', 'nclasse', 'ap', 'nfam', 'mining', 'banque', 'jeu'], rendu);
   Prix.suivre(() => { vider(); rendu(); });
 }

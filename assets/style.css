@@ -145,6 +145,11 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 .moyens li>div{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.moyens li>b{flex:none}
 /* Donjons */
 .classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}.classes button{min-height:48px;padding:8px 6px}
+.d-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}.d-modes button{min-height:48px}
+.d-buts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}.d-buts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left;min-height:48px}.d-buts span{font-size:14px;font-weight:400}
+#outil .col-liste li.d-ref,#outil .col-liste li.d-vide{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0 8px}#outil .col-liste li:has(+.d-ref){border-bottom:0}#outil .d-ref>span{flex:1 1 0;min-width:0;padding:0}#outil .d-ref>b{flex:none;white-space:nowrap;padding:0;margin:0}
+.d-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 14px}.d-stats div{border:1px solid var(--trait);border-radius:8px;padding:8px 12px}.d-stats dt{font-size:14px;opacity:.85}.d-stats dd{margin:0;font-weight:700}
+@media(max-width:560px){.d-buts{grid-template-columns:1fr}}
 .d-lignes{columns:2 400px;column-gap:14px}
 .d-ligne{break-inside:avoid;margin:0 0 14px;border:1px solid var(--trait);border-radius:8px;background:var(--champ);padding:14px 16px}.d-ligne header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.d-ligne h3{margin:0;font-size:16px}.d-ligne p{margin:6px 0}#outil .d-titre{font-size:19px;font-weight:800;margin:4px 0}
 #outil .d-note,.d-note{font-size:14px;opacity:.85}.d-ligne .col-liste .d-note{grid-column:2/-1;padding:0 0 6px}.d-ligne summary{padding:11px 0;font-weight:700}#outil .col-liste .d-note a{display:inline;padding:0;min-height:0;text-decoration:underline}

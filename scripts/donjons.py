@@ -46,6 +46,8 @@ for i in api['items']:
     if u := i.get('upgrade_costs'):
         p['u'] = [[[f"ESSENCE_{x['essence_type']}", x['amount']] if x['type'] == 'ESSENCE' else [x.get('item_id') or 'SKYBLOCK_COIN', x.get('amount') or x.get('coins')] for x in e] for e in u]
     if i.get('soulbound'): p['l'] = 1
+    # Profite du bonus des Catacombs (objet de donjon, d'origine ou transformé).
+    if i.get('dungeon_item') or i.get('dungeon_item_conversion_cost'): p['g'] = 1
     pieces[i['id']] = p
 
 sortie = {'date': datetime.datetime.fromtimestamp(api['lastUpdated'] / 1000, datetime.timezone.utc).strftime('%Y-%m-%d'), 'pieces': pieces}

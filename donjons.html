@@ -24,7 +24,15 @@
 <label>Zombie Slayer<input id="zombie" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
 <label>Enderman Slayer<input id="enderman" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
 <label class="large">Étoiles à compter dans le prix<select id="etoiles"><option value="0">Aucune</option><option value="1">1 étoile</option><option value="2">2 étoiles</option><option value="3">3 étoiles</option><option value="4">4 étoiles</option><option value="5">5 étoiles</option></select></label></div></details>
+<details class="large" id="d-calcul"><summary>Précisions pour les sets calculés</summary><div class="champs">
+<label>Niveau de classe<input id="nclasse" inputmode="numeric" placeholder="Comme Catacombs" autocomplete="off"></label>
+<label>Accessory Power<input id="ap" inputmode="numeric" placeholder="250" autocomplete="off"></label>
+<label>Niveau de Mining<input id="mining" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
+<label>Niveau du familier<input id="nfam" inputmode="numeric" placeholder="100" autocomplete="off"></label>
+<label>Coins en banque<input id="banque" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+<label class="large" id="l-jeu">Façon de jouer le Mage<select id="jeu"><option value="droit">Clic droit : capacités</option><option value="gauche">Clic gauche : rayon</option></select></label></div></details>
 </form><p id="err" class="alerte" role="alert"></p>
+<div class="d-modes" id="modes" role="group" aria-label="Type de stuff"><button type="button" data-mode="guides">Stuff des guides</button><button type="button" data-mode="calcul">Sets calculés</button></div>
 <div id="res"></div>
 </section></main>
 <script src="data/jeu.js"></script>
@@ -36,10 +44,12 @@
 <script src="data/quetes.js"></script>
 <script src="data/donjons.js"></script>
 <script src="data/compos.js"></script>
+<script src="data/stats.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/commun.js"></script>
 <script src="assets/objets.js"></script>
 <script src="assets/moyens.js"></script>
+<script src="assets/sets.js"></script>
 <script src="assets/donjons.js"></script>
 </body>
 </html>

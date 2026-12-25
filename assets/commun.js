@@ -112,6 +112,7 @@ const Prix = {
   const pages = [
     ['index.html', 'Accueil', 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
     ['flips.html#hdv', 'Hôtel des ventes', 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', "Prix d'un objet", 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
+    ['joueur.html', 'Joueurs', 'M5 2h6v5H5zM3 14V9h10v5'],
     ['argent.html', 'Gagner des coins', 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', 'Quêtes', 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
     ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
   ];

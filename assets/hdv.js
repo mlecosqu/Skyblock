@@ -170,6 +170,19 @@ const HDVLecture = (() => {
     await Promise.all([1, 2, 3, 4].map(async () => { while (suivante < total) { const n = suivante++; await traiter(await json('auctions?page=' + n)); } }));
     return { t: p0.lastUpdated, ...indexer(liste), v: await ventes() };
   }
+  // Annonces en cours d'un joueur et enchères où il a fait une offre. suivi(faites, total) rend false pour arrêter.
+  async function joueur(id, suivi = () => true) {
+    const p0 = await json('auctions?page=0'), total = p0.totalPages, vues = new Map();
+    let faites = 0, suivante = 1, actif = true;
+    const traiter = j => { for (const x of j.auctions) if (x.auctioneer === id || x.bids.some(b => b.bidder === id)) vues.set(x.uuid, x); if (suivi(++faites, total) === false) actif = false; };
+    traiter(p0);
+    await Promise.all([1, 2, 3, 4].map(async () => { while (actif && suivante < total) traiter(await json('auctions?page=' + suivante++)); }));
+    const l = (await Promise.all([...vues.values()].map(async x => {
+      const o = await decoder(x, x.starting_bid);
+      return { uuid: x.uuid, cle: o?.c.cle || null, nom: (x.item_name || '').trim(), tier: x.tier, bin: !!x.bin, prix: x.starting_bid, haute: x.highest_bid_amount || 0, fin: x.end, vendeur: x.auctioneer === id, sienne: Math.max(0, ...x.bids.filter(b => b.bidder === id).map(b => b.amount)) };
+    }))).sort((a, b) => a.fin - b.fin);
+    return { t: p0.lastUpdated, ventes: l.filter(x => x.vendeur), offres: l.filter(x => x.sienne) };
+  }
   // Élection : avantages en [nom, description, 1 si c'est celui que le candidat garde comme ministre].
   function election(e) {
     const c = l => l.map(p => [p.name, p.description.replace(/§./g, ''), p.minister ? 1 : 0]);
@@ -181,6 +194,6 @@ const HDVLecture = (() => {
       v: ventes.filter(v => r.p[v[0]]?.[1] > v[1] && r.p[v[0]][3] >= 3).sort((a, b) => b[2] - a[2]).slice(0, 300),
       e: election(e) };
   }
-  return { lire, ventes, finies, enBref, nouvelles, rapport, election, indexer, classer, signer, nbt };
+  return { lire, joueur, ventes, finies, enBref, nouvelles, rapport, election, indexer, classer, signer, nbt };
 })();
 if (typeof module !== 'undefined') module.exports = HDVLecture;

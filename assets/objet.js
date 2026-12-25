@@ -6,7 +6,6 @@
   let id = null, points = [], gardes = [], maires = [], periode = memoire.lire('objet.periode', 1), caches = new Set();
   const date = (t, long) => new Date(t).toLocaleString('fr-FR', long ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' });
   const genre = () => Prix.p[id] ? 'b' : 'h';
-  const tous = [...new Set([...Object.keys(Prix.p), ...Object.keys(H.p)])];
 
   // Points [date, achat, vente], du plus ancien au plus récent.
   function rassembler() {
@@ -100,14 +99,6 @@
 
   $('periodes').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { periode = +b.dataset.p; memoire.ecrire('objet.periode', periode); graphe(); $('periodes').children[periode].focus(); } };
   $('legende').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const s = b.dataset.s; if (!caches.delete(s)) caches.add(s); graphe(); $('legende').querySelector(`[data-s=${s}]`).focus(); } };
-  const cherche = $('cherche'), liste = $('trouves');
-  cherche.oninput = () => {
-    const q = cherche.value.trim().toLowerCase(), l = q.length < 2 ? [] : tous.map(i => [i, joli(i)]).filter(x => x[1].toLowerCase().includes(q)).sort((a, b) => a[1].length - b[1].length).slice(0, 8);
-    liste.hidden = q.length < 2;
-    liste.innerHTML = l.map(([i, n]) => `<li><a href="${lieu(i)}">${dessin(i)}${esc(n)}</a></li>`).join('') || '<li>Aucun objet de ce nom.</li>';
-  };
-  cherche.onkeydown = e => { if (e.key === 'Enter') liste.querySelector('a')?.click(); if (e.key === 'Escape') liste.hidden = true; };
-  liste.onclick = () => { cherche.value = ''; liste.hidden = true; };
   addEventListener('hashchange', () => { ouvrir(); scrollTo(0, 0); $('titre').focus({ preventScroll: true }); });
   let large = innerWidth; addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; graphe(); } });
   if (!PERIODES[periode]) periode = 1;

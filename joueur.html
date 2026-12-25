@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joueur SkyBlock</title>
+<meta name="claude:search" content="Annonces et enchères en cours d'un joueur d'Hypixel SkyBlock, avec les liens vers ses profils.">
+<meta name="description" content="Annonces et enchères en cours d'un joueur d'Hypixel SkyBlock, avec les liens vers ses profils.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="joueur.html">
+<main><section class="bande">
+<div class="chercher"><label for="cherche">Chercher un joueur ou un objet</label><input id="cherche" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ton pseudo, Hyperion…"><ul id="trouves" hidden></ul></div>
+<h1 id="titre" tabindex="-1">Joueurs</h1>
+<p id="etat" role="status">Tape un pseudo Minecraft pour voir ses annonces en cours et ouvrir ses profils.</p>
+<div id="fiche-joueur" hidden>
+<div class="actions" id="liens"></div>
+<div id="lecture"><p>La recherche lit tout l'hôtel des ventes : environ 60 Mo, de quelques secondes à une minute selon ta connexion. Évite de la lancer en données mobiles.</p>
+<div class="actions"><button type="button" class="fort" id="lire">Chercher ses annonces</button><button type="button" id="stop" hidden>Arrêter</button></div>
+<progress id="avance" max="1" value="0" hidden aria-label="Lecture de l'hôtel des ventes"></progress></div>
+<div id="resultats" hidden><div class="onglets" role="group" aria-label="Type d'annonces"><button type="button" data-o="ventes" aria-pressed="true">Annonces</button><button type="button" data-o="offres" aria-pressed="false">Ses offres</button></div>
+<div class="annonces" id="annonces"></div></div>
+</div>
+<details><summary>Pourquoi je ne vois pas les anciennes ventes ?</summary><p>L'API publique d'Hypixel ne montre que les annonces en cours. Une annonce vendue ou expirée disparaît. Les sites qui affichent des ventes de plusieurs mois les ont enregistrées eux-mêmes au fil du temps : le bouton SkyCofl ouvre leur historique.</p></details>
+<details><summary>Que garde le site sur les joueurs ?</summary><p>Rien. Les annonces sont lues par ton navigateur et oubliées quand tu quittes la page. Le pseudo est envoyé à <a href="https://playerdb.co">PlayerDB</a>, un service qui donne l'identifiant Minecraft correspondant.</p></details>
+</section></main>
+<script src="data/jeu.js"></script>
+<script src="data/flips.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/hdv.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/objets.js"></script>
+<script src="assets/hdv.js"></script>
+<script src="assets/recherche.js"></script>
+<script src="assets/joueur.js"></script>
+</body>
+</html>

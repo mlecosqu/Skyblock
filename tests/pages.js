@@ -8,13 +8,34 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 9) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 9)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 10) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 10)) pb.push(`${p} ${nom} : menu inattendu`);
     if (await pg.locator('#nav [aria-current]').count() !== (p === 'legal' ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
     if (await pg.$('#releve')) console.log(p, nom, await pg.innerText('#releve'));
     if (out) await pg.screenshot({ path: `${out}/${p}-${nom}.png`, fullPage: nom === 'tel' && p !== 'flips' });
+    if (p === 'index') {
+      await pg.fill('#cherche', 'hyperion'); await pg.waitForFunction(() => document.querySelector('#trouves a')?.textContent.includes('Hyperion'), null, { timeout: 15000 });
+      if (await pg.locator('#trouves a.joueur').count() !== 1) pb.push('index : recherche de joueur absente');
+      if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('index : recherche déborde');
+      if (out) await pg.screenshot({ path: `${out}/index-cherche-${nom}.png` });
+      await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('index : Entrée ne mène pas au joueur'));
+    }
+    if (p === 'joueur') {
+      // Réponses simulées : pas de vrai joueur ni de lecture complète dans les tests.
+      const moi = 'a'.repeat(32), x = (o) => ({ uuid: 'u' + Math.random(), auctioneer: 'b'.repeat(32), bids: [], item_name: 'Essai <b>', tier: 'EPIC', bin: true, starting_bid: 1e6, highest_bid_amount: 0, end: Date.now() + 36e5, item_bytes: '', ...o });
+      await pg.route('**/playerdb.co/**', r => r.fulfill({ json: r.request().url().endsWith('absent') ? { code: 'minecraft.invalid_username', data: {} } : { data: { player: { raw_id: moi, username: 'Essai_1' } } } }));
+      await pg.route('**/skyblock/auctions?page=*', r => { const n = +r.request().url().split('=')[1]; r.fulfill({ json: { success: true, totalPages: 2, lastUpdated: Date.now(), auctions: n ? [x({ bin: false, bids: [{ bidder: moi, amount: 5e5 }], highest_bid_amount: 9e5 }), x({})] : [x({ auctioneer: moi })] } }); });
+      await pg.fill('#cherche', 'essai_1'); await pg.click('#trouves a.joueur'); await pg.waitForFunction(() => document.getElementById('titre').textContent === 'Essai_1');
+      if (await pg.locator('#liens a').count() !== 3) pb.push('joueur : trois profils attendus');
+      await pg.click('#lire'); await pg.waitForSelector('#annonces article'); if (await pg.locator('#annonces article').count() !== 1) pb.push('joueur : une annonce attendue');
+      if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`joueur ${nom} : déborde`);
+      if (out) await pg.screenshot({ path: `${out}/joueur-${nom}.png` });
+      await pg.click('[data-o="offres"]'); const t = await pg.innerText('#resultats'); if (!/Dépassée/.test(t) || /NaN|undefined/.test(t)) pb.push('joueur : offre mal affichée');
+      await pg.evaluate(() => { location.hash = 'absent'; }); await pg.waitForFunction(() => document.getElementById('etat').textContent.startsWith('Aucun compte'), null, { timeout: 8000 }).catch(() => pb.push('joueur : pseudo inconnu mal signalé'));
+      await pg.evaluate(() => { location.hash = '%3Cimg%3E'; }); await pg.waitForFunction(() => document.getElementById('etat').textContent.includes('pas valide'), null, { timeout: 8000 }).catch(() => pb.push('joueur : pseudo invalide accepté'));
+    }
     if (p === 'legal') {
       await pg.evaluate(() => { localStorage.setItem('carnet.essai', '1'); localStorage.setItem('autre', '1'); });
       await pg.click('#effacer'); await pg.click('#non'); if (await pg.evaluate(() => localStorage.getItem('carnet.essai')) !== '1') pb.push('legal : effacé sans confirmation');
@@ -141,6 +162,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

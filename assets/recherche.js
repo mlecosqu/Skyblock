@@ -5,14 +5,16 @@ const Recherche = (() => {
   let tous = null, attente = null;
   const charger = () => attente ||= (async () => {
     try {
-      for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js'], ['VOYAGES', 'data/voyages.js']]) if (!window[k]) await injecter(u);
+      for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js'], ['SLAYERS', 'data/slayers.js'], ['ECHANGES', 'data/repetables.js'], ['VOYAGES', 'data/voyages.js']]) if (!window[k]) await injecter(u);
       if (typeof dessin === 'undefined') await injecter('assets/objets.js');
       const fiche = (type, u, n, sous, icone) => ({ type, u, n, sous, icone, b: simple(n) });
       tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].filter(i => !window.VOYAGES.some(v => v.id === i)).map(i => fiche('objet', lieu(i), joli(i), '', i)),
         ...window.VOYAGES.map(v => ({ ...fiche('objet', `collections.html#voyages/${v.id}`, `Travel Scroll to ${v.n}`, `Voyage rapide, ${v.ile}, /warp ${v.w}`, v.id), b: simple(`${v.n} travel scroll to ${v.n} /warp ${v.w}`) })),
-        ...window.QUETES.journal.map(q => fiche('quete', `quetes.html#${q.id}`, q.nom, `Quête, ${q.ou}`)),
+        ...window.QUETES.journal.filter(q => !q.retiree).map(q => fiche('quete', `quetes.html#${q.id}`, q.nom, `Quête, ${q.ou}`)),
         ...window.CHAPITRES.flatMap(c => c.ch.flatMap((x, k) => x.t.map((t, j) => fiche('quete', `quetes.html#${c.id}-${k + 1}/${j + 1}`, t[0], `${c.nom}, chapitre ${k + 1}`)))),
-        ...window.RIFT.flatMap(z => z.t.map((t, j) => fiche('quete', `quetes.html#rift-${z.id}/${j + 1}`, t[0], `Rift, ${z.nom}`)))];
+        ...window.RIFT.flatMap(z => z.t.map((t, j) => fiche('quete', `quetes.html#rift-${z.id}/${j + 1}`, t[0], `Rift, ${z.nom}`))),
+        ...window.SLAYERS.l.map(s => ({ ...fiche('quete', `quetes.html#slayers/${s.id}`, s.nom, s.type), b: simple(`${s.nom} ${s.type}`) })),
+        ...window.ECHANGES.contacts.map(c => ({ ...fiche('quete', `quetes.html#echanges/${c.id}`, c.nom, `Contact Abiphone, ${c.ile}`), b: simple(`${c.nom} contact abiphone`) }))];
     } catch { tous = null; attente = null; }
   })();
   const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

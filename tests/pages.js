@@ -154,6 +154,27 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#q', 'ryan'); if (!await pg.$('#the-campfire-cult')) pb.push('quêtes : recherche');
       await pg.reload(); if ((await total())[0] !== a0 + 1 || tot < 350) pb.push('quêtes : progression perdue');
     }
+    if (p === 'quetes') {
+      const voir = async quoi => { const t = await pg.innerText('main'); if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push('quêtes : valeur invalide, ' + quoi); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('quêtes : déborde, ' + quoi); };
+      const cliche = async n => { if (out) await pg.screenshot({ path: `${out}/${n}-${nom}.png` }); };
+      await pg.fill('#q', 'helpful miner'); if (!/Supprimée du jeu/.test(await pg.textContent('#res'))) pb.push('quêtes : quête retirée non signalée'); await pg.fill('#q', '');
+      await pg.click('[data-partie="slayers"]'); await voir('slayers'); await cliche('slayers');
+      for (const s of await pg.$$eval('[data-slayer]', l => l.map(b => b.dataset.slayer))) { await pg.click(`[data-slayer="${s}"]`); await voir('slayer ' + s); }
+      await pg.click('[data-slayer="zombie"]'); await pg.fill('#s-xp', '100000'); await pg.selectOption('#s-but', '9');
+      if (!/600/.test(await pg.innerText('#s-res tbody tr:nth-child(5)'))) pb.push('quêtes : nombre de boss'); await voir('slayer calculé');
+      await pg.fill('#s-xp', ''); if (!/nombre entier/.test(await pg.innerText('#s-res'))) pb.push('quêtes : XP invalide muette');
+      await pg.click('[data-partie="jour"]'); await voir('factions'); await cliche('factions');
+      for (const c of ['Mage', 'Barbarian']) { await pg.selectOption('#f-camp', c); for (const r of ['0', '6999', '20000']) { await pg.fill('#f-rep', r); await voir('réputation ' + r); } }
+      await pg.$$eval('#f-res details', l => l.forEach(d => { d.open = true; })); await voir('factions dépliées');
+      await pg.check('[data-j="pomtair"]'); await pg.reload(); if (!await pg.isChecked('[data-j="pomtair"]')) pb.push('quêtes : tâche du jour perdue');
+      await pg.click('[data-raz]'); if (await pg.isChecked('[data-j="pomtair"]')) pb.push('quêtes : liste non décochée');
+      await pg.click('[data-partie="echanges"]'); await voir('échanges'); await cliche('echanges');
+      await pg.fill('#e-q', 'geo'); if (await pg.locator('[data-e="a-geo"]').count() !== 1) pb.push('quêtes : recherche de contact'); await pg.check('[data-e="a-geo"]'); await pg.fill('#e-q', '');
+      if (!/1 sur 68/.test(await pg.innerText('#e-res .tuiles'))) pb.push('quêtes : contact non compté');
+      await pg.selectOption('#e-tri', 'ile'); await voir('échanges par île');
+      await pg.goto(pg.url().split('#')[0] + '#echanges/a-kat'); if (!await pg.waitForSelector('#a-kat.visee', { timeout: 3000 }).catch(() => null)) pb.push('quêtes : lien vers un contact');
+      await pg.goto(pg.url().split('#')[0] + '#slayers/blaze'); if (!await pg.waitForSelector('[data-slayer="blaze"][aria-pressed="true"]', { timeout: 3000 }).catch(() => null)) pb.push('quêtes : lien vers un slayer');
+    }
     if (p === 'minions') {
       const voir = async quoi => { const t = await pg.innerText('body'); if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push('minions : valeur invalide, ' + quoi); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('minions : déborde, ' + quoi); };
       for (const m of ['FLOWER', 'VAMPIRE', 'COD', 'WHEAT']) { await pg.selectOption('#mi', m); await voir(m); }

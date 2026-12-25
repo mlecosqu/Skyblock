@@ -142,9 +142,9 @@ for d in neu.values():
         n = propre(d['displayname']).replace(' (NPC)', '').replace(' (Rift NPC)', ' (Rift)')
         pnjs[n] = [d['x'], d['y'], d['z'], iles['area_names'].get(d.get('island'), d.get('island'))]
 
-# Objets cités dans reperes.js et quetes.js, avec tout ce qu'il faut pour les obtenir.
-LISTE = '''global.window = {}; for (const f of ['reperes', 'quetes']) require(process.argv[1] + '/data/' + f + '.js');
-console.log(JSON.stringify([...Object.values(window.REPERES).flatMap(r => r.i || []), ...window.QUETES.journal.flatMap(q => Object.keys(q.items || {}))]))'''
+# Objets cités dans reperes.js, quetes.js et repetables.js, avec tout ce qu'il faut pour les obtenir.
+LISTE = '''global.window = {}; for (const f of ['reperes', 'quetes', 'repetables']) require(process.argv[1] + '/data/' + f + '.js');
+console.log(JSON.stringify([...Object.values(window.REPERES).flatMap(r => r.i || []), ...[...window.QUETES.journal, ...window.ECHANGES.contacts.map(c => ({ items: c.i }))].flatMap(q => Object.keys(q.items || {})), ...window.FACTIONS.types.flatMap(t => t.obj || []), 'HEAVY_PEARL', 'ENCHANTED_BONE_MEAL', 'TRIO_CONTACTS_ADDON']))'''
 pile = json.loads(subprocess.check_output(['node', '-e', LISTE, str(ROOT)], text=True))
 MONNAIES = {'SKYBLOCK_COIN': 'coins', 'SKYBLOCK_MOTE': 'motes', 'SKYBLOCK_COPPER': 'copper', 'ESSENCE_FOREST': 'Forest Essence'}
 objets = {}

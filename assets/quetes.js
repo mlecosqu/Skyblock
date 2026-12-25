@@ -53,8 +53,8 @@
   const reperes = (r, l) => r || l.length ? `${r?.n ? `<p>${esc(r.n)}</p>` : ''}${lieux([...l, ...(r?.l || [])])}${equipement(r || {}, [...l, ...(r?.l || [])])}` : '';
   $('dom').innerHTML = Object.keys(DOM).map(d => `<option value="${d}"></option>`).join('');
 
-  const duCamp = q => !q.branche || !$('camp').value || q.branche === $('camp').value;
-  const cles = d => [...journal.filter(q => (!d || q.d === d) && duCamp(q)).map(q => q.k), ...groupes.filter(g => !d || g.d === d).flatMap(g => g.t.map(t => t.k))];
+  const actives = journal.filter(q => !q.retiree), duCamp = q => !q.branche || !$('camp').value || q.branche === $('camp').value;
+  const cles = d => [...actives.filter(q => (!d || q.d === d) && duCamp(q)).map(q => q.k), ...groupes.filter(g => !d || g.d === d).flatMap(g => g.t.map(t => t.k))];
   const compte = d => { const l = cles(d); return `${l.filter(k => fait.has(k)).length}/${l.length}`; };
   const prete = q => !q.avant || fait.has('j:' + q.avant);
 
@@ -65,7 +65,7 @@
   function quete(q) {
     const f = fait.has(q.k), av = q.avant && journal.find(x => x.id === q.avant), ligne = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
     return `<div class="quete" id="${q.id}"><label><input type="checkbox" data-k="${q.k}" aria-label="${esc(q.nom)} terminée"${f ? ' checked' : ''}></label><details data-o="${q.id}"${ouverts.has(q.id) ? ' open' : ''}><summary><span class="${f ? 'fait' : ''}">${esc(q.nom)}</span><small>${esc(q.ou)}${q.branche ? `, camp ${q.branche}` : ''}</small></summary><div class="corps">
-${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dépassées depuis la refonte des mines : certains lieux ou étapes ont pu changer.</p>" : ''}${q.flou ? '<p class="alerte">Le wiki manque de détails sur cette quête : certaines étapes ou récompenses sont incomplètes.</p>' : ''}
+${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dépassées depuis la refonte des mines : certains lieux ou étapes ont pu changer.</p>" : ''}${q.flou ? '<p class="alerte">Le wiki manque de détails sur cette quête : certaines étapes ou récompenses sont incomplètes.</p>' : ''}
 <ol>${q.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>${reperes(R['q:' + q.id], q.pnj || [])}<dl>${ligne('À apporter', q.items && objets(q))}${ligne('Avant', av && `<a href="#${av.id}">${esc(av.nom)}</a>`)}${ligne('Condition', q.cond && esc(q.cond))}${ligne('Récompenses', q.gain && esc(q.gain))}${ligne('Outil', q.lien && `<a href="${q.lien[0]}">${esc(q.lien[1])}</a>`)}</dl></div></details></div>`;
   }
   function groupe(g, t, ouvrir) {
@@ -78,11 +78,12 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
     [...$('dom').options].forEach(o => { o.textContent = `${DOM[o.value]} (${compte(o.value)})`; });
     $('l-camp').style.display = d === 'factions' ? '' : 'none';
     $('c-dom').textContent = compte(d); $('n-dom').textContent = 'dans ce domaine'; $('c-tot').textContent = compte();
-    const jd = journal.filter(x => x.d === d && duCamp(x)), s = jd.find(x => !fait.has(x.k) && prete(x)), gs = groupes.find(g => g.d === d && g.t.some(t => !fait.has(t.k))), ts = gs?.t.find(t => !fait.has(t.k));
+    const jd = actives.filter(x => x.d === d && duCamp(x)), s = jd.find(x => !fait.has(x.k) && prete(x)), gs = groupes.find(g => g.d === d && g.t.some(t => !fait.has(t.k))), ts = gs?.t.find(t => !fait.has(t.k));
     $('suiv').innerHTML = s ? `À faire maintenant<b class="co">${esc(s.nom)}</b>${esc(s.ou)}<div class="actions"><a class="bouton" href="#${s.id}">Voir les étapes</a></div>` : ts ? `À faire maintenant<b class="co">${esc(ts.nom)}</b>${esc(gs.nom)}<div class="actions"><a class="bouton" href="#${gs.id}">Voir la tâche</a></div>` : 'Domaine terminé.';
     const cherche = x => sansAccent(JSON.stringify(x)).includes(q);
     const jl = (q ? journal.filter(x => cherche([x.nom, x.ou, x.pnj, x.etapes, x.gain, Object.keys(x.items || {}).map(i => J.noms[i])])) : jd).filter(x => montre(x.k));
-    let h = jl.length ? `<h2>${q ? 'Journal de quêtes' : d === 'factions' ? 'Histoire de la Crimson Isle' : 'Journal de quêtes'}</h2>${jl.map(quete).join('')}` : '', titre = '';
+    const parties = jl.filter(x => x.retiree), vives = jl.filter(x => !x.retiree), vieilles = q ? parties : journal.filter(x => x.d === d && x.retiree);
+    let h = vives.length ? `<h2>${q ? 'Journal de quêtes' : d === 'factions' ? 'Histoire de la Crimson Isle' : 'Journal de quêtes'}</h2>${vives.map(quete).join('')}` : '', titre = '';
     for (const g of groupes) {
       if (!q && g.d !== d) continue;
       const t = g.t.filter(x => montre(x.k) && (!q || cherche([x.nom, x.aide, x.pnj, g.nom, R[x.nom]?.l, (R[x.nom]?.i || []).map(nomObj)])));
@@ -90,6 +91,7 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
       if (g.titre !== titre) { titre = g.titre; h += `<h2>${g.d === 'rift' ? '' : 'Chapters : '}${esc(titre)}</h2>${g.sous ? `<p>${esc(g.sous)}</p>${lieux([g.guide], 'Ton guide')}` : ''}`; }
       h += groupe(g, t, !!q || g === gs);
     }
+    if (vieilles.length) h += `<details class="chap" data-o="retirees"${q || ouverts.has('retirees') ? ' open' : ''}><summary>Quêtes retirées du jeu<small>Elles ne comptent plus dans ta progression</small></summary>${vieilles.map(quete).join('')}</details>`;
     $('res').innerHTML = h || (q ? '<p>Rien ne correspond à cette recherche.</p>' : '<p>Tout est fait ici.</p>');
     if (visee) ligne(visee)?.classList.add('visee');
   }
@@ -101,10 +103,10 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
   $('res').addEventListener('toggle', e => { const o = e.target.dataset?.o; if (o) ouverts[e.target.open ? 'add' : 'delete'](o); }, true);
   // Un lien comme quetes.html#rift-wyld-woods/2 vise une tâche précise, surlignée ; quetes.html#into-the-woods ouvre directement la quête.
   function viser() {
-    const [id, n] = location.hash.slice(1).split('/'), x = journal.find(q => q.id === id) || groupes.find(g => g.id === id);
+    const [id, n] = location.hash.slice(1).split('/'), x = $('p-quetes').hidden ? null : journal.find(q => q.id === id) || groupes.find(g => g.id === id);
     visee = x?.t?.[n - 1]?.k || null;
     if (!x) return;
-    $('q').value = ''; $('dom').value = x.d; ouverts.add(id);
+    $('q').value = ''; $('dom').value = x.d; ouverts.add(id); if (x.retiree) ouverts.add('retirees');
     if (x.branche && $('camp').value && $('camp').value !== x.branche) $('camp').value = '';
     if (x.k && fait.has(x.k)) $('cache').checked = false;
     const t = x.t?.[n - 1];
@@ -116,8 +118,10 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
   $('source').innerHTML = `Étapes et récompenses résumées d'après le <a href="${Q.wiki}Quests">Hypixel SkyBlock Wiki</a> (pages <a href="${Q.wiki}Quests">Quests</a>, <a href="${Q.wiki}Chapters">Chapters</a> et <a href="${Q.wiki}Rift_Guide">Rift Guide</a>), consulté le ${Q.consulte.split('-').reverse().join('/')}. Les coordonnées, vendeurs et recettes viennent de NotEnoughUpdates-REPO et du wiki. Aucune étape n'a encore été vérifiée en jeu.`;
   souvenir('quetes.vue', ['dom', 'camp', 'cache'], rendu);
   $('q').addEventListener('input', rendu);
-  Prix.suivre(rendu, false);
+  Prix.suivre(() => { rendu(); dispatchEvent(new Event('prix')); }, false);
+  window.Guide = { ou, lieux, coute, nomObj, quantites, sources };
+  document.dispatchEvent(new Event('guide'));
   viser();
-  addEventListener('hashchange', viser);
+  addEventListener('partie', viser);
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) viser(); });
 }

@@ -166,3 +166,7 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 @media(max-width:480px){.c-etages button{grid-template-columns:30px 1fr auto}.c-etages i{grid-column:1/-1;grid-row:2;height:6px}}
 .m-niveaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}.m-niveaux label{display:grid;gap:4px;align-content:end;min-width:0}.m-niveaux p{grid-column:1/-1}
 @media(min-width:601px){.t-lib{display:none}}@media(max-width:400px){.d-parties button{padding:8px 2px;font-size:15px}}@media(max-width:350px){.d-parties button{font-size:13px}}
+.d-parties.quatre{grid-template-columns:repeat(4,1fr)}@media(max-width:700px){.d-parties.quatre{grid-template-columns:1fr 1fr}}
+.s-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 16px}.s-choix button{min-height:52px;padding:8px;display:grid;gap:0;font-size:16px;line-height:1.25}.s-choix small{font-weight:400;font-size:14px}
+.s-liste{list-style:none;margin:0;padding:0}.s-liste>li{padding:12px 0;border-top:1px solid var(--trait)}.s-liste p{margin:2px 0 0}.s-liste small{color:var(--doux);font-size:14px;font-weight:400}.s-liste .coche{align-items:start}.s-liste.passe li.atteint{color:var(--doux)}
+.s-choix [aria-pressed="true"] small{color:inherit}#s-res,#f-res,#e-res{margin-top:20px}#s-form .coche{margin:0}

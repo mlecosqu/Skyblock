@@ -14,6 +14,8 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - `data/*.js` : générés par `scripts/importer.py`, ne pas modifier à la main. `prix.js` est un relevé de secours, affiché avec sa date si l'API ne répond pas.
 - `data/reperes.js` : rédigé à la main, relie chaque tâche à ses lieux, PNJ et objets. `data/objets.js` est généré à partir de ces objets (vendeurs, recettes, Kat) : relancer l'importateur après un ajout.
 - `data/quetes.js`, `chapitres.js`, `rift.js` : rédigés à la main, à modifier directement. Ne jamais changer un `id` ni un nom de tâche : la progression des joueurs en dépend. `data/pnj.js` est généré.
+- `quetes.html`, quatre parties (`#quetes`, `#slayers/<id>`, `#jour`, `#echanges/<id>`) : `assets/quetes.js` pour les quêtes, `assets/quetes-parties.js` pour le reste, chargé avant et averti par l'évènement `guide`. `data/slayers.js` et `data/repetables.js` : rédigés à la main d'après le wiki, contradictions dites sur la page ; ne pas changer un `id`. `Calc.slayer` : boss à tuer et coût. 68 contacts Abiphone. Relancer l'importateur après un ajout d'objet.
+- Champ `retiree` d'une quête : supprimée du jeu, gardée pour la progression mais non comptée. Trois quêtes de minage l'ont été en décembre 2026 (version 0.28).
 - `data/iles.js` : géographie des 16 îles (contours, zones, rivières, routes, monuments, noms), en coordonnées du jeu, simplifiée à la main. À modifier directement. Coordonnées calées sur SkyHanni-REPO, vues de dessus du wiki regardées comme modèle seulement (« <île> (Top View).png »).
 - `assets/terrain.js` : peint ces îles en pixel art sur canevas. `B` = biomes (couleurs, décor), `D` = dessins. Arbres et petits décors placés librement, la page le dit.
 - `data/zones.js` : généré par `scripts/zones.py <skyhanni-repo>` après l'importateur : zone de chaque fairy soul (188 sur 277), portails et warps à jour. SkyHanni l'emporte sur NEU ; `/warp jungle` et `/warp howl` retirés (à plus de 15 blocs de tout chemin connu).
@@ -66,8 +68,8 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Fairy souls : 277 positions dans la base, qui en annonce 295 ; le wiki dit 273. Écart affiché sur la page, non expliqué.
 - Flower et Snow Minion : niveau 1 non fabricable, donc pas proposés sans lui.
 
-- Quêtes : 73 du journal, 267 tâches de Chapters, 63 objectifs du Rift, d'après le wiki consulté le 25 décembre 2026. Rien n'a été vérifié en jeu. Le wiki dit que sa section minage est dépassée (`vieux`) et manque de détails sur d'autres quêtes (`flou`). Deep Caverns : 20 tâches listées, 21 annoncées.
-- Absents : slayers, quêtes quotidiennes de faction, échanges uniques avec des PNJ.
+- Quêtes : 71 du journal encore en jeu (et 3 retirées), 267 tâches de Chapters, 63 objectifs du Rift, d'après le wiki consulté le 25 décembre 2026. Rien n'a été vérifié en jeu. Le wiki dit que sa section minage est dépassée (`vieux`) et manque de détails sur d'autres quêtes (`flou`). Deep Caverns : 20 tâches listées, 21 annoncées.
+- Factions : le wiki ne donne ni l'heure de remise à zéro, ni les quantités à livrer, ni ce que demandent Rollim, Pablo, Avorius, Kaus et Sirih. Échanges uniques hors Abiphone : trois seulement, liste incomplète.
 
 - « Better Pickaxe » : aucun objet ne porte ce nom. Thomas Pickson Jr. vend trois pioches possibles ; la page conseille celle en fer et le dit.
 - Environ 50 tâches n'ont pas de lieu précis (surtout des créatures à pêcher ou à chasser partout sur une île).
@@ -85,4 +87,4 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 
 1. Mise en ligne (GitHub Pages ou autre).
 2. Relevé de l'hôtel des ventes par script horaire (donnerait aussi un historique), puis stuffs de métier et de donjon avec budget.
-3. Quêtes : relecture par des joueurs, puis slayers et factions quotidiennes.
+3. Quêtes : relecture par des joueurs.

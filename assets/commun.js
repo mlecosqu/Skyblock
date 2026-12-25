@@ -123,7 +123,12 @@ const Prix = {
   $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
   tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
   addEventListener('hashchange', situer); situer();
-  document.body.insertAdjacentHTML('beforeend', `<footer class="bande"><p>Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux. Prix : API publique d'Hypixel. Recettes et positions : <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO">NotEnoughUpdates-REPO</a>, licence MIT.</p><p><a href="legal.html">Sources, vie privée et mentions légales</a></p></footer>`);
+  const lien = ([u, n]) => `<li><a href="${u}">${n}</a></li>`;
+  document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
+    <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>Des outils gratuits et sans compte pour progresser sur Hypixel SkyBlock.</p></div>
+    <div><h2>Outils</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
+    <div><h2>À propos</h2><ul>${[['legal.html', 'Sources et mentions légales'], ['legal.html#vie-privee', 'Vie privée'], ['https://github.com/mlecosqu/Skyblock/issues', 'Signaler une erreur']].map(lien).join('')}</ul></div>
+  </div><p class="pied-note">Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.</p></footer>`);
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });
 }

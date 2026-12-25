@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gagner des coins</title>
+<meta name="claude:search" content="Compare les façons de gagner des coins dans Hypixel SkyBlock : ferme, minage, slayers, créatures, avec les prix en direct.">
+<meta name="description" content="Compare les façons de gagner des coins dans Hypixel SkyBlock : ferme, minage, slayers, créatures, avec les prix en direct.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="argent.html">
+<main>
+<section class="bande" id="outil"><h1>Gagner des coins</h1>
+<p>Quelle activité rapporte le plus en ce moment ? Les gains par heure sont calculés avec les prix en direct et tes réglages. Clique sur une tâche pour voir le calcul, changer ton rythme ou noter ta propre session.</p>
+<p id="releve" class="releve" role="status"></p>
+<details id="reglages"><summary>Tes réglages : stats et façon de vendre</summary><form class="champs" id="form">
+<label>Vente au bazar<select id="vente"><option value="direct">Immédiate</option><option value="ordre">Par ordre, plus lent</option></select></label>
+<label>Farming Fortune<input id="ferme" type="number" inputmode="numeric" min="0" max="5000" value="600"></label>
+<label>Blocs récoltés par seconde<input id="blocs" type="number" inputmode="decimal" min="0.1" max="20" step="0.1" value="16"></label>
+<label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000" value="3000"></label>
+<label>Mining Fortune totale<input id="fortune" type="number" inputmode="numeric" min="0" max="10000" value="500"></label>
+<label>Pristine<input id="pristine" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="5"></label>
+<label>Magic Find<input id="magie" type="number" inputmode="numeric" min="0" max="500" value="50"></label>
+<label>Temps passé à miner, en %<input id="part" type="number" inputmode="numeric" min="1" max="100" value="60"></label>
+</form></details>
+<p id="err" class="alerte" role="alert"></p>
+<p class="releve">Les réglages de départ sont un exemple. Mets tes propres stats : le classement change beaucoup.</p>
+<div class="barre sommaire" id="cats"></div>
+<div class="champs filtre"><label>Chercher une tâche ou une île<input id="q" type="search" autocomplete="off"></label><label>Catégorie<select id="cat"><option value="">Toutes</option></select></label></div>
+<div id="res"></div>
+<h2>D'où viennent ces chiffres ?</h2>
+<ul class="origines">
+<li><b>Calculé :</b> ferme et minage, avec les règles du jeu et tes stats. Les trajets, les récoltes spéciales et les bonus d'outil ne sont pas comptés.</li>
+<li><b>Rythme supposé :</b> le butin moyen vient des probabilités connues, mais le nombre de boss ou de créatures par heure est notre estimation. Change-le pour le tien.</li>
+<li><b>Ton rythme :</b> le même calcul, avec le nombre que tu as indiqué.</li>
+<li><b>Ta mesure :</b> ce que tu as vraiment gagné pendant une session que tu as notée.</li>
+<li><b>À compléter :</b> il manque le rythme, ou aucune donnée fiable n'existe. Aucun chiffre n'est inventé.</li></ul>
+<p>Un objet qui ne se vend qu'à l'hôtel des ventes est compté 2 fois par heure au plus, car il part lentement. Les objets forgés et la limite de vente quotidienne aux PNJ ne sont pas pris en compte. Le nombre de joueurs sur chaque tâche n'est pas affiché, car Hypixel ne le donne pas par activité.</p>
+</section>
+</main>
+<dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/flips.js"></script>
+<script src="data/hdv.js"></script>
+<script src="data/taches.js"></script>
+<script src="data/butins.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/objets.js"></script>
+<script src="assets/argent.js"></script>
+</body>
+</html>

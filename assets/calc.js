@@ -393,6 +393,55 @@ const Calc = (() => {
   function flipsHdv(F, o) {
     return garder(F.map(([id, cout, suivant, uuid, stock, plus]) => ({ id, cout, vente: suivant - 1, gain: netHdv(suivant - 1) - cout, volume: null, uuid, stock, plus, ou: 'hdv' })), o);
   }
+  // Gagner des coins. Formes compressées d'un objet : recettes à un seul ingrédient, sans la forge qui prend des heures, { ingrédient: [[résultat, nombre obtenu par unité]] }.
+  function compacter(recettes) {
+    const c = {};
+    for (const [id, l] of Object.entries(recettes)) for (const r of l) { const i = Object.entries(r.i); if (!r.f && i.length === 1 && i[0][1] > r.q) (c[i[0][0]] ||= []).push([id, r.q / i[0][1]]); }
+    return c;
+  }
+  // Meilleure revente d'une unité : bazar, PNJ, forme compressée ou hôtel des ventes. M = { P, H, pnj, compact }. Le bazar ne compte que si l'objet s'échange (2 000 par semaine).
+  function valeur(M, id, o, fond = 4) {
+    const x = M.P[id], l = [];
+    if (x) {
+      const ordre = o.ordre && fini(x[0]) && fini(x[1]) && x[0] <= 2 * x[1] && x[2] >= 2000, v = ordre ? x[0] - 0.1 : x[1];
+      if (fini(v) && (fond === 4 || x[3] >= 2000)) l.push({ pu: v * (1 - o.taxe), via: ordre ? 'ordre' : 'bazar', forme: id });
+    } else if (M.H[id]?.[3] >= 3) l.push({ pu: netHdv(M.H[id][1]), via: 'hdv', forme: id });
+    if (fini(M.pnj[id])) l.push({ pu: M.pnj[id], via: 'pnj', forme: id });
+    if (fond) for (const [r, n] of M.compact[id] || []) if (M.P[r]) { const v = valeur(M, r, o, fond - 1); if (v) l.push({ ...v, pu: v.pu * n }); }
+    return l.length ? l.reduce((a, b) => b.pu > a.pu ? b : a) : null;
+  }
+  // Durée pour miner un bloc, en ticks : 4 au moins, ou 1 si la vitesse dépasse 60 fois la solidité.
+  const ticks = (solidite, vitesse) => vitesse > 60 * solidite ? 1 : Math.max(4, Math.round(30 * solidite / vitesse));
+  // Magic Find augmente la probabilité de tout butin sous 100 % (500 au maximum). À l'hôtel des ventes, on compte 2 ventes par heure et par objet au plus ; le surplus vaut le prix PNJ.
+  const VENTES_HDV = 2;
+  // Gain d'une tâche. r = réglages, rythme = unités par heure choisies par le joueur. unite : gain par bloc, créature ou objet ; heure : null si le rythme est inconnu.
+  function gainTache(M, t, r, butins, rythme) {
+    const lignes = [], sans = [], met = (id, q, chance) => { const v = valeur(M, id, r); if (v) lignes.push({ id, q, chance, ...v, gain: v.pu * q }); else sans.push(id); };
+    let parHeure = rythme || null, suppose = false;
+    if (t.c) { parHeure = r.blocs * 3600; for (const [i, q] of t.c) met(i, q * (1 + r.ferme / 100)); }
+    else if (t.b) {
+      const [i, q, s] = t.b, n = q * (1 + r.fortune / 100), p = t.g ? r.pristine / 100 : 0;
+      parHeure = 72000 / ticks(s, r.vitesse) * r.part;
+      met(i, n * (1 - p)); if (p) met(t.g, n * p);
+    } else if (t.k) {
+      const [connus, inconnus] = butins[t.k];
+      if (t.t) met(...t.t);
+      for (const [i, q, c] of connus) if (i !== t.t?.[0]) met(i, q * c / 100 * (c < 100 ? 1 + (r.magie || 0) / 100 : 1), c);
+      sans.push(...inconnus);
+      if (!parHeure && t.h) { parHeure = t.h; suppose = true; }
+    } else if (t.o) met(t.o, 1);
+    else return null;
+    if (!lignes.length) return { lignes, sans, unite: null, heure: null, parHeure, suppose, rare: 0 };
+    lignes.sort((a, b) => b.gain - a.gain);
+    const brut = lignes.reduce((a, l) => a + l.gain, 0), unite = brut - (t.n || 0);
+    const perte = l => l.via === 'hdv' ? Math.max(0, l.q * parHeure - VENTES_HDV) * (l.pu - (M.pnj[l.id] || 0)) : 0, trop = parHeure ? lignes.reduce((a, l) => a + perte(l), 0) : 0;
+    return { lignes, sans, unite, parHeure, suppose, trop, heure: parHeure ? unite * parHeure - trop : null, rare: brut ? lignes.reduce((a, l) => a + (l.chance < 1 ? l.gain : 0), 0) / brut : 0 };
+  }
+  // Gain par heure d'une session notée par le joueur, aux prix du moment.
+  function gainMesure(M, m, r) {
+    const l = m.objets.map(([i, q]) => [i, q, valeur(M, i, r)]);
+    return { heure: ((m.coins || 0) + l.reduce((a, x) => a + (x[2] ? x[2].pu * x[1] : 0), 0)) * 60 / m.min, sans: l.filter(x => !x[2]).map(x => x[0]) };
+  }
   // Élections, d'après le calendrier du jeu : une année dure 124 h réelles, un jour 20 minutes. Le vote numéroté A ouvre le 27 du 6e mois de l'année A et ferme le 27 du 3e mois de l'année suivante.
   const EPOQUE = 1560275700e3, AN = 446400e3, FERME = 88 * 1200e3, OUVRE = 181 * 1200e3;
   const fermeture = a => EPOQUE + a * AN + FERME, ouverture = a => EPOQUE + (a - 1) * AN + OUVRE;
@@ -504,6 +553,6 @@ const Calc = (() => {
     return r;
   }
 
-  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat };
+  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

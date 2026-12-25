@@ -114,3 +114,8 @@ h1,h2,.marque{font-variant-ligatures:none}td .petit{display:flex;width:max-conte
 @media(max-width:600px){.maires,.dates{grid-template-columns:minmax(0,1fr)!important}.dates dt{border:0;padding-bottom:0}.dates dd{padding-top:0}}
 .fiches+.questions{margin-top:20px}
 #conseils{margin-top:44px;max-width:80ch}#conseils h2{margin:30px 0 10px}#conseils li{margin-bottom:6px}.guide h2:focus{outline:none}
+.lien{min-height:34px;padding:2px 0;border:0;background:none;color:inherit;text-decoration:underline;text-align:left;font-weight:700}.gains{table-layout:fixed}.gains th:first-child{width:32%}.gains small,#fiche small{color:var(--doux);font-size:14px;font-weight:400}#res .gains+h2{margin-top:36px}#res h2:focus{outline:none}.origines li{margin-bottom:8px}
+.rang-objet{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:10px}#f-rythme{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.filtre{margin:16px 0}
+@media(max-width:600px){.gains th:first-child{width:auto}}
+#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#reglages summary{font-weight:700;padding:8px 0;cursor:pointer}
+@media(max-width:600px){.gains tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0}.gains td{display:block!important;padding:0!important}.gains td::before{display:none!important}.gains td:nth-child(2){text-align:right}.gains td:nth-child(3){grid-row:2;grid-column:2;text-align:right;color:var(--doux);font-size:14px}.gains td:nth-child(4){grid-row:2;grid-column:1;color:var(--doux);font-size:14px}}

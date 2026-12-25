@@ -8,13 +8,27 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 8) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 8)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 9) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 9)) pb.push(`${p} ${nom} : menu inattendu`);
     if (await pg.locator('#nav [aria-current]').count() !== 1) pb.push(`${p} : page en cours non signalée`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
     if (await pg.$('#releve')) console.log(p, nom, await pg.innerText('#releve'));
     if (out) await pg.screenshot({ path: `${out}/${p}-${nom}.png`, fullPage: nom === 'tel' && p !== 'flips' });
+    if (p === 'argent') {
+      if (await pg.locator('#res [data-t]').count() < 190) pb.push('argent : tâches manquantes');
+      await pg.click('[data-t="zombie-5"]'); await pg.fill('#rythme', '7'); await pg.press('#rythme', 'Enter');
+      if (out) await pg.screenshot({ path: `${out}/argent-fiche-${nom}.png` });
+      if (!(await pg.innerText('.f-tete + .tuiles')).includes('Ton rythme')) pb.push('argent : rythme ignoré');
+      await pg.click('[data-fermer]'); await pg.click('[data-t="f7"]'); await pg.click('[data-chrono]'); await pg.click('[data-chrono]');
+      await pg.fill('#m-min', '30'); await pg.fill('#m-coins', '1M'); await pg.click('#f-mesure [type=submit]');
+      if (!/2\sM/.test(await pg.innerText('.f-tete + .tuiles'))) pb.push('argent : session mal comptée');
+      if (/NaN|undefined|Infinity/.test(await pg.innerText('#fiche'))) pb.push('argent : fiche invalide');
+      await pg.click('[data-fermer]'); await pg.fill('#q', 'kuudra'); if (await pg.locator('#res [data-t]').count() !== 5) pb.push('argent : recherche cassée');
+      await pg.click('#reglages summary'); await pg.fill('#vitesse', ''); if (!(await pg.innerText('#err')).includes('Mining Speed')) pb.push('argent : erreur muette');
+      await pg.fill('#vitesse', '3000'); await pg.fill('#q', '');
+      for (const i of await pg.$$eval('#res [data-t]', l => l.map(b => b.dataset.t))) { await pg.evaluate(k => document.querySelector(`[data-t="${k}"]`).click(), i); const x = await pg.innerText('#fiche'); if (/NaN|undefined|Infinity/.test(x)) pb.push('argent : fiche ' + i); await pg.evaluate(() => document.getElementById('fiche').close()); }
+    }
     if (p === 'fairy-souls') {
       await pg.click('#b-voir'); if (!(await pg.innerText('#fiche')).includes('Chemin depuis')) pb.push('fairy : chemin absent');
       await pg.waitForFunction(() => document.getElementById('p-texte').textContent.includes('carte'), null, { timeout: 20000 }).catch(() => pb.push('fairy : image absente'));
@@ -121,6 +135,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

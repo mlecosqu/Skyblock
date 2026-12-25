@@ -176,3 +176,27 @@ test('Maires : chaque objet suivi a un prix', () => {
   const s = require('fs').readFileSync(require('path').join(__dirname, '../assets/flips-textes.js'), 'utf8'), e = new Function(s + ';return EFFETS')();
   for (const p in e) for (const i of e[p][2]) assert.ok(PRIX.p[i] || HDV.p[i], `${p} : ${i}`);
 });
+test('Gagner des coins : revente, minage, butins et sessions', () => {
+  const compact = Calc.compacter({ BLOC: [{ q: 1, i: { GRAIN: 160 } }], TABLE: [{ q: 1, i: { GRAIN: 2, BOIS: 1 } }] });
+  const M = { P: { GRAIN: [3, 1, 1e6, 1e6], BLOC: [500, 400, 1e6, 1e6], MORT: [500, 400, 5, 5] }, H: { EPEE: [2e6, 2e6, 5, 5], SEULE: [1e9, 1e9, 1, 1] }, pnj: { GRAIN: 2 }, compact }, r = { taxe: 0, ferme: 100, blocs: 10, vitesse: 3000, fortune: 100, pristine: 0, part: 0.5 };
+  assert.deepEqual([Calc.valeur(M, 'GRAIN', r).pu, Calc.valeur(M, 'GRAIN', r).forme], [2.5, 'BLOC']);
+  assert.equal(Calc.valeur(M, 'SEULE', r), null, 'un seul exemplaire ne fait pas un prix');
+  assert.equal(Calc.valeur(M, 'RIEN', r), null);
+  assert.deepEqual([Calc.ticks(3000, 3000), Calc.ticks(30, 1500), Calc.ticks(30, 1801)], [30, 4, 1]);
+  assert.equal(Calc.gainTache(M, { c: [['GRAIN', 1]] }, r, {}).heure, 36000 * 2 * 2.5);
+  assert.equal(Calc.gainTache(M, { b: ['GRAIN', 4, 3000] }, r, {}).heure, 72000 / 30 * 0.5 * 8 * 2.5);
+  const g = Calc.gainTache(M, { k: 'X', n: 10, h: 20 }, r, { X: [[['GRAIN', 8, 100], ['EPEE', 1, 0.5], ['RIEN', 1, 1]], ['FLOU']] });
+  assert.ok(Math.abs(g.unite - (20 + Calc.netHdv(2e6) * 0.005 - 10)) < 1e-6); assert.equal(g.heure, g.unite * 20); assert.ok(g.suppose);
+  assert.deepEqual(g.sans, ['RIEN', 'FLOU']);
+  assert.ok(Math.abs(Calc.gainTache(M, { k: 'X', h: 20 }, { ...r, magie: 100 }, { X: [[['EPEE', 1, 0.5]], []] }).unite - Calc.netHdv(2e6) * 0.01) < 1e-6, 'Magic Find');
+  assert.equal(Calc.gainTache(M, { k: 'X', h: 100 }, r, { X: [[['EPEE', 1, 100]], []] }).heure, 2 * Calc.netHdv(2e6), 'deux ventes par heure');
+  assert.deepEqual(Calc.compacter({ LINGOT: [{ q: 1, f: 600, i: { GRAIN: 9 } }] }), {}, 'pas de forge');
+  assert.equal(Calc.gainTache(M, { o: 'GRAIN' }, r, {}).heure, null, 'sans rythme, pas de gain par heure');
+  assert.equal(Calc.gainTache(M, {}, r, {}), null);
+  assert.equal(Calc.gainMesure(M, { min: 30, coins: 100, objets: [['GRAIN', 100]] }, r).heure, 700);
+});
+test('Gagner des coins : tâches et butins cohérents', () => {
+  require('../data/taches.js'); require('../data/butins.js');
+  assert.equal(new Set(window.TACHES.map(t => t.id)).size, window.TACHES.length);
+  for (const t of window.TACHES) if (t.k) assert.ok(window.BUTINS.b[t.k], t.k);
+});

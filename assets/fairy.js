@@ -25,6 +25,8 @@
     dessiner(i, t, s, cache);
   }
   function choisir(k) { choix = k; long = false; pas = -1; rendu(); if (relief) { if (Carte3D.etat().dist < Carte3D.etat().loin * .8) suivre(); } }
+  const liberer = () => { choix = null; pas = -1; rendu(); $('defile').focus({ preventScroll: true }); };
+  $('tous').onclick = liberer;
   // Fiche de la fairy soul choisie : coordonnées, image rapprochée et chemin.
   let photoDe = '', vuePhoto = null;
   function ficher(i, t, s) {
@@ -37,13 +39,13 @@
       <div class="route"><h3>Chemin depuis ${esc(dep)} : environ ${d} blocs</h3>${c[1] ? `<button type="button" id="b-dep">${long ? `Partir de ${esc(c[0][0])}, plus près` : `Je n'ai pas ce warp : partir de ${esc(c[1][0])}`}</button>` : ''}<ol>${e.map((x, n) => `<li><button type="button" data-pas="${n}" id="pas-${n}" aria-pressed="${n === pas}"><b>${n + 1}</b><span>${x.texte}${x.zone ? `, jusqu'à ${esc(x.zone)}` : ''}<small>${co(l[x.b])}</small></span></button></li>`).join('')}</ol></div>`;
     if (relief) { if (nouvelle) { image.width = 640; image.height = 400; } $('b-photo').prepend(image); $('b-photo').onclick = () => { if (vuePhoto) { Carte3D.placer(vuePhoto); bouger(); montrer(); } }; }
     if (apres) $('b-suite').onclick = () => choisir(cle(i, apres));
-    $('b-ok').onclick = () => bascule(k); $('b-co').onclick = x => copier(x.target, s.join(' ')); $('b-x').onclick = () => { choix = null; pas = -1; rendu(); $('defile').focus({ preventScroll: true }); };
+    $('b-ok').onclick = () => bascule(k); $('b-co').onclick = x => copier(x.target, s.join(' ')); $('b-x').onclick = liberer;
     if (c[1]) $('b-dep').onclick = () => { long = !long; pas = -1; photoDe = ''; rendu(); };
     f.querySelector('ol').onclick = x => { const n = +(x.target.closest('button')?.dataset.pas ?? -1); if (n < 0) return; pas = n; const p = l[e[n].a], q = l[e[n].b]; if (relief) Carte3D.placer({ t: q.slice(0, 3), dist: Math.min(Carte3D.etat().loin, 55 + 1.3 * Math.hypot(q[0] - p[0], q[2] - p[2])), pitch: .8 }); rendu(); montrer(); };
     if (foyer) $(foyer)?.focus({ preventScroll: true });
     if (relief && !nouvelle) $('p-texte').textContent = 'Voir sur la carte'; else if (relief) { photoDe = k; clearTimeout(ficher.t); ficher.t = setTimeout(() => {
       if (photoDe !== k || !relief || chargee.split('|')[0] !== i.id) return; const p = Carte3D.photo(s, image, $('chemin').checked ? l : []); vuePhoto = p && p.vue;
-      if ($('p-texte')) $('p-texte').textContent = !p ? 'Image indisponible' : p.visible ? 'Voir sur la carte' : 'Derrière un mur : voir sur la carte'; Carte3D.dessiner(); }, 40); }
+      if ($('p-texte')) $('p-texte').textContent = !p ? 'Image indisponible' : p.visible ? 'Voir sur la carte' : 'Cachée dans le décor, ouvert ici : voir sur la carte'; Carte3D.dessiner(); }, 40); }
   }
   const montrer = () => { const y = document.querySelector('.cadre').getBoundingClientRect(); if (y.top < 60 || y.top > innerHeight * .4) document.querySelector('.cadre').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   // Points du chemin qui passent sous la surface, tous les 2 blocs ; null s'il n'y en a pas.
@@ -69,19 +71,19 @@
     const { e, ox, oy } = vue(i, W, H, petit ? 14 : 26, petit ? 18 : 30), k0 = [i.id, W, H].join(), grotte = relief && $('coupe').checked;
     if (relief) {
       const tr = choix && s && $('ouvrir').checked && !RELIEF[i.id].sols ? passage(i, s) : null, k = tr ? `${i.id}|${choix}|${long}` : i.id; if (chargee !== k) { Carte3D.charger(i, tr); chargee = k; }
-      const l = Carte3D.etages(); $('etages').hidden = !l.length; $('etages').innerHTML = 'Étages, de haut en bas : ' + l.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''); $('l-coupe').hidden = !Carte3D.grotte(); Carte3D.couper(Carte3D.grotte() && grotte && s ? s[1] + 4 : 1e4); Carte3D.dessiner(mouvement && lent > 45);
+      const l = Carte3D.etages(); $('etages').hidden = !l.length; $('etages').innerHTML = 'Étages, de haut en bas : ' + l.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''); $('l-coupe').hidden = !Carte3D.grotte(); Carte3D.couper(Carte3D.grotte() && grotte && s ? s[1] + 4 : 1e4); Carte3D.isoler(choix ? s : null); Carte3D.dessiner(mouvement && lent > 45);
     } else $('l-coupe').hidden = $('etages').hidden = true;
     // Place un point du jeu à l'écran ; hors du champ, il est ignoré.
     const P = (x, y, z) => relief ? Carte3D.projeter(x, y, z) || [-999, -999] : [x * e + ox, z * e + oy], sol = (x, z) => relief ? (Carte3D.hauteur(x, z) ?? 70) + 6 : 0;
     if (!relief && peinte !== k0) { Terrain.peindre($('decor'), i, Math.ceil(W / px), Math.ceil(H / px), ox / px, oy / px, e / px); peinte = k0; }
-    const vis = t.filter(x => (!cache || !trouvees.has(cle(i, x))) && (!relief || !Carte3D.grotte() || !grotte || !s || x[1] <= s[1] + 4)), points = vis.map(x => P(...x)), prises = [];
+    const vis = choix && s ? [s] : t.filter(x => (!cache || !trouvees.has(cle(i, x))) && (!relief || !Carte3D.grotte() || !grotte || !s || x[1] <= s[1] + 4)), points = choix && s ? [P(...s)] : vis.map(x => P(...x)), prises = [];
     let g = '', noms = '';
     const rt = choix && $('chemin').checked && route(i, s), et = rt ? Calc.etapes(rt[1]) : [];
     if (rt) {
       const d = rt[1].map((p, k) => { const q = P(p[0] + .5, p[1] + .5, p[2] + .5); return (k && rt[1][k][3] !== -1 ? 'L' : 'M') + q.join(' '); }).join(''), [x, y] = P(...rt[1][0]); g += `<path class="sentier b" d="${d}"/><path class="sentier j" d="${d}"/>`;
       let px = x, py = y; et.forEach((e, n) => { const [a, b] = P(...rt[1][e.a]); if (n && n !== pas && Math.hypot(a - px, b - py) < 24) return; px = a; py = b; g += `<g class="pas"><circle cx="${a}" cy="${b}" r="9"/><text x="${a}" y="${b + 4}">${n + 1}</text></g>`; });
     }
-    if ($('trajet').checked && vis.length) g += `<path class="trajet" d="M${points.map(p => p.join(' ')).join('L')}"/>`;
+    if ($('trajet').checked && !choix) g += `<path class="trajet" d="M${points.map(p => p.join(' ')).join('L')}"/>`;
     // Un nom se décale pour éviter les fairy souls, et disparaît s'il chevauche un autre nom.
     const nommer = (px, py, n, cl, essais) => {
       const l = n.length * (cl === 'zone' ? petit ? 7.6 : 8.8 : 7.4) + 6; let mieux = null;
@@ -95,11 +97,12 @@
       prises.push(mieux[3]); noms += `<text class="${cl}" x="${mieux[1]}" y="${mieux[2] + 5}">${esc(n)}</text>`;
     };
     const cote = [[11, 0, 0], [0, -18, 1], [0, 19, 2], [-11, 0, 3]], autour = petit && zoom === 1 ? [[0, 0, 0], [0, -11, 1], [0, 11, 1]] : [[0, 0, 0], [0, -16, 1], [0, 16, 1], [0, -30, 3], [0, 30, 3]];
-    for (const p of i.portails) { const [x, y] = P(...p); prises.push([x - 7, y - 8, x + 7, y + 6]); g += `<path class="portail" d="M${x - 6} ${y + 5}v-12h12v12z"/>`; }
-    for (const p of i.portails) { const [x, y] = P(...p); nommer(x, y, 'Vers ' + p[3], 'dest', cote); }
+    const portails = choix ? [] : i.portails, warps = choix ? i.warps.filter(w => rt && w[3] === rt[0]) : i.warps; $('tous').hidden = !choix;
+    for (const p of portails) { const [x, y] = P(...p); prises.push([x - 7, y - 8, x + 7, y + 6]); g += `<path class="portail" d="M${x - 6} ${y + 5}v-12h12v12z"/>`; }
+    for (const p of portails) { const [x, y] = P(...p); nommer(x, y, 'Vers ' + p[3], 'dest', cote); }
     for (const [x, z, n] of Terrain.noms(i)) { const [a, b] = P(x, sol(x, z), z); nommer(a, b, n, 'zone', autour); }
     if (relief) { $('nord').firstChild.style.transform = `rotate(${Carte3D.etat().yaw}rad)`; }
-    for (const w of i.warps) { const [x, y] = P(...w); g += `<path class="warp" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/>`; if (!petit || zoom > 1) nommer(x, y, w[3], 'dest', cote); }
+    for (const w of warps) { const [x, y] = P(...w); g += `<path class="warp" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/>`; if (!petit || zoom > 1 || choix) nommer(x, y, w[3], 'dest', cote); }
     let souls = '';
     for (const x of [...vis.filter(x => x !== s), ...vis.filter(x => x === s)]) {
       const k = cle(i, x), f = trouvees.has(k), a = x === s, [cx, cy] = P(...x), dessus = relief && !Carte3D.grotte() && (Carte3D.hauteur(x[0], x[2]) ?? -99) > x[1] + 4, r = a ? 10 : petit && zoom === 1 ? 5 : 6.5;

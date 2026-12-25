@@ -23,7 +23,9 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#ile', 'mining_2'); await pg.click('#nord'); if (await pg.evaluate(() => Carte3D.etat().yaw) !== 0) pb.push('fairy : nord cassé');
       const autre = pg.locator('.soul:not(.active)').last(), id = await autre.getAttribute('data-s'); await autre.click(); if (await pg.getAttribute('.soul.active', 'data-s') !== id) pb.push('fairy : choix en relief cassé');
       const xyz = (await pg.textContent('.bulle')).replace(/[^\d-]+/g, ' ').trim(); if (id !== 'mining_2:' + xyz.split(' ').join(',')) pb.push('fairy : coordonnées sur la carte ' + xyz);
+      if (await pg.locator('.soul').count() !== 1 || await pg.locator('.portail').count()) pb.push('fairy : autres points encore visibles');
       await pg.click('#pas-0'); if (await pg.getAttribute('#pas-0', 'aria-pressed') !== 'true') pb.push('fairy : étape cassée');
+      await pg.click('#tous'); if (await pg.locator('.soul').count() !== 22) pb.push('fairy : points non rétablis');
       if (!(await pg.innerText('#etages')).includes('Lapis Quarry')) pb.push('fairy : étages absents');
       await pg.selectOption('#ile', 'hub'); await pg.click('#v2');
       await pg.click('#plus'); if (!await pg.evaluate(() => { const d = document.getElementById('defile'), a = document.querySelector('.soul.active').getBoundingClientRect(), c = d.getBoundingClientRect(); return d.scrollWidth > d.clientWidth * 1.9 && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top; })) pb.push('fairy : zoom ou suivi cassé');

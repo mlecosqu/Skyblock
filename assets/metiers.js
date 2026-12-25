@@ -134,7 +134,7 @@
       ${suite.length ? `<h2>À viser ensuite</h2><p>Un achat à la fois, du plus rentable au moins rentable pour tes coins.</p><ul class="d-autres" id="suite">${suite.map(({ x, g, d }) => `<li><div><b>${esc(nomCoup(x))}</b><small>${pct(g)} de résultat</small></div><b>+ ${plein(d)}</b></li>`).join('')}</ul>` : ''}
       ${gagner.size ? `<h2>À gagner en jeu</h2><p>Aucun prix connu pour ces pièces, donc hors du calcul. Coche-les si tu les as.</p><ul class="col-liste m-gagner">${[...gagner.values()].sort((a, b) => b.g - a.g).slice(0, 6).map(({ o }) => ligne(o)).join('')}</ul>` : ''}
       ${reglages(m)}
-      <h2>À savoir</h2><ul class="origines"><li><b>Ce qui est calculé :</b> les stats nues des pièces, relevées dans l'API d'Hypixel le ${D.date.split('-').reverse().join('/')}, ton niveau et les bonus que tu saisis. Reforges, enchantements, gemmes et perks ne sont pas devinés.</li>
+      <h2>À savoir</h2><ul class="origines"><li><b>Ce qui est calculé :</b> les stats nues des pièces, relevées dans l'API d'Hypixel le ${D.date.split('-').reverse().join('/')}, ton niveau et les bonus que tu saisis. Reforges, enchantements, gemmes et perks ne sont pas devinés : leur liste complète est dans <a href="#${metier}/maxer">Tout maxer</a>.</li>
       <li><b>Pièces choisies :</b> le site prend à chaque fois l'achat qui rapporte le plus par coin. C'est notre méthode, pas une règle du jeu.</li>
       ${metier === 'mining' ? '<li><b>Vitesse :</b> le résultat change beaucoup si tu saisis ta vraie Mining Speed, surtout avec Efficiency. Les bonus propres à une zone ou à une gemme ne sont pas comptés. La Pickonimbus 2000 n’est pas proposée : elle casse après 2 000 utilisations.</li>' : ''}${metier === 'fishing' ? '<li><b>Créatures par heure :</b> attente moyenne sans Lure, plus 2,5 secondes avant de remonter. Le temps pour tuer les créatures n’est pas compté : tu en feras moins. Les cannes de combat ne sont pas proposées.</li>' : ''}${metier === 'foraging' ? '<li><b>Bûches par coup :</b> le wiki donne trois points par arbre. Entre deux, le site trace une ligne droite. Le bonus du Frog compte seulement pendant les 20 secondes après un saut.</li>' : ''}${metier === 'farming' ? '<li><b>Set complet :</b> le bonus d’armure est l’écart entre deux tableaux du wiki. Il est compté avec les quatre pièces seulement.</li>' : ''}
       <li><b>Conseils à vérifier :</b> ils viennent de guides lus le 25 décembre 2026. Aucun joueur ne les a relus pour ce site.</li></ul>`;
@@ -157,26 +157,27 @@
   function rendu() {
     const j = lire(); $('err').textContent = j.err; if (j.err) { $('res').innerHTML = ''; return; }
     const ouvert = document.activeElement?.dataset?.p;
-    $('res').innerHTML = mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j);
+    $('res').innerHTML = mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j);
     if (ouvert) $('res').querySelector(`[data-p="${CSS.escape(ouvert)}"]`)?.focus({ preventScroll: true });
   }
   function page() {
     const [a, b] = location.hash.slice(1).split('/');
-    metier = NOMS[a] ? a : 'farming'; if (metier === 'autres') { if (T.autres[b?.toUpperCase()]) autre = b.toUpperCase(); } else mode = b === 'niveau' ? 'niveau' : 'stuff';
+    metier = NOMS[a] ? a : 'farming'; if (metier === 'autres') { if (T.autres[b?.toUpperCase()]) autre = b.toUpperCase(); } else mode = b === 'niveau' || b === 'maxer' ? b : 'stuff';
     $('metiers').innerHTML = Object.entries(NOMS).map(([k, v]) => `<button type="button" data-metier="${k}" aria-pressed="${k === metier}">${v}</button>`).join('');
     $('modes').hidden = metier === 'autres'; for (const e of $('modes').children) e.setAttribute('aria-pressed', e.dataset.mode === mode);
     $('autres').hidden = metier !== 'autres'; $('autres').innerHTML = AUTRES.map(k => `<button type="button" data-autre="${k}" aria-pressed="${k === autre}">${D.niveaux[k].n}</button>`).join('');
     $('releve').hidden = metier === 'autres' || mode === 'niveau';
-    formulaire(); rendu();
+    $('m-form').hidden = mode === 'maxer' && metier !== 'autres'; formulaire(); rendu();
   }
   const aller = h => { history.replaceState(null, '', '#' + h); page(); };
-  $('metiers').addEventListener('click', e => { const k = e.target.dataset.metier; if (k) { aller(k + (k !== 'autres' && mode === 'niveau' ? '/niveau' : '')); $('metiers').querySelector(`[data-metier="${k}"]`).focus(); } });
-  $('modes').addEventListener('click', e => { const k = e.target.dataset.mode; if (k) aller(metier + (k === 'niveau' ? '/niveau' : '')); });
+  $('metiers').addEventListener('click', e => { const k = e.target.dataset.metier; if (k) { aller(k + (k !== 'autres' && mode !== 'stuff' ? '/' + mode : '')); $('metiers').querySelector(`[data-metier="${k}"]`).focus(); } });
+  $('modes').addEventListener('click', e => { const k = e.target.dataset.mode; if (k) aller(metier + (k === 'stuff' ? '' : '/' + k)); });
   $('autres').addEventListener('click', e => { const k = e.target.dataset.autre; if (k) { aller('autres/' + k.toLowerCase()); $('autres').querySelector(`[data-autre="${k}"]`).focus(); } });
   $('m-form').addEventListener('submit', e => e.preventDefault());
   $('m-form').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; (reg[cle()] ||= {})[k] = e.target.value; memoire.ecrire('metiers', reg); rendu(); });
   $('res').addEventListener('change', e => { const p = e.target.dataset.p; if (!p) return; possede[e.target.checked ? 'add' : 'delete'](p); memoire.ecrire('metiers-pieces', [...possede]); rendu(); });
+  Maxer.brancher($('res'), rendu);
   addEventListener('hashchange', page);
   page();
-  Prix.suivre(() => { vider(); if (mode === 'stuff' && metier !== 'autres') rendu(); });
+  Prix.suivre(() => { vider(); if (document.activeElement?.matches('.mx-niv input')) return; if (mode !== 'niveau' && metier !== 'autres') rendu(); });
 }

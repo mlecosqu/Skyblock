@@ -1,7 +1,7 @@
 // Sauvegarde de la progression : un fichier (ou un texte) à reprendre sur un autre appareil. Partie pure testée par tests/sauvegarde.test.js.
 const Sauvegarde = (() => {
   // Les prix relevés sont exclus : ils se refont tout seuls et pèsent lourd.
-  const EXCLUS = ['histo', 'flips.releves', 'chrono'], MAXIMUM = ['minions-faits', 'collections-objets', 'resume'], CLE = /^[a-z][a-z.-]{0,40}$/;
+  const EXCLUS = ['histo', 'flips.releves', 'chrono'], MAXIMUM = ['minions-faits', 'metiers-maxer', 'collections-objets', 'resume'], CLE = /^[a-z][a-z.-]{0,40}$/;
   const objet = x => x && typeof x === 'object' && !Array.isArray(x), simple = l => Array.isArray(l) && l.every(x => typeof x !== 'object');
   function creer(stock, date) {
     const donnees = {};

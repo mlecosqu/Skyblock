@@ -90,6 +90,15 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (out) await pg.screenshot({ path: `${out}/metiers-${m}-niveau-${nom}.png`, fullPage: true });
         await pg.click('[data-mode="stuff"]');
       }
+      await pg.click('[data-mode="maxer"]');
+      for (const m of ['farming', 'mining', 'fishing', 'foraging']) {
+        await pg.click(`[data-metier="${m}"]`); const stats = await pg.$$eval('[data-mxs]', l => l.map(b => b.dataset.mxs));
+        for (const s of stats.length ? stats : [null]) { if (s) await pg.click(`[data-mxs="${s}"]`); for (const c of await pg.$$eval('[data-mxc] option', l => l.map(o => o.value))) { await pg.selectOption('[data-mxc]', c); await pg.evaluate(() => document.querySelectorAll('.mx-groupe').forEach(d => { d.open = true; })); await voir(`maxer ${m} ${s} ${c}`); if (await pg.locator('.mx').count() < 3) pb.push(`maxer : liste vide ${m} ${s} ${c}`); } }
+        if (out) await pg.screenshot({ path: `${out}/maxer-${m}-${nom}.png`, fullPage: true });
+      }
+      const sweep = () => pg.innerText('.tuiles b'); await pg.click('[data-mxs="sw"]'); await pg.selectOption('[data-mxc]', 'fig'); if (await sweep() !== '0') pb.push('maxer : départ différent de 0');
+      await pg.check('[data-mx="helix"]'); await pg.fill('[data-mx="frenzy"]', '99'); await pg.press('[data-mx="frenzy"]', 'Tab'); if (await sweep() !== '90') pb.push('maxer : total faux, ' + await sweep());
+      await pg.reload(); if (await sweep() !== '90') pb.push('maxer : progression perdue'); await pg.click('[data-mode="stuff"]');
       await pg.click('[data-metier="autres"]'); for (const a of await pg.$$eval('[data-autre]', l => l.map(b => b.dataset.autre))) { await pg.click(`[data-autre="${a}"]`); await voir(a); if (!/XP qu/.test(await pg.innerText('#res'))) pb.push('metiers : fiche vide ' + a); }
       if (out) await pg.screenshot({ path: `${out}/metiers-autres-${nom}.png`, fullPage: true });
       await pg.click('[data-metier="foraging"]'); await pg.fill('[data-k="niveau"]', '20'); await pg.fill('[data-k="budget"]', '20M'); await pg.locator('.d-lignes [data-p]').first().check(); if (!await pg.locator('.d-lignes [data-p]:checked').count()) pb.push('metiers : pièce possédée perdue');

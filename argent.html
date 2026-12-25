@@ -16,6 +16,7 @@
 <p id="releve" class="releve" role="status"></p>
 <details id="reglages"><summary>Tes réglages : stats et façon de vendre</summary><form class="champs" id="form">
 <label>Vente au bazar<select id="vente"><option value="direct">Immédiate</option><option value="ordre">Par ordre, plus lent</option></select></label>
+<label>Score en donjon<select id="score"><option value="300">S+</option><option value="270">S</option><option value="230">A</option></select></label>
 <label>Farming Fortune<input id="ferme" type="number" inputmode="numeric" min="0" max="5000" value="600"></label>
 <label>Blocs récoltés par seconde<input id="blocs" type="number" inputmode="decimal" min="0.1" max="20" step="0.1" value="16"></label>
 <label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000" value="3000"></label>
@@ -32,10 +33,10 @@
 <h2>D'où viennent ces chiffres ?</h2>
 <ul class="origines">
 <li><b>Calculé :</b> ferme et minage, avec les règles du jeu et tes stats. Les trajets, les récoltes spéciales et les bonus d'outil ne sont pas comptés.</li>
-<li><b>Rythme supposé :</b> le butin moyen vient des probabilités connues, mais le nombre de boss ou de créatures par heure est notre estimation. Change-le pour le tien.</li>
+<li><b>Rythme supposé :</b> le butin moyen vient des probabilités connues, mais le nombre de runs, de boss ou de créatures par heure est notre estimation. Change-le pour le tien.</li>
 <li><b>Ton rythme :</b> le même calcul, avec le nombre que tu as indiqué.</li>
 <li><b>Ta mesure :</b> ce que tu as vraiment gagné pendant une session que tu as notée.</li>
-<li><b>À compléter :</b> il manque le rythme, ou aucune donnée fiable n'existe. Aucun chiffre n'est inventé.</li></ul>
+<li><b>À compléter :</b> il manque ton rythme, ou une donnée fiable. La fiche dit souvent laquelle. Aucun chiffre n'est inventé.</li></ul>
 <p>Un objet qui ne se vend qu'à l'hôtel des ventes est compté 2 fois par heure au plus, car il part lentement. Les objets forgés et la limite de vente quotidienne aux PNJ ne sont pas pris en compte. Le nombre de joueurs sur chaque tâche n'est pas affiché, car Hypixel ne le donne pas par activité.</p>
 </section>
 </main>
@@ -46,9 +47,11 @@
 <script src="data/hdv.js"></script>
 <script src="data/taches.js"></script>
 <script src="data/butins.js"></script>
+<script src="data/coffres.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/commun.js"></script>
 <script src="assets/objets.js"></script>
+<script src="assets/coffres.js"></script>
 <script src="assets/argent.js"></script>
 </body>
 </html>

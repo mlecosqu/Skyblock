@@ -416,7 +416,7 @@ const Calc = (() => {
   const VENTES_HDV = 2;
   // Gain d'une tâche. r = réglages, rythme = unités par heure choisies par le joueur. unite : gain par bloc, créature ou objet ; heure : null si le rythme est inconnu.
   function gainTache(M, t, r, butins, rythme) {
-    const lignes = [], sans = [], met = (id, q, chance) => { const v = valeur(M, id, r); if (v) lignes.push({ id, q, chance, ...v, gain: v.pu * q }); else sans.push(id); };
+    const lignes = [], sans = [], met = (id, q, chance, n, fixe) => { const v = valeur(M, id, r); if (v) lignes.push({ id, q, chance, n, fixe, ...v, gain: v.pu * q }); else sans.push(id); };
     let parHeure = rythme || null, suppose = false;
     if (t.c) { parHeure = r.blocs * 3600; for (const [i, q] of t.c) met(i, q * (1 + r.ferme / 100)); }
     else if (t.b) {
@@ -426,16 +426,19 @@ const Calc = (() => {
     } else if (t.k) {
       const [connus, inconnus] = butins[t.k];
       if (t.t) met(...t.t);
-      for (const [i, q, c] of connus) if (i !== t.t?.[0]) met(i, q * c / 100 * (c < 100 ? 1 + (r.magie || 0) / 100 : 1), c);
+      for (const [i, q, c, fixe] of connus) if (i !== t.t?.[0]) met(i, q * c / 100 * (c < 100 && !fixe ? 1 + (r.magie || 0) / 100 : 1), c, q, fixe);
       sans.push(...inconnus);
       if (!parHeure && t.h) { parHeure = t.h; suppose = true; }
     } else if (t.o) met(t.o, 1);
     else return null;
     if (!lignes.length) return { lignes, sans, unite: null, heure: null, parHeure, suppose, rare: 0 };
     lignes.sort((a, b) => b.gain - a.gain);
-    const brut = lignes.reduce((a, l) => a + l.gain, 0), unite = brut - (t.n || 0);
+    // t.v : coins reçus directement ; t.n : coût fixe ; t.a : objets à acheter, le moins cher de chaque liste.
+    const achats = (t.a || []).map(([l, q]) => { const [id, pu] = l.map(i => [i, M.P[i]?.[0]]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0] || []; return { id, q, pu }; });
+    if (t.i || achats.some(a => !a.id)) return { lignes, sans, unite: null, heure: null, parHeure, suppose, rare: 0 };
+    const frais = (t.n || 0) + achats.reduce((s, a) => s + a.q * a.pu, 0), brut = lignes.reduce((a, l) => a + l.gain, 0) + (t.v || 0), unite = brut - frais;
     const perte = l => l.via === 'hdv' ? Math.max(0, l.q * parHeure - VENTES_HDV) * (l.pu - (M.pnj[l.id] || 0)) : 0, trop = parHeure ? lignes.reduce((a, l) => a + perte(l), 0) : 0;
-    return { lignes, sans, unite, parHeure, suppose, trop, heure: parHeure ? unite * parHeure - trop : null, rare: brut ? lignes.reduce((a, l) => a + (l.chance < 1 ? l.gain : 0), 0) / brut : 0 };
+    return { lignes, sans, achats, frais, unite, parHeure, suppose, trop, heure: parHeure ? unite * parHeure - trop : null, rare: brut ? lignes.reduce((a, l) => a + (l.chance < 1 ? l.gain : 0), 0) / brut : 0 };
   }
   // Gain par heure d'une session notée par le joueur, aux prix du moment.
   function gainMesure(M, m, r) {

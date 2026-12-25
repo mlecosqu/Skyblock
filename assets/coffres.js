@@ -53,7 +53,21 @@
     }
     return { un, deux, choix, typique };
   }
-  const Coffres = { qualite, tirages, chances, gains, moyenne, rentable, meilleurs };
+  // Coffres proposés selon le score (wiki). L'étage 7 terminé donne aussi Émeraude et Obsidienne ; M7 donne tout.
+  const SCORE = { Emerald: 230, Obsidian: 270, Bedrock: 300 }, gardes = new Map();
+  const proposes = (liste, id, score) => liste.filter(c => c.e === id && (id === 'M7' || (id === 'F7' && c.t !== 'Bedrock') || score >= (SCORE[c.t] || 0)));
+  // Tirage d'un coffre, gardé en mémoire : il ne dépend pas des prix.
+  function contenu(c, splus) {
+    const k = c.e + c.t + splus;
+    if (!gardes.has(k)) { const t = tirages(c.l, c.t === 'Bedrock' ? c.q : qualite(c.q, splus)); gardes.set(k, { t, ch: chances(c.l, t) }); }
+    return gardes.get(k);
+  }
+  // Tous les coffres d'un étage : l = le détail de chacun, m = le meilleur du run.
+  function bilan(liste, id, score, valeur, cle) {
+    const l = proposes(liste, id, score).map(c => { const { t, ch } = contenu(c, score >= 300), g = gains(c.l, c.b, t, valeur); return { c, ch, g, moy: moyenne(g), ok: rentable(g) }; });
+    return { l, m: meilleurs(l.map(x => x.g), cle) };
+  }
+  const Coffres = { proposes, contenu, bilan, qualite, tirages, chances, gains, moyenne, rentable, meilleurs };
   if (typeof window !== 'undefined') window.Coffres = Coffres;
   if (typeof module !== 'undefined') module.exports = Coffres;
 }

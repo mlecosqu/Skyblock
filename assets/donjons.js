@@ -229,7 +229,10 @@
   });
   $('res').addEventListener('toggle', ev => { const k = ev.target.dataset?.d; if (k) ouverts[ev.target.open ? 'add' : 'delete'](k); }, true);
   $('d-form').addEventListener('submit', ev => ev.preventDefault());
+  // Lien direct vers un étage : donjons.html?etage=F7#coffres
+  const vise = new URLSearchParams(location.search).get('etage');
   souvenir('donjons', ['etage', 'budget', 'cata', 'combat', 'fini', 'zombie', 'enderman', 'etoiles', 'nclasse', 'ap', 'nfam', 'mining', 'banque', 'jeu'], rendu);
+  if (Object.hasOwn(RANG, vise || '')) { $('etage').value = vise; $('etage').dispatchEvent(new Event('input')); history.replaceState(null, '', location.pathname + location.hash); }
   let cachee = false;
   document.addEventListener('partie', () => { const c = $('p-stuff').hidden; if (cachee && !c) rendu(); cachee = c; });
   Prix.suivre(() => { vider(); rendu(); document.dispatchEvent(new Event('prix')); });

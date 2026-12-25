@@ -4,7 +4,7 @@
   const CHAMPS = { ferme: 'Farming Fortune', blocs: 'Blocs récoltés par seconde', vitesse: 'Mining Speed', fortune: 'Mining Fortune totale', pristine: 'Pristine', magie: 'Magic Find', part: 'Temps passé à miner' };
   const rythmes = memoire.lire('rythmes', {}), mesures = memoire.lire('mesures', {}), boite = $('fiche');
   const chrono = memoire.lire('chrono', null) || {};
-  const cats = [...new Set(T.map(t => t.cat))], UNITE = t => t.c || t.b ? 'bloc' : t.t ? 'boss' : t.k ? t.cat === 'Boss' ? 'boss' : 'créature' : t.o?.startsWith('SHARD_') ? 'éclat' : 'objet';
+  const cats = [...new Set(T.map(t => t.cat))], UNITE = t => t.d || t.cat === 'Kuudra' ? 'run' : t.id === 'diana' ? 'terrier' : t.c || t.b ? 'bloc' : t.t ? 'boss' : t.k ? t.cat === 'Boss' ? 'boss' : 'créature' : t.o?.startsWith('SHARD_') ? 'éclat' : 'objet';
   const VIA = { bazar: 'vente immédiate au bazar', ordre: 'ordre de vente au bazar', pnj: 'vente à un PNJ', hdv: "annonce à l'hôtel des ventes" };
   const nombre = x => x < 0.01 ? '< 0,01' : x < 10 ? nf2.format(x) : nf.format(x);
   let r = null, ouverte = null;
@@ -19,10 +19,16 @@
       if (!ok) { $('reglages').open = true; $('err').textContent = `${CHAMPS[i]} : entre un nombre de ${nf1.format(+e.min)} à ${nf.format(+e.max)}.`; return null; }
       v[i] = n;
     }
-    return { ...v, part: v.part / 100, taxe: 0.0125, ordre: $('vente').value === 'ordre' };
+    return { ...v, part: v.part / 100, taxe: 0.0125, ordre: $('vente').value === 'ordre', score: +$('score').value };
+  }
+  // Donjon : à chaque run, le coffre le plus rentable. Même calcul que la page Donjons.
+  function gainDonjon(t) {
+    const net = x => Calc.revendre(M(), x[0], { vente: r.ordre ? 'ordre' : 'direct', taxe: 1.25 })?.net || 0, m = Coffres.bilan(window.COFFRES, t.d, r.score, x => net(x) * x[4], Infinity).m;
+    const parHeure = rythmes[t.id] || t.h;
+    return { lignes: [], sans: [], unite: m.un, typique: m.typique, parHeure, suppose: !rythmes[t.id], trop: 0, heure: m.un * parHeure, rare: 0 };
   }
   function calculer(t) {
-    const g = Calc.gainTache(M(), t, r, B, rythmes[t.id]), m = mesures[t.id];
+    const g = t.d ? gainDonjon(t) : Calc.gainTache(M(), t, r, B, rythmes[t.id]), m = mesures[t.id];
     if (m) return { g, heure: Calc.gainMesure(M(), m, r).heure, source: 'Ta mesure' };
     return { g, heure: g?.heure ?? null, source: !g || g.heure === null ? 'À compléter' : t.c || t.b ? 'Calculé' : g.suppose ? 'Rythme supposé' : 'Ton rythme' };
   }
@@ -47,12 +53,14 @@
   function detail(id) {
     const t = T.find(x => x.id === id), { g, heure, source } = calculer(t), m = mesures[id], u = UNITE(t);
     ouverte = id;
-    const pluriel = u === 'boss' ? 'boss' : u + 's', libre = g && !t.c && !t.b;
+    const pluriel = u === 'boss' ? 'boss' : u + 's', libre = g && !t.c && !t.b && !t.i;
     $('f-corps').innerHTML = `<div class="f-tete"><h2 id="f-titre" tabindex="-1" autofocus>${esc(t.nom)}</h2><button type="button" class="petit" data-fermer>Fermer</button></div>
-      <div class="tuiles"><div class="${heure < 0 ? 'perte' : ''}"><span>Par heure</span><b>${heure === null ? 'À compléter' : coins(heure)}</b><small>${source}</small></div>${g && g.unite !== null ? `<div class="${g.unite < 0 ? 'perte' : ''}"><span>Par ${u}</span><b>${coins(g.unite)}</b></div>` : ''}<div class="neutre"><span>Île</span><b>${esc(t.ile)}</b></div></div>
+      <div class="tuiles"><div class="${heure < 0 ? 'perte' : ''}"><span>Par heure</span><b>${heure === null ? 'À compléter' : coins(heure)}</b><small>${source}</small></div>${g && g.unite !== null ? `<div class="${g.unite < 0 ? 'perte' : ''}"><span>Par ${u}</span><b>${coins(g.unite)}</b></div>` : ''}${t.d ? `<div class="neutre"><span>Run typique</span><b>${coins(g.typique)}</b></div>` : ''}<div class="neutre"><span>Île</span><b>${esc(t.ile)}</b></div></div>
       ${libre ? `<form id="f-rythme"><label>Combien de ${pluriel} par heure ?<input id="rythme" inputmode="numeric" value="${rythmes[id] || t.h || ''}"></label><button type="submit">Calculer</button>${rythmes[id] ? '<button type="button" data-rythme-non>Effacer mon rythme</button>' : ''}</form>${g.suppose ? '<p class="releve">Ce nombre est notre estimation. Remplace-le par le tien.</p>' : ''}` : ''}
+      ${t.d ? `<p>À chaque run, tu ouvres le coffre qui rapporte le plus. Quelques objets très rares font une grande part de la moyenne : un run sur deux rapporte moins que le « run typique ». <a href="donjons.html?etage=${t.d}#coffres">Voir les coffres de cet étage</a></p>` : ''}
+      ${t.x ? `<p class="releve">${esc(t.x)}</p>` : ''}
       ${g?.parHeure && !libre ? `<p>${nf.format(g.parHeure)} blocs par heure avec tes réglages.</p>` : ''}
-      ${g?.lignes.length ? `<h3>Butin moyen par ${u}</h3><table class="stack"><thead><tr><th>Objet</th><th>Quantité</th><th>Valeur</th><th>Meilleure vente</th></tr></thead><tbody>${g.lignes.slice(0, 15).map(l => `<tr><td><a href="${lieu(l.id)}">${esc(joli(l.id))}</a></td><td>${l.chance !== undefined && l.chance < 100 ? `${nf2.format(B[t.k][0].find(x => x[0] === l.id)[1])} <small>à ${l.chance < 0.01 ? 'moins de 0,01' : nf2.format(l.chance)} % sans Magic Find</small>` : nombre(l.q)}</td><td>${coins(l.gain)}</td><td>${VIA[l.via]}${l.forme !== l.id ? `, en ${esc(joli(l.forme))}` : ''}</td></tr>`).join('')}</tbody></table>${g.lignes.length > 15 ? `<p class="releve">Et ${g.lignes.length - 15} autres butins, comptés aussi.</p>` : ''}${t.n ? `<p>Le prix de la quête, ${nf.format(t.n)} coins, est retiré.</p>` : ''}${g.trop > 0 ? `<p class="releve">Gain par heure réduit de ${coins(g.trop)} : tu ne vendrais pas autant d'exemplaires à l'hôtel des ventes.</p>` : ''}${g.rare >= 0.05 ? `<p class="releve">${pct(g.rare)} de cette valeur vient de butins à moins de 1 % : sur une seule session, tu peux gagner bien moins, ou bien plus.</p>` : ''}` : ''}
+      ${g?.lignes.length ? `<h3>Butin moyen par ${u}</h3><table class="stack"><thead><tr><th>Objet</th><th>Quantité</th><th>Valeur</th><th>Meilleure vente</th></tr></thead><tbody>${g.lignes.slice(0, 15).map(l => `<tr><td><a href="${lieu(l.id)}">${esc(joli(l.id))}</a></td><td>${l.chance !== undefined && l.chance < 100 ? `${nf2.format(l.n)} <small>à ${l.chance < 0.01 ? 'moins de 0,01' : nf2.format(l.chance)} %${l.fixe ? '' : ' sans Magic Find'}</small>` : nombre(l.q)}</td><td>${coins(l.gain)}</td><td>${VIA[l.via]}${l.forme !== l.id ? `, en ${esc(joli(l.forme))}` : ''}</td></tr>`).join('')}</tbody></table>${g.lignes.length > 15 ? `<p class="releve">Et ${g.lignes.length - 15} autres butins, comptés aussi.</p>` : ''}${t.v ? `<p>S'y ajoutent ${nf.format(t.v)} coins reçus directement, en moyenne.</p>` : ''}${t.n && g.frais ? `<p>Le prix de la ${t.a ? 'clé' : 'quête'}, ${nf.format(Math.round(g.frais))} coins${g.achats?.length ? ` avec ${g.achats.map(a => `${a.q} ${esc(joli(a.id))}`).join(' et ')}` : ''}, est retiré.</p>` : ''}${g.trop > 0 ? `<p class="releve">Gain par heure réduit de ${coins(g.trop)} : tu ne vendrais pas autant d'exemplaires à l'hôtel des ventes.</p>` : ''}${g.rare >= 0.05 ? `<p class="releve">${pct(g.rare)} de cette valeur vient de butins à moins de 1 % : sur une seule session, tu peux gagner bien moins, ou bien plus.</p>` : ''}` : ''}
       ${g?.sans.length ? `<p class="releve">Non compté, prix ou probabilité inconnus : ${[...new Set(g.sans)].map(i => esc(joli(i))).join(', ')}.</p>` : ''}
       <h3>Noter une session</h3><p>Joue, puis indique la durée et ce que tu as récolté. Le gain suit ensuite les prix du moment.</p>
       <p><button type="button" data-chrono>${chrono.id === id ? 'Arrêter le chrono' : 'Lancer le chrono'}</button> <span id="temps" role="timer">${chrono.id === id ? temps() : ''}</span></p>
@@ -102,7 +110,7 @@
   setInterval(() => { if (boite.open && chrono.id === ouverte && $('temps')) $('temps').textContent = temps(); }, 1000);
   boite.addEventListener('close', () => { const i = ouverte; ouverte = null; document.querySelector(`[data-t="${i}"]`)?.focus(); });
   $('cat').insertAdjacentHTML('beforeend', cats.map(c => `<option>${c}</option>`).join(''));
-  souvenir('argent', ['vente', ...Object.keys(CHAMPS)], rendu);
+  souvenir('argent', ['vente', 'score', ...Object.keys(CHAMPS)], rendu);
   $('q').addEventListener('input', rendu); $('cat').addEventListener('change', rendu);
   $('form').addEventListener('submit', e => e.preventDefault());
   Prix.suivre(rendu);

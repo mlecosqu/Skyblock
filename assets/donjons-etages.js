@@ -7,24 +7,14 @@
   if (!PARTIES[partie]) partie = 'stuff';
   const etage = () => K.etages.find(e => e.id === $('etage').value), essence = i => i.startsWith('ESSENCE_');
 
-  // Coffres proposés selon le score (wiki). L'étage 7 terminé donne aussi Émeraude et Obsidienne ; M7 donne tout.
-  const SCORE = { Emerald: 230, Obsidian: 270, Bedrock: 300 };
-  const proposes = (id, score) => COFFRES.filter(c => c.e === id && (id === 'M7' || (id === 'F7' && c.t !== 'Bedrock') || score >= (SCORE[c.t] || 0)));
-  const tirage = new Map();
-  function contenu(c, splus) {
-    const k = c.e + c.t + splus;
-    if (!tirage.has(k)) { const t = Coffres.tirages(c.l, c.t === 'Bedrock' ? c.q : Coffres.qualite(c.q, splus)); tirage.set(k, { t, ch: Coffres.chances(c.l, t) }); }
-    return tirage.get(k);
-  }
+  const proposes = (id, score) => Coffres.proposes(COFFRES, id, score), contenu = Coffres.contenu;
   const reglages = () => ({ score: +$('score').value, vente: $('vente').value, duree: lireMontant($('duree').value.trim() || 'x'), cle: $('cle').checked });
   const net = (id, r) => Calc.revendre({ P: Prix.p, H: window.HDV.p }, id, { vente: r.vente, taxe: 1.25 });
   // Au bazar, mais personne n'en achète en ce moment : vaut 0, ce n'est pas un prix inconnu.
   const invendable = id => !!Prix.p[id];
-  const valeur = r => x => (net(x[0], r)?.net || 0) * x[4];
   function bilan(id, r) {
-    const l = proposes(id, r.score).map(c => { const { t, ch } = contenu(c, r.score >= 300), g = Coffres.gains(c.l, c.b, t, valeur(r)); return { c, ch, g, moy: Coffres.moyenne(g), ok: Coffres.rentable(g) }; });
-    const cle = Prix.p.DUNGEON_CHEST_KEY?.[0], m = Coffres.meilleurs(l.map(x => x.g), fini(cle) ? cle : Infinity);
-    return { l, m, cle, gain: m.un + (r.cle ? m.deux : 0) };
+    const cle = Prix.p.DUNGEON_CHEST_KEY?.[0], b = Coffres.bilan(COFFRES, id, r.score, x => (net(x[0], r)?.net || 0) * x[4], fini(cle) ? cle : Infinity);
+    return { ...b, cle, gain: b.m.un + (r.cle ? b.m.deux : 0) };
   }
   const pct = p => p >= .1 ? `${nf.format(Math.round(p * 100))} %` : `${new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 2 }).format(p * 100)} %`;
   const nomButin = i => joli(i) + (/^\w+;[0-5]$/.test(i) && !/\(/.test(joli(i)) ? ` (${['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'][+i.slice(-1)]})` : '');

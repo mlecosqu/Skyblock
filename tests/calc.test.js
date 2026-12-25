@@ -192,6 +192,11 @@ test('Gagner des coins : revente, minage, butins et sessions', () => {
   assert.equal(Calc.gainTache(M, { k: 'X', h: 100 }, r, { X: [[['EPEE', 1, 100]], []] }).heure, 2 * Calc.netHdv(2e6), 'deux ventes par heure');
   assert.deepEqual(Calc.compacter({ LINGOT: [{ q: 1, f: 600, i: { GRAIN: 9 } }] }), {}, 'pas de forge');
   assert.equal(Calc.gainTache(M, { o: 'GRAIN' }, r, {}).heure, null, 'sans rythme, pas de gain par heure');
+  // Frais d'achat, coins directs, butin sans Magic Find, table incomplète.
+  const clef = { k: 'X', h: 10, n: 1, v: 6, a: [[['ABSENT', 'GRAIN'], 2]] }, coffre = { X: [[['GRAIN', 1, 50, 1]], []] }, k = Calc.gainTache(M, clef, { ...r, magie: 400 }, coffre);
+  assert.ok(Math.abs(k.unite - (2.5 * 0.5 + 6 - 1 - 2 * M.P.GRAIN[0])) < 1e-9, 'frais et coins directs');
+  assert.equal(Calc.gainTache(M, { ...clef, a: [[['ABSENT'], 1]] }, r, coffre).heure, null, 'objet à acheter sans prix');
+  assert.equal(Calc.gainTache(M, { ...clef, i: true }, r, coffre).unite, null, 'butin incomplet');
   assert.equal(Calc.gainTache(M, {}, r, {}), null);
   assert.equal(Calc.gainMesure(M, { min: 30, coins: 100, objets: [['GRAIN', 100]] }, r).heure, 700);
 });

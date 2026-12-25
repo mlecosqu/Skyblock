@@ -55,7 +55,7 @@ const Encheres = (() => {
   }
   function etat() {
     const age = (Date.now() - window.HDV.t) / 1000;
-    $('a-etat').textContent = erreur ? "L'API d'Hypixel est injoignable depuis cette page : voici les annonces basses du dernier relevé, sans doute déjà vendues."
+    $('a-etat').textContent = erreur ? `La recherche en direct ne marche pas ici : cette page n'arrive pas à contacter Hypixel. Les annonces ci-dessous datent du ${quand(window.HDV.t)} et sont sans doute déjà vendues. Elles servent seulement d'exemple.`
       : `${pause ? 'En pause.' : lecture ? `Dernière lecture à ${new Date(lecture).toLocaleTimeString('fr-FR')}.` : 'Première lecture en cours.'} Annonces de comparaison relevées il y a ${duree(age)}, ventes observées pendant ${nf.format(V.o.length)} min.`;
     $('a-etat').className = erreur ? 'alerte' : '';
     $('a-marche').textContent = pause ? 'Reprendre la recherche' : 'Mettre en pause';

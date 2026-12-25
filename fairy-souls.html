@@ -17,16 +17,18 @@
 <div class="chiffres" style="margin-top:16px"><div><b id="c-ile"></b>sur cette île</div><div><b id="c-tot"></b>en tout</div></div>
 <div id="suiv" class="suivante" aria-live="polite"></div>
 <label class="coche"><input id="cache" type="checkbox">Masquer celles que j'ai trouvées</label>
-</div><div><div class="cadre"><canvas id="decor" aria-hidden="true"></canvas><svg id="carte" class="carte" role="group" aria-label="Carte illustrée vue de dessus, nord en haut"></svg></div>
-<p class="releve">Nord en haut. Rose : fairy soul (grise une fois trouvée). Violet : portail. Jaune : warp. Leurs positions suivent les coordonnées relevées en jeu par la communauté. Le contour des îles et le décor sont imaginés, et les zones placées à peu près.</p></div></div></section>
+<label class="coche"><input id="trajet" type="checkbox">Afficher l'ordre de visite</label>
+</div><div><div class="cadre"><div id="defile" class="defile" tabindex="-1"><div id="toile" class="toile"><canvas id="decor" aria-hidden="true"></canvas><svg id="carte" class="carte" role="group" aria-label="Carte illustrée vue de dessus, nord en haut"></svg></div></div>
+<div class="zoom"><button type="button" id="plus" aria-label="Agrandir la carte">+</button><button type="button" id="moins" aria-label="Réduire la carte" disabled>−</button></div></div>
+<p class="releve">Nord en haut. Rose : fairy soul (grise une fois trouvée). Violet : portail. Jaune : warp. Les formes, les rivières et les lieux suivent la géographie du jeu, en simplifié ; les arbres et les petits décors sont placés librement. Dans les grottes à étages, regarde la zone et la hauteur (Y) de chaque fairy soul.</p></div></div></section>
 <section class="bande pale"><h2>Choisis une île</h2><div id="iles" class="iles"></div></section>
 <section class="bande"><h2>Toutes les positions de l'île</h2><p>Les numéros suivent un ordre de visite calculé à vol d'oiseau : il ne tient pas compte des murs ni des chemins.</p>
 <ul id="liste" class="liste"></ul><div class="actions"><button type="button" id="tout"></button></div></section>
 <section class="bande pale"><h2>La liste est-elle complète ?</h2><p id="compte"></p></section>
 </main>
 <script src="data/fairy.js"></script>
-<script src="data/pnj.js"></script>
-<script src="data/reperes.js"></script>
+<script src="data/iles.js"></script>
+<script src="data/zones.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/commun.js"></script>
 <script src="assets/terrain.js"></script>

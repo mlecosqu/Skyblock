@@ -26,6 +26,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+# Îles, zones, portails et warps
+
+`data/zones.js` est tiré de SkyHanni-REPO (https://github.com/hannibal002/SkyHanni-REPO), et `data/iles.js` est calé sur ses coordonnées.
+MIT License, Copyright (c) 2022 hannibal2. Les conditions sont celles du texte MIT ci-dessus.
+Les vues de dessus du Hypixel SkyBlock Wiki ont servi de modèle visuel ; aucune image n'est reprise, les dessins sont originaux.
+
 # Quêtes
 
 Les faits de `data/quetes.js`, `data/chapitres.js` et `data/rift.js` viennent du Hypixel SkyBlock Wiki

@@ -15,6 +15,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (p === 'fairy-souls') {
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');
+      await pg.click('#plus'); if (!await pg.evaluate(() => { const d = document.getElementById('defile'), a = document.querySelector('.soul.active').getBoundingClientRect(), c = d.getBoundingClientRect(); return d.scrollWidth > d.clientWidth * 1.9 && a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top; })) pb.push('fairy : zoom ou suivi cassé');
+      for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) await pg.selectOption('#ile', i);
     }
     if (p === 'quetes') {
       const total = async () => (await pg.innerText('#c-tot')).split('/').map(Number);

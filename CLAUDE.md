@@ -13,7 +13,9 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - `data/*.js` : générés par `scripts/importer.py`, ne pas modifier à la main. `prix.js` est un relevé de secours, affiché avec sa date si l'API ne répond pas.
 - `data/reperes.js` : rédigé à la main, relie chaque tâche à ses lieux, PNJ et objets. `data/objets.js` est généré à partir de ces objets (vendeurs, recettes, Kat) : relancer l'importateur après un ajout.
 - `data/quetes.js`, `chapitres.js`, `rift.js` : rédigés à la main, à modifier directement. Ne jamais changer un `id` ni un nom de tâche : la progression des joueurs en dépend. `data/pnj.js` est généré.
-- `assets/terrain.js` : dessine les îles de la carte des fairy souls (pixel art sur canevas, déterministe). `I` = une ligne par île (ciel, biome, zones, monuments), `B` = biomes, `D` = dessins. Contour et décor imaginés, la page le dit ; un nom de zone ne s'ajoute que si `data/` permet de le situer.
+- `data/iles.js` : géographie des 16 îles (contours, zones, rivières, routes, monuments, noms), en coordonnées du jeu, simplifiée à la main. À modifier directement. Coordonnées calées sur SkyHanni-REPO, vues de dessus du wiki regardées comme modèle seulement (« <île> (Top View).png »).
+- `assets/terrain.js` : peint ces îles en pixel art sur canevas. `B` = biomes (couleurs, décor), `D` = dessins. Arbres et petits décors placés librement, la page le dit.
+- `data/zones.js` : généré par `scripts/zones.py <skyhanni-repo>` après l'importateur : zone de chaque fairy soul (188 sur 277), portails et warps à jour. SkyHanni l'emporte sur NEU ; `/warp jungle` et `/warp howl` retirés (à plus de 15 blocs de tout chemin connu).
 - Après chaque changement : `node --test` et `node tests/pages.js`.
 
 ## Règles de calcul

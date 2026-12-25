@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stuff de donjon SkyBlock</title>
+<meta name="description" content="Quel stuff porter dans les Catacombs d'Hypixel SkyBlock selon ta classe, ton étage, tes niveaux et ton budget.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="donjons.html">
+<main><section class="bande" id="outil"><h1>Stuff de donjon</h1>
+<p>Choisis ta classe, ton étage et ton budget. Coche les pièces que tu as déjà : le reste du budget passe dans les autres.</p>
+<p id="releve" class="releve" role="status"></p>
+<div class="classes" id="classes" role="group" aria-label="Classe"></div>
+<p id="d-classe"></p>
+<form class="champs filtre" id="d-form">
+<label>Étage<select id="etage"></select></label>
+<label>Budget<input id="budget" inputmode="decimal" placeholder="Sans limite" autocomplete="off" aria-describedby="err"></label>
+<label>Niveau Catacombs<input id="cata" inputmode="numeric" autocomplete="off"></label>
+<label>Niveau de Combat<input id="combat" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
+<label class="coche large"><input type="checkbox" id="fini">J'ai déjà terminé cet étage</label>
+<details class="large"><summary>Slayers et étoiles</summary><div class="champs">
+<label>Zombie Slayer<input id="zombie" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
+<label>Enderman Slayer<input id="enderman" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
+<label class="large">Étoiles à compter dans le prix<select id="etoiles"><option value="0">Aucune</option><option value="1">1 étoile</option><option value="2">2 étoiles</option><option value="3">3 étoiles</option><option value="4">4 étoiles</option><option value="5">5 étoiles</option></select></label></div></details>
+</form><p id="err" class="alerte" role="alert"></p>
+<div id="res"></div>
+</section></main>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/flips.js"></script>
+<script src="data/hdv.js"></script>
+<script src="data/collections.js"></script>
+<script src="data/pnj.js"></script>
+<script src="data/quetes.js"></script>
+<script src="data/donjons.js"></script>
+<script src="data/compos.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/objets.js"></script>
+<script src="assets/moyens.js"></script>
+<script src="assets/donjons.js"></script>
+</body>
+</html>

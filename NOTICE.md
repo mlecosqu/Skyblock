@@ -55,3 +55,5 @@ Gemstone, Pristine, Mithril, Magic Find et les pages des slayers. Les solidités
 `data/collections.js` : musée, butins et échanges de NotEnoughUpdates-REPO (licence ci-dessus). `data/collections-textes.js` : faits relevés sur le
 Hypixel SkyBlock Wiki (CC BY-NC-SA 3.0), pages The Fish Family, Coral, Trophy Fish, Odger, Trophy Frogs, Researcher Ribery et Museum. Textes originaux.
 Travel Scrolls (`data/voyages.js`) : pages Travel Scrolls et Fast Travel du même wiki, textes originaux.
+
+Donjons (`data/compos.js`) : conseils de stuff repris avec nos mots du même wiki (guides Catacombs, Master Mode et Armor), de Skyblockopedia et de trois sujets du forum Hypixel, cités avec leur date dans le fichier et sur la page. `data/donjons.js` : API publique d'Hypixel.

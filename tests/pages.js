@@ -8,8 +8,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 11) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 11)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 12) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 12)) pb.push(`${p} ${nom} : menu inattendu`);
     if (await pg.locator('#nav [aria-current]').count() !== (p === 'legal' ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
@@ -53,6 +53,18 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('[data-o="offres"]'); const t = await pg.innerText('#resultats'); if (!/Dépassée/.test(t) || /NaN|undefined/.test(t)) pb.push('joueur : offre mal affichée');
       await pg.evaluate(() => { location.hash = 'absent'; }); await pg.waitForFunction(() => document.getElementById('etat').textContent.startsWith('Aucun compte'), null, { timeout: 8000 }).catch(() => pb.push('joueur : pseudo inconnu mal signalé'));
       await pg.evaluate(() => { location.hash = '%3Cimg%3E'; }); await pg.waitForFunction(() => document.getElementById('etat').textContent.includes('pas valide'), null, { timeout: 8000 }).catch(() => pb.push('joueur : pseudo invalide accepté'));
+    }
+    if (p === 'donjons') {
+      const voir = async quoi => { const t = await pg.innerText('main'); if (/NaN|undefined|Infinity|null|\[object|@/.test(t)) pb.push('donjons : valeur invalide, ' + quoi); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.d-ligne')].some(e => e.scrollWidth > e.clientWidth + 1))) pb.push(`donjons ${nom} : déborde, ` + quoi); };
+      const total = async () => +(await pg.innerText('#res .tuiles b')).replace(/\D/g, '');
+      for (const c of await pg.$$eval('[data-classe]', l => l.map(b => b.dataset.classe))) { await pg.click(`[data-classe="${c}"]`); for (const e of await pg.$$eval('#etage option', l => l.map(o => o.value))) { await pg.selectOption('#etage', e); await voir(c + ' ' + e); if (await pg.locator('.d-ligne').count() < 6) pb.push(`donjons : lignes absentes ${c} ${e}`); } }
+      await pg.click('[data-classe="berserk"]'); await pg.selectOption('#etage', 'F6'); await pg.fill('#budget', '15M'); if (await total() > 15e6) pb.push('donjons : budget dépassé');
+      await pg.locator('.d-ligne [data-p]').first().check(); if (await total() > 15e6) pb.push('donjons : budget dépassé avec une pièce possédée');
+      if (out) await pg.screenshot({ path: `${out}/donjons-f6-${nom}.png`, fullPage: true });
+      await pg.reload(); if (!await pg.locator('.d-ligne [data-p]:checked').count() || await pg.inputValue('#etage') !== 'F6') pb.push('donjons : réglages perdus');
+      await pg.click('[data-classe="archer"]'); for (const b of ['0', '3M', '40M']) for (const e of ['F1', 'F5', 'F7', 'M4']) { await pg.selectOption('#etage', e); await pg.fill('#budget', b); if (await total() > parseFloat(b) * 1e6) pb.push(`donjons : budget ${b} dépassé ${e}`); }
+      await pg.fill('#combat', '5'); await pg.selectOption('#etage', 'F1'); if (/Superior/.test(await pg.innerText('[data-ligne="armure"] .d-titre'))) pb.push('donjons : niveau de Combat ignoré');
+      await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('donjons : budget invalide non signalé');
     }
     if (p === 'legal') {
       await pg.evaluate(() => { localStorage.setItem('carnet.essai', '1'); localStorage.setItem('autre', '1'); });
@@ -186,6 +198,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

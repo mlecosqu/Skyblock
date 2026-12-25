@@ -553,6 +553,19 @@ const Calc = (() => {
     return r;
   }
 
-  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
+  // Stuff selon un budget. lignes = [[coût de chaque choix, du moins bon au meilleur]], par ordre de priorité.
+  // Part du premier choix partout, puis prend à chaque tour l'amélioration la moins chère par pièce (pieces : nombre de pièces de chaque ligne, 4 pour une armure), tant que le budget suit. Rend l'indice retenu par ligne (-1 : aucun choix).
+  function stuff(lignes, budget, pieces = []) {
+    const pris = lignes.map(l => l.length ? 0 : -1);
+    let reste = (budget ?? Infinity) - lignes.reduce((s, l) => s + (l[0] || 0), 0);
+    for (;;) {
+      let m = null;
+      lignes.forEach((l, i) => { for (let j = pris[i] + 1; pris[i] >= 0 && j < l.length; j++) { const d = l[j] - l[pris[i]]; if ((d <= 0 || d <= reste) && (!m || d / (pieces[i] || 1) < m.d / (pieces[m.i] || 1))) m = { i, j, d }; } });
+      if (!m) return pris;
+      pris[m.i] = m.j; reste -= m.d;
+    }
+  }
+
+  return { stuff, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

@@ -157,3 +157,10 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 #outil .d-avis{list-style:none;margin:16px 0;padding:0}#outil .d-avis li{max-width:none;margin:0 0 8px;padding:12px 14px;border:2px solid var(--fee);border-radius:6px}
 .d-reglages{margin:0}.d-reglages div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--trait)}.d-reglages dt{font-weight:700}.d-reglages dd{margin:0}.d-reglages small{display:block;font-size:14px}
 @media(max-width:560px){.classes{grid-template-columns:repeat(2,minmax(0,1fr))}.classes button:last-child{grid-column:1/-1}.d-reglages div{grid-template-columns:1fr;gap:2px}}
+#outil [hidden]{display:none!important}
+.d-parties{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 18px}.d-parties button{min-height:48px;padding:8px}
+.c-faits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.c-faits dt{font-size:14px;color:var(--doux)}.c-faits dd{margin:0;font-weight:700}.d-ligne header .perte{color:var(--alerte)}
+#outil .c-butins{list-style:none;margin:8px 0 0;padding:0}#outil .c-butins li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0;border-top:1px solid var(--trait)}.c-butins small{grid-column:1/-1;color:var(--doux);font-size:14px}.c-butins a{overflow-wrap:anywhere}
+#outil .c-etages{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:4px}.c-etages button{display:grid;grid-template-columns:32px 116px minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;justify-content:stretch;border-width:1px;font-weight:400;padding:6px 12px}.c-etages button[aria-current]{border:2px solid var(--fee)}.c-etages i{height:10px;border-radius:3px;background:linear-gradient(var(--fee),var(--fee)) 0/var(--l) 100% no-repeat var(--champ)}
+.e-phases>li{margin:0 0 12px}.e-phases p{margin:2px 0 0}.e-suite{margin:18px 0;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:480px){.c-etages button{grid-template-columns:30px 1fr auto}.c-etages i{grid-column:1/-1;grid-row:2;height:6px}}

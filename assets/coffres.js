@@ -1,0 +1,59 @@
+// Calculs des coffres de donjon, purs et testés. Règle du tirage relevée sur le wiki : chaque objet coûte de la « qualité »,
+// le coffre tire au poids parmi ceux qu'il peut encore payer, sans répéter un objet (sauf l'essence à l'unité), jusqu'à ne plus pouvoir.
+// Un butin : [identifiant, coût ajouté à l'ouverture, qualité, poids, quantité]. Poids et qualité à 0 : toujours présent, ou avec la chance donnée en sixième.
+{
+  const qualite = (base, splus) => splus ? Math.floor(base * 1.05 + 1e-9) : base;
+  // Tous les contenus possibles : [probabilité, indices des objets, nombre d'essences à l'unité tirées en cours de route].
+  function tirages(l, q0) {
+    const obj = l.map((x, i) => [x, i]).filter(([x]) => x[3] > 0 && x[2] > 0), rep = obj.find(([x]) => /^ESSENCE_/.test(x[0]) && x[4] === 1), seuls = obj.filter(o => o !== rep), fin = [];
+    let niveau = new Map([['', { p: 1, ids: [], e: 0, q: q0 }]]);
+    while (niveau.size) {
+      const suite = new Map(), ajouter = (k, x) => { const y = suite.get(k); if (y) y.p += x.p; else suite.set(k, x); };
+      for (const s of niveau.values()) {
+        const dispo = seuls.filter(([x, i]) => x[2] <= s.q && !s.ids.includes(i));
+        // Plus rien d'autre à payer : le reste de qualité part en essence.
+        if (!dispo.length) { fin.push([s.p, s.ids, s.e + (rep ? Math.floor(s.q / rep[0][2]) : 0)]); continue; }
+        const r = rep && rep[0][2] <= s.q ? rep[0][3] : 0, total = dispo.reduce((a, [x]) => a + x[3], r);
+        for (const [x, i] of dispo) { const ids = [...s.ids, i].sort((a, b) => a - b); ajouter(ids + '/' + s.e, { p: s.p * x[3] / total, ids, e: s.e, q: s.q - x[2] }); }
+        if (r) ajouter(s.ids + '/' + (s.e + 1), { p: s.p * r / total, ids: s.ids, e: s.e + 1, q: s.q - rep[0][2] });
+      }
+      niveau = suite;
+    }
+    return { fin, rep: rep ? rep[1] : -1 };
+  }
+  const sur = x => x[2] === 0 && x[3] === 0 ? x[5] ?? 1 : 0;
+  // Chance que chaque objet soit dans le coffre (nombre moyen pour l'essence à l'unité).
+  function chances(l, t) {
+    const c = l.map(sur);
+    for (const [p, ids, e] of t.fin) { for (const i of ids) c[i] += p; if (t.rep >= 0) c[t.rep] += p * e; }
+    return c;
+  }
+  // Gain net de chaque contenu une fois le coffre payé, du meilleur au pire : [gain, probabilité]. valeur(objet) : prix net de vente, 0 si inconnu.
+  function gains(l, base, t, valeur) {
+    const v = l.map(x => valeur(x) - x[1]), fixe = l.reduce((s, x, i) => s + sur(x) * v[i], -base);
+    return t.fin.map(([p, ids, e]) => [ids.reduce((s, i) => s + v[i], fixe) + (t.rep >= 0 ? e * v[t.rep] : 0), p]).sort((a, b) => b[0] - a[0]);
+  }
+  const moyenne = g => g.reduce((s, [x, p]) => s + x * p, 0);
+  const rentable = g => g.reduce((s, [x, p]) => s + (x > 0 ? p : 0), 0);
+  // Gain moyen quand on ouvre, à chaque run, les n coffres les plus rentables parmi tous (aucun si tous perdent).
+  // typique : gain médian, un run sur deux fait au moins autant.
+  // prix : ce que coûte chaque ouverture après la première (Dungeon Chest Key).
+  function meilleurs(coffres, prix = Infinity) {
+    const tous = coffres.flatMap((g, k) => g.map(([x, p]) => [x, p, k])).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+    const vu = coffres.map(() => 0), choix = coffres.map(() => 0); let un = 0, deux = 0, cumul = 0, typique = 0;
+    for (const [x, p, k] of tous) {
+      // Probabilité que 0, ou 1 seul, des autres coffres fasse mieux.
+      let zero = 1, seul = 0;
+      vu.forEach((c, i) => { if (i === k) return; seul = seul * (1 - c) + zero * c; zero *= 1 - c; });
+      un += x * p * zero; choix[k] += p * zero;
+      if (cumul < .5 && cumul + p * zero >= .5) typique = x;
+      cumul += p * zero;
+      if (x > prix) deux += (x - prix) * p * seul;
+      vu[k] += p;
+    }
+    return { un, deux, choix, typique };
+  }
+  const Coffres = { qualite, tirages, chances, gains, moyenne, rentable, meilleurs };
+  if (typeof window !== 'undefined') window.Coffres = Coffres;
+  if (typeof module !== 'undefined') module.exports = Coffres;
+}

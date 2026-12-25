@@ -165,6 +165,7 @@
   }
 
   function rendu() {
+    if ($('p-stuff').hidden) return;
     const j = joueur(), C = K.classes[classe], e = j.e;
     $('err').textContent = j.err;
     $('classes').innerHTML = Object.entries(K.classes).map(([k, c]) => `<button type="button" data-classe="${k}" aria-pressed="${k === classe}">${c.nom}</button>`).join('');
@@ -229,5 +230,7 @@
   $('res').addEventListener('toggle', ev => { const k = ev.target.dataset?.d; if (k) ouverts[ev.target.open ? 'add' : 'delete'](k); }, true);
   $('d-form').addEventListener('submit', ev => ev.preventDefault());
   souvenir('donjons', ['etage', 'budget', 'cata', 'combat', 'fini', 'zombie', 'enderman', 'etoiles', 'nclasse', 'ap', 'nfam', 'mining', 'banque', 'jeu'], rendu);
-  Prix.suivre(() => { vider(); rendu(); });
+  let cachee = false;
+  document.addEventListener('partie', () => { const c = $('p-stuff').hidden; if (cachee && !c) rendu(); cachee = c; });
+  Prix.suivre(() => { vider(); rendu(); document.dispatchEvent(new Event('prix')); });
 }

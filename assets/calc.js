@@ -566,6 +566,6 @@ const Calc = (() => {
     }
   }
 
-  return { stuff, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
+  return { stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

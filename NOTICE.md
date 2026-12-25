@@ -56,4 +56,6 @@ Gemstone, Pristine, Mithril, Magic Find et les pages des slayers. Les solidités
 Hypixel SkyBlock Wiki (CC BY-NC-SA 3.0), pages The Fish Family, Coral, Trophy Fish, Odger, Trophy Frogs, Researcher Ribery et Museum. Textes originaux.
 Travel Scrolls (`data/voyages.js`) : pages Travel Scrolls et Fast Travel du même wiki, textes originaux.
 
+Coffres et étages de donjon (`scripts/coffres-wiki.txt`, `data/coffres.js`, `data/etages.js`) : faits du même wiki (pages Loot, Dungeon Reward Chest et pages des boss) et de Skyblockopedia, fiches rédigées avec nos mots.
+
 Donjons (`data/compos.js`) : conseils de stuff repris avec nos mots du même wiki (guides Catacombs, Master Mode et Armor), de Skyblockopedia et de trois sujets du forum Hypixel, cités avec leur date dans le fichier et sur la page. `data/donjons.js` : API publique d'Hypixel. `data/stats.js` (pouvoirs, reforges, familiers, armes) : NotEnoughUpdates-REPO et API. Règles de `assets/sets.js` : même wiki, pages Damage Calculation, Ability Damage, Stats, Attack Speed, Ferocity, Dungeoneering, Upgrade Star, Powers, Wither Scrolls et pages des classes, lues le 25 décembre 2026.

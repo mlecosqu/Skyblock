@@ -73,6 +73,19 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (out && c === 'berserk') await pg.screenshot({ path: `${out}/donjons-set-${nom}.png`, fullPage: true });
       }
       await pg.click('[data-mode="guides"]');
+      // Coffres et étages : chaque étage, chaque score, puis retour au stuff.
+      await pg.click('[data-partie="coffres"]');
+      for (const e of ['F1', 'F4', 'F7', 'M5', 'M7']) for (const s of ['300', '270', '0']) {
+        await pg.selectOption('#etage', e); await pg.selectOption('#score', s); await voir(`coffres ${e} ${s}`);
+        const n = await pg.locator('#p-autres .d-ligne').count(), v = e === 'M7' ? 6 : e === 'F7' ? s === '300' ? 6 : 5 : s === '300' && e === 'M5' ? 6 : s === '0' ? 3 : 5;
+        if (n !== v) pb.push(`donjons : ${n} coffres au lieu de ${v}, ${e} score ${s}`);
+      }
+      await pg.selectOption('#score', '300'); await pg.selectOption('#butin', 'NECRON_HANDLE'); if (!/Master 7/.test(await pg.innerText('#p-autres'))) pb.push('donjons : objet recherché absent');
+      await pg.fill('#duree', '6'); if (!/Gain par heure/.test(await pg.innerText('#p-autres'))) pb.push('donjons : gain par heure absent');
+      await pg.click('[data-etage="F6"]'); if (await pg.inputValue('#etage') !== 'F6') pb.push('donjons : étage non suivi');
+      await pg.click('[data-partie="etages"]');
+      for (const e of await pg.$$eval('#etage option', l => l.map(o => o.value))) { await pg.selectOption('#etage', e); await voir('fiche ' + e); if (e !== 'E' && await pg.locator('.e-phases li').count() < 2) pb.push('donjons : fiche vide ' + e); }
+      await pg.click('#parties [data-partie="stuff"]'); if (!await pg.isVisible('#res')) pb.push('donjons : stuff masqué');
       await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('donjons : budget invalide non signalé');
     }
     if (p === 'legal') {

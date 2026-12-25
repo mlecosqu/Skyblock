@@ -1,0 +1,1489 @@
+# Coffres de donjon, faits relevés sur le wiki le 25 décembre 2026 (pages « The Catacombs - Floor N/Loot » et « /Master_Mode_Loot »).
+# Lu par scripts/coffres.py. ## étage|coffre|prix de base|qualité, puis objet|coût ajouté|qualité|poids|chance moyenne en % sans bonus (contrôle).
+# Bedrock demande S+ : sa qualité compte déjà ce bonus.
+## F1|Wood|0|110
+Necromancer's Brooch|0|110|1|0.7519
+Bank I|0|100|20|15.1515
+Ultimate Jerry I|0|100|1|0.7576
+Feather Falling VI|0|80|40|30.3051
+Infinite Quiver VI|0|80|40|30.3051
+Rejuvenate I|0|80|30|22.7288
+Wither Essence 1x|0|10|1|265.9262
+Undead Essence 1x|0|1|0|0
+Undead Essence 3x|0|0|0|100
+Wither Essence 4x|0|0|0|100
+## F1|Gold|25000|160
+Hot Potato Book|0|160|5|2.5381
+Combo I|0|120|20|10.2054
+No Pain No Gain I|0|120|20|10.2054
+Necromancer's Brooch|0|110|10|5.1027
+Bank I|0|100|20|10.2054
+Ultimate Jerry I|0|100|1|0.5103
+Rejuvenate I|0|80|45|43.539
+Feather Falling VI|0|80|40|40.6968
+Infinite Quiver VI|0|80|35|37.1527
+Wither Essence 1x|0|10|1|180.0653
+Undead Essence 1x|0|1|0|0
+Undead Essence 5x|0|0|0|100
+Wither Essence 5x|0|0|0|100
+## F1|Diamond|50000|200
+Bonzo's Mask|1000000|200|1|0.5714
+Red Nose|0|180|2|1.1495
+Balloon Snake|0|170|2|1.1495
+Hot Potato Book|0|160|6|3.4484
+Combo I|0|120|20|20.2985
+No Pain No Gain I|0|120|20|20.2985
+Necromancer's Brooch|0|110|12|12.282
+Bank I|0|100|10|10.2879
+Ultimate Jerry I|0|100|1|1.0797
+Rejuvenate I|0|80|40|47.7158
+Feather Falling VI|0|80|30|37.5202
+Infinite Quiver VI|0|80|30|37.5202
+Wither Essence 1x|0|10|1|175.1743
+Undead Essence 1x|0|1|0|0
+Undead Essence 8x|0|0|0|100
+Wither Essence 6x|0|0|0|100
+## F1|Emerald|100000|240
+Bonzo's Staff|2000000|240|1|0.6993
+Fuming Potato Book|1000000|220|2|1.4085
+Bonzo's Mask|1000000|200|2|1.4085
+Red Nose|0|180|3|2.1128
+Balloon Snake|0|170|2|1.4085
+Hot Potato Book|0|160|7|7.888
+Combo I|0|120|20|27.6257
+No Pain No Gain I|0|120|20|27.6257
+Necromancer's Brooch|0|110|10|14.5736
+Bank I|0|100|8|11.7643
+Ultimate Jerry I|0|100|1|1.513
+Rejuvenate I|0|80|30|45.3442
+Feather Falling VI|0|80|18|33.2321
+Infinite Quiver VI|0|80|18|33.2321
+Wither Essence 1x|0|10|1|285.3119
+Undead Essence 1x|0|1|0|0
+Undead Essence 12x|0|0|0|100
+Wither Essence 6x|0|0|0|100
+## F1|Obsidian|250000|300
+Recombobulator 3000|5000000|250|3|2.8571
+Bonzo's Staff|2000000|240|1|0.9524
+Fuming Potato Book|1000000|220|2|2.8385
+Bonzo's Mask|1000000|200|3|4.3757
+Red Nose|0|180|3|5.745
+Balloon Snake|0|170|4|7.6911
+Hot Potato Book|0|160|5|9.6146
+Combo I|0|120|15|31.8046
+No Pain No Gain I|0|120|15|31.8046
+Necromancer's Brooch|0|110|10|21.9016
+Bank I|0|100|2|7.7788
+Ultimate Jerry I|0|100|1|3.9143
+Rejuvenate I|0|80|25|58.4848
+Feather Falling VI|0|80|8|30.0243
+Infinite Quiver VI|0|80|8|30.0243
+Wither Essence 1x|0|10|1|298.334
+Undead Essence 1x|0|1|0|0
+Undead Essence 15x|0|0|0|100
+Wither Essence 6x|0|0|0|100
+## F2|Wood|0|120
+Necromancer's Brooch|0|110|1|0.7874
+Bank I|0|100|20|15.748
+Ultimate Jerry I|0|100|1|0.7874
+Feather Falling VI|0|80|40|31.4961
+Infinite Quiver VI|0|80|35|27.5591
+Rejuvenate I|0|80|30|23.6221
+Wither Essence 1x|0|10|1|364.5671
+Undead Essence 1x|0|1|0|0
+Undead Essence 5x|0|0|0|100
+Wither Essence 6x|0|0|0|100
+## F2|Gold|50000|170
+Scarf's Studies|0|170|2|1.0309
+Hot Potato Book|0|160|5|2.5907
+Combo I|0|120|18|9.3269
+No Pain No Gain I|0|120|18|9.3269
+Necromancer's Brooch|0|110|14|7.2543
+Ultimate Wise I|0|100|20|10.3633
+Bank I|0|100|15|7.7724
+Ultimate Jerry I|0|100|1|0.5182
+Rejuvenate I|0|80|45|41.0779
+Feather Falling VI|0|80|30|33.4381
+Infinite Quiver VI|0|80|25|29.0983
+Wither Essence 1x|0|10|1|321.9257
+Undead Essence 1x|0|1|0|0
+Undead Essence 8x|0|0|0|100
+Wither Essence 7x|0|0|0|100
+## F2|Diamond|100000|210
+Red Scarf|0|210|1|0.6369
+Scarf's Studies|0|170|3|1.9232
+Hot Potato Book|0|160|7|4.4874
+Combo I|0|120|15|15.3224
+No Pain No Gain I|0|120|15|15.3224
+Necromancer's Brooch|0|110|14|17.0787
+Ultimate Wise I|0|100|20|23.5165
+Bank I|0|100|10|12.4995
+Ultimate Jerry I|0|100|1|1.3055
+Rejuvenate I|0|80|35|48.4376
+Feather Falling VI|0|80|20|29.7069
+Infinite Quiver VI|0|80|15|22.7092
+Wither Essence 1x|0|10|1|246.4845
+Undead Essence 1x|0|1|0|0
+Undead Essence 12x|0|0|0|100
+Wither Essence 8x|0|0|0|100
+## F2|Emerald|200000|250
+Adaptive Blade|1000000|250|1|0.8929
+Fuming Potato Book|750000|220|2|1.8019
+Red Scarf|0|210|1|0.901
+Scarf's Studies|0|170|4|5.2174
+Hot Potato Book|0|160|7|9.1908
+Combo I|0|120|10|18.1871
+No Pain No Gain I|0|120|10|18.1871
+Necromancer's Brooch|0|110|10|18.1875
+Ultimate Wise I|0|100|20|33.7284
+Bank I|0|100|5|9.3701
+Ultimate Jerry I|0|100|1|1.914
+Rejuvenate I|0|80|25|48.2336
+Feather Falling VI|0|80|10|23.2063
+Infinite Quiver VI|0|80|5|15.5364
+Wither Essence 1x|0|10|1|400.8767
+Undead Essence 1x|0|1|0|0
+Undead Essence 15x|0|0|0|100
+Wither Essence 10x|0|0|0|100
+## F2|Obsidian|500000|320
+Adaptive Blade|1000000|250|2|3.2258
+Recombobulator 3000|5000000|250|2|3.2258
+Adaptive Belt|0|240|3|6.4621
+Fuming Potato Book|750000|220|3|7.743
+Red Scarf|0|210|1|2.7624
+Scarf's Studies|0|170|4|12.4796
+Hot Potato Book|0|160|5|15.5994
+Combo I|0|120|5|22.6693
+No Pain No Gain I|0|120|5|22.6693
+Necromancer's Brooch|0|110|5|23.1111
+Ultimate Wise I|0|100|10|42.3773
+Bank I|0|100|2|11.2284
+Rejuvenate I|0|80|15|67.9178
+Wither Essence 1x|0|10|1|315.8367
+Undead Essence 1x|0|1|0|0
+Undead Essence 20x|0|0|0|100
+Wither Essence 12x|0|0|0|100
+## F3|Wood|0|125
+Necromancer's Brooch|0|110|2|1.6948
+Bank I|0|100|20|16.9492
+Ultimate Jerry I|0|100|1|0.8475
+Feather Falling VI|0|80|35|29.6611
+Infinite Quiver VI|0|80|30|25.4238
+Rejuvenate I|0|80|30|25.4238
+Wither Essence 1x|0|10|1|359.3224
+Undead Essence 1x|0|1|0|500
+Undead Essence 5x|0|0|0|100
+Wither Essence 8x|0|0|0|100
+## F3|Gold|100000|180
+Adaptive Boots|0|170|2|1.0582
+Hot Potato Book|0|160|5|2.6455
+Combo I|0|120|16|8.4656
+No Pain No Gain I|0|120|16|8.4656
+Necromancer's Brooch|0|110|14|7.4074
+Ultimate Wise I|0|100|20|19.0718
+Bank I|0|100|15|14.3038
+Wisdom I|0|100|15|14.3038
+Ultimate Jerry I|0|100|1|0.9536
+Rejuvenate I|0|80|40|42.161
+Feather Falling VI|0|80|25|28.944
+Infinite Quiver VI|0|80|20|23.723
+Wither Essence 1x|0|10|1|210.0731
+Undead Essence 1x|0|1|0|0
+Undead Essence 10x|0|0|0|100
+Wither Essence 9x|0|0|0|100
+## F3|Diamond|250000|220
+Adaptive Helmet|250000|185|2|1.2903
+Adaptive Boots|0|170|3|1.9355
+Hot Potato Book|0|160|7|4.5161
+Suspicious Vial|0|145|5|3.2258
+Combo I|0|120|14|16.3422
+No Pain No Gain I|0|120|14|16.3422
+Necromancer's Brooch|0|110|14|16.3987
+Wisdom I|0|100|20|26.8129
+Ultimate Wise I|0|100|15|20.5723
+Bank I|0|100|5|7.1308
+Ultimate Jerry I|0|100|1|1.4458
+Rejuvenate I|0|80|30|38.3038
+Feather Falling VI|0|80|15|20.6599
+Infinite Quiver VI|0|80|10|14.056
+Wither Essence 1x|0|10|1|305.5636
+Undead Essence 1x|0|1|0|0
+Undead Essence 15x|0|0|0|100
+Wither Essence 10x|0|0|0|100
+## F3|Emerald|500000|260
+Adaptive Chestplate|1500000|260|1|0.7299
+Fuming Potato Book|500000|220|1|0.7353
+Adaptive Leggings|500000|210|1|0.7353
+Adaptive Helmet|0|185|2|1.4707
+Adaptive Boots|0|170|2|1.8848
+Hot Potato Book|0|160|7|8.7351
+Suspicious Vial|0|145|5|6.4198
+Rejuvenate II|0|130|10|14.2197
+Combo I|0|120|10|14.2198
+No Pain No Gain I|0|120|10|14.2198
+Necromancer's Brooch|0|110|5|7.5038
+Bank I|0|100|18|27.7667
+Last Stand I|0|100|10|16.0011
+Ultimate Wise I|0|100|10|16.0011
+Wisdom I|0|100|10|16.0011
+Ultimate Jerry II|0|100|1|1.6562
+Rejuvenate I|0|80|18|33.9346
+Feather Falling VI|0|80|10|24.0093
+Infinite Quiver VI|0|80|5|13.0716
+Wither Essence 1x|0|10|1|302.299
+Undead Essence 1x|0|1|0|18.3833
+Undead Essence 20x|0|0|0|100
+Wither Essence 12x|0|0|0|100
+## F3|Obsidian|1000000|330
+Adaptive Chestplate|1000000|260|1|1.1628
+Recombobulator 3000|5000000|250|4|4.6512
+Fuming Potato Book|500000|220|3|6.0679
+Adaptive Leggings|0|210|1|2.1798
+Adaptive Helmet|0|185|2|4.5252
+Adaptive Boots|0|170|2|4.6912
+Hot Potato Book|0|160|5|11.4788
+Suspicious Vial|0|145|5|11.6611
+Combo I|0|120|5|15.9681
+No Pain No Gain I|0|120|5|15.9681
+Necromancer's Brooch|0|110|4|14.0353
+Last Stand I|0|100|12|36.6976
+Rejuvenate II|0|100|12|36.6976
+Bank II|0|100|8|26.3979
+Ultimate Wise I|0|100|8|26.3979
+Wisdom I|0|100|8|26.3979
+Ultimate Jerry II|0|100|1|3.6903
+Wither Essence 1x|0|10|1|349.8217
+Undead Essence 1x|0|1|0|39.0775
+Undead Essence 25x|0|0|0|100
+Wither Essence 15x|0|0|0|100
+## F4|Wood|0|125
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|363.7931
+Undead Essence 1x|0|1|0|500
+Undead Essence 10x|0|0|0|100
+Wither Essence 8x|0|0|0|100
+## F4|Gold|100000|180
+Rend I|400000|170|2|1.0582
+Hot Potato Book|0|160|5|2.6455
+Combo I|0|120|16|8.4656
+No Pain No Gain I|0|120|16|8.4656
+Necromancer's Brooch|0|110|14|7.4074
+Ultimate Wise I|0|100|20|19.0718
+Bank I|0|100|15|14.3038
+Wisdom I|0|100|15|14.3038
+Ultimate Jerry I|0|100|1|0.9536
+Rejuvenate I|0|80|40|42.161
+Feather Falling VI|0|80|25|28.944
+Infinite Quiver VI|0|80|20|23.723
+Wither Essence 1x|0|10|1|210.0731
+Undead Essence 1x|0|1|0|0
+Undead Essence 15x|0|0|0|100
+Wither Essence 10x|0|0|0|100
+## F4|Diamond|250000|220
+Spirit Stone|500000|185|2|1.0363
+Rend I|250000|170|2|1.0363
+EPIC Spirit Pet|750000|170|2|1.0363
+Hot Potato Book|0|160|5|2.5907
+Combo I|0|120|16|15.499
+No Pain No Gain I|0|120|16|15.499
+Necromancer's Brooch|0|110|14|13.5923
+Ultimate Wise I|0|100|20|21.6097
+Bank I|0|100|15|16.4695
+Wisdom I|0|100|15|16.4695
+Ultimate Jerry I|0|100|1|1.1418
+Rejuvenate I|0|80|40|40.0444
+Feather Falling VI|0|80|25|26.6139
+Infinite Quiver VI|0|80|20|21.6619
+Wither Essence 1x|0|10|1|318.6691
+Undead Essence 1x|0|1|0|0
+Undead Essence 20x|0|0|0|100
+Wither Essence 12x|0|0|0|100
+## F4|Emerald|500000|260
+Spirit Boots|3000000|260|1|0.9009
+Spirit Bone|0|240|1|0.9092
+Fuming Potato Book|500000|220|1|0.9092
+LEGENDARY Spirit Pet|4500000|210|1|0.9092
+Spirit Stone|500000|185|2|1.8183
+Rend I|0|170|2|2.0844
+Hot Potato Book|0|160|7|10.7273
+Rejuvenate II|0|130|12|21.0871
+Combo I|0|120|10|17.8177
+No Pain No Gain I|0|120|10|17.8177
+Bank I|0|100|18|32.5236
+Last Stand I|0|100|10|19.0307
+Ultimate Wise I|0|100|10|19.0307
+Wisdom I|0|100|10|19.0307
+Ultimate Jerry II|0|100|1|1.993
+Feather Falling VI|0|80|10|23.6815
+Infinite Quiver VI|0|80|4|16.0044
+Wither Essence 1x|0|10|1|338.7074
+Undead Essence 1x|0|1|0|0
+Undead Essence 25x|0|0|0|100
+Wither Essence 15x|0|0|0|100
+## F4|Obsidian|1000000|330
+Spirit Boots|3000000|260|1|1.2195
+Spirit Shortbow|3000000|260|1|1.2195
+Spirit Sword|2000000|260|1|1.2195
+Recombobulator 3000|5000000|250|3|3.6585
+Spirit Wing|1000000|250|2|2.439
+Spirit Bone|500000|240|2|2.439
+Fuming Potato Book|500000|220|3|6.5437
+LEGENDARY Spirit Pet|4000000|210|1|2.3672
+Spirit Stone|500000|185|2|4.7449
+Rend II|0|170|2|4.9393
+Hot Potato Book|0|160|5|12.0477
+Combo I|0|120|5|17.1551
+No Pain No Gain I|0|120|5|17.1551
+Last Stand I|0|100|12|38.9971
+Rejuvenate II|0|100|12|38.9971
+Bank II|0|100|8|28.3949
+Ultimate Wise I|0|100|8|28.3949
+Wisdom I|0|100|8|28.3949
+Ultimate Jerry II|0|100|1|4.0277
+Wither Essence 1x|0|10|1|349.556
+Undead Essence 1x|0|1|0|12.1951
+Undead Essence 30x|0|0|0|100
+Wither Essence 18x|0|0|0|100
+## F5|Wood|0|125
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|363.7931
+Undead Essence 1x|0|1|0|500
+Undead Essence 10x|0|0|0|100
+Wither Essence 10x|0|0|0|100
+## F5|Gold|100000|180
+Overload I|150000|170|2|1.0929
+Hot Potato Book|0|160|5|2.7322
+Lethality VI|0|160|5|2.7322
+Dark Orb|150000|160|3|1.6393
+Combo I|0|120|16|8.7432
+No Pain No Gain I|0|120|16|8.7432
+Ultimate Wise I|0|100|20|19.6955
+Bank I|0|100|15|14.7717
+Wisdom I|0|100|15|14.7717
+Ultimate Jerry I|0|100|1|0.9848
+Rejuvenate I|0|80|40|43.5423
+Feather Falling VI|0|80|25|29.893
+Infinite Quiver VI|0|80|20|24.5009
+Wither Essence 1x|0|10|1|172.1976
+Undead Essence 1x|0|1|0|0
+Undead Essence 15x|0|0|0|100
+Wither Essence 12x|0|0|0|100
+## F5|Diamond|250000|220
+Shadow Assassin Boots|1250000|210|1|0.5376
+Legion I|750000|170|2|1.0753
+Overload I|0|170|2|1.0753
+Hot Potato Book|0|160|5|2.6882
+Lethality VI|0|160|5|2.6882
+Dark Orb|0|160|3|1.6129
+Combo I|0|120|16|16.8228
+No Pain No Gain I|0|120|16|16.8228
+Ultimate Wise I|0|100|20|22.1235
+Bank I|0|100|15|16.8929
+Wisdom I|0|100|15|16.8929
+Ultimate Jerry I|0|100|1|1.1758
+Rejuvenate I|0|80|40|40.5443
+Feather Falling VI|0|80|25|27.1907
+Infinite Quiver VI|0|80|20|22.1793
+Wither Essence 1x|0|10|1|346.4088
+Undead Essence 1x|0|1|0|0
+Undead Essence 20x|0|0|0|100
+Wither Essence 14x|0|0|0|100
+## F5|Emerald|500000|260
+Warped Stone|4500000|260|1|0.0575
+Shadow Assassin Helmet|1500000|230|15|0.8631
+Fuming Potato Book|500000|220|14|0.8055
+Shadow Assassin Boots|1000000|210|23|1.3234
+Legion I|500000|170|30|1.9585
+Overload I|0|170|30|1.9585
+Hot Potato Book|0|160|105|9.9542
+Lethality VI|0|160|75|7.1101
+Dark Orb|0|160|20|1.896
+Rejuvenate II|0|130|180|19.5091
+Combo I|0|120|150|16.49
+No Pain No Gain I|0|120|150|16.49
+Bank I|0|100|270|31.9362
+Last Stand I|0|100|150|18.5846
+Ultimate Wise I|0|100|150|18.5846
+Wisdom I|0|100|150|18.5846
+Ultimate Jerry II|0|100|15|1.9382
+Feather Falling VI|0|80|150|24.2734
+Infinite Quiver VI|0|80|60|17.0106
+Wither Essence 1x|0|10|1|287.2542
+Undead Essence 1x|0|1|0|0
+Undead Essence 25x|0|0|0|100
+Wither Essence 18x|0|0|0|100
+## F5|Obsidian|1000000|330
+Livid Dagger|6000000|320|1|0.2959
+Shadow Assassin Cloak|1500000|275|4|1.1834
+Shadow Assassin Leggings|3000000|275|4|1.1834
+Warped Stone|4000000|260|1|0.2959
+Recombobulator 3000|5000000|250|6|1.7751
+Shadow Assassin Helmet|1000000|230|8|3.781
+Fuming Potato Book|0|220|9|4.2641
+Shadow Assassin Boots|500000|210|12|6.1806
+Legion I|0|170|16|9.0623
+Overload I|0|170|16|9.0623
+Hot Potato Book|0|160|20|11.6221
+Lethality VI|0|160|16|9.3711
+Dark Orb|0|160|12|7.0818
+Combo I|0|120|20|15.3886
+No Pain No Gain I|0|120|20|15.3886
+Last Stand I|0|100|40|31.0773
+Rejuvenate II|0|100|40|31.0773
+Bank II|0|100|30|24.4662
+Ultimate Wise I|0|100|30|24.4662
+Wisdom I|0|100|30|24.4662
+Ultimate Jerry II|0|100|3|2.7382
+Wither Essence 1x|0|10|1|352.0696
+Undead Essence 1x|0|1|0|0
+Undead Essence 35x|0|0|0|100
+Wither Essence 24x|0|0|0|100
+## F5|Bedrock|2000000|388
+Shadow Fury|13000000|370|1|0.2632
+Last Breath|5000000|350|1|0.2632
+Shadow Assassin Chestplate|4000000|330|2|0.5263
+Livid Dagger|5000000|320|4|1.0526
+Shadow Assassin Cloak|500000|275|5|2.0203
+Shadow Assassin Leggings|2000000|275|5|2.0203
+Warped Stone|3000000|270|2|0.8081
+Recombobulator 3000|4000000|250|6|2.6101
+Shadow Assassin Helmet|0|230|10|4.3502
+Shadow Assassin Boots|0|210|15|7.873
+Fuming Potato Book|0|175|20|11.9797
+Legion I|0|170|20|11.9797
+Overload I|0|170|20|11.9797
+Dark Orb|0|160|30|19.2786
+Lethality VI|0|160|20|13.0304
+Combo II|0|120|20|14.493
+No Pain No Gain II|0|120|20|14.493
+Last Stand II|0|100|45|35.3814
+Rejuvenate III|0|100|45|35.3814
+Ultimate Wise II|0|100|40|32.1683
+Wisdom II|0|100|25|21.3681
+Bank III|0|100|20|17.4099
+Ultimate Jerry III|0|100|4|3.6706
+Wither Essence 1x|0|10|1|338.9023
+Undead Essence 1x|0|1|0|746.4361
+Undead Essence 45x|0|0|0|100
+Wither Essence 34x|0|0|0|100
+## F6|Wood|0|125
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|363.7931
+Undead Essence 1x|0|1|0|500
+Undead Essence 10x|0|0|0|100
+Wither Essence 12x|0|0|0|100
+## F6|Gold|100000|180
+Swarm I|400000|170|2|1.1173
+Hot Potato Book|0|160|5|2.7933
+Giant Tooth|400000|160|4|2.2346
+Combo I|0|120|16|8.9386
+No Pain No Gain I|0|120|16|8.9386
+Ultimate Wise I|0|100|20|20.1346
+Bank I|0|100|15|15.1009
+Wisdom I|0|100|15|15.1009
+Ultimate Jerry I|0|100|1|1.0067
+Rejuvenate I|0|80|40|44.5146
+Feather Falling VI|0|80|25|30.561
+Infinite Quiver VI|0|80|20|25.0485
+Wither Essence 1x|0|10|1|171.6091
+Undead Essence 1x|0|1|0|0
+Undead Essence 15x|0|0|0|100
+Wither Essence 15x|0|0|0|100
+## F6|Diamond|250000|220
+Necromancer Lord Boots|1250000|210|2|1.0638
+Swarm I|250000|170|6|3.1915
+Giant Tooth|250000|160|7|3.7234
+Hot Potato Book|0|160|5|2.6596
+Combo I|0|120|16|16.644
+No Pain No Gain I|0|120|16|16.644
+Ultimate Wise I|0|100|20|21.8882
+Bank I|0|100|15|16.7133
+Wisdom I|0|100|15|16.7133
+Ultimate Jerry I|0|100|1|1.1633
+Rejuvenate I|0|80|40|40.1128
+Feather Falling VI|0|80|25|26.9013
+Infinite Quiver VI|0|80|20|21.9432
+Wither Essence 1x|0|10|1|345.3813
+Undead Essence 1x|0|1|0|0
+Undead Essence 25x|0|0|0|100
+Wither Essence 18x|0|0|0|100
+## F6|Emerald|500000|260
+Necromancer Lord Helmet|1500000|240|2|1.0753
+Sadan's Brooch|1000000|220|2|1.0753
+Necromancer Lord Boots|1000000|210|3|1.6129
+Swarm I|0|170|8|6.2383
+Giant Tooth|0|160|8|7.6439
+Hot Potato Book|0|160|5|4.7775
+No Pain No Gain I|0|160|5|4.7775
+Combo I|0|120|16|16.3304
+Infinite Quiver VI|0|120|16|16.3304
+Ultimate Wise I|0|100|20|24.7824
+Bank I|0|100|15|18.8801
+Wisdom I|0|100|15|18.8801
+Last Stand I|0|100|1|1.3073
+Rejuvenate II|0|80|25|37.8164
+Ultimate Jerry II|0|80|25|37.8164
+Feather Falling VI|0|80|20|32.113
+Wither Essence 1x|0|10|1|243.0387
+Undead Essence 1x|0|1|0|0
+Undead Essence 35x|0|0|0|100
+Wither Essence 21x|0|0|0|100
+## F6|Obsidian|1000000|330
+Summoning Ring|11000000|310|1|0.2237
+Necromancer Sword|9000000|285|2|0.4474
+Necromancer Lord Leggings|3000000|260|3|0.6711
+Recombobulator 3000|5000000|250|6|1.3423
+Soulweaver Gloves|4000000|250|3|0.6711
+Necromancer Lord Helmet|1000000|240|4|0.8949
+Sadan's Brooch|500000|220|4|1.5105
+Necromancer Lord Boots|500000|210|6|2.5441
+Fuming Potato Book|0|175|9|3.8182
+Swarm I|0|170|15|6.8527
+Hot Potato Book|0|160|40|17.6494
+Giant Tooth|0|160|15|6.8546
+Combo I|0|120|40|23.4867
+No Pain No Gain I|0|120|40|23.4867
+Last Stand I|0|100|60|36.2542
+Rejuvenate II|0|100|60|36.2542
+Bank II|0|100|45|28.735
+Ultimate Wise I|0|100|45|28.735
+Wisdom I|0|100|45|28.735
+Ultimate Jerry II|0|100|4|2.8964
+Wither Essence 1x|0|10|1|347.104
+Undead Essence 1x|0|1|0|10.0671
+Undead Essence 45x|0|0|0|100
+Wither Essence 28x|0|0|0|100
+## F6|Bedrock|2000000|388
+Precursor Eye|28000000|370|3|0.1125
+Giant's Sword|23000000|340|5|0.1875
+Necromancer Lord Chestplate|8000000|325|8|0.3001
+Summoning Ring|10000000|310|10|0.3751
+Fel Skull|4000000|300|15|0.5626
+Necromancer Sword|8000000|285|20|1.2471
+Necromancer Lord Leggings|2000000|260|30|2.0458
+Recombobulator 3000|4000000|250|100|6.8198
+Soulweaver Gloves|3000000|250|30|2.0459
+Necromancer Lord Helmet|0|240|40|2.7279
+Sadan's Brooch|0|220|40|2.7597
+Necromancer Lord Boots|0|210|60|4.4997
+Fuming Potato Book|0|175|200|18.095
+Swarm I|0|170|150|13.71
+Giant Tooth|0|160|50|5.325
+Combo II|0|120|200|20.5782
+No Pain No Gain II|0|120|175|18.2508
+Last Stand II|0|100|380|40.4293
+Rejuvenate III|0|100|380|40.4293
+Ultimate Wise II|0|100|330|36.2054
+Wisdom II|0|100|225|26.1903
+Bank III|0|100|175|20.9003
+Ultimate Jerry III|0|100|40|5.0831
+Wither Essence 1x|0|10|1|436.7099
+Undead Essence 1x|0|1|0|733.8732
+Undead Essence 55x|0|0|0|100
+Wither Essence 40x|0|0|0|100
+## F7|Wood|0|125
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|363.7931
+Undead Essence 1x|0|1|0|500
+Undead Essence 10x|0|0|0|100
+Wither Essence 15x|0|0|0|100
+## F7|Gold|100000|180
+Wither Boots|2400000|170|2|1.0695
+Hot Potato Book|0|160|5|2.6738
+Wither Catalyst|900000|160|5|2.6738
+Precursor Gear|400000|140|7|3.7433
+Combo I|0|120|16|8.5562
+No Pain No Gain I|0|120|16|8.5562
+Ultimate Wise I|0|100|20|19.2753
+Bank I|0|100|15|14.4564
+Wisdom I|0|100|15|14.4564
+Ultimate Jerry I|0|100|1|0.9638
+Rejuvenate I|0|80|40|42.6116
+Feather Falling VI|0|80|25|29.2535
+Infinite Quiver VI|0|80|20|23.9767
+Wither Essence 1x|0|10|1|180.2489
+Undead Essence 1x|0|1|0|0
+Undead Essence 20x|0|0|0|100
+Wither Essence 18x|0|0|0|100
+## F7|Diamond|250000|220
+Wither Helmet|3750000|210|1|0.5235
+Soul Eater I|750000|180|2|1.0471
+Wither Boots|2250000|170|2|1.0471
+Hot Potato Book|0|160|5|2.6178
+Wither Catalyst|750000|160|5|2.6178
+Precursor Gear|250000|140|8|6.6211
+Combo I|0|120|16|16.0967
+No Pain No Gain I|0|120|16|16.0967
+Ultimate Wise I|0|100|20|21.1869
+Bank I|0|100|15|16.1826
+Wisdom I|0|100|15|16.1826
+Ultimate Jerry I|0|100|1|1.1272
+Rejuvenate I|0|80|40|41.0851
+Feather Falling VI|0|80|25|27.3624
+Infinite Quiver VI|0|80|20|22.2814
+Wither Essence 1x|0|10|1|316.9442
+Undead Essence 1x|0|1|0|0
+Undead Essence 30x|0|0|0|100
+Wither Essence 21x|0|0|0|100
+## F7|Emerald|500000|260
+Wither Leggings|5500000|250|1|0.5405
+Wither Cloak Sword|4000000|230|1|0.5405
+Wither Blood|2000000|210|2|1.0811
+Wither Helmet|3500000|210|2|1.0811
+Soul Eater I|500000|180|6|4.3565
+Wither Boots|2000000|170|4|2.9133
+Hot Potato Book|0|160|5|4.6885
+No Pain No Gain I|0|160|5|4.6885
+Wither Catalyst|500000|160|5|4.6885
+Precursor Gear|0|140|7|7.4498
+Combo I|0|120|16|16.4579
+Infinite Quiver VI|0|120|16|16.4579
+Ultimate Wise I|0|100|20|23.4465
+Bank I|0|100|15|17.884
+Wisdom I|0|100|15|17.884
+Last Stand I|0|100|10|12.1094
+Rejuvenate II|0|80|25|37.5972
+Feather Falling VI|0|80|20|32.7619
+Ultimate Jerry II|0|80|10|18.5021
+Wither Essence 1x|0|10|1|252.2419
+Undead Essence 1x|0|1|0|0
+Undead Essence 40x|0|0|0|100
+Wither Essence 28x|0|0|0|100
+## F7|Obsidian|1000000|330
+Wither Chestplate|9000000|310|1|0.3247
+One For All I|1000000|290|1|0.3247
+Wither Leggings|5000000|250|4|1.2987
+Recombobulator 3000|5000000|250|2|0.6494
+Wither Cloak Sword|3500000|230|6|3.1041
+Wither Blood|1500000|210|6|3.4168
+Wither Helmet|3000000|210|6|3.4168
+Soul Eater I|0|180|14|8.2512
+Fuming Potato Book|0|175|14|8.2512
+Wither Boots|1500000|170|14|8.6993
+Wither Catalyst|0|160|14|8.7008
+Hot Potato Book|0|160|10|6.2712
+Precursor Gear|0|140|16|10.6103
+Combo I|0|120|32|27.0158
+No Pain No Gain I|0|120|10|8.7248
+Rejuvenate II|0|100|50|40.2409
+Ultimate Wise I|0|100|40|34.0561
+Last Stand I|0|100|30|26.98
+Bank II|0|100|15|14.5188
+Wisdom I|0|100|15|14.5188
+Ultimate Jerry II|0|100|8|7.9824
+Wither Essence 1x|0|10|1|372.035
+Undead Essence 1x|0|1|0|22.7273
+Undead Essence 55x|0|0|0|100
+Wither Essence 35x|0|0|0|100
+## F7|Bedrock|2000000|388
+Necron's Handle|98000000|360|15|0.1067
+Implosion|48000000|350|20|0.1423
+Shadow Warp|48000000|350|20|0.1423
+Wither Shield|48000000|350|20|0.1423
+Auto Recombobulator 3000|8000000|330|80|0.5692
+Wither Chestplate|8000000|310|80|0.5704
+One For All I|0|290|80|0.6283
+Recombobulator 3000|4000000|250|400|4.4179
+Wither Leggings|4000000|250|320|3.5343
+Wither Cloak Sword|2500000|230|480|5.6499
+Wither Shard|0|230|350|4.1197
+Wither Blood|1000000|210|480|6.2826
+Wither Helmet|2000000|210|480|6.2826
+Soul Eater I|0|180|800|11.9023
+Fuming Potato Book|0|175|400|6.3349
+Wither Boots|500000|170|480|7.5777
+Hot Potato Book|0|160|800|13.345
+Wither Catalyst|0|160|400|6.7765
+Precursor Gear|0|140|1200|20.6952
+Combo II|0|120|1000|20.0554
+No Pain No Gain II|0|120|400|8.4197
+Last Stand II|0|100|1000|22.2352
+Rejuvenate III|0|100|1000|22.2352
+Ultimate Wise II|0|100|800|18.2524
+Ultimate Jerry III|0|100|600|14.0289
+Bank III|0|100|500|11.8289
+Wisdom II|0|100|500|11.8289
+Infinite Quiver VII|0|80|1000|28.776
+Feather Falling VII|0|80|320|12.7309
+Goldor the Fish|0|61|10|6.4313
+Maxor the Fish|0|61|10|6.4313
+Storm the Fish|0|61|10|6.4313
+Wither Essence 1x|0|10|1|183.1039
+Undead Essence 1x|0|1|0|775.8087
+Undead Essence 70x|0|0|0|100
+Wither Essence 50x|0|0|0|100
+## M1|Wood|0|120
+Necromancer's Brooch|0|110|1|0.7575
+Bank I|0|100|20|15.1515
+Ultimate Jerry I|0|100|1|0.7576
+Feather Falling VI|0|80|40|30.303
+Infinite Quiver VI|0|80|40|30.303
+Rejuvenate I|0|80|30|22.7273
+Wither Essence 1x|0|10|1|365.9092
+Undead Essence 1x|0|1|0|0
+Undead Essence 10x|0|0|0|100
+Wither Essence 15x|0|0|0|100
+## M1|Gold|25000|170
+Hot Potato Book|0|160|5|2.551
+Combo I|0|120|20|10.2041
+No Pain No Gain I|0|120|20|10.2041
+Necromancer's Brooch|0|110|10|5.102
+Bank I|0|100|20|10.2041
+Ultimate Jerry I|0|100|1|0.5102
+Rejuvenate I|0|80|45|43.8877
+Feather Falling VI|0|80|40|41.0514
+Infinite Quiver VI|0|80|35|37.495
+Wither Essence 1x|0|10|1|271.548
+Undead Essence 1x|0|1|0|0
+Undead Essence 24x|0|0|0|100
+Wither Essence 21x|0|0|0|100
+## M1|Diamond|50000|215
+Bonzo's Mask|1000000|200|1|0.6451
+Red Nose|0|180|2|1.2903
+Balloon Snake|0|170|3|1.9355
+Hot Potato Book|0|160|6|3.871
+Combo I|0|120|20|21.7948
+No Pain No Gain I|0|120|20|21.7948
+Necromancer's Brooch|0|110|12|13.9713
+Bank I|0|100|10|11.7981
+Ultimate Jerry I|0|100|1|1.243
+Rejuvenate I|0|80|30|42.0664
+Feather Falling VI|0|80|25|35.9204
+Infinite Quiver VI|0|80|25|35.9204
+Wither Essence 1x|0|10|1|250.605
+Undead Essence 1x|0|1|0|500
+Undead Essence 34x|0|0|0|100
+Wither Essence 25x|0|0|0|100
+## M1|Emerald|100000|255
+Bonzo's Staff|2000000|240|1|0.8695
+Fuming Potato Book|1000000|220|2|1.7391
+Bonzo's Mask|1000000|200|2|1.7391
+Red Nose|0|180|3|2.6087
+Balloon Snake|0|170|3|3.9668
+Hot Potato Book|0|160|7|9.3201
+Combo I|0|120|15|25.1667
+No Pain No Gain I|0|120|15|25.1667
+Necromancer's Brooch|0|110|10|17.3697
+Bank I|0|100|8|14.0701
+Ultimate Jerry I|0|100|1|1.8279
+Rejuvenate I|0|80|20|39.9826
+Feather Falling VI|0|80|14|31.784
+Infinite Quiver VI|0|80|14|31.784
+Wither Essence 1x|0|10|1|360.1238
+Undead Essence 1x|0|1|0|500
+Bonzo Shard|0|0|0|100
+Undead Essence 45x|0|0|0|100
+Wither Essence 32x|0|0|0|100
+## M1|Obsidian|250000|320
+Recombobulator 3000|5000000|250|4|4.7059
+Master Skull - Tier 1|0|250|3|3.5294
+Bonzo's Staff|2000000|240|1|1.6401
+Fuming Potato Book|1000000|220|2|3.3971
+Bonzo's Mask|1000000|200|3|6.699
+Red Nose|0|180|4|8.9728
+Balloon Snake|0|170|3|6.7296
+Hot Potato Book|0|160|5|12.0041
+Combo I|0|120|10|30.6929
+No Pain No Gain I|0|120|10|30.6929
+Necromancer's Brooch|0|110|10|30.9372
+Bank I|0|100|2|7.133
+Ultimate Jerry I|0|100|1|3.6384
+Rejuvenate I|0|80|15|49.5735
+Feather Falling VI|0|80|6|24.4041
+Infinite Quiver VI|0|80|6|24.4041
+Wither Essence 1x|0|10|1|306.3544
+Undead Essence 1x|0|1|0|0
+Bonzo Shard|0|0|0|100
+Undead Essence 60x|0|0|0|100
+Wither Essence 40x|0|0|0|100
+## M2|Wood|0|130
+Necromancer's Brooch|0|110|1|0.7874
+Bank I|0|100|20|15.748
+Ultimate Jerry I|0|100|1|0.7874
+Feather Falling VI|0|80|40|31.4961
+Infinite Quiver VI|0|80|35|27.5591
+Rejuvenate I|0|80|30|23.622
+Wither Essence 1x|0|10|1|464.5669
+Undead Essence 1x|0|1|0|0
+Undead Essence 12x|0|0|0|100
+Wither Essence 17x|0|0|0|100
+## M2|Gold|50000|180
+Scarf's Studies|0|170|2|1.0362
+Hot Potato Book|0|160|5|2.5907
+Combo I|0|120|18|9.3264
+No Pain No Gain I|0|120|18|9.3264
+Necromancer's Brooch|0|110|14|7.2539
+Ultimate Wise I|0|100|20|20.5969
+Bank I|0|100|15|15.4477
+Ultimate Jerry I|0|100|1|1.0298
+Rejuvenate I|0|80|45|43.5185
+Feather Falling VI|0|80|30|32.3473
+Infinite Quiver VI|0|80|25|27.7123
+Wither Essence 1x|0|10|1|237.9366
+Undead Essence 1x|0|1|0|0
+Undead Essence 28x|0|0|0|100
+Wither Essence 24x|0|0|0|100
+## M2|Diamond|100000|225
+Red Scarf|0|210|1|0.641
+Scarf's Studies|0|170|3|1.9231
+Hot Potato Book|0|160|7|4.4872
+Combo I|0|120|15|17.6077
+No Pain No Gain I|0|120|15|17.6077
+Necromancer's Brooch|0|110|14|16.473
+Ultimate Wise I|0|100|20|26.9966
+Bank I|0|100|10|14.0519
+Ultimate Jerry I|0|100|1|1.4484
+Rejuvenate I|0|80|35|43.8671
+Feather Falling VI|0|80|20|27.0949
+Infinite Quiver VI|0|80|15|20.7502
+Wither Essence 1x|0|10|1|319.5984
+Undead Essence 1x|0|1|0|500
+Undead Essence 40x|0|0|0|100
+Wither Essence 30x|0|0|0|100
+## M2|Emerald|200000|265
+Adaptive Blade|1000000|250|1|0.9433
+Fuming Potato Book|750000|220|2|1.8868
+Red Scarf|0|210|1|0.9434
+Scarf's Studies|0|170|4|5.2982
+Hot Potato Book|0|160|7|11.3436
+Combo I|0|120|10|18.6057
+No Pain No Gain I|0|120|10|18.6057
+Necromancer's Brooch|0|110|10|18.6057
+Ultimate Wise I|0|100|20|41.0073
+Bank I|0|100|5|11.2099
+Ultimate Jerry I|0|100|1|2.283
+Rejuvenate I|0|80|20|45.7955
+Feather Falling VI|0|80|10|29.8204
+Infinite Quiver VI|0|80|5|16.3649
+Wither Essence 1x|0|10|1|311.4805
+Undead Essence 1x|0|1|0|500
+Scarf Shard|0|0|0|100
+Undead Essence 50x|0|0|0|100
+Wither Essence 36x|0|0|0|100
+## M2|Obsidian|500000|340
+Master Skull - Tier 2|0|250|3|5.8815
+Recombobulator 3000|5000000|250|3|5.8815
+Adaptive Blade|1000000|250|2|3.921
+Adaptive Belt|0|240|3|7.1683
+Fuming Potato Book|750000|220|3|8.8205
+Red Scarf|0|210|1|2.9546
+Scarf's Studies|0|170|4|12.619
+Hot Potato Book|0|160|5|17.2263
+Combo I|0|120|5|22.0414
+No Pain No Gain I|0|120|5|22.0414
+Necromancer's Brooch|0|110|5|22.1966
+Ultimate Wise I|0|100|10|44.0782
+Bank I|0|100|2|10.919
+Rejuvenate I|0|80|10|60.1416
+Wither Essence 1x|0|10|1|285.3606
+Undead Essence 1x|0|1|0|0
+Scarf Shard|0|0|0|100
+Undead Essence 65x|0|0|0|100
+Wither Essence 45x|0|0|0|100
+## M3|Wood|0|135
+Necromancer's Brooch|0|110|2|1.6949
+Bank I|0|100|20|16.9492
+Ultimate Jerry I|0|100|1|0.8475
+Feather Falling VI|0|80|35|29.661
+Infinite Quiver VI|0|80|30|25.4237
+Rejuvenate I|0|80|30|25.4237
+Wither Essence 1x|0|10|1|459.322
+Undead Essence 1x|0|1|0|500
+Undead Essence 15x|0|0|0|100
+Wither Essence 10x|0|0|0|100
+## M3|Gold|100000|195
+Adaptive Boots|0|170|2|1.0582
+Hot Potato Book|0|160|5|2.6455
+Combo I|0|120|16|8.4656
+No Pain No Gain I|0|120|16|8.4656
+Necromancer's Brooch|0|110|14|12.6496
+Ultimate Wise I|0|100|20|18.1871
+Bank I|0|100|15|13.6403
+Wisdom I|0|100|15|13.6403
+Ultimate Jerry I|0|100|1|0.9094
+Rejuvenate I|0|80|40|44.7886
+Feather Falling VI|0|80|25|30.1637
+Infinite Quiver VI|0|80|20|24.6205
+Wither Essence 1x|0|10|1|237.0092
+Undead Essence 1x|0|1|0|500
+Undead Essence 32x|0|0|0|100
+Wither Essence 27x|0|0|0|100
+## M3|Diamond|250000|235
+Adaptive Helmet|250000|185|2|1.2903
+Adaptive Boots|0|170|3|1.9355
+Hot Potato Book|0|160|7|4.5161
+Suspicious Vial|0|145|5|4.7025
+Combo I|0|120|14|17.2103
+No Pain No Gain I|0|120|14|17.2103
+Necromancer's Brooch|0|110|14|18.4696
+Wisdom I|0|100|20|25.7181
+Ultimate Wise I|0|100|15|19.7487
+Bank I|0|100|5|6.855
+Ultimate Jerry I|0|100|1|1.3905
+Rejuvenate I|0|80|30|38.4799
+Feather Falling VI|0|80|15|20.6751
+Infinite Quiver VI|0|80|10|14.0544
+Wither Essence 1x|0|10|1|366.7646
+Undead Essence 1x|0|1|0|483.7646
+Undead Essence 45x|0|0|0|100
+Wither Essence 35x|0|0|0|100
+## M3|Emerald|500000|280
+Adaptive Chestplate|1500000|260|1|0.7353
+Fuming Potato Book|500000|220|1|0.7353
+Adaptive Leggings|500000|210|1|0.7353
+Adaptive Helmet|0|185|2|1.8777
+Adaptive Boots|0|170|2|2.5453
+Hot Potato Book|0|160|7|9.7637
+Suspicious Vial|0|145|5|7.3071
+Rejuvenate II|0|130|10|14.2779
+Combo I|0|120|10|15.2575
+No Pain No Gain I|0|120|10|15.2575
+Necromancer's Brooch|0|110|5|7.8883
+Bank I|0|100|18|30.5726
+Last Stand I|0|100|10|18.3309
+Ultimate Wise I|0|100|10|18.3309
+Wisdom I|0|100|10|18.3309
+Ultimate Jerry II|0|100|1|1.9501
+Rejuvenate I|0|80|18|38.5993
+Feather Falling VI|0|80|10|25.6294
+Infinite Quiver VI|0|80|5|13.7141
+Wither Essence 1x|0|10|1|267.2312
+Undead Essence 1x|0|1|0|25.7349
+Undead Essence 55x|0|0|0|100
+Wither Essence 42x|0|0|0|100
+## M3|Obsidian|1000000|350
+First Master Star|4000000|280|2|2.5641
+Adaptive Chestplate|1000000|260|1|1.2821
+Master Skull - Tier 3|1000000|250|4|7.6891
+Recombobulator 3000|5000000|250|4|7.6891
+Fuming Potato Book|500000|220|3|6.6912
+Adaptive Leggings|0|210|1|2.2305
+Adaptive Helmet|0|185|2|4.8966
+Adaptive Boots|0|170|2|4.9034
+Hot Potato Book|0|160|5|12.1335
+Suspicious Vial|0|145|5|14.3169
+Combo I|0|120|5|16.7622
+No Pain No Gain I|0|120|5|16.7622
+Necromancer's Brooch|0|110|4|13.692
+Last Stand I|0|100|8|29.345
+Rejuvenate II|0|100|8|29.345
+Bank II|0|100|6|22.8775
+Ultimate Wise I|0|100|6|22.8775
+Wisdom I|0|100|6|22.8775
+Ultimate Jerry II|0|100|1|4.1489
+Wither Essence 1x|0|10|1|363.9101
+Undead Essence 1x|0|1|0|60.8757
+Undead Essence 70x|0|0|0|100
+Wither Essence 50x|0|0|0|100
+## M4|Wood|0|135
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|463.7931
+Undead Essence 1x|0|1|0|500
+Undead Essence 18x|0|0|0|100
+Wither Essence 23x|0|0|0|100
+## M4|Gold|100000|195
+Rend I|400000|170|2|1.0582
+Hot Potato Book|0|160|5|2.6455
+Combo I|0|120|16|8.4656
+No Pain No Gain I|0|120|16|8.4656
+Necromancer's Brooch|0|110|14|12.6496
+Ultimate Wise I|0|100|20|18.1871
+Bank I|0|100|15|13.6403
+Wisdom I|0|100|15|13.6403
+Ultimate Jerry I|0|100|1|0.9094
+Rejuvenate I|0|80|40|44.7886
+Feather Falling VI|0|80|25|30.1637
+Infinite Quiver VI|0|80|20|24.6205
+Wither Essence 1x|0|10|1|237.0092
+Undead Essence 1x|0|1|0|500
+Undead Essence 35x|0|0|0|100
+Wither Essence 30x|0|0|0|100
+## M4|Diamond|250000|240
+Spirit Stone|500000|185|2|1.0363
+Rend I|250000|170|2|1.0363
+EPIC Spirit Pet|750000|170|2|1.0363
+Hot Potato Book|0|160|5|3.9894
+Combo I|0|120|16|16.8594
+No Pain No Gain I|0|120|16|16.8594
+Necromancer's Brooch|0|110|14|14.856
+Ultimate Wise I|0|100|20|20.8073
+Bank I|0|100|15|15.8669
+Wisdom I|0|100|15|15.8669
+Ultimate Jerry I|0|100|1|1.1015
+Rejuvenate I|0|80|40|42.7694
+Feather Falling VI|0|80|25|31.3971
+Infinite Quiver VI|0|80|20|27.7733
+Wither Essence 1x|0|10|1|361.2631
+Undead Essence 1x|0|1|0|0
+Undead Essence 60x|0|0|0|100
+Wither Essence 46x|0|0|0|100
+## M4|Emerald|500000|280
+Spirit Boots|3000000|260|1|0.9091
+Spirit Bone|1000000|240|1|0.9091
+Fuming Potato Book|500000|220|1|0.9091
+LEGENDARY Spirit Pet|4500000|210|1|0.9091
+Spirit Stone|500000|185|2|2.0788
+Rend I|0|170|2|3.0571
+Hot Potato Book|0|160|7|12.0569
+Rejuvenate II|0|130|12|20.7195
+Combo I|0|120|10|18.4447
+No Pain No Gain I|0|120|10|18.4447
+Bank I|0|100|18|35.2964
+Last Stand I|0|100|10|21.2819
+Ultimate Wise I|0|100|10|21.2819
+Wisdom I|0|100|10|21.2819
+Ultimate Jerry II|0|100|1|2.2688
+Feather Falling VI|0|80|10|33.7779
+Infinite Quiver VI|0|80|4|17.1942
+Wither Essence 1x|0|10|1|297.1654
+Undead Essence 1x|0|1|0|9.0902
+Thorn Shard|0|0|0|100
+Undead Essence 80x|0|0|0|100
+Wither Essence 55x|0|0|0|100
+## M4|Obsidian|1000000|355
+Second Master Star|5000000|270|8|2.7682
+Spirit Mask|14000000|270|1|0.346
+Spirit Boots|3000000|260|4|1.3841
+Spirit Shortbow|3000000|260|4|1.3841
+Spirit Sword|2000000|260|4|1.3841
+Master Skull - Tier 3|1000000|250|12|6.4946
+Recombobulator 3000|5000000|250|12|6.4946
+Spirit Wing|1000000|250|8|4.3297
+Spirit Bone|500000|240|8|4.3836
+Fuming Potato Book|500000|220|12|7.2896
+LEGENDARY Spirit Pet|4000000|210|4|2.4301
+Spirit Stone|500000|185|8|5.2533
+Rend II|0|170|8|5.2535
+Hot Potato Book|0|160|20|12.6936
+Combo I|0|120|20|18.1562
+No Pain No Gain I|0|120|16|14.8898
+Last Stand I|0|100|32|30.4369
+Rejuvenate II|0|100|32|30.4369
+Bank II|0|100|24|23.8435
+Ultimate Wise I|0|100|24|23.8435
+Wisdom I|0|100|24|23.8435
+Ultimate Jerry II|0|100|4|4.3743
+Wither Essence 1x|0|10|4|407.0744
+Undead Essence 1x|0|1|0|485.5866
+Thorn Shard|0|0|0|100
+Undead Essence 90x|0|0|0|100
+Wither Essence 65x|0|0|0|100
+## M5|Wood|0|135
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|463.7931
+Undead Essence 1x|0|1|0|500
+Undead Essence 20x|0|0|0|100
+Wither Essence 26x|0|0|0|100
+## M5|Gold|100000|195
+Overload I|150000|170|2|1.0929
+Hot Potato Book|0|160|5|2.7322
+Lethality VI|0|160|5|2.7322
+Dark Orb|150000|160|3|1.6393
+Combo I|0|120|16|8.7432
+No Pain No Gain I|0|120|16|8.7432
+Ultimate Wise I|0|100|20|19.8269
+Bank I|0|100|15|14.8702
+Wisdom I|0|100|15|14.8702
+Ultimate Jerry I|0|100|1|0.9913
+Rejuvenate I|0|80|40|43.6624
+Feather Falling VI|0|80|25|29.9051
+Infinite Quiver VI|0|80|20|24.5014
+Wither Essence 1x|0|10|1|267.7857
+Undead Essence 1x|0|1|0|500
+Undead Essence 38x|0|0|0|100
+Wither Essence 33x|0|0|0|100
+## M5|Diamond|250000|240
+Shadow Assassin Boots|1250000|210|1|0.5376
+Legion I|750000|170|2|1.0753
+Overload I|0|170|2|1.0753
+Hot Potato Book|0|160|5|4.1972
+Lethality VI|0|160|5|4.1972
+Dark Orb|0|160|3|2.5183
+Combo I|0|120|16|17.2906
+No Pain No Gain I|0|120|16|17.2906
+Ultimate Wise I|0|100|20|21.3087
+Bank I|0|100|15|16.2807
+Wisdom I|0|100|15|16.2807
+Ultimate Jerry I|0|100|1|1.1349
+Rejuvenate I|0|80|40|45.9202
+Feather Falling VI|0|80|25|33.7529
+Infinite Quiver VI|0|80|20|29.8719
+Wither Essence 1x|0|10|1|336.1635
+Undead Essence 1x|0|1|0|0
+Undead Essence 60x|0|0|0|100
+Wither Essence 50x|0|0|0|100
+## M5|Emerald|500000|280
+Warped Stone|4500000|260|1|0.0575
+Shadow Assassin Helmet|1500000|230|15|0.8631
+Fuming Potato Book|500000|220|14|0.8055
+Shadow Assassin Boots|1000000|210|23|1.3234
+Legion I|500000|170|30|2.8094
+Overload I|0|170|30|2.8094
+Hot Potato Book|0|160|105|11.0602
+Lethality VI|0|160|75|7.9002
+Dark Orb|0|160|20|2.1067
+Rejuvenate II|0|130|180|18.9635
+Combo I|0|120|150|17.6522
+No Pain No Gain I|0|120|150|17.6522
+Bank I|0|100|270|34.2901
+Last Stand I|0|100|150|20.5299
+Ultimate Wise I|0|100|150|20.5299
+Wisdom I|0|100|150|20.5299
+Ultimate Jerry II|0|100|15|2.1779
+Feather Falling VI|0|80|150|31.0863
+Infinite Quiver VI|0|80|60|16.0732
+Wither Essence 1x|0|10|1|272.516
+Undead Essence 1x|0|1|0|0
+Undead Essence 70x|0|0|0|100
+Wither Essence 56x|0|0|0|100
+## M5|Obsidian|1000000|355
+Livid Dagger|6000000|320|1|0.2933
+Third Master Star|0|320|1|0.2933
+Shadow Assassin Cloak|1500000|275|4|1.173
+Shadow Assassin Leggings|3000000|275|4|1.173
+Warped Stone|4000000|260|1|0.2933
+Recombobulator 3000|5000000|250|6|2.7824
+Master Skull - Tier 3|1000000|250|4|1.855
+Shadow Assassin Helmet|1000000|230|8|4.0297
+Fuming Potato Book|0|220|9|4.5357
+Shadow Assassin Boots|500000|210|12|6.0476
+Legion I|0|170|16|9.1227
+Overload I|0|170|16|9.1227
+Hot Potato Book|0|160|20|11.3118
+Lethality VI|0|160|16|9.1227
+Dark Orb|0|160|10|5.7679
+Combo I|0|120|20|16.3001
+No Pain No Gain I|0|120|20|16.3001
+Last Stand I|0|100|40|30.4785
+Rejuvenate II|0|100|40|30.4785
+Bank II|0|100|30|23.9378
+Ultimate Wise I|0|100|30|23.9378
+Wisdom I|0|100|30|23.9378
+Ultimate Jerry II|0|100|3|2.6688
+Wither Essence 1x|0|10|1|499.8581
+Undead Essence 1x|0|1|0|500
+Undead Essence 85x|0|0|0|100
+Wither Essence 65x|0|0|0|100
+## M5|Bedrock|2000000|425
+Shadow Fury|13000000|370|1|0.3086
+Last Breath|5000000|350|1|0.3086
+Shadow Assassin Chestplate|4000000|330|2|0.6173
+Livid Dagger|5000000|320|4|1.7656
+Third Master Star|5000000|320|2|0.8828
+Shadow Assassin Cloak|500000|275|5|2.3663
+Shadow Assassin Leggings|2000000|275|5|2.3663
+Warped Stone|3000000|270|2|0.9465
+Recombobulator 3000|4000000|250|6|3.5665
+Master Skull - Tier 4|6000000|250|5|2.9721
+Shadow Assassin Helmet|0|230|10|5.9487
+Shadow Assassin Boots|0|210|15|9.789
+Fuming Potato Book|0|175|20|14.2007
+Legion I|0|170|20|14.2007
+Overload I|0|170|20|14.2007
+Dark Orb|0|160|30|21.9667
+Lethality VI|0|160|20|15.3199
+Combo II|0|120|15|15.2921
+No Pain No Gain II|0|120|15|15.2921
+Last Stand II|0|100|35|34.3962
+Rejuvenate III|0|100|35|34.3962
+Ultimate Wise II|0|100|30|30.5194
+Wisdom II|0|100|12|13.7428
+Bank III|0|100|10|11.5903
+Ultimate Jerry III|0|100|4|4.7978
+Wither Essence 1x|0|10|1|431.2146
+Undead Essence 1x|0|1|0|435.973
+Undead Essence 100x|0|0|0|100
+Wither Essence 80x|0|0|0|100
+## M6|Wood|0|140
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|563.7931
+Undead Essence 1x|0|1|0|0
+Undead Essence 22x|0|0|0|100
+Wither Essence 28x|0|0|0|100
+## M6|Gold|100000|200
+Swarm I|400000|170|2|1.1173
+Hot Potato Book|0|160|5|2.7933
+Giant Tooth|400000|160|4|2.2346
+Combo I|0|120|16|14.4311
+No Pain No Gain I|0|120|16|14.4311
+Ultimate Wise I|0|100|20|20.9695
+Bank I|0|100|15|16.1271
+Wisdom I|0|100|15|16.1271
+Ultimate Jerry I|0|100|1|1.1394
+Rejuvenate I|0|80|40|47.1777
+Feather Falling VI|0|80|25|31.4194
+Infinite Quiver VI|0|80|20|25.5809
+Wither Essence 1x|0|10|1|177.1564
+Undead Essence 1x|0|1|0|0
+Undead Essence 40x|0|0|0|100
+Wither Essence 35x|0|0|0|100
+## M6|Diamond|250000|245
+Necromancer Lord Boots|1250000|210|2|1.0638
+Swarm I|250000|170|6|3.1915
+Giant Tooth|250000|160|7|5.8277
+Hot Potato Book|0|160|5|4.1627
+Combo I|0|120|16|17.139
+No Pain No Gain I|0|120|16|17.139
+Ultimate Wise I|0|100|20|21.1223
+Bank I|0|100|15|16.1377
+Wisdom I|0|100|15|16.1377
+Ultimate Jerry I|0|100|1|1.1248
+Rejuvenate I|0|80|40|45.2444
+Feather Falling VI|0|80|25|33.3131
+Infinite Quiver VI|0|80|20|29.5094
+Wither Essence 1x|0|10|1|342.4621
+Undead Essence 1x|0|1|0|500
+Undead Essence 63x|0|0|0|100
+Wither Essence 52x|0|0|0|100
+## M6|Emerald|500000|290
+Necromancer Lord Helmet|1500000|240|2|1.0753
+Sadan's Brooch|1000000|220|2|1.0753
+Necromancer Lord Boots|1000000|210|3|2.3174
+Swarm I|0|170|8|8.389
+Giant Tooth|0|160|8|8.399
+Hot Potato Book|0|160|5|5.2494
+No Pain No Gain I|0|160|5|5.2494
+Combo I|0|120|16|19.0735
+Infinite Quiver VI|0|120|16|19.0735
+Ultimate Wise I|0|100|20|27.0502
+Bank I|0|100|15|21.1277
+Wisdom I|0|100|15|21.1277
+Last Stand I|0|100|1|1.5351
+Rejuvenate II|0|80|25|39.6327
+Ultimate Jerry II|0|80|25|39.6327
+Feather Falling VI|0|80|20|33.5571
+Wither Essence 1x|0|10|1|288.1429
+Undead Essence 1x|0|1|0|0
+Undead Essence 75x|0|0|0|100
+Wither Essence 60x|0|0|0|100
+## M6|Obsidian|1000000|365
+Fourth Master Star|7000000|320|3|0.6579
+Summoning Ring|11000000|310|1|0.2193
+Necromancer Sword|9000000|285|2|0.4386
+Necromancer Lord Leggings|3000000|260|3|1.0835
+Master Skull - Tier 4|7000000|250|6|2.1711
+Recombobulator 3000|5000000|250|6|2.1711
+Soulweaver Gloves|4000000|250|3|1.0855
+Necromancer Lord Helmet|1000000|240|4|1.6256
+Sadan's Brooch|500000|220|4|1.6264
+Necromancer Lord Boots|500000|210|6|2.4396
+Fuming Potato Book|0|175|9|4.0152
+Swarm I|0|170|15|6.642
+Hot Potato Book|0|160|40|21.1349
+Giant Tooth|0|160|15|8.1512
+Combo I|0|120|40|23.4307
+No Pain No Gain I|0|120|40|23.4307
+Last Stand I|0|100|60|37.9013
+Rejuvenate II|0|100|60|37.9013
+Bank II|0|100|45|29.9143
+Ultimate Wise I|0|100|45|29.9143
+Wisdom I|0|100|45|29.9143
+Ultimate Jerry II|0|100|4|2.9838
+Wither Essence 1x|0|10|1|372.601
+Undead Essence 1x|0|1|0|490.1316
+Undead Essence 90x|0|0|0|100
+Wither Essence 70x|0|0|0|100
+## M6|Bedrock|2000000|430
+Precursor Eye|28000000|370|3|0.1104
+Giant's Sword|23000000|340|6|0.2208
+Necromancer Lord Chestplate|8000000|325|8|0.4827
+Fourth Master Star|6000000|320|10|0.6036
+Giant Killer VII|3000000|320|10|0.6036
+Summoning Ring|10000000|310|10|0.6589
+Fel Skull|4000000|300|15|0.9885
+Necromancer Sword|8000000|285|20|1.318
+Master Skull - Tier 4|6000000|270|10|0.6661
+Necromancer Lord Leggings|2000000|260|30|2.0652
+Recombobulator 3000|4000000|250|120|8.6293
+Soulweaver Gloves|3000000|250|30|2.1573
+Necromancer Lord Helmet|0|240|40|2.8766
+Sadan's Brooch|0|220|40|3.5564
+Necromancer Lord Boots|0|210|60|5.8739
+Fuming Potato Book|0|175|200|19.8694
+Swarm I|0|170|150|15.3031
+Giant Tooth|0|160|50|5.3333
+Combo II|0|120|200|24.9614
+No Pain No Gain II|0|120|175|22.0692
+Last Stand II|0|100|380|44.2331
+Rejuvenate III|0|100|380|44.2331
+Ultimate Wise II|0|100|330|40.0997
+Wisdom II|0|100|225|29.9014
+Bank III|0|100|175|24.2195
+Ultimate Jerry III|0|100|40|6.1132
+Wither Essence 1x|0|10|1|378.0697
+Undead Essence 1x|0|1|0|71.0498
+Undead Essence 110x|0|0|0|100
+Wither Essence 85x|0|0|0|100
+## M7|Wood|0|140
+Bank I|0|100|20|17.2414
+Ultimate Jerry I|0|100|1|0.8621
+Feather Falling VI|0|80|35|30.1724
+Infinite Quiver VI|0|80|30|25.8621
+Rejuvenate I|0|80|30|25.8621
+Wither Essence 1x|0|10|1|563.7931
+Undead Essence 1x|0|1|0|0
+Undead Essence 23x|0|0|0|100
+Wither Essence 30x|0|0|0|100
+## M7|Gold|100000|200
+Wither Boots|2400000|170|2|1.0695
+Hot Potato Book|0|160|5|2.6738
+Wither Catalyst|900000|160|5|2.6738
+Precursor Gear|400000|140|7|3.7433
+Combo I|0|120|16|13.815
+No Pain No Gain I|0|120|16|13.815
+Ultimate Wise I|0|100|20|20.0726
+Bank I|0|100|15|15.4373
+Wisdom I|0|100|15|15.4373
+Ultimate Jerry I|0|100|1|1.0906
+Rejuvenate I|0|80|40|45.16
+Feather Falling VI|0|80|25|30.0755
+Infinite Quiver VI|0|80|20|24.4867
+Wither Essence 1x|0|10|1|194.1332
+Undead Essence 1x|0|1|0|0
+Undead Essence 20x|0|0|0|100
+Wither Essence 18x|0|0|0|100
+## M7|Diamond|250000|245
+Wither Helmet|3750000|210|1|0.5236
+Soul Eater I|750000|180|2|1.0471
+Wither Boots|2250000|170|2|1.0471
+Hot Potato Book|0|160|5|4.0402
+Wither Catalyst|750000|160|5|4.0402
+Precursor Gear|250000|140|8|7.819
+Combo I|0|120|16|16.5416
+No Pain No Gain I|0|120|16|16.5416
+Ultimate Wise I|0|100|20|21.0602
+Bank I|0|100|15|16.0705
+Wisdom I|0|100|15|16.0705
+Ultimate Jerry I|0|100|1|1.1172
+Rejuvenate I|0|80|40|44.601
+Feather Falling VI|0|80|25|32.6243
+Infinite Quiver VI|0|80|20|28.8008
+Wither Essence 1x|0|10|1|325.2138
+Undead Essence 1x|0|1|0|500
+Undead Essence 70x|0|0|0|100
+Wither Essence 60x|0|0|0|100
+## M7|Emerald|500000|290
+Wither Leggings|5500000|250|1|0.5405
+Wither Cloak Sword|4000000|230|1|0.5405
+Wither Blood|2000000|210|2|1.4431
+Wither Helmet|3500000|210|2|1.4431
+Soul Eater I|500000|180|6|5.5352
+Wither Boots|2000000|170|4|4.1257
+Hot Potato Book|0|160|5|5.1637
+No Pain No Gain I|0|160|5|5.1637
+Wither Catalyst|500000|160|5|5.1637
+Precursor Gear|0|140|7|7.2293
+Combo I|0|120|16|18.1075
+Infinite Quiver VI|0|120|16|18.1075
+Ultimate Wise I|0|100|20|26.5616
+Bank I|0|100|15|20.6614
+Wisdom I|0|100|15|20.6614
+Last Stand I|0|100|10|14.2129
+Rejuvenate II|0|80|25|39.8551
+Feather Falling VI|0|80|20|34.2447
+Ultimate Jerry II|0|80|10|18.9993
+Wither Essence 1x|0|10|1|294.2573
+Undead Essence 1x|0|1|0|0
+Undead Essence 90x|0|0|0|100
+Wither Essence 70x|0|0|0|100
+## M7|Obsidian|1000000|370
+Fifth Master Star|8000000|320|1|0.1508
+Wither Chestplate|9000000|310|1|0.1508
+One For All I|1000000|290|1|0.1508
+Master Skull - Tier 4|7000000|250|4|0.7958
+Wither Leggings|5000000|250|4|0.7958
+Recombobulator 3000|5000000|250|2|0.3979
+Wither Cloak Sword|3500000|230|6|1.2166
+Wither Blood|1500000|210|6|1.251
+Wither Helmet|3000000|210|6|1.251
+Soul Eater I|0|180|14|5.6357
+Fuming Potato Book|0|175|14|5.6357
+Wither Shard|0|170|350|79.6084
+Wither Boots|1500000|170|14|5.7573
+Wither Catalyst|0|160|14|5.8651
+Hot Potato Book|0|160|10|4.1991
+Precursor Gear|0|140|16|7.0973
+Combo I|0|120|32|14.0203
+No Pain No Gain I|0|120|10|4.5558
+Rejuvenate II|0|100|50|33.8506
+Ultimate Wise I|0|100|40|28.7649
+Last Stand I|0|100|30|22.6537
+Bank II|0|100|15|12.0066
+Wisdom I|0|100|15|12.0066
+Ultimate Jerry II|0|100|8|6.5501
+Wither Essence 1x|0|10|1|260.1346
+Undead Essence 1x|0|1|0|10.5581
+Apex Dragon Shard|0|0|0|50
+Power Dragon Shard|0|0|0|50
+Undead Essence 100x|0|0|0|100
+Wither Essence 80x|0|0|0|100
+## M7|Bedrock|2000000|420
+Implosion|48000000|380|25|0.18
+Shadow Warp|48000000|380|25|0.18
+Wither Shield|48000000|380|25|0.18
+Necron's Handle|98000000|380|18|0.1296
+Dark Claymore|148000000|360|10|0.072
+Auto Recombobulator 3000|8000000|330|80|0.6352
+Fifth Master Star|7000000|320|30|0.3118
+Wither Chestplate|8000000|310|80|0.8315
+One For All I|0|290|80|0.8946
+Recombobulator 3000|4000000|250|500|6.4287
+Wither Leggings|4000000|250|320|4.1144
+Master Skull - Tier 5|30000000|250|24|0.3086
+Wither Cloak Sword|2500000|230|480|6.7994
+Wither Blood|1000000|210|480|7.4413
+Wither Helmet|2000000|210|480|7.4413
+Thunderlord VII|0|200|20|0.334
+Soul Eater I|0|180|800|13.9383
+Fuming Potato Book|0|175|400|7.0706
+Wither Boots|500000|170|480|8.7614
+Hot Potato Book|0|160|800|15.0223
+Wither Catalyst|0|160|400|7.7368
+Precursor Gear|0|140|1200|23.9939
+Combo II|0|120|1000|21.4612
+No Pain No Gain II|0|120|400|9.1925
+Last Stand II|0|100|1000|23.9125
+Rejuvenate III|0|100|1000|23.9125
+Ultimate Wise II|0|100|800|19.6734
+Ultimate Jerry III|0|100|600|15.161
+Bank III|0|100|500|12.8021
+Wisdom II|0|100|500|12.8021
+Infinite Quiver VII|0|80|1000|33.0658
+Feather Falling VII|0|80|320|14.4779
+Goldor the Fish|0|61|5|3.4296
+Maxor the Fish|0|61|5|3.4296
+Storm the Fish|0|61|5|3.4296
+Wither Essence 1x|0|10|1|213.9573
+Undead Essence 1x|0|1|0|30.7031
+Apex Dragon Shard|0|0|0|50
+Power Dragon Shard|0|0|0|50
+Undead Essence 125x|0|0|0|100
+Wither Essence 100x|0|0|0|100

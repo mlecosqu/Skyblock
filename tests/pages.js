@@ -75,6 +75,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         const t = await pg.innerText('main');
         if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push(`flips ${i} : valeur invalide`);
         if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`flips ${i} : déborde`);
+        if (i === 'maire') {
+          const t = await pg.innerText('#res'); if (!/Calendrier de l'élection/.test(t) || /NaN|undefined|null|Invalid/.test(t)) pb.push('maire : contenu invalide');
+          if (await pg.locator('#m-choix').count()) { await pg.selectOption('#m-choix', { index: 1 }); if (await pg.$eval('#m-choix', s => s.selectedIndex) !== 1) pb.push('maire : choix perdu'); }
+          if (await pg.locator('#m-flips .objet', { hasText: 'Ministre possible' }).filter({ hasText: 'SLASHED' }).count()) pb.push('maire : avantage impossible pour un ministre');
+          if (out) await pg.screenshot({ path: `${out}/maire-${nom}.png`, fullPage: true });
+        }
         if (i === 'hdv') {
           await pg.waitForSelector('#a-cartes [data-a]', { timeout: 25000 }).catch(() => pb.push('hdv : aucune annonce'));
           await pg.click('#a-cartes li:last-child [data-a]'); if (!/Revente visée/.test(await pg.innerText('#a-detail'))) pb.push('hdv : détail absent');

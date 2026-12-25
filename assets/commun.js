@@ -34,6 +34,25 @@ async function enLigne(fichier) {
     return JSON.parse(s.slice(s.search(/=\{"/) + 1, s.lastIndexOf('}') + 1));
   } catch { return null; }
 }
+// Historique des prix : la copie du site (data/historique), puis la version en ligne si elle est plus récente.
+const Histo = {
+  vus: {},
+  charger: k => window.HISTO?.[k] ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = `data/historique/${k}.js`; s.onload = s.onerror = ok; document.head.append(s); }),
+  // Rend vrai si quelque chose a changé.
+  async actualiser(k) {
+    if (Date.now() - (this.vus[k] || 0) < 5 * 60e3) return false;
+    this.vus[k] = Date.now();
+    const x = await enLigne(k + '.js');
+    if (!Array.isArray(x?.t) || !x.b || (x.t.at(-1) || 0) <= (window.HISTO?.[k]?.t.at(-1) || 0)) return false;
+    (window.HISTO ||= {})[k] = x;
+    return true;
+  },
+  // Points [date, prix à mi-chemin entre achat et vente immédiats] d'un objet du bazar, ou [date, annonce] à l'hôtel des ventes.
+  milieux(id) {
+    const x = window.HISTO?.[Calc.tranche(id)], b = x?.b[id], h = x?.h[id];
+    return (b ? x.t.map((t, i) => [t, b[0][i] !== null && b[1][i] !== null ? (b[0][i] + b[1][i]) / 2 : null]) : h ? x.th.map((t, i) => [t, h[i]]) : []).filter(p => p[1] !== null);
+  },
+};
 async function copier(bouton, texte) {
   const t = bouton.textContent;
   try { await navigator.clipboard.writeText(texte); bouton.textContent = 'Copié'; } catch { bouton.textContent = 'Copie refusée'; }

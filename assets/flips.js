@@ -163,15 +163,7 @@
     return `<div class="chiffres"><div><b>${coins(r.plume)}</b>la plume la moins chère</div></div>${grille(l.slice(0, vus).map(x => carte(x.id, null, [['Plumes', nf2.format(x.plumes)], ['Coût des plumes', plein(x.cout)], ['Revente', plein(x.vente)], ['Gain', plein(x.gain), x.gain > 0 ? 'gain' : 'baisse'], echanges(x), null, ['Par plume', plein(x.valeur)]])))}`;
   }
 
-  function maire() {
-    const e = election, av = l => l.map(([n, d]) => `<li><b>${esc(n)}</b> : ${esc(AVANTAGES[n] || d)}</li>`).join('');
-    // Une année SkyBlock dure 124 h ; le maire change le 27 du troisième mois.
-    const AN = 446400e3, debut = 1560275700e3 + Math.floor((Date.now() - 1560275700e3) / AN) * AN, fin = debut + 88 * 1200e3 > Date.now() ? debut + 88 * 1200e3 : debut + AN + 88 * 1200e3;
-    const total = e.vote ? e.vote.candidats.reduce((a, c) => a + c[1], 0) : 0;
-    const prix = n => (SURVEILLER[n] || []).map(i => Prix.p[i] ? `<li><span>${esc(joli(i))}</span> <b>${coins(Prix.p[i][0])}</b></li>` : '').join('');
-    return `<p class="releve">Élection relevée le ${quand(e.t)}.</p><div class="duo"><div><h2>Maire en poste : ${esc(e.maire)}</h2><ul>${av(e.perks)}</ul></div>${e.ministre ? `<div><h2>Ministre : ${esc(e.ministre[0])}</h2><ul>${av(e.ministre.slice(1))}</ul></div>` : ''}</div>
-      ${e.vote ? `<h2>Vote en cours, année ${e.vote.annee}</h2><p>Changement de maire vers le ${quand(fin)}, d'après le calendrier du jeu.</p><div class="methodes">${[...e.vote.candidats].sort((a, b) => b[1] - a[1]).map(([n, v, p]) => `<article class="methode"><h3>${esc(n)}<span>${total ? pct(v / total) : ''}</span></h3><div class="corps"><ul>${av(p)}</ul>${prix(n) ? `<p class="releve">À surveiller, prix d'achat immédiat</p><ul class="prix">${prix(n)}</ul>` : ''}</div></article>`).join('')}</div>` : "<p>Aucun vote n'est ouvert en ce moment.</p>"}`;
-  }
+  const maire = () => Maires.rendu(election, { carte, grille });
 
   const LIBRES = { hdv: () => '', variations, composteur, ananke: plumes, maire, guides: () => GUIDES };
   function etatHdv() {
@@ -221,15 +213,14 @@
       $('questions').innerHTML = [...m.notes, ...(CALCUL[m.id] ? COMMUNES : [])].map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
       change();
       if (m.id === 'recents') { const lire = async () => { try { const n = await HDVLecture.ventes(), v = new Map([...n, ...H.v].map(x => [x.join(), x])); H.v = [...v.values()].slice(0, 5000); if (actif === m) rendu(); } catch { /* API absente : on garde le relevé */ } }; lire(); suivi = setInterval(() => { if (!document.hidden) lire(); }, 60000); }
-      if (m.id === 'maire') lireElection();
+      if (m.id === 'maire') { lireElection(); Maires.charger(() => { if (actif?.id === 'maire') rendu(); }); }
     }
     if (actif && cle) montrer(cle);
     else if (deplacer) { scrollTo(0, 0); if (actif) $('titre').focus({ preventScroll: true }); else if (avant) document.querySelector(`#cartes a[href="#${avant.id}"]`)?.focus(); }
   }
   async function lireElection() {
     try {
-      const e = await (await fetch(API + 'resources/skyblock/election')).json(), c = l => l.map(p => [p.name, p.description.replace(/§./g, '')]);
-      election = { t: e.lastUpdated, maire: e.mayor.name, perks: c(e.mayor.perks), ministre: e.mayor.minister && [e.mayor.minister.name, ...c([e.mayor.minister.perk])], vote: e.current && { annee: e.current.year, candidats: e.current.candidates.map(x => [x.name, x.votes || 0, c(x.perks)]) } };
+      election = HDVLecture.election(await (await fetch(API + 'resources/skyblock/election')).json());
       rendu();
     } catch { /* on garde le relevé daté */ }
   }

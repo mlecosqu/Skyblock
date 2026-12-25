@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), C = require('../assets/calc.js
 const dossier = path.resolve(process.argv[2] || path.join(__dirname, '..', 'data', 'historique')), anciens = process.argv.slice(3), API = 'https://api.hypixel.net/v2/';
 const court = x => Number.isFinite(x) ? +x.toPrecision(4) : null, lire = async u => { const r = await fetch(API + u); if (!r.ok) throw new Error(`${u} : ${r.status}`); return r.json(); };
 const ecrire = (f, nom, v) => fs.writeFileSync(path.join(dossier, f + '.js'), `// Généré par scripts/historique.js, ne pas modifier à la main.\n${nom}=${JSON.stringify(v)};\n`);
-const charger = k => { const f = path.join(dossier, k + '.js'); if (fs.existsSync(f)) new Function('window', fs.readFileSync(f, 'utf8'))(window); if (k === 'ventes') return window.VENTES || { o: [], s: {} }; return window.HISTO[k] || { t: [], b: {}, th: [], h: {}, m: [] }; };
+const charger = k => { const f = path.join(dossier, k + '.js'); if (fs.existsSync(f)) new Function('window', fs.readFileSync(f, 'utf8'))(window); if (k === 'ventes') return window.VENTES || { o: [], s: {} }; if (k === 'elections') return window.ELECTIONS || {}; return window.HISTO[k] || { t: [], b: {}, th: [], h: {}, m: [] }; };
 // Ajoute les valeurs d'une date à des séries { id: [colonnes] }, puis trie et espace les vieux points.
 function ajouter(t, series, releves, k, largeur, valeur) {
   for (const r of releves) {
@@ -37,6 +37,8 @@ function ajouter(t, series, releves, k, largeur, valeur) {
     C.elaguerVentes(V, Date.now());
     ecrire('ventes', 'window.VENTES', V);
     console.log(`Ventes : ${V.o.length} minutes observées, ${Object.keys(V.s).length} sortes d'objets.`);
+    // Résultat de chaque élection : { année: { m: maire, min: ministre, c: [[candidat, votes], …] } }.
+    if (heure) { const E = charger('elections'), x = e.mayor; E[x.election.year] = { m: x.name, min: x.minister?.name || null, c: x.election.candidates.map(y => [y.name, y.votes || 0]) }; ecrire('elections', 'window.ELECTIONS', E); }
     if (heure) ecrire('hdv', 'window.HDV', L.rapport(h, lues, e));
     if (heure) { ventes.push({ t: h.t, v: Object.fromEntries(Object.entries(h.p).filter(([id]) => !b.products[id])) }); maires.push([h.t, e.mayor.name]); }
   }

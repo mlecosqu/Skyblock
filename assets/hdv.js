@@ -170,13 +170,17 @@ const HDVLecture = (() => {
     await Promise.all([1, 2, 3, 4].map(async () => { while (suivante < total) { const n = suivante++; await traiter(await json('auctions?page=' + n)); } }));
     return { t: p0.lastUpdated, ...indexer(liste), v: await ventes() };
   }
+  // Élection : avantages en [nom, description, 1 si c'est celui que le candidat garde comme ministre].
+  function election(e) {
+    const c = l => l.map(p => [p.name, p.description.replace(/§./g, ''), p.minister ? 1 : 0]);
+    return { t: e.lastUpdated, maire: e.mayor.name, perks: c(e.mayor.perks), ministre: e.mayor.minister && [e.mayor.minister.name, ...c([e.mayor.minister.perk])], vote: e.current && { annee: e.current.year, candidats: e.current.candidates.map(x => [x.name, x.votes || 0, c(x.perks)]) } };
+  }
   // Allège un relevé complet pour l'enregistrer : ventes utiles seulement, élection en cours, prix arrondis.
   function rapport(r, ventes, e) {
-    const c = l => l.map(p => [p.name, p.description.replace(/§./g, '')]);
     return { ...r, p: Object.fromEntries(Object.entries(r.p).map(([k, l]) => [k, l.map(x => typeof x === 'number' ? Math.round(x * 10) / 10 : x)])),
       v: ventes.filter(v => r.p[v[0]]?.[1] > v[1] && r.p[v[0]][3] >= 3).sort((a, b) => b[2] - a[2]).slice(0, 300),
-      e: { t: e.lastUpdated, maire: e.mayor.name, perks: c(e.mayor.perks), ministre: e.mayor.minister && [e.mayor.minister.name, ...c([e.mayor.minister.perk])], vote: e.current && { annee: e.current.year, candidats: e.current.candidates.map(x => [x.name, x.votes || 0, c(x.perks)]) } } };
+      e: election(e) };
   }
-  return { lire, ventes, finies, enBref, nouvelles, rapport, indexer, classer, signer, nbt };
+  return { lire, ventes, finies, enBref, nouvelles, rapport, election, indexer, classer, signer, nbt };
 })();
 if (typeof module !== 'undefined') module.exports = HDVLecture;

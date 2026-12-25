@@ -393,6 +393,20 @@ const Calc = (() => {
   function flipsHdv(F, o) {
     return garder(F.map(([id, cout, suivant, uuid, stock, plus]) => ({ id, cout, vente: suivant - 1, gain: netHdv(suivant - 1) - cout, volume: null, uuid, stock, plus, ou: 'hdv' })), o);
   }
+  // Élections, d'après le calendrier du jeu : une année dure 124 h réelles, un jour 20 minutes. Le vote numéroté A ouvre le 27 du 6e mois de l'année A et ferme le 27 du 3e mois de l'année suivante.
+  const EPOQUE = 1560275700e3, AN = 446400e3, FERME = 88 * 1200e3, OUVRE = 181 * 1200e3;
+  const fermeture = a => EPOQUE + a * AN + FERME, ouverture = a => EPOQUE + (a - 1) * AN + OUVRE;
+  // annee : prochaine élection à se conclure. Le maire en poste vient de l'année précédente.
+  function calendrier(t) {
+    const annee = Math.floor((t - EPOQUE - FERME) / AN) + 1;
+    return { annee, precedente: fermeture(annee - 1), ouverture: ouverture(annee), fermeture: fermeture(annee), suivante: ouverture(annee + 1), ouvert: t >= ouverture(annee) };
+  }
+  // Variation d'un prix entre les 24 h avant un mandat et le mandat lui-même, pour chaque mandat complet et bien couvert. l = [[date, prix], …].
+  function effetMandat(l, annee) {
+    const a = fermeture(annee), avant = l.filter(p => p[0] >= a - 864e5 && p[0] < a), pendant = l.filter(p => p[0] >= a && p[0] < a + AN);
+    if (avant.length < 3 || pendant.length < 6 || pendant.at(-1)[0] - pendant[0][0] < AN * 0.7) return null;
+    return mediane(pendant.map(p => p[1])) / mediane(avant.map(p => p[1])) - 1;
+  }
   // Ventes conclues, pour les prix de référence. V = { o: [minutes observées], s: { 'clé|signature': [[minute, prix], …] } }, 16 ventes par signature et 7 jours au plus.
   // L'API ne montre que la dernière minute : un relevé vaut une minute d'observation, le volume par jour en est déduit.
   const cleVente = (cle, s) => s ? `${cle}|${s}` : cle;
@@ -490,6 +504,6 @@ const Calc = (() => {
     return r;
   }
 
-  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres };
+  return { etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

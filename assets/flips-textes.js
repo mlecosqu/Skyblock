@@ -48,8 +48,8 @@ const METHODES = [
   { id: 'forge', t: 'Forge', d: 'Lancer des objets à la forge des Dwarven Mines et vendre le résultat quelques heures plus tard.', b: 'Voir la forge', h: 1, c: ['budget', 'vol', 'stock', 'slots', 'rapide', 'ou', 'achat', 'vente', 'taxe', 'tri', 'q', 'etages', 'sus'],
     aide: 'Le gain possible est donné par heure, sur tous tes emplacements, si tu relances la forge dès qu\'elle finit.',
     notes: [["Combien d'emplacements ai-je ?", "Tu as 2 emplacements au départ, puis un de plus par niveau de HotM, jusqu'à 7. Quick Forge retire de 10,5 % à 30 % de la durée, Molten Forge du maire Cole 25 %."], ["Puis-je tout forger ?", "Vérifie le niveau de HotM demandé par la recette. Pour un objet vendu à l'hôtel des ventes, un seul exemplaire est compté."]] },
-  { id: 'maire', t: 'Maires', d: "Anticiper ce que l'élection en cours peut faire bouger, et surveiller les prix concernés.", b: "Voir l'élection", c: [], aide: 'Le maire change la demande. Voici le vote en cours et des objets à surveiller pour chaque candidat.',
-    notes: [["Comment ces objets sont-ils choisis ?", "Les objets à surveiller sont notre lecture des avantages. Sans historique de prix, ce site ne chiffre aucune hausse."], ["Est-ce risqué ?", "Acheter avant une élection est un pari : le vote peut basculer et d'autres joueurs font le même calcul."]] },
+  { id: 'maire', t: 'Maires', d: "Anticiper ce que l'élection en cours peut faire bouger, et surveiller les prix concernés.", b: "Voir l'élection", c: [], aide: "Le maire en poste, le vote en cours, les dates à retenir et les objets dont le prix peut bouger.",
+    notes: [] },
   { id: 'pnj', t: 'Vendeurs PNJ', d: "Acheter à prix fixe chez un marchand et revendre au bazar ou à l'hôtel des ventes.", b: 'Voir les marchands', h: 1, c: ['budget', 'vol', 'stock', 'ou', 'achat', 'vente', 'taxe', 'tri', 'q', 'sus'],
     aide: 'Achète chez le PNJ indiqué, puis revends. Le gain possible est donné par jour.',
     notes: [["Y a-t-il une limite d'achat aux PNJ ?", 'La plupart des boutiques limitent à 640 exemplaires par jour. Avec Shopping Spree, du maire Diaz, la limite est dix fois plus haute.'], ["Pourquoi certains objets sont-ils inaccessibles ?", "Certains marchands demandent un niveau ou n'apparaissent que pendant un événement : la base ne le précise pas."]] },
@@ -99,11 +99,30 @@ const AVANTAGES = {
   'Grand Feast': "Harvest Feast prolongé toute l'année SkyBlock, et Grand Bakery ouverte pour échanger des Kernels", 'Double Trouble': '+0,1 de Double Hook Chance par point de Sea Creature Chance',
   Marauder: 'coffres de donjon 20 % moins chers', EZPZ: '10 points de score de donjon en plus', Benediction: 'bénédictions de donjon 25 % plus fortes', 'QUAD TAXES!!!': 'taxes multipliées par quatre',
 };
-const SURVEILLER = {
-  Aatrox: ['REVENANT_FLESH', 'TARANTULA_WEB', 'WOLF_TOOTH', 'NULL_SPHERE', 'DERELICT_ASHE'], Cole: ['REFINED_MINERAL', 'GLOSSY_GEMSTONE', 'REFINED_TITANIUM', 'REFINED_MITHRIL', 'ENCHANTED_DIAMOND'],
-  Diana: ['ANCIENT_CLAW', 'GRIFFIN_FEATHER', 'DAEDALUS_STICK', 'BRAIDED_GRIFFIN_FEATHER', 'GRIFFIN_UPGRADE_STONE_LEGENDARY'], Diaz: ['STOCK_OF_STONKS'], Foxy: ['GREEN_CANDY', 'PURPLE_CANDY', 'WHITE_GIFT', 'RED_GIFT', 'PARTY_GIFT'],
-  Marina: ['SHARK_FIN', 'ENCHANTED_SHARK_FIN', 'BLUE_SHARK_TOOTH', 'GREAT_WHITE_SHARK_TOOTH'], Paul: ['RECOMBOBULATOR_3000', 'FUMING_POTATO_BOOK', 'KISMET_FEATHER', 'DUNGEON_CHEST_KEY'], Finnegan: ['COMPOST', 'ENCHANTED_HAY_BALE', 'FERMENTO', 'MUTANT_NETHER_STALK'],
+// Effet attendu d'un avantage sur des prix : [sens, raison, objets]. C'est notre lecture, pas une mesure. -1 = plus d'offre, 1 = plus de demande.
+const EFFETS = {
+  'SLASHED Pricing': [-1, 'Des quêtes moins chères : plus de boss tués, donc plus de matériaux de slayer à vendre.', ['REVENANT_FLESH', 'TARANTULA_WEB', 'WOLF_TOOTH', 'NULL_SPHERE', 'DERELICT_ASHE']],
+  'Slayer XP Buff': [-1, 'Les joueurs font plus de slayers, donc vendent plus de matériaux.', ['REVENANT_FLESH', 'TARANTULA_WEB', 'WOLF_TOOTH', 'NULL_SPHERE', 'DERELICT_ASHE']],
+  'Mining XP Buff': [-1, 'Plus de joueurs minent, donc plus de minerais arrivent au bazar.', ['ENCHANTED_DIAMOND', 'ENCHANTED_MITHRIL', 'ENCHANTED_TITANIUM']],
+  'Mining Fiesta': [-1, 'Ces matériaux tombent pendant les fêtes du minage.', ['REFINED_MINERAL', 'GLOSSY_GEMSTONE']],
+  'Molten Forge': [-1, 'La forge va plus vite, donc plus de pièces forgées sont mises en vente.', ['REFINED_TITANIUM', 'REFINED_MITHRIL']],
+  'Mythological Ritual': [-1, 'Les créatures mythologiques donnent ces matériaux pendant le mandat.', ['ANCIENT_CLAW', 'ENCHANTED_ANCIENT_CLAW', 'GRIFFIN_FEATHER', 'DAEDALUS_STICK', 'BRAIDED_GRIFFIN_FEATHER']],
+  'Stock Exchange': [-1, 'Les enchères distribuent cet objet.', ['STOCK_OF_STONKS']],
+  'Sweet Benevolence': [-1, 'Les événements donnent plus de bonbons et de cadeaux.', ['GREEN_CANDY', 'PURPLE_CANDY', 'WHITE_GIFT', 'RED_GIFT']],
+  'A Time for Giving': [-1, "Les Party Gifts se récoltent pendant le Spooky Festival et à l'atelier de Jerry.", ['PARTY_GIFT', 'GREEN_CANDY', 'PURPLE_CANDY']],
+  'Fishing Festival': [-1, 'Des requins apparaissent plus souvent, donc leurs matériaux aussi.', ['SHARK_FIN', 'ENCHANTED_SHARK_FIN', 'BLUE_SHARK_TOOTH', 'GREAT_WHITE_SHARK_TOOTH']],
+  'Double Trouble': [-1, 'Plus de créatures pêchées, donc plus de leurs matériaux à vendre.', ['SHARK_FIN', 'ENCHANTED_SHARK_FIN', 'BLUE_SHARK_TOOTH', 'GREAT_WHITE_SHARK_TOOTH']],
+  'Grand Feast': [-1, "Plus de joueurs cultivent pendant toute l'année, donc plus de récoltes à vendre.", ['ENCHANTED_HAY_BALE', 'MUTANT_NETHER_STALK', 'FERMENTO', 'COMPOST']],
+  Marauder: [-1, 'Les coffres de donjon coûtent moins cher à ouvrir, donc ces récompenses sont plus souvent prises.', ['RECOMBOBULATOR_3000', 'FUMING_POTATO_BOOK']],
+  EZPZ: [1, 'Plus de joueurs font des donjons et utilisent ces objets sur les coffres.', ['KISMET_FEATHER', 'DUNGEON_CHEST_KEY']],
 };
+const MAIRE_QUESTIONS = [
+  ["Comment gagner avec les maires ?", "Un maire change ce que les joueurs font pendant environ cinq jours réels. S'il fait produire plus d'un objet, son prix a tendance à baisser pendant le mandat puis à remonter après : on achète vers la fin et on garde. S'il en fait consommer plus, on achète avant l'élection."],
+  ["D'où viennent les tendances affichées ?", "La flèche « baisse probable » ou « hausse probable » est notre lecture des avantages, pas une mesure. Quand le site aura suivi un mandat complet du même maire, la variation réellement constatée s'affichera à la place. Le suivi des prix a commencé le 25 décembre 2026."],
+  ["Le candidat en tête va-t-il gagner ?", "Pas forcément. Les votes affichés viennent d'Hypixel et peuvent encore bouger jusqu'à la fermeture. Sous 10 points d'écart, la page indique que rien n'est joué."],
+  ["Qui devient ministre ?", "Le candidat arrivé deuxième, avec un seul de ses avantages."],
+  ["Comment limiter le risque ?", "Achète petit, étale tes achats et regarde le volume : beaucoup de joueurs font le même pari, et le prix peut avoir déjà bougé avant la fin du vote."],
+];
 
 // Hôtel des ventes : questions et conseils sous l'outil.
 const HDV_QUESTIONS = [

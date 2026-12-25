@@ -161,3 +161,18 @@ test('Hôtel des ventes : signature, ventes de référence et estimation', () =>
   assert.equal(V.s.EPEE.length, 16); assert.equal(Calc.volumeVentes(V, 'EPEE'), 1440);
   Calc.elaguerVentes(V, (1040 + 8 * 1440) * 6e4); assert.deepEqual(V, { o: [], s: {} });
 });
+
+test('Élections : calendrier du jeu et effet d\'un mandat', () => {
+  const d = s => Date.parse(s), k = Calc.calendrier(d('2026-12-25T17:25:00Z'));
+  assert.deepEqual([k.annee, k.ouvert, k.precedente, k.ouverture, k.fermeture, k.suivante], [533, true, d('2026-12-21T15:15:00Z'), d('2026-12-22T22:15:00Z'), d('2026-12-26T19:15:00Z'), d('2026-12-28T02:15:00Z')]);
+  const apres = Calc.calendrier(d('2026-12-26T19:16:00Z'));
+  assert.equal(apres.annee, 534); assert.equal(apres.ouvert, false);
+  const f = k.fermeture, l = [];
+  for (let h = -24; h < 124; h++) l.push([f + h * 36e5, h < 0 ? 100 : 80]);
+  assert.ok(Math.abs(Calc.effetMandat(l, 533) + 0.2) < 1e-9);
+  assert.equal(Calc.effetMandat(l.slice(0, 60), 533), null, 'mandat incomplet');
+});
+test('Maires : chaque objet suivi a un prix', () => {
+  const s = require('fs').readFileSync(require('path').join(__dirname, '../assets/flips-textes.js'), 'utf8'), e = new Function(s + ';return EFFETS')();
+  for (const p in e) for (const i of e[p][2]) assert.ok(PRIX.p[i] || HDV.p[i], `${p} : ${i}`);
+});

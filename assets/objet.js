@@ -8,17 +8,6 @@
   const genre = () => Prix.p[id] ? 'b' : 'h';
   const tous = [...new Set([...Object.keys(Prix.p), ...Object.keys(H.p)])];
 
-  const aJour = {};
-  const charger = k => window.HISTO?.[k] ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = `data/historique/${k}.js`; s.onload = s.onerror = ok; document.head.append(s); });
-  // Remplace la copie du site par la version en ligne si elle est plus récente. Rend vrai si quelque chose a changé.
-  async function actualiser(k) {
-    if (Date.now() - (aJour[k] || 0) < 5 * 60e3) return false;
-    aJour[k] = Date.now();
-    const x = await enLigne(k + '.js');
-    if (!Array.isArray(x?.t) || !x.b || (x.t.at(-1) || 0) <= (window.HISTO?.[k]?.t.at(-1) || 0)) return false;
-    (window.HISTO ||= {})[k] = x;
-    return true;
-  }
   // Points [date, achat, vente], du plus ancien au plus récent.
   function rassembler() {
     const x = window.HISTO?.[Calc.tranche(id)], b = x?.b[id], h = x?.h[id], m = new Map();
@@ -101,13 +90,13 @@
     $('liens').innerHTML = `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/?search=${encodeURIComponent(n.replace(/ \(.*\)$/, ''))}">Wiki</a>${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">Historique sur SkyCofl</a>` : ''}<button type="button" id="export">Exporter</button><button type="button" id="partage">Copier le lien</button>`;
     $('export').onclick = () => { const a = document.createElement('a'), s = SERIES[genre()]; a.href = URL.createObjectURL(new Blob([['date', ...s.map(x => x[1])].join(';') + '\n' + points.map(p => [new Date(p[0]).toISOString(), ...s.map((_, i) => p[i + 1] ?? '')].join(';')).join('\n')], { type: 'text/csv' })); a.download = id.replace(/\W+/g, '_') + '.csv'; a.click(); };
     $('partage').onclick = e => copier(e.target, location.href);
-    const [, g] = await Promise.all([charger(Calc.tranche(id)), Releves.lire(id)]);
+    const [, g] = await Promise.all([Histo.charger(Calc.tranche(id)), Releves.lire(id)]);
     if (id === k) gardes = g;
     if (id === k) { noter(); rassembler(); actuel(); graphe(); }
     completer();
   }
   // Après l'affichage, pour ne pas faire attendre.
-  async function completer() { const k = id; if (k && await actualiser(Calc.tranche(k)) && id && Calc.tranche(id) === Calc.tranche(k)) { rassembler(); graphe(); } }
+  async function completer() { const k = id; if (k && await Histo.actualiser(Calc.tranche(k)) && id && Calc.tranche(id) === Calc.tranche(k)) { rassembler(); graphe(); } }
 
   $('periodes').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { periode = +b.dataset.p; memoire.ecrire('objet.periode', periode); graphe(); $('periodes').children[periode].focus(); } };
   $('legende').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const s = b.dataset.s; if (!caches.delete(s)) caches.add(s); graphe(); $('legende').querySelector(`[data-s=${s}]`).focus(); } };

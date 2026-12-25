@@ -8,7 +8,22 @@
   const genre = () => Prix.p[id] ? 'b' : 'h';
   const tous = [...new Set([...Object.keys(Prix.p), ...Object.keys(H.p)])];
 
+  // Relevés tenus à jour par GitHub (branche « historique ») ; lisibles seulement si le dépôt est public. Le texte est lu comme des données, jamais exécuté.
+  const EN_LIGNE = 'https://raw.githubusercontent.com/mlecosqu/Skyblock/historique/', aJour = {};
   const charger = k => window.HISTO?.[k] ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = `data/historique/${k}.js`; s.onload = s.onerror = ok; document.head.append(s); });
+  // Remplace la copie du site par la version en ligne si elle est plus récente. Rend vrai si quelque chose a changé.
+  async function actualiser(k) {
+    if (Date.now() - (aJour[k] || 0) < 5 * 60e3) return false;
+    aJour[k] = Date.now();
+    try {
+      const r = await fetch(`${EN_LIGNE}${k}.js`, { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return false;
+      const s = await r.text(), x = JSON.parse(s.slice(s.indexOf(']=') + 2, s.lastIndexOf('}') + 1));
+      if (!Array.isArray(x.t) || !x.b || (x.t.at(-1) || 0) <= (window.HISTO?.[k]?.t.at(-1) || 0)) return false;
+      (window.HISTO ||= {})[k] = x;
+      return true;
+    } catch { return false; /* hors ligne ou dépôt privé : la copie du site suffit */ }
+  }
   // Points [date, achat, vente], du plus ancien au plus récent.
   function rassembler() {
     const x = window.HISTO?.[Calc.tranche(id)], b = x?.b[id], h = x?.h[id], m = new Map();
@@ -94,7 +109,10 @@
     const [, g] = await Promise.all([charger(Calc.tranche(id)), Releves.lire(id)]);
     if (id === k) gardes = g;
     if (id === k) { noter(); rassembler(); actuel(); graphe(); }
+    enLigne();
   }
+  // Après l'affichage, pour ne pas faire attendre.
+  async function enLigne() { const k = id; if (k && await actualiser(Calc.tranche(k)) && id && Calc.tranche(id) === Calc.tranche(k)) { rassembler(); graphe(); } }
 
   $('periodes').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { periode = +b.dataset.p; memoire.ecrire('objet.periode', periode); graphe(); $('periodes').children[periode].focus(); } };
   $('legende').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const s = b.dataset.s; if (!caches.delete(s)) caches.add(s); graphe(); $('legende').querySelector(`[data-s=${s}]`).focus(); } };
@@ -110,5 +128,5 @@
   let large = innerWidth; addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; graphe(); } });
   if (!PERIODES[periode]) periode = 1;
   ouvrir();
-  Prix.suivre(() => { if (!points.length) return; noter(); rassembler(); actuel(); graphe(); });
+  Prix.suivre(() => { if (!points.length) return; noter(); rassembler(); actuel(); graphe(); enLigne(); });
 }

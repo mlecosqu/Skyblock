@@ -69,13 +69,6 @@
   }
   const lignesArbre = (l, niveau) => l.map(d => article(d, niveau,
     d.craft !== null && d.achat !== null ? `<button type="button" class="choix" data-choix="${esc(d.id)}" data-v="${d.fils ? 'achat' : 'craft'}">${d.fils ? 'Acheter' : 'Fabriquer'} : ${plein(d.fils ? d.achat : d.craft)}</button>` : '') + (d.fils ? lignesArbre(d.fils, niveau + 1) : '')).join('');
-  const case1 = (i, n) => `<a class="case" href="${lieu(i)}" title="${esc(joli(i))}" aria-label="${nf.format(n)} ${esc(joli(i))}">${dessin(i)}<b>${n > 1 ? nf.format(n) : ''}</b></a>`;
-
-  function grilleRecette(r, id, prix) {
-    const ids = Object.keys(r.i), par = c => r.i[ids[c.charCodeAt(0) - 97]] / [...r.g].filter(x => x === c).length;
-    const cases = r.g ? `<div class="grille3">${[...r.g].map((c, k) => c === '.' ? '<span class="case"></span>' : case1(ids[c.charCodeAt(0) - 97], r.n ? r.n[k] : par(c))).join('')}</div>` : `<div class="ingredients">${ids.map(i => i === 'SKYBLOCK_COIN' ? '' : case1(i, r.i[i])).join('')}</div>`;
-    return `<div class="recette">${cases}<span class="fleche" aria-hidden="true"></span>${case1(id, r.q)}<b class="badge">${prix}</b></div>`;
-  }
   function detailCraft(m, f) {
     const s = ouvert, r = Calc.arbre(Prix.p, recettes, f.id, s.n, { ...options(), forge: m === 'forge', choix: s.choix, defaut: $('etages').checked ? null : 'achat' });
     if (!r) return '<p class="alerte">Impossible de réunir cette quantité avec les prix actuels. Essaie un nombre plus petit.</p>';

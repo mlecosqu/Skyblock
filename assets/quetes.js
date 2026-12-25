@@ -71,6 +71,8 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
   function groupe(g, t, ouvrir) {
     return `<details class="chap" id="${g.id}" data-o="${g.id}"${ouvrir || ouverts.has(g.id) ? ' open' : ''}><summary>${esc(g.nom)}<small>${g.t.filter(x => fait.has(x.k)).length}/${g.t.length} faits${g.gain ? `. Récompense : ${esc(g.gain)}` : ''}</small></summary><ul class="taches">${t.map(x => `<li><label><input type="checkbox" data-k="${esc(x.k)}"${fait.has(x.k) ? ' checked' : ''}><span class="${fait.has(x.k) ? 'fait' : ''}">${esc(x.nom)}</span></label><div class="corps"><p>${esc(x.aide)}</p>${fait.has(x.k) ? '' : reperes(R[x.nom], x.pnj ? [x.pnj] : [])}</div></li>`).join('')}</ul></details>`;
   }
+  let visee = null;
+  const ligne = k => document.querySelector(`#res [data-k="${CSS.escape(k)}"]`)?.closest('li');
   function rendu() {
     const d = $('dom').value, q = sansAccent($('q').value.trim()), cache = $('cache').checked, montre = k => !cache || !fait.has(k);
     [...$('dom').options].forEach(o => { o.textContent = `${DOM[o.value]} (${compte(o.value)})`; });
@@ -89,6 +91,7 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
       h += groupe(g, t, !!q || g === gs);
     }
     $('res').innerHTML = h || (q ? '<p>Rien ne correspond à cette recherche.</p>' : '<p>Tout est fait ici.</p>');
+    if (visee) ligne(visee)?.classList.add('visee');
   }
   $('res').addEventListener('change', e => {
     const k = e.target.dataset.k; if (!k) return;
@@ -96,14 +99,19 @@ ${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dé
     rendu(); document.querySelector(`#res [data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   });
   $('res').addEventListener('toggle', e => { const o = e.target.dataset?.o; if (o) ouverts[e.target.open ? 'add' : 'delete'](o); }, true);
-  // Un lien comme quetes.html#into-the-woods ouvre directement la quête.
+  // Un lien comme quetes.html#rift-wyld-woods/2 vise une tâche précise, surlignée ; quetes.html#into-the-woods ouvre directement la quête.
   function viser() {
-    const id = location.hash.slice(1), x = journal.find(q => q.id === id) || groupes.find(g => g.id === id);
+    const [id, n] = location.hash.slice(1).split('/'), x = journal.find(q => q.id === id) || groupes.find(g => g.id === id);
+    visee = x?.t?.[n - 1]?.k || null;
     if (!x) return;
     $('q').value = ''; $('dom').value = x.d; ouverts.add(id);
     if (x.branche && $('camp').value && $('camp').value !== x.branche) $('camp').value = '';
     if (x.k && fait.has(x.k)) $('cache').checked = false;
-    rendu(); $(id)?.scrollIntoView();
+    const t = x.t?.[n - 1];
+    if (t && fait.has(t.k)) $('cache').checked = false;
+    rendu();
+    const li = visee && ligne(visee);
+    if (li) { li.scrollIntoView({ block: 'center' }); } else $(id)?.scrollIntoView();
   }
   $('source').innerHTML = `Étapes et récompenses résumées d'après le <a href="${Q.wiki}Quests">Hypixel SkyBlock Wiki</a> (pages <a href="${Q.wiki}Quests">Quests</a>, <a href="${Q.wiki}Chapters">Chapters</a> et <a href="${Q.wiki}Rift_Guide">Rift Guide</a>), consulté le ${Q.consulte.split('-').reverse().join('/')}. Les coordonnées, vendeurs et recettes viennent de NotEnoughUpdates-REPO et du wiki. Aucune étape n'a encore été vérifiée en jeu.`;
   souvenir('quetes.vue', ['dom', 'camp', 'cache'], rendu);

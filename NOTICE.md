@@ -49,3 +49,8 @@ Attributes, Compost, Machine Fuel et RNG Meter. Les textes et les icônes de la 
 `data/butins.js` : tables de butin tirées de NotEnoughUpdates-REPO (licence ci-dessus). Les quantités, solidités et coûts de `data/taches.js`
 ont été relevés sur le Hypixel SkyBlock Wiki (CC BY-NC-SA 3.0), pages The Garden, Farming, Mining Speed, Mining Fortune, Block Strength,
 Gemstone, Pristine, Mithril, Magic Find et les pages des slayers. Les solidités concordent avec SkyHanni-REPO. Les textes sont originaux.
+
+# Collections
+
+`data/collections.js` : musée, butins et échanges de NotEnoughUpdates-REPO (licence ci-dessus). `data/collections-textes.js` : faits relevés sur le
+Hypixel SkyBlock Wiki (CC BY-NC-SA 3.0), pages The Fish Family, Coral, Trophy Fish, Odger, Trophy Frogs, Researcher Ribery et Museum. Textes originaux.

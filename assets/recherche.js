@@ -1,4 +1,4 @@
-// Barre de recherche commune (accueil, objet, joueur) : objets par nom, sinon joueur par pseudo.
+// Barre de recherche commune (accueil, objet, joueur) : objets et quêtes par nom, sinon joueur par pseudo.
 // Les noms d'objets pèsent lourd : ils ne sont chargés qu'au premier clic dans la barre, si la page ne les a pas déjà.
 const Recherche = (() => {
   const PSEUDO = /^[A-Za-z0-9_]{2,16}$/;
@@ -6,23 +6,32 @@ const Recherche = (() => {
   const script = u => new Promise((ok, non) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = non; document.head.append(s); });
   const charger = () => attente ||= (async () => {
     try {
-      for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js']]) if (!window[k]) await script(u);
+      for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js']]) if (!window[k]) await script(u);
       if (typeof dessin === 'undefined') await script('assets/objets.js');
-      tous = [...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].map(i => [i, joli(i), joli(i).toLowerCase()]);
+      const fiche = (type, u, n, sous, icone) => ({ type, u, n, sous, icone, b: simple(n) });
+      tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].map(i => fiche('objet', lieu(i), joli(i), '', i)),
+        ...window.QUETES.journal.map(q => fiche('quete', `quetes.html#${q.id}`, q.nom, `Quête, ${q.ou}`)),
+        ...window.CHAPITRES.flatMap(c => c.ch.flatMap((x, k) => x.t.map((t, j) => fiche('quete', `quetes.html#${c.id}-${k + 1}/${j + 1}`, t[0], `${c.nom}, chapitre ${k + 1}`)))),
+        ...window.RIFT.flatMap(z => z.t.map((t, j) => fiche('quete', `quetes.html#rift-${z.id}/${j + 1}`, t[0], `Rift, ${z.nom}`)))];
     } catch { tous = null; attente = null; }
   })();
+  const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const QUETE = '<svg class="trait" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>';
+  // Du plus proche au plus lointain : nom exact, début du nom, début d'un mot, ailleurs.
+  const proche = (x, b) => x.b === b ? 0 : x.b.startsWith(b) ? 1 : x.b.includes(' ' + b) ? 2 : 3;
   const adresse = p => 'joueur.html#' + encodeURIComponent(p);
 
   function brancher() {
     const champ = $('cherche'), liste = $('trouves');
     const montrer = () => {
-      const q = champ.value.trim(), b = q.toLowerCase();
+      const q = champ.value.trim(), b = simple(q);
       liste.hidden = q.length < 2;
       if (liste.hidden) { liste.innerHTML = ''; return; }
-      const l = (tous || []).filter(x => x[2].includes(b)).sort((x, y) => y[2].startsWith(b) - x[2].startsWith(b) || x[1].length - y[1].length).slice(0, 7);
-      liste.innerHTML = l.map(([i, n]) => `<li><a href="${lieu(i)}">${dessin(i)}<span>${esc(n)}</span></a></li>`).join('')
+      const tri = (x, y) => proche(x, b) - proche(y, b) || x.n.length - y.n.length, trouves = (tous || []).filter(x => x.b.includes(b)).sort(tri);
+      const l = [...trouves.filter(x => x.type === 'objet').slice(0, 5), ...trouves.filter(x => x.type === 'quete').slice(0, 4)].sort((x, y) => proche(x, b) - proche(y, b));
+      liste.innerHTML = l.map(x => `<li><a data-type="${x.type}" href="${x.u}">${x.icone ? dessin(x.icone) : QUETE}<span>${esc(x.n)}${x.sous ? `<small>${esc(x.sous)}</small>` : ''}</span></a></li>`).join('')
         + (PSEUDO.test(q) ? `<li><a class="joueur" href="${adresse(q)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6v5H5zM3 14V9h10v5"/></svg><span>Joueur ${esc(q)}<small>Ses annonces en cours et ses profils</small></span></a></li>` : '')
-        || (tous ? '<li>Aucun objet ni pseudo de ce nom.</li>' : '<li>Chargement des objets…</li>');
+        || (tous ? '<li>Aucun objet, quête ou pseudo de ce nom.</li>' : '<li>Chargement des objets…</li>');
     };
     champ.addEventListener('focus', () => charger().then(montrer), { once: true });
     champ.oninput = () => { montrer(); if (!tous) charger().then(montrer); };

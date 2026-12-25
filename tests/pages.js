@@ -8,8 +8,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 10) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 10)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 11) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 11)) pb.push(`${p} ${nom} : menu inattendu`);
     if (await pg.locator('#nav [aria-current]').count() !== (p === 'legal' ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
@@ -20,7 +20,21 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (await pg.locator('#trouves a.joueur').count() !== 1) pb.push('index : recherche de joueur absente');
       if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('index : recherche déborde');
       if (out) await pg.screenshot({ path: `${out}/index-cherche-${nom}.png` });
+      await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForSelector('.visee, .quete details[open]', { timeout: 8000 }).catch(() => pb.push('index : la recherche ne mène pas à la quête')); await pg.goBack();
       await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('index : Entrée ne mène pas au joueur'));
+    }
+    if (p === 'collections') {
+      const saine = async quoi => { const t = await pg.innerText('main') + await pg.innerText('#fiche'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`collections ${nom} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`collections ${nom} ${quoi} : déborde`); };
+      const aller = async h => { await pg.evaluate(x => { location.hash = x; }, h); await pg.waitForFunction(() => document.getElementById('fiche').open === location.hash.includes('/'), null, { timeout: 4000 }).catch(() => pb.push('collections : fenêtre ' + h)); };
+      await saine('musée'); if (await pg.locator('#c-liste li').count() !== 60) pb.push('collections : 60 lignes attendues');
+      for (const c of ['special', 'combat', '']) { await pg.selectOption('#c-cat', c); await saine('catégorie ' + c); }
+      for (const o of ['ratio', 'xp', 'nom', 'prix']) { await pg.selectOption('#c-tri', o); await saine('tri ' + o); }
+      for (const id of ['HYPERION', 'POWER_WITHER', 'DIVAN_DRILL', 'HUNTER_KNIFE', 'ASPECT_OF_THE_DRAGON', 'DOJO_BLACK_BELT']) { await aller('musee/' + id); await saine(id); if (out && ['HYPERION', 'POWER_WITHER'].includes(id)) await pg.screenshot({ path: `${out}/collections-${id}-${nom}.png` }); }
+      await aller('musee/HYPERION'); if (!/Fabrication/.test(await pg.innerText('#fiche')) || !await pg.locator('#fiche .grille3').count()) pb.push('collections : craft absent');
+      await pg.click('#fiche [data-c="m:HYPERION"]'); await pg.click('[data-fermer]'); await pg.reload(); await pg.waitForSelector('#c-liste li');
+      if (!/^[2-9] sur/.test(await pg.innerText('#onglets a:first-child span'))) pb.push('collections : don amélioré ou progression perdue');
+      for (const o of ['poissons', 'trophees', 'grenouilles', 'timecharms']) { await aller(o); await saine(o); if (out) await pg.screenshot({ path: `${out}/collections-${o}-${nom}.png` }); await pg.click('#c-liste input'); if (!/^1 sur/.test(await pg.innerText('#onglets a[aria-current] span'))) pb.push('collections : coche ' + o); }
+      await aller('poissons/SHRIMP_THE_FISH'); await saine('poisson');
     }
     if (p === 'joueur') {
       // Réponses simulées : pas de vrai joueur ni de lecture complète dans les tests.
@@ -162,6 +176,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

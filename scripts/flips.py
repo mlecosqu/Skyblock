@@ -187,6 +187,9 @@ for i, o in sorted(objets_api.items()):
         cats[famille[o['category']]].append(ident(i))
 rangs, cats = ({k: ','.join(v) for k, v in d.items()} for d in (rangs, cats))
 commit = subprocess.run(['git', '-C', str(NEU), 'log', '-1', '--format=%h %cs'], capture_output=True, text=True).stdout.split()
+# Nom propre de tout objet déjà vu à l'hôtel des ventes : là-bas, le nom contient la reforge (« Mythic Bouncy Boots »).
+hdv = json.loads(re.search(r'=\s*(\{.*\})', (ROOT / 'data' / 'hdv.js').read_text(), re.S)[1])['p']
+cites |= {i for i in hdv if (NEU / 'items' / f'{i}.json').exists()}
 sortie = {'source': {'commit': commit[0], 'date': commit[1]}, 'noms': {i: nom(i) for i in sorted(cites - set(JEU))}, 'recettes': dict(sorted(recettes.items())),
           'kat': dict(sorted(kat.items())), 'boutiques': boutiques, 'pnj': dict(sorted(pnj.items())), 'eclats': eclats, 'fusions': fusions,
           'req': req, 'rangs': rangs, 'cats': cats, 'matiere': matiere, 'carburant': carburant, 'rng': rng, 'livres': dict(sorted(livres.items()))}

@@ -47,7 +47,7 @@ const FORMES = [[/ENCHANTMENT_|BOOK/, 'livre'], [/_RUNE;|_GEM$|RELIC/, 'gemme'],
   [/BEEF|PORK|MUTTON|CHICKEN|RABBIT|FLESH|MEAT|STEAK/, 'viande'], [/WHEAT|HAY|CARROT|POTATO|CANE|CACTUS|MELON|PUMPKIN|ROSE|FLOWER|LEAF|SAPLING|BERRY|COMPOST|VINE/, 'plante'], [/SKIN|HEAD|MASK/, 'casque']];
 const TEINTES = [[/EMERALD|JADE|LUSH/, '#17a34a'], [/DIAMOND|AQUAMARINE|PRISMARINE|ICE|MITHRIL|LUMIES/, '#27a9c4'], [/REDSTONE|RUBY|BLOOD|OVERFLUX|RED_|ROSE|HEART/, '#d43a34'], [/LAPIS|SAPPHIRE|MANA_FLUX|INK/, '#2f5fd0'], [/GOLD|HAY|WHEAT|TOPAZ|GLOWSTONE|HONEY/, '#d9a514'], [/PLASMA|AMETHYST|OBSIDIAN|ENDER|EYE|END_|SOUL/, '#8d4fe0'], [/COAL|OIL|WITHER/, '#59626e'], [/IRON|QUARTZ|BONE|STRING|SILK|WEB|WOOL|FEATHER|SUGAR|SNOW|TOOTH|TITANIUM|PEARL/, '#8e9cad'], [/COPPER|UMBER|AMBER|MAGMA|BLAZE|MOLTEN|LAVA|PUMPKIN|CARROT|HELIX|SULPHUR/, '#d9702b'], [/LOG|WOOD|STICK|LEATHER|HIDE|POTATO|COCOA|CHOCOLATE/, '#96633a'], [/BEEF|PORK|MUTTON|FLESH|RABBIT|CHICKEN|WART|STALK/, '#c4574b'], [/SLIME|CACTUS|MELON|LEAF|SEEDS|RADIANT|CANE|VINE/, '#4a9e3f'], [/COBBLE|STONE|GRAVEL|FLINT|SAND/, '#7f8791']];
 
-const nom = i => window.JEU.noms[i] || window.FLIPS.noms[i] || window.HDV?.p[i]?.[4] || i.replace(/_/g, ' ').toLowerCase();
+const nom = i => window.JEU.noms[i] || window.FLIPS.noms[i] || window.COLLECTIONS?.noms[i] || window.HDV?.p[i]?.[4] || i.replace(/_/g, ' ').toLowerCase();
 const joli = i => nom(i).replace(/^[^\x20-\x7e]+ +/, '').replace(/^Shard (.+)$/, 'Éclat de $1').trim();
 const duree = s => s >= 172800 ? nf1.format(s / 86400) + ' j' : s >= 3600 ? nf1.format(s / 3600) + ' h' : s >= 60 ? nf.format(s / 60) + ' min' : nf.format(s) + ' s';
 const pct = x => nf1.format(x * 100) + ' %', quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -55,7 +55,7 @@ const pct = x => nf1.format(x * 100) + ' %', quand = t => new Date(t).toLocaleSt
 // Rareté (couleur du nom) et icône de chaque objet.
 const eclater = d => Object.fromEntries(Object.entries(d).flatMap(([k, l]) => l.split(',').map(i => [i, k])));
 const RANGS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'], NOMS_RANGS = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary', MYTHIC: 'Mythic', DIVINE: 'Divine' };
-const rangs = eclater(window.FLIPS.rangs), cats = eclater(window.FLIPS.cats);
+const rangs = { ...eclater(window.COLLECTIONS?.rangs || {}), ...eclater(window.FLIPS.rangs) }, cats = eclater(window.FLIPS.cats);
 for (const e of window.FLIPS.eclats) { rangs[e.b] = RANGS['CUREL'.indexOf(e.id[0])]; cats[e.b] = 'gemme'; }
 const rang = i => /;\d$/.test(i) && !/_RUNE;/.test(i) ? RANGS[+i.at(-1)] || 'COMMON' : rangs[i] || 'COMMON';
 // Montant en toutes lettres sur les cartes : 2 000 000 coins.
@@ -64,4 +64,12 @@ const lieu = i => 'objet.html#' + encodeURIComponent(i);
 function dessin(i) {
   const f = (/POWER_ORB$/.test(i) ? 'orbe' : cats[i]) || (/;\d$/.test(i) && !/_RUNE;/.test(i) ? 'patte' : FORMES.find(x => x[0].test(i))?.[1]) || 'cube', c = !cats[i] && !/^ENCHANTMENT_|;\d$/.test(i) && TEINTES.find(x => x[0].test(i))?.[1];
   return `<span class="${c ? '' : 'r-' + rang(i)}"${c ? ` style="color:${c}"` : ''}>${pixels(OBJETS[f])}</span>`;
+}
+// Recette dans sa grille de 3 x 3 (ou simple liste), partagée par Flips et Collections.
+const case1 = (i, n) => `<a class="case" href="${lieu(i)}" title="${esc(joli(i))}" aria-label="${nf.format(n)} ${esc(joli(i))}">${dessin(i)}<b>${n > 1 ? nf.format(n) : ''}</b></a>`;
+
+function grilleRecette(r, id, prix) {
+  const ids = Object.keys(r.i), par = c => r.i[ids[c.charCodeAt(0) - 97]] / [...r.g].filter(x => x === c).length;
+  const cases = r.g ? `<div class="grille3">${[...r.g].map((c, k) => c === '.' ? '<span class="case"></span>' : case1(ids[c.charCodeAt(0) - 97], r.n ? r.n[k] : par(c))).join('')}</div>` : `<div class="ingredients">${ids.map(i => i === 'SKYBLOCK_COIN' ? '' : case1(i, r.i[i])).join('')}</div>`;
+  return `<div class="recette">${cases}<span class="fleche" aria-hidden="true"></span>${case1(id, r.q)}<b class="badge">${prix}</b></div>`;
 }

@@ -209,11 +209,11 @@ const Calc = (() => {
 
   // Historique des prix : 64 fichiers, chaque objet toujours dans le même.
   const tranche = id => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 64, 7);
-  // Au plus un point par heure sur 8 jours, un toutes les 6 heures sur 35 jours, puis un par jour. Rend les index gardés.
+  // Tous les points sur 2 jours (un par quart d'heure), un par heure sur 14 jours, un toutes les 6 heures sur 60 jours, puis un par jour. Rend les index gardés.
   function eclaircir(t, maintenant) {
     let dernier = null;
     return t.map((x, i) => i).filter(i => {
-      const age = (maintenant - t[i]) / 864e5, pas = age <= 8 ? 0 : age <= 35 ? 216e5 : 864e5, c = pas ? pas + ':' + Math.floor(t[i] / pas) : null;
+      const age = (maintenant - t[i]) / 864e5, pas = age <= 2 ? 0 : age <= 14 ? 36e5 : age <= 60 ? 216e5 : 864e5, c = pas ? pas + ':' + Math.floor(t[i] / pas) : null;
       if (c && c === dernier) return false;
       dernier = c; return true;
     });

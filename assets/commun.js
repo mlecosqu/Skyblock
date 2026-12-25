@@ -30,6 +30,31 @@ async function copier(bouton, texte) {
   try { await navigator.clipboard.writeText(texte); bouton.textContent = 'Copié'; } catch { bouton.textContent = 'Copie refusée'; }
   setTimeout(() => { bouton.textContent = t; }, 1500);
 }
+// Historique gardé sur l'appareil : tout le bazar, un relevé par quart d'heure tant qu'une page de prix est ouverte.
+const Releves = {
+  base: null,
+  ouvrir() {
+    return this.base ||= new Promise((ok, non) => { const r = indexedDB.open('carnet', 1); r.onupgradeneeded = () => r.result.createObjectStore('bazar'); r.onsuccess = () => ok(r.result); r.onerror = () => non(r.error); });
+  },
+  async faire(mode, f) {
+    const b = await this.ouvrir();
+    return new Promise((ok, non) => { const t = b.transaction('bazar', mode), r = f(t.objectStore('bazar')); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => non(t.error); });
+  },
+  async noter(t, p) {
+    try {
+      const dates = await this.faire('readonly', s => s.getAllKeys());
+      if (t - (dates.at(-1) || 0) < 14.5 * 60e3) return;
+      const c = x => Number.isFinite(x) ? +x.toPrecision(4) : null, garde = new Set(Calc.eclaircir([...dates, t], t).slice(-500).map(i => [...dates, t][i]));
+      await this.faire('readwrite', s => { for (const d of dates) if (!garde.has(d)) s.delete(d); s.put(Object.fromEntries(Object.entries(p).map(([i, x]) => [i, [c(x[0]), c(x[1])]])), t); });
+    } catch { /* stockage refusé ou plein : le site marche sans */ }
+  },
+  // Points [date, achat, vente] d'un objet.
+  async lire(id) {
+    const l = [];
+    try { await this.faire('readonly', s => { s.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (c.value[id]) l.push([c.key, ...c.value[id]]); c.continue(); } }; }); } catch { /* rien de gardé */ }
+    return l;
+  },
+};
 const Prix = {
   p: window.PRIX?.p, t: window.PRIX?.t, direct: false, etat: 'charge',
   async charger() {
@@ -39,6 +64,7 @@ const Prix = {
       const j = await r.json();
       if (!j.success) throw new Error('API');
       Object.assign(this, Calc.lirePrix(j), { direct: true, etat: 'ok' });
+      Releves.noter(this.t, this.p);
     } catch { this.etat = 'echec'; }
   },
   // Charge les prix, puis les relit toutes les 2 minutes tant que l'onglet est visible.

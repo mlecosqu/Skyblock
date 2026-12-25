@@ -3,7 +3,7 @@
   const F = window.FLIPS, H = window.HDV, J = window.JEU, HEURE = 3600e3, fini = Number.isFinite;
   const PERIODES = [['1 heure', HEURE], ['1 jour', 24 * HEURE], ['1 semaine', 168 * HEURE], ['1 mois', 720 * HEURE], ['Tout', Infinity]];
   const SERIES = { b: [['achat', 'Achat immédiat'], ['vente', 'Vente immédiate']], h: [['achat', 'Annonce la moins chère']] };
-  let id = null, points = [], maires = [], periode = memoire.lire('objet.periode', 1), caches = new Set();
+  let id = null, points = [], gardes = [], maires = [], periode = memoire.lire('objet.periode', 1), caches = new Set();
   const date = (t, long) => new Date(t).toLocaleString('fr-FR', long ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' });
   const genre = () => Prix.p[id] ? 'b' : 'h';
   const tous = [...new Set([...Object.keys(Prix.p), ...Object.keys(H.p)])];
@@ -12,7 +12,8 @@
   // Points [date, achat, vente], du plus ancien au plus récent.
   function rassembler() {
     const x = window.HISTO?.[Calc.tranche(id)], b = x?.b[id], h = x?.h[id], m = new Map();
-    x?.t.forEach((t, i) => { const p = b ? [t, b[0][i], b[1][i]] : h ? [t, h[i], null] : null; if (p && (fini(p[1]) || fini(p[2]))) m.set(t, p); });
+    (b ? x.t : h ? x.th : []).forEach((t, i) => { const p = b ? [t, b[0][i], b[1][i]] : [t, h[i], null]; if (fini(p[1]) || fini(p[2])) m.set(t, p); });
+    for (const p of gardes) m.set(p[0], p);
     for (const p of memoire.lire('histo', {})[id] || []) m.set(p[0], p);
     if (genre() === 'b') { const p = Prix.p[id]; m.set(Prix.t, [Prix.t, p[0], p[1]]); } else if (H.p[id]) m.set(H.t, [H.t, H.p[id][1], null]);
     points = [...m.values()].sort((a, b) => a[0] - b[0]); maires = x?.m || [];
@@ -46,7 +47,7 @@
     $('moyennes').innerHTML = l.length > 1 ? stats : '';
     $('tableau').innerHTML = l.length ? `<table><thead><tr><th>Date</th>${series.map(s => `<th class="n">${s[1]}</th>`).join('')}</tr></thead><tbody>${[...l].reverse().slice(0, 200).map(p => `<tr><td>${date(p[0], 1)}</td>${series.map((s, i) => `<td class="n">${fini(p[i + 1]) ? plein(p[i + 1]) : 'Aucun'}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Aucun relevé sur cette période.</p>';
     const premier = points[0]?.[0];
-    $('g-note').textContent = `${l.length} relevé${l.length > 1 ? 's' : ''} sur cette période.` + (premier ? ` Le premier relevé de cet objet date du ${date(premier, 1)} : Hypixel ne donne aucun historique, le site construit le sien.` : '');
+    $('g-note').textContent = `${l.length} relevé${l.length > 1 ? 's' : ''} sur cette période.` + (premier ? ` Le premier relevé de cet objet date du ${date(premier, 1)} : Hypixel ne donne aucun historique, le site construit le sien avec un relevé tous les quarts d\'heure.` : '');
     if (l.length < 2 || !val.length) { $('graphe').innerHTML = `<p class="vide">${!vus.length ? 'Choisis au moins une courbe.' : l.length ? 'Un seul relevé sur cette période. Choisis une période plus longue, ou laisse la page ouverte : un point s\'ajoute toutes les 2 minutes.' : 'Aucun relevé sur cette période.'}</p>`; return; }
     const W = Math.max(300, $('graphe').clientWidth), Ht = W < 600 ? 280 : 380, G = 64, D = 12, T = 26, B = 28;
     let mi = Math.min(...val), ma = Math.max(...val); const marge = (ma - mi || ma || 1) * 0.08; mi = Math.max(0, mi - marge); ma += marge;
@@ -90,7 +91,8 @@
     $('liens').innerHTML = `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/?search=${encodeURIComponent(n.replace(/ \(.*\)$/, ''))}">Wiki</a>${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">Historique sur SkyCofl</a>` : ''}<button type="button" id="export">Exporter</button><button type="button" id="partage">Copier le lien</button>`;
     $('export').onclick = () => { const a = document.createElement('a'), s = SERIES[genre()]; a.href = URL.createObjectURL(new Blob([['date', ...s.map(x => x[1])].join(';') + '\n' + points.map(p => [new Date(p[0]).toISOString(), ...s.map((_, i) => p[i + 1] ?? '')].join(';')).join('\n')], { type: 'text/csv' })); a.download = id.replace(/\W+/g, '_') + '.csv'; a.click(); };
     $('partage').onclick = e => copier(e.target, location.href);
-    await charger(Calc.tranche(id));
+    const [, g] = await Promise.all([charger(Calc.tranche(id)), Releves.lire(id)]);
+    if (id === k) gardes = g;
     if (id === k) { noter(); rassembler(); actuel(); graphe(); }
   }
 

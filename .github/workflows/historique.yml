@@ -1,10 +1,10 @@
-# Relève les prix chaque heure et les range sur la branche « historique ».
+# Relève les prix du bazar tous les quarts d'heure (l'hôtel des ventes une fois par heure) et les range sur la branche « historique ».
 # GitHub ne lance une tâche programmée que si ce fichier est sur la branche principale.
 # La branche ne garde qu'un seul commit, remplacé à chaque relevé, pour ne pas faire grossir le dépôt.
 name: Historique des prix
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

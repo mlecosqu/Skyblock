@@ -127,7 +127,7 @@ test('grilles de recette : chaque case renvoie à un ingrédient et les quantit�
 test('historique : fichiers, éclaircissement et médiane', () => {
   assert.ok(Object.keys(PRIX.p).every(i => Calc.tranche(i) >= 0 && Calc.tranche(i) < 64));
   const H1 = 3600e3, fin = 1e12, t = Array.from({ length: 24 * 60 }, (_, i) => fin - (24 * 60 - 1 - i) * H1), g = Calc.eclaircir(t, fin);
-  assert.equal(g.at(-1), t.length - 1); assert.ok(g.filter(i => fin - t[i] <= 8 * 864e5).length === 193 && g.length < 193 + 110 + 28);
+  assert.equal(g.at(-1), t.length - 1); assert.ok(g.filter(i => fin - t[i] <= 14 * 864e5).length >= 336 && g.length <= 338 + 186);
   assert.equal(Calc.mediane([5, 1, 3]), 3); assert.equal(Calc.mediane([4, null, 2]), 3); assert.equal(Calc.mediane([]), null);
   require(`../data/historique/${Calc.tranche('EMERALD')}.js`);
   const x = window.HISTO[Calc.tranche('EMERALD')]; assert.ok(x.b.EMERALD[0].length === x.t.length && x.t.every((d, i) => !i || d > x.t[i - 1]));

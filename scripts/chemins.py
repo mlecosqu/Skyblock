@@ -2,6 +2,7 @@
 
 Usage : python3 scripts/chemins.py chemin/vers/skyhanni-repo   (après scripts/zones.py)
 Pour chaque fairy soul : le trajet depuis le warp le plus proche, puis depuis le warp principal de l'île s'il est différent.
+Écrit aussi data/marches.js : longueur à pied de chaque warp et de chaque fairy soul vers les autres, dans l'ordre de fairy.js.
 Un point = x, y, z, puis un nom de zone si on y entre, ou -1 si on y arrive par un téléporteur ou un grand saut.
 """
 import heapq
@@ -39,7 +40,7 @@ def simplifier(l, tol=1.6):
     return simplifier(l[:k + 1])[:-1] + simplifier(l[k:]) if m > tol else [l[0], l[-1]]
 
 
-iles, points, chemins, bilan = apres('fairy.js', 'FAIRY')['iles'], apres('zones.js', 'POINTS'), {}, []
+iles, points, chemins, bilan, marches = apres('fairy.js', 'FAIRY')['iles'], apres('zones.js', 'POINTS'), {}, [], {}
 for ile in iles:
     pos, voisins, zone, tele, bloc = {}, {}, {}, set(), {}
     for f in FICHIERS[ile['id']]:
@@ -73,6 +74,15 @@ for ile in iles:
                 if o not in dist:
                     heapq.heappush(file, (d + c, o, k, n))
         return dist, prec, nom
+
+    # Du point du réseau à la fairy soul elle-même, on ajoute la ligne droite.
+    noeuds = [pres(s) for s in ile['souls']]
+    bout = [math.dist(pos[k], s) for k, s in zip(noeuds, ile['souls'])]
+
+    def depuis(p, plus):
+        d = parcourir([('', p)])[0]
+        return [round(d[k] + b + plus) if k in d else -1 for k, b in zip(noeuds, bout)]
+    marches[ile['id']] = {'w': [[n, *depuis(p, 0)] for n, p in departs], 's': [depuis(s, b) for s, b in zip(ile['souls'], bout)]}
 
     essais = [parcourir(departs)]
     if len(departs) > 1:
@@ -115,4 +125,6 @@ for ile in iles:
 commit = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h %cs'], capture_output=True, text=True).stdout.strip()
 (ROOT / 'data' / 'chemins.js').write_text('// Généré par scripts/chemins.py, ne pas modifier à la main. Source : SkyHanni-REPO ' + commit + '.\nwindow.CHEMINS='
                                           + json.dumps(chemins, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+(ROOT / 'data' / 'marches.js').write_text('// Généré par scripts/chemins.py, ne pas modifier à la main. Source : SkyHanni-REPO ' + commit + '. -1 : pas de chemin connu.\nwindow.MARCHES='
+                                          + json.dumps(marches, separators=(',', ':')) + ';\n', encoding='utf-8')
 print(len(chemins), 'chemins ; sans chemin :', [b[0] for b in bilan if not b[1]])

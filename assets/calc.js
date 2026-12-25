@@ -535,6 +535,38 @@ const Calc = (() => {
     return r.slice(1);
   }
 
+  // Ordre de visite à pied : M = une île de data/marches.js, reste = indices à visiter, ok(warp) dit si le warp est utilisable.
+  // Entre deux fairy souls, on marche ou on reprend un warp, compté « retour » blocs. Recherche rapide, pas exhaustive.
+  function pasAPied(M, ok, retour) {
+    const warps = M.w.filter(w => ok(w[0])), deps = warps.length ? warps : M.w.slice(0, 1), memo = new Map();
+    const depuisWarp = j => { if (!memo.has(j)) memo.set(j, deps.map(w => ({ w: w[0], d: w[j + 1] })).filter(x => x.d >= 0).sort((a, b) => a.d - b.d)[0] || { w: deps[0][0], d: 5000 }); return memo.get(j); };
+    return (i, j) => { const v = depuisWarp(j), m = i < 0 ? -1 : M.s[i][j]; return m >= 0 && m <= v.d + retour ? { d: m, w: null, c: m } : { d: v.d, w: v.w, c: v.d + retour }; };
+  }
+  // Longueur d'un ordre déjà choisi : l = [{ j, d: blocs à pied, w: warp à reprendre avant, ou null }].
+  function suivreTournee(M, ordre, ok = () => true, retour = 30) {
+    const pas = pasAPied(M, ok, retour), l = ordre.map((j, k) => { const p = pas(k ? ordre[k - 1] : -1, j); return { j, d: p.d, w: p.w }; });
+    return { l, blocs: l.reduce((s, x) => s + x.d, 0), warps: l.filter(x => x.w).length };
+  }
+  function tourneeAPied(M, reste, ok = () => true, retour = 30) {
+    const pas = pasAPied(M, ok, retour);
+    const c = (i, j) => j === undefined ? 0 : pas(i, j).c, cout = l => l.reduce((s, j, k) => s + c(k ? l[k - 1] : -1, j), 0);
+    let r = [], libres = [...reste];
+    while (libres.length) { const a = r.at(-1) ?? -1; let m = 0; libres.forEach((j, k) => { if (c(a, j) < c(a, libres[m])) m = k; }); r.push(libres.splice(m, 1)[0]); }
+    let total = cout(r);
+    // Déplace un petit groupe, ou retourne un morceau, tant que le total baisse.
+    for (let mieux = true, tours = 0; mieux && tours < 30; tours++) {
+      mieux = false;
+      for (let n = 1; n <= 3; n++) for (let i = 0; i + n <= r.length; i++) {
+        const g = r.slice(i, i + n), b = [...r.slice(0, i), ...r.slice(i + n)], a = b[i - 1] ?? -1, base = total - c(a, g[0]) - c(g.at(-1), b[i]) + c(a, b[i]);
+        let top = null;
+        for (let k = 0; k <= b.length; k++) { const p = b[k - 1] ?? -1, t = base - c(p, b[k]) + c(p, g[0]) + c(g.at(-1), b[k]); if (k !== i && t < total - .5 && (!top || t < top.t)) top = { t, k }; }
+        if (top) { b.splice(top.k, 0, ...g); r = b; total = cout(r); mieux = true; }
+      }
+      for (let i = 0; i < r.length - 1; i++) for (let j = i + 1; j < Math.min(r.length, i + 14); j++) { const l = [...r.slice(0, i), ...r.slice(i, j + 1).reverse(), ...r.slice(j + 1)], t = cout(l); if (t < total - .5) { r = l; total = t; mieux = true; } }
+    }
+    return suivreTournee(M, r, ok, retour);
+  }
+
   // Découpe un chemin de data/chemins.js en consignes lisibles. Nord = -z, est = +x.
   function etapes(l) {
     const CAP = ["l'est", 'le sud-est', 'le sud', 'le sud-ouest', "l'ouest", 'le nord-ouest', 'le nord', 'le nord-est'], r = []; let a = 0;
@@ -575,6 +607,6 @@ const Calc = (() => {
     return tiers.map(([c, combat, x], i) => { const n = Math.max(0, Math.ceil(reste / (x * (1 + bonus)) - 1e-9)), prix = Math.round(c * cout); return { t: i + 1, n, prix, total: n * prix, combat: n * combat }; });
   }
 
-  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
+  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

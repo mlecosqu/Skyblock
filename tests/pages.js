@@ -1,4 +1,4 @@
-// node tests/pages.js [dossier de captures ou -] [page…] : ouvre chaque page sur téléphone et ordinateur (demande playwright).
+// node tests/pages.js [dossier de captures ou -] [page…] : ouvre chaque page sur téléphone et ordinateur (demande playwright). FORMAT=tel ou FORMAT=pc : un seul format.
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2] === '-' ? '' : process.argv[2], choix = process.argv.slice(3);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pb = [];
@@ -155,6 +155,19 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.waitForFunction(() => document.getElementById('p-texte').textContent.includes('carte'), null, { timeout: 20000 }).catch(() => pb.push('fairy : image absente'));
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');
+      // Tournées, saisie rapide, récompenses et fairy souls hors de la carte.
+      await pg.click('#v2');
+      const compte = async () => (await pg.innerText('#c-tot')).split('/').map(Number), [c0, tout] = await compte(); if (tout !== 295 || c0 !== 1) pb.push('fairy : total ' + tout);
+      await pg.fill('#numeros', '1-12, 15'); await pg.press('#numeros', 'Enter'); const c1 = (await compte())[0]; if (c1 < 13 || c1 > 14) pb.push('fairy : saisie rapide ' + c1);
+      if (!/2 échanges/.test(await pg.innerText('#tia'))) pb.push('fairy : échanges mal comptés'); await pg.fill('#echanges', '2'); if (!/Rien/.test(await pg.innerText('#tia'))) pb.push('fairy : échanges déjà faits ignorés');
+      await pg.fill('#numeros', '1-999'); await pg.press('#numeros', 'Enter'); if ((await compte())[0] !== c1 || !/s'arrête/.test(await pg.innerText('#rapide-dit'))) pb.push('fairy : numéro hors de l\'île accepté');
+      await pg.fill('#numeros', '1-12, 15'); await pg.click('#retirer'); if ((await compte())[0] >= c1) pb.push('fairy : décocher cassé'); await pg.click('#annuler'); if ((await compte())[0] !== c1) pb.push('fairy : annuler cassé');
+      await pg.click('[data-x="x:rift"]'); if ((await compte())[0] !== c1 + 1) pb.push('fairy : hors carte non comptée'); await pg.click('[data-x="x:rift"]');
+      const t100 = await pg.innerText('#tournees'); await pg.fill('#speed', '400'); if (await pg.innerText('#tournees') === t100) pb.push('fairy : Speed sans effet');
+      const n0 = await pg.locator('#tournees li').count(); await pg.click('#tournees [data-tour=""]'); if (await pg.locator('#tournees li').count() <= n0) pb.push('fairy : tournées non dépliées');
+      await pg.click('[data-tour="winter"]'); if (await pg.inputValue('#ile') !== 'winter' || !/Où|Terry|toit|sapin|colline/.test(await pg.innerText('#fiche'))) pb.push('fairy : tournée non lancée');
+      for (const quoi of ['main']) if (/NaN|undefined|Infinity|null/.test(await pg.innerText(quoi))) pb.push('fairy : valeur invalide'); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('fairy : déborde');
+      await pg.fill('#speed', ''); await pg.click('#tous'); await pg.selectOption('#ile', 'hub'); await pg.click('#v3');
       // Relief 3D : bouton par défaut, îles non vides, rotation, choix par clic, puis retour au plan.
       if (await pg.getAttribute('#v3', 'aria-pressed') !== 'true') pb.push('fairy : relief absent');
       for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) { await pg.selectOption('#ile', i); if (await pg.evaluate(() => Carte3D.etat().triangles) < 5000) pb.push('fairy : relief vide ' + i); }
@@ -296,6 +309,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']]) await Promise.all(['index', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

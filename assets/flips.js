@@ -188,6 +188,7 @@
   // flips.html#craft/OBJET ouvre la fenêtre de cet objet : le bouton retour y ramène depuis la page d'un ingrédient.
   function montrer(cle) {
     if (!cle) { if (boite.open) boite.close(); return; }
+    if (actif.id === 'guides') { const g = $('g-' + cle); g?.scrollIntoView(); g?.focus({ preventScroll: true }); return; }
     const k = decodeURIComponent(cle), est = f => cleDe(f) === k, f = affiches.find(est) || (CALCUL[actif.id] && CALCUL[actif.id](options()).find(est));
     if (!f) return history.replaceState(null, '', '#' + actif.id);
     if (ouvert?.cle !== k || ouvert.m !== actif.id) ouvert = { cle: k, m: actif.id, n: f.parCraft || 1, choix: {} };
@@ -225,6 +226,7 @@
     } catch { /* on garde le relevé daté */ }
   }
 
+  $('conseils').innerHTML = HUB_CONSEILS;
   $('cartes').innerHTML = METHODES.map(m => `<article class="methode"><h2>${icone(m.id)}${esc(m.t)}</h2><div class="corps"><p>${esc(m.d)}</p><a class="bouton fort" href="#${m.id}">${esc(m.b)}</a></div></article>`).join('');
   $('relire').onclick = async () => {
     const b = $('relire'), t = b.textContent;

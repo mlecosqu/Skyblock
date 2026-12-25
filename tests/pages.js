@@ -69,6 +69,10 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     }
     if (p === 'flips') {
       const ids = await pg.$$eval('#cartes a', l => l.map(a => a.getAttribute('href').slice(1)));
+      const liens = await pg.$$eval('#conseils a', l => l.map(a => a.getAttribute('href'))), morts = liens.filter(h => h[0] === '#' && !ids.includes(h.slice(1).split('/')[0]));
+      if (liens.length < 15 || morts.length) pb.push('flips : liens de conseils ' + morts);
+      for (const h of liens.filter(x => x.startsWith('#guides/'))) { await pg.click(`#conseils a[href="${h}"]`); await pg.waitForFunction(i => document.activeElement?.id === i, 'g-' + h.split('/')[1], { timeout: 4000 }).catch(() => pb.push('guide introuvable : ' + h)); await pg.goBack(); await pg.waitForFunction(() => !document.getElementById('accueil').hidden); }
+      if (out) await pg.screenshot({ path: `${out}/hub-${nom}.png`, fullPage: true });
       if (ids.length !== 17) pb.push('flips : ' + ids.length + ' méthodes');
       for (const i of ids) {
         await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('accueil').hidden && (document.getElementById('res').innerHTML || !document.getElementById('ah').hidden));

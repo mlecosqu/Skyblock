@@ -113,3 +113,4 @@ h1,h2,.marque{font-variant-ligatures:none}td .petit{display:flex;width:max-conte
 .effets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}.effets article{background:var(--champ);border:2px solid var(--trait);border-radius:14px;padding:14px 16px}.effets p{margin:8px 0 0}.choix-maire{display:block;max-width:320px;margin:0 0 16px}
 @media(max-width:600px){.maires,.dates{grid-template-columns:minmax(0,1fr)!important}.dates dt{border:0;padding-bottom:0}.dates dd{padding-top:0}}
 .fiches+.questions{margin-top:20px}
+#conseils{margin-top:44px;max-width:80ch}#conseils h2{margin:30px 0 10px}#conseils li{margin-bottom:6px}.guide h2:focus{outline:none}

@@ -79,15 +79,36 @@ const COMMUNES = [
 ];
 
 const GUIDES = `<div class="guide">
-<h2>Par où commencer</h2><table class="stack"><thead><tr><th>Budget</th><th>Méthodes</th><th>Pourquoi</th></tr></thead><tbody>
+<h2 id="g-budget" tabindex="-1">Par où commencer</h2><table class="stack"><thead><tr><th>Budget</th><th>Méthodes</th><th>Pourquoi</th></tr></thead><tbody>
 <tr><td><b>Moins de 1 M</b></td><td><a href="#pnj">Vendeurs PNJ</a>, <a href="#inverse">Revente aux PNJ</a></td><td>Un des deux prix est fixe, donc peu de surprises.</td></tr>
 <tr><td><b>De 1 M à 20 M</b></td><td><a href="#bazar">Bazar</a>, <a href="#livres">Livres</a>, <a href="#craft">Craft</a></td><td>Beaucoup d'échanges : tu récupères vite ton argent.</td></tr>
 <tr><td><b>De 20 M à 200 M</b></td><td><a href="#kat">Kat</a>, <a href="#forge">Forge</a>, <a href="#fusion">Fusion</a></td><td>L'argent est bloqué des heures ou des jours, mais la concurrence est moindre.</td></tr>
 <tr><td><b>Au-delà</b></td><td><a href="#hdv">Hôtel des ventes</a>, <a href="#amelioration">Amélioration</a></td><td>Gros gains à l'unité, revente lente et incertaine.</td></tr></tbody></table>
-<h2>Compter les taxes</h2><p>Au bazar, 1,25 % du montant part à la vente, ou 1 % avec Bazaar Flipper au maximum.</p>
+<h2 id="g-taxes" tabindex="-1">Compter les taxes</h2><p>Au bazar, 1,25 % du montant part à la vente, ou 1 % avec Bazaar Flipper au maximum.</p>
 <p>À l'hôtel des ventes, une annonce à achat immédiat coûte 1 % sous 10 M, 2 % jusqu'à 100 M et 2,5 % au-dessus, même si elle ne se vend pas. Au-dessus de 1 M, 1 % de plus part à l'encaissement. Les outils retirent tout cela, sauf le petit supplément lié à la durée de l'annonce.</p>
-<h2>Placer un ordre au bazar</h2><ul><li>Surenchéris de 0,1 coin sur le meilleur ordre : tu passes devant tout le monde.</li><li>Reviens voir : si quelqu'un est passé devant, annule et replace.</li><li>Répartis ton budget sur plusieurs objets : un seul ordre qui ne se remplit pas bloque tout.</li></ul>
-<h2>Éviter les pièges</h2><ul><li><b>Marge énorme, volume minuscule.</b> Un joueur a pu gonfler le prix. Ces lignes sont masquées tant que tu ne les demandes pas.</li><li><b>Un seul exemplaire en vente.</b> Son prix ne prouve rien. Garde au moins trois exemplaires dans le réglage.</li><li><b>Skins et teintures.</b> L'écart paraît grand, mais la revente peut prendre des semaines.</li><li><b>Tout miser.</b> Garde de quoi absorber une baisse.</li></ul></div>`;
+<h2 id="g-objet" tabindex="-1">Trouver un bon objet</h2><ol><li>Règle ton budget et un gain minimum qui vaut ton temps.</li><li>Monte le volume minimum : mieux vaut un petit gain qui se répète qu'un gros qui ne se vend pas.</li><li>Ouvre la page de l'objet et regarde sa courbe. Un prix qui vient de bondir peut retomber avant ta revente.</li><li>Commence par un seul exemplaire, puis augmente si la vente s'est bien passée.</li></ol>
+<h2 id="g-ordre" tabindex="-1">Placer un ordre au bazar</h2><ul><li>Surenchéris de 0,1 coin sur le meilleur ordre : tu passes devant tout le monde.</li><li>Reviens voir : si quelqu'un est passé devant, annule et replace.</li><li>Répartis ton budget sur plusieurs objets : un seul ordre qui ne se remplit pas bloque tout.</li></ul>
+<h2 id="g-pieges" tabindex="-1">Éviter les pièges</h2><ul><li><b>Marge énorme, volume minuscule.</b> Un joueur a pu gonfler le prix. Ces lignes sont masquées tant que tu ne les demandes pas.</li><li><b>Un seul exemplaire en vente.</b> Son prix ne prouve rien. Garde au moins trois exemplaires dans le réglage.</li><li><b>Skins et teintures.</b> L'écart paraît grand, mais la revente peut prendre des semaines.</li><li><b>Tout miser.</b> Garde de quoi absorber une baisse.</li></ul>
+<h2 id="g-gains" tabindex="-1">Suivre tes gains</h2><p>Note pour chaque flip le prix payé, le prix reçu après taxes et le temps écoulé. Au bout d'une dizaine de flips, divise le gain par la durée : tu sauras quelle méthode te rapporte vraiment. Le site ne voit pas tes achats en jeu, il ne peut donc pas le faire à ta place.</p></div>`;
+
+// Conseils sous la grille des méthodes.
+const HUB_CONSEILS = `<p>Certaines méthodes vont vite, comme le bazar. D'autres bloquent ton argent plus longtemps, mais rapportent plus à chaque vente. Voici comment t'y retrouver.</p>
+<h2>Quelle méthode choisir ?</h2><ul>
+<li><b>Simple et à répéter, avec un petit budget :</b> <a href="#bazar">Bazar</a>, <a href="#pnj">Vendeurs PNJ</a>, <a href="#inverse">Revente aux PNJ</a>.</li>
+<li><b>Transformer pour revendre plus cher :</b> <a href="#craft">Craft</a>, <a href="#livres">Livres enchantés</a>, <a href="#forge">Forge</a>, <a href="#fusion">Fusion d'éclats</a>, <a href="#composteur">Composteur</a>.</li>
+<li><b>Tu connais bien les objets et tu peux attendre :</b> <a href="#hdv">Hôtel des ventes</a>, <a href="#amelioration">Amélioration d'objets</a>, <a href="#kat">Kat</a>.</li>
+<li><b>Observer le marché avant d'acheter :</b> <a href="#variations">Plus fortes variations</a>, <a href="#recents">Flips récents</a>, <a href="#maire">Maires</a>, <a href="objet.html">Prix d'un objet</a>.</li></ul>
+<h2>Quatre chiffres à comparer</h2><ul>
+<li><b>La marge :</b> ce qui te reste après les taxes, même si tu dois baisser un peu ton prix.</li>
+<li><b>Le volume :</b> si peu de joueurs achètent l'objet, tu risques de le garder longtemps.</li>
+<li><b>Le gain par heure :</b> un petit gain en dix minutes peut battre un gros gain en deux jours.</li>
+<li><b>La tendance :</b> un prix stable est plus sûr qu'un prix poussé par un événement ou un maire.</li></ul>
+<h2>Pour aller plus loin</h2><ul>
+<li><a href="#guides/budget">Par où commencer</a> : les méthodes selon ton budget.</li>
+<li><a href="#guides/objet">Trouver un bon objet</a> : les réglages à utiliser, dans l'ordre.</li>
+<li><a href="#guides/taxes">Compter les taxes</a> : au bazar et à l'hôtel des ventes.</li>
+<li><a href="#guides/pieges">Éviter les pièges</a> : marges trop belles et prix manipulés.</li>
+<li><a href="#guides/gains">Suivre tes gains</a> : savoir ce qui marche vraiment pour toi.</li></ul>`;
 
 // Avantages des maires, avec nos mots. Un avantage absent d'ici s'affiche avec le texte du jeu.
 const AVANTAGES = {

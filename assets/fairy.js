@@ -20,32 +20,46 @@
     } else $('suiv').textContent = 'Île terminée : tu as trouvé toutes les fairy souls recensées ici.';
     $('liste').innerHTML = t.map((x, n) => { const k = cle(i, x), f = trouvees.has(k); return cache && f ? '' : `<li><label class="coche"><input type="checkbox" data-k="${esc(k)}"${f ? ' checked' : ''}><span class="${f ? 'fait' : ''}">${n + 1}. ${co(x)}</span></label></li>`; }).join('');
     $('tout').textContent = nb(i) === t.length ? "Tout décocher sur l'île" : "Tout cocher sur l'île";
+    iles.forEach((x, k) => { const b = vignettes[k]; b.setAttribute('aria-pressed', x === i); b.lastChild.textContent = nb(x) === x.souls.length ? 'Terminée' : `${nb(x)} sur ${x.souls.length}`; });
     dessiner(i, t, s, cache);
   }
+  // Cadre commun à la carte et aux vignettes : centre l'île et garde de la place pour la falaise.
+  function vue(i, W, H, m, bas) {
+    const [x0, x1, z0, z1] = Terrain.cadre(i), e = Math.min((W - 2 * m) / (x1 - x0 || 1), (H - 2 * m - bas) / (z1 - z0 || 1));
+    return { e, X: x => W / 2 + (x - (x0 + x1) / 2) * e, Y: z => (H - bas) / 2 + (z - (z0 + z1) / 2) * e };
+  }
+  let peinte = '';
   function dessiner(i, t, s, cache) {
-    const svg = $('carte'), W = svg.clientWidth, H = svg.clientHeight;
+    const svg = $('carte'), W = svg.clientWidth, H = svg.clientHeight, px = W < 600 ? 2 : 3;
     if (!W) return;
-    const rep = [...i.portails.map(p => [p[0], p[2], 'Vers ' + p[3]]), ...i.warps.map(w => [w[0], w[2], w[3]])], pts = [...t.map(x => [x[0], x[2]]), ...rep];
-    const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), m = 34;
-    const e = Math.min((W - 2 * m) / (x1 - x0 || 1), (H - 2 * m) / (z1 - z0 || 1)), X = x => W / 2 + (x - (x0 + x1) / 2) * e, Y = z => H / 2 + (z - (z0 + z1) / 2) * e;
-    const pas = [10, 20, 50, 100, 200].find(p => p * e >= 60) || 500;
-    let g = '', noms = '', prises = [];
-    for (let x = Math.ceil((x0 - (X(x0)) / e) / pas) * pas; X(x) < W; x += pas) g += `<path d="M${X(x)} 0V${H}" stroke="var(--trait)"/><text x="${X(x) + 4}" y="${H - 6}" font-weight="400" opacity=".75">${x}</text>`;
-    for (let z = Math.ceil((z0 - (Y(z0)) / e) / pas) * pas; Y(z) < H - 20; z += pas) g += `<path d="M0 ${Y(z)}H${W}" stroke="var(--trait)"/><text x="4" y="${Y(z) - 4}" opacity=".75">${z}</text>`;
-    const vis = t.filter(x => !cache || !trouvees.has(cle(i, x)));
-    g += `<path d="M${vis.map(x => X(x[0]) + ' ' + Y(x[2])).join('L')}" fill="none" stroke="var(--fee)" stroke-width="1.5" stroke-dasharray="3 5" opacity=".6"/>`;
-    // Un nom de lieu n'est écrit que s'il ne chevauche pas un autre nom.
-    for (const [x, z, n] of rep) {
-      const px = X(x), py = Y(z), l = n.length * 7.4, tx = px + 9 + l > W ? px - 9 - l : px + 9, b = [tx, py - 8, tx + l, py + 8];
-      g += `<rect x="${px - 5}" y="${py - 5}" width="10" height="10" fill="var(--ink)"/>`;
-      if (!prises.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1])) { prises.push(b); noms += `<text pointer-events="none" x="${tx}" y="${py + 5}">${esc(n)}</text>`; }
-    }
-    for (const x of vis) {
-      const k = cle(i, x), f = trouvees.has(k), a = x === s, r = a ? 11 : 7;
-      g += `<g class="soul" data-s="${esc(k)}" tabindex="0" role="button" aria-label="Fairy soul ${t.indexOf(x) + 1}, ${co(x)}${f ? ', trouvée' : ''}"><circle cx="${X(x[0])}" cy="${Y(x[2])}" r="16" fill="transparent"/><circle cx="${X(x[0])}" cy="${Y(x[2])}" r="${r}" fill="${f ? 'var(--ciel2)' : 'var(--fee)'}" stroke="${f ? 'var(--fee)' : a ? 'var(--ink)' : 'var(--bg)'}" stroke-width="${a ? 3 : 2}"/></g>`;
+    const { e, X, Y } = vue(i, W, H, Terrain.rayon(W / px, H / px) * px * 1.2, 14), k0 = [i.id, W, H].join();
+    if (peinte !== k0) { Terrain.peindre($('decor'), i, Math.ceil(W / px), Math.ceil(H / px), x => X(x) / px, z => Y(z) / px, e / px); peinte = k0; }
+    const vis = t.filter(x => !cache || !trouvees.has(cle(i, x))), prises = [], d = vis.map(x => X(x[0]) + ' ' + Y(x[2])).join('L');
+    let g = d ? `<path class="trajet" d="M${d}"/>` : '', noms = '';
+    // Un nom n'est écrit que s'il ne chevauche pas un autre nom.
+    const nommer = (px, py, n, cl, dx) => {
+      const l = n.length * 7.6 + 4, tx = dx ? (px + dx + l > W ? px - dx - l : px + dx) : Math.max(4, Math.min(W - l - 4, px - l / 2)), b = [tx, py - 9, tx + l, py + 9];
+      if (prises.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1])) return;
+      prises.push(b); noms += `<text class="${cl}" x="${tx}" y="${py + 5}">${esc(n)}</text>`;
+    };
+    for (const p of i.portails) { const x = X(p[0]), y = Y(p[2]); g += `<path class="portail" d="M${x - 6} ${y + 5}v-12h12v12z"/>`; W < 600 ? nommer(x, y - 17, 'Vers ' + p[3], 'dest', 0) : nommer(x, y, 'Vers ' + p[3], 'dest', 11); }
+    for (const [x, z, n] of Terrain.noms(i)) nommer(X(x), Y(z), n, 'zone', 0);
+    for (const w of i.warps) { const x = X(w[0]), y = Y(w[2]); g += `<path class="warp" d="M${x} ${y - 6}l6 6l-6 6l-6-6z"/>`; if (W >= 600) nommer(x, y, w[3], 'dest', 11); }
+    for (const x of [...vis.filter(x => x !== s), ...vis.filter(x => x === s)]) {
+      const k = cle(i, x), f = trouvees.has(k), a = x === s, cx = X(x[0]), cy = Y(x[2]), r = a ? 10 : W < 600 ? 5 : 6.5;
+      g += `<g class="soul${f ? ' prise' : ''}${a ? ' active' : ''}" data-s="${esc(k)}" tabindex="0" role="button" aria-label="Fairy soul ${t.indexOf(x) + 1}, ${co(x)}${f ? ', trouvée' : ''}"><circle cx="${cx}" cy="${cy}" r="15" fill="transparent"/>${a ? `<path class="ailes" d="M${cx} ${cy + 2}C${cx - 12} ${cy - 20} ${cx - 27} ${cy - 13} ${cx - 21} ${cy - 1}C${cx - 25} ${cy + 9} ${cx - 10} ${cy + 13} ${cx} ${cy + 2}C${cx + 12} ${cy - 20} ${cx + 27} ${cy - 13} ${cx + 21} ${cy - 1}C${cx + 25} ${cy + 9} ${cx + 10} ${cy + 13} ${cx} ${cy + 2}Z"/>` : ''}<circle class="corps" cx="${cx}" cy="${cy}" r="${r}"/><circle cx="${cx - r * .3}" cy="${cy - r * .35}" r="${r * .28}" fill="#fff"/></g>`;
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g + noms;
   }
+  $('iles').innerHTML = iles.map(i => `<button type="button" data-i="${esc(i.id)}"><canvas aria-hidden="true"></canvas><b>${esc(i.nom)}</b><span></span></button>`).join('');
+  // Les vignettes sont peintes une par une, après la grande carte.
+  const vignettes = [...document.querySelectorAll('#iles button')];
+  function peindreVignettes(n = 0) {
+    if (n >= iles.length) return;
+    const { e, X, Y } = vue(iles[n], 120, 84, Terrain.rayon(120, 84) * 1.2, 4); Terrain.peindre(vignettes[n].firstChild, iles[n], 120, 84, X, Y, e);
+    setTimeout(peindreVignettes, 0, n + 1);
+  }
+  $('iles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('ile').value = b.dataset.i; $('ile').dispatchEvent(new Event('input', { bubbles: true })); $('haut').scrollIntoView(); });
   const viser = e => { const k = e.target.closest?.('[data-s]')?.dataset.s; if (k) { choix = k; rendu(); } };
   $('carte').addEventListener('click', viser);
   $('carte').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viser(e); } });
@@ -55,4 +69,5 @@
   souvenir('fairy.vue', ['ile', 'cache'], () => { choix = null; rendu(); });
   rendu();
   const ro = new ResizeObserver(() => rendu()); ro.observe($('carte'));
+  setTimeout(peindreVignettes, 30);
 }

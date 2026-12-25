@@ -4,27 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carte des fairy souls</title>
-<meta name="claude:search" content="Carte des fairy souls d'Hypixel SkyBlock île par île, avec coordonnées, ordre de visite et suivi de progression.">
-<meta name="description" content="Carte des fairy souls d'Hypixel SkyBlock île par île, avec coordonnées, ordre de visite et suivi de progression.">
+<meta name="claude:search" content="Carte illustrée des fairy souls d'Hypixel SkyBlock, île par île, avec coordonnées, ordre de visite et suivi de progression.">
+<meta name="description" content="Carte illustrée des fairy souls d'Hypixel SkyBlock, île par île, avec coordonnées, ordre de visite et suivi de progression.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="fairy-souls.html">
 <main>
-<section class="bande"><h1>Carte des fairy souls</h1>
+<section class="bande" id="haut"><h1>Carte des fairy souls</h1>
 <div class="outil"><div>
 <label>Île<select id="ile"></select></label>
 <div class="chiffres" style="margin-top:16px"><div><b id="c-ile"></b>sur cette île</div><div><b id="c-tot"></b>en tout</div></div>
 <div id="suiv" class="suivante" aria-live="polite"></div>
 <label class="coche"><input id="cache" type="checkbox">Masquer celles que j'ai trouvées</label>
-</div><svg id="carte" class="carte" role="group" aria-label="Carte vue de dessus, nord en haut"></svg></div></section>
-<section class="bande pale"><h2>Toutes les positions de l'île</h2><p>Les numéros suivent un ordre de visite calculé à vol d'oiseau : il ne tient pas compte des murs ni des chemins.</p>
+</div><div><div class="cadre"><canvas id="decor" aria-hidden="true"></canvas><svg id="carte" class="carte" role="group" aria-label="Carte illustrée vue de dessus, nord en haut"></svg></div>
+<p class="releve">Nord en haut. Rose : fairy soul (grise une fois trouvée). Violet : portail. Jaune : warp. Leurs positions suivent les coordonnées relevées en jeu par la communauté. Le contour des îles et le décor sont imaginés, et les zones placées à peu près.</p></div></div></section>
+<section class="bande pale"><h2>Choisis une île</h2><div id="iles" class="iles"></div></section>
+<section class="bande"><h2>Toutes les positions de l'île</h2><p>Les numéros suivent un ordre de visite calculé à vol d'oiseau : il ne tient pas compte des murs ni des chemins.</p>
 <ul id="liste" class="liste"></ul><div class="actions"><button type="button" id="tout"></button></div></section>
-<section class="bande"><h2>La liste est-elle complète ?</h2><p id="compte"></p></section>
+<section class="bande pale"><h2>La liste est-elle complète ?</h2><p id="compte"></p></section>
 </main>
 <script src="data/fairy.js"></script>
+<script src="data/pnj.js"></script>
+<script src="data/reperes.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/commun.js"></script>
+<script src="assets/terrain.js"></script>
 <script src="assets/fairy.js"></script>
 </body>
 </html>

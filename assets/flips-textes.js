@@ -89,6 +89,7 @@ const AVANTAGES = {
   "Huntress' Intuition": '+10 de Tracking', 'Mythological Ritual': 'vend le Griffin, qui permet de trouver les créatures mythologiques', 'Pet XP Buff': "les familiers gagnent plus d'XP", 'Sharing is Caring': 'plus de familiers en Exp Share',
   'Long Term Investment': "le ministre revient avec tous ses avantages à l'élection suivante", 'Volume Trading': "deux fois plus d'objets aux enchères de Shen", 'Stock Exchange': 'enchères de Stock of Stonks', 'Shopping Spree': "limite d'achat quotidienne aux PNJ multipliée par 10",
   'Sweet Benevolence': '30 % de bonbons et de cadeaux en plus pendant les événements', 'Extra Event': "un événement de plus dans l'année", 'A Time for Giving': 'Party Chests et Party Gifts à récolter',
+  'Grand Feast': "Harvest Feast prolongé toute l'année SkyBlock, et Grand Bakery ouverte pour échanger des Kernels", 'Double Trouble': '+0,1 de Double Hook Chance par point de Sea Creature Chance',
   Marauder: 'coffres de donjon 20 % moins chers', EZPZ: '10 points de score de donjon en plus', Benediction: 'bénédictions de donjon 25 % plus fortes', 'QUAD TAXES!!!': 'taxes multipliées par quatre',
 };
 const SURVEILLER = {

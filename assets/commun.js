@@ -122,7 +122,7 @@ const Prix = {
   $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
   tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
   addEventListener('hashchange', situer); situer();
-  document.body.insertAdjacentHTML('beforeend', `<footer class="bande"><p>Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux. Prix : API publique d'Hypixel. Recettes et positions : <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO">NotEnoughUpdates-REPO</a>, licence MIT.</p></footer>`);
+  document.body.insertAdjacentHTML('beforeend', `<footer class="bande"><p>Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux. Prix : API publique d'Hypixel. Recettes et positions : <a href="https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO">NotEnoughUpdates-REPO</a>, licence MIT.</p><p><a href="legal.html">Sources, vie privée et mentions légales</a></p></footer>`);
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });
 }

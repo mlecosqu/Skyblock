@@ -43,3 +43,9 @@ Les faits de `data/quetes.js`, `data/chapitres.js` et `data/rift.js` viennent du
 tirés de l'API publique d'Hypixel. Les faits de `scripts/faits-wiki.json` (fusions, matière organique, carburant, jauges RNG) ont été
 relevés sur le Hypixel SkyBlock Wiki, sous licence CC BY-NC-SA 3.0 (https://hypixelskyblock.minecraft.wiki), pages Attribute Fusion,
 Attributes, Compost, Machine Fuel et RNG Meter. Les textes et les icônes de la page sont originaux.
+
+# Gagner des coins
+
+`data/butins.js` : tables de butin tirées de NotEnoughUpdates-REPO (licence ci-dessus). Les quantités, solidités et coûts de `data/taches.js`
+ont été relevés sur le Hypixel SkyBlock Wiki (CC BY-NC-SA 3.0), pages The Garden, Farming, Mining Speed, Mining Fortune, Block Strength,
+Gemstone, Pristine, Mithril, Magic Find et les pages des slayers. Les solidités concordent avec SkyHanni-REPO. Les textes sont originaux.

@@ -73,6 +73,12 @@ for i in acc:
         neuf.append((i, o))
 print('Recettes sans collection trouvée :', [i for i, v in obtenir.items() if v is None])
 obtenir = {i: v for i, v in obtenir.items() if v}
+# Version anglaise, avec nos mots aussi : obtention-en.json va du texte français au texte anglais.
+ANGLAIS = json.load(open(Path(__file__).with_name('obtention-en.json')))
+en = {v: ANGLAIS[v] for v in dict.fromkeys(obtenir.values()) if v in ANGLAIS}
+manque = [v for v in dict.fromkeys(obtenir.values()) if v not in ANGLAIS and not v.startswith('Fabrication, recette de la collection ')]
+if manque:
+    print('À traduire dans scripts/obtention-en.json :', manque)
 if neuf:
     print('À traduire dans scripts/obtention.json :', neuf)
 
@@ -97,7 +103,7 @@ for i in acc:
             break
 
 cond = {i: api[i]['requirements'] for i in acc if i in api and api[i].get('requirements')}
-sortie = {'familles': familles, 'mp': {i: a['mp'] for i, a in acc.items()}, 'obtenir': obtenir, 'noms': {i: a['n'] for i, a in acc.items()}, 'rangs': {r: ','.join(i for i in acc if acc[i]['r'] == r) for r in sorted({a['r'] for a in acc.values()})},
+sortie = {'familles': familles, 'mp': {i: a['mp'] for i, a in acc.items()}, 'obtenir': obtenir, 'en': en, 'noms': {i: a['n'] for i, a in acc.items()}, 'rangs': {r: ','.join(i for i in acc if acc[i]['r'] == r) for r in sorted({a['r'] for a in acc.values()})},
           'rift': ','.join(i for i in acc if acc[i]['rift']), 'butins': butins, 'echanges': echanges, 'wiki': wiki, 'lies': ','.join(lies), 'cond': cond}
 ent = '// Généré par scripts/accessoires.py, ne pas modifier à la main.\n'
 f = ROOT / 'data' / 'accessoires.js'

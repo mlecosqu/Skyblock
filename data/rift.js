@@ -1,4 +1,5 @@
 // Rédigé à la main d'après le wiki (faits seulement, texte original). Objectif = [nom en jeu, aide en français, PNJ ou null, 1 si l'objectif mène à un timecharm].
+if (typeof L === 'undefined') require('../assets/langue.js');
 window.RIFT = [
 { id: 'wyld-woods', nom: 'Wyld Woods', t: [
  ['Talk to Sad Jacquelle', "Elle est sur une branche à côté de sa maison. Elle te confie Montezuma, que les fragments améliorent.", 'Sad Jacquelle (Rift)'],
@@ -18,10 +19,10 @@ window.RIFT = [
  ["Montezuma's Third", "Fragment derrière la cascade, dans l'entrée du Leeches Lair."],
  ['Slay Deadgehogs', "Fabrique le Not-Dead-Gehog Mask avec un Wyld Helmet et des Deadgehog Spines."],
  ['Eye: The Gill-Man', "Trouve et calme l'œil de la Lagoon Hut."],
- ['Defeat the Leech Supreme', "Bats-la dans le Leeches Lair.", null, 1]] },
+ ['Defeat the Leech Supreme', L("Bats-la dans le Leeches Lair.", 'Defeat it in the Leeches Lair.'), null, 1]] },
 { id: 'west-village', nom: 'West Village', t: [
  ['Craft the Crux Ring', "Tue des Shadows pour obtenir des Shadow Cruxes."],
- ['Complete the Mirrorverse', "Termine les sept salles.", null, 1],
+ ['Complete the Mirrorverse', L("Termine les sept salles.", 'Finish all seven rooms.'), null, 1],
  ['Ward against the fireball', "Rassemble les glyphes du West Village et de la Dreadfarm, puis lance les sorts avec le Warding Diamathame.", 'Sorcerer Okron (Rift)'],
  ["Montezuma's Fourth", "Fragment sur le toit du bâtiment de Plumber Joe.", 'Plumber Joe (Rift)'],
  ['Cleanup the Infested House', "Remplis le Vermin Bin pour obtenir les Disinfestor Gloves.", 'Kat (Rift)'],
@@ -32,10 +33,10 @@ window.RIFT = [
  ["Reed's Boat: Replacement Wood", "Donne 64 Wilted Berberis à Reed.", 'Reed (Rift)'],
  ["Montezuma's Fifth", "Fragment derrière un mur fragile, à faire sauter avec un Horsezooka."],
  ['Eye: The Baba Yaga', "Trouve et calme l'œil de la Dreadfarm."],
- ['Harvest for Shania', "Rassemble ce que demande Shania, puis fabrique et porte les Chicken Leggs.", 'Shania (Rift)', 1]] },
+ ['Harvest for Shania', L("Rassemble ce que demande Shania, puis fabrique et porte les Chicken Leggs.", 'Gather what Shania asks for, then craft and wear the Chicken Leggs.'), 'Shania (Rift)', 1]] },
 { id: 'village-plaza', nom: 'Village Plaza', t: [
  ['Craft the Crux Relic', "Tue des Scribes pour obtenir des Scribe Cruxes."],
- ['Barry, Premier Leader of SkyBlock', "Aide Barry à calmer les manifestants.", 'Barry (Rift)', 1],
+ ['Barry, Premier Leader of SkyBlock', L("Aide Barry à calmer les manifestants.", 'Help Barry calm the protesters.'), 'Barry (Rift)', 1],
  ['Shen Auctions', "Enchéris sur un objet auprès de Damia.", 'Damia (Rift)'],
  ["Reed's Boat: Tasty Provisions", "Donne 128 Half-Eaten Carrots à Reed.", 'Reed (Rift)'],
  ["Cowboy Nick's Rabbits", "Récolte des Half-Eaten Carrots dans la Half-Eaten Cave et fabrique 7 Nearly-Whole Carrots.", 'Cowboy Nick (Rift)'],
@@ -50,11 +51,11 @@ window.RIFT = [
  ['Craft Self-Recursive Pickaxe', "Tue des Autonulls pour obtenir du Nullified Metal."],
  ['Max out your suit', "Bats Autocaps, Autochests, Autopants et Autoboots pour charger chaque pièce d'armure et entrer dans la Living Stillness."],
  ['Craft the Crux Heirloom', "Tue des Frozilles pour obtenir des Frosty Cruxes."],
- ['Craft the Living Timecharm', "Avec des Frosty Cruxes et du Living Metal, dans la Living Stillness.", null, 1],
+ ['Craft the Living Timecharm', L("Avec des Frosty Cruxes et du Living Metal, dans la Living Stillness.", 'With Frosty Cruxes and Living Metal, in the Living Stillness.'), null, 1],
  ['Obtain a Living Metal Heart', "Calme les Living Metal Snakes avec le Frozen Water Pungi."],
  ["Montezuma's Eighth", "Fragment sous un bloc de neige cassable, dans la Living Stillness."]] },
 { id: 'colosseum', nom: 'Colosseum', t: [
- ['Defeat Bacte', "Viens en groupe. Il donne des Bacte Fragments.", null, 1],
+ ['Defeat Bacte', L("Viens en groupe. Il donne des Bacte Fragments.", 'Come in a group. It drops Bacte Fragments.'), null, 1],
  ["Reed's Boat: Powerful Glue", "Donne 8 Bacte Fragments à Reed.", 'Reed (Rift)'],
  ['Eye: The Gooey', "Trouve et calme l'œil du Colosseum."]] },
 { id: 'stillgore-chateau', nom: 'Stillgore Château', t: [
@@ -65,11 +66,11 @@ window.RIFT = [
 { id: 'mountaintop', nom: 'Mountaintop', t: [
  ['Craft the Celestial Starstone', "Tue des Puffs pour obtenir des Puff Cruxes."],
  ['Eye: The Seventh Sin', "Trouve et calme l'œil du sommet. Il mène à une plateforme près de la brèche."],
- ['The Richest Man in the Multiverse', "Traverse la Walk of Fame et réussis les séquences du Cerebral Citadel.", null, 1],
+ ['The Richest Man in the Multiverse', L("Traverse la Walk of Fame et réussis les séquences du Cerebral Citadel.", 'Cross the Walk of Fame and complete the Cerebral Citadel sequences.'), null, 1],
  ['Unlock Timite Collection', "Récolte du Timite."],
  ['Wizardman Trials', "Réussis les épreuves du Wizardman Bureau et obtiens l'armure complète."],
  ['Second Reverse-Murder', "Aide encore Detective Amog, cette fois en éliminant ton toi du passé.", 'Detective Amog (Rift)'],
  ['Third Reverse-Murder', "Élimine Detective Amog et prends son portefeuille.", 'Detective Amog (Rift)'],
- ['Eleanor', "Prouve ton identité aux Eleanor I, V, VII, IX et X.", 'Madame Eleanor Q. Goldsworth I (Rift)', 1],
+ ['Eleanor', L("Prouve ton identité aux Eleanor I, V, VII, IX et X.", 'Prove your identity to Eleanor I, V, VII, IX and X.'), 'Madame Eleanor Q. Goldsworth I (Rift)', 1],
  ['Close the Breach', "Avec assez de Rift Time, ferme la brèche pour finir l'histoire du Rift."]] },
 ];

@@ -71,6 +71,25 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#etage', 'F7'); await pg.selectOption('#score', '300'); await pg.selectOption('#butin', 'NECRON_HANDLE'); await lire('coffres'); await pg.click('[data-partie="etages"]'); for (const e of etages) { await pg.selectOption('#etage', e); await lire('fiche ' + e); }
       await pg.selectOption('#etage', 'M6'); await lire('fiche');
     }
+    if (p === 'collections') {
+      const aller = async h => { await pg.evaluate(x => { location.hash = x; }, h); await pg.waitForTimeout(80); };
+      for (const o of ['musee', 'objets', 'accessoires', 'poissons', 'trophees', 'grenouilles', 'timecharms', 'voyages']) {
+        await aller(o); await lire(o);
+        if (o === 'musee') { await pg.selectOption('#c-cat', 'special'); await lire('spéciaux 1'); await pg.selectOption('#c-cat', ''); }
+        for (let k = 0; k < 20 && await pg.locator('#c-plus').isVisible(); k++) await pg.click('#c-plus');
+        await lire(o + ' tout 1');
+        // Toutes les fenêtres, lues d'un coup.
+        if (o !== 'timecharms' && o !== 'trophees' && o !== 'grenouilles') {
+          const t = await pg.evaluate(async () => { let t = ''; const l = [...document.querySelectorAll('#c-liste a')].map(a => a.getAttribute('href')).filter(h => h.startsWith('#')); for (const h of l.filter((_, k) => k % Math.ceil(l.length / 120) === 0)) { history.replaceState(null, '', h); dispatchEvent(new Event('hashchange')); t += `\n${h} : ${document.getElementById('f-corps').textContent}`; } return t; }), m = t.match(FRANCAIS);
+          if (m) pb.push(`en/collections ${o} fiche : ` + t.slice(Math.max(0, m.index - 80), m.index + 40)); if (t.length < 3000 || /NaN|undefined/.test(t)) pb.push(`en/collections ${o} : fiche invalide`);
+          await aller(o);
+        }
+        await pg.locator('#c-liste input').first().click(); await lire(o + ' coché 1'); await pg.fill('#c-q', 'zzz'); await lire(o + ' vide 1'); await pg.fill('#c-q', '');
+      }
+      for (const h of ['musee/POWER_WITHER', 'musee/HYPERION', 'voyages/DANGER_1_TRAVEL_SCROLL', 'accessoires/SPEED_ARTIFACT']) { await aller(h); await lire(h.split('/')[0] + '-fiche'); }
+      for (const o of ['musee', 'accessoires']) { await aller(o); await pg.fill('#c-budget', '50M'); await lire(o + '-panier'); await pg.fill('#c-budget', 'zz'); await lire('budget 1'); await pg.fill('#c-budget', '1'); await lire('budget 2'); }
+      if ((await pg.evaluate(() => memoire.lire('resume', {})['c-musee'][2])) !== 'Musée') pb.push('en/collections : résumé gardé en anglais');
+    }
     if (p === 'objet') for (const i of ['EMERALD', 'HYPERION', 'GRIFFIN;4', 'ZZ_INCONNU']) { await pg.evaluate(x => { location.hash = x; }, i); await pg.waitForTimeout(600); for (let k = 0; k < 5; k++) { await pg.click(`[data-p="${k}"]`); await lire(`${i} ${k}`.replace(';', '')); } }
     if (p === 'legal') {
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
@@ -416,6 +435,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

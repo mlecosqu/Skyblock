@@ -1,4 +1,6 @@
 for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = Icones.image(e.dataset.ic);
+// Dernières nouveautés : les cinq premiers ajouts de data/nouveautes.js.
+$('neuf').innerHTML = window.NOUVEAUTES.flatMap(x => x.l).filter(([g, , , u]) => g === 'ajout' && u !== 'nouveautes.html').slice(0, 5).map(([, t, d, u]) => `<li><b><a href="${esc(u)}">${esc(t)}</a>${L(' :', ':')}</b> ${esc(d)}</li>`).join('');
 // Accueil : avancement du joueur, d'après ce que chaque page a noté.
 {
   const COLS = { musee: 'Museum', poissons: 'Coral\'s fish', trophees: 'Trophy Fish', grenouilles: 'Trophy Frogs', timecharms: 'Timecharms', voyages: 'Travel Scrolls', objets: 'Collections', accessoires: 'Accessories' };
@@ -36,8 +38,8 @@ for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = Icones.ima
 })();
 // Questions posées dans la barre : la réponse s'affiche dessous. Les données (environ 4 Mo, moins d'1 Mo compressées) ne sont chargées qu'à la première question.
 {
-  const EXEMPLES = L(['À quoi sert le Soulflow Pile ?', 'Où est Maddox ?', "Combien d'XP pour Combat 24 ?", 'Comment maxer ma Speed ?'], ['What does the Soulflow Pile do?', 'Where is Maddox?', 'How much XP for Combat 24?', 'How do I max my Speed?']);
-  const FICHIERS = [...'jeu prix flips hdv collections accessoires descriptions paliers voyages pnj quetes chapitres rift reperes repetables slayers etages metiers fairy fairy-notes marches zones iles lexique icones sources'.split(' ').map(x => `data/${x}.js`), ...'calc icones objets moyens stat-calc questions-calc questions'.split(' ').map(x => `assets/${x}.js`)];
+  const EXEMPLES = L(['À quoi sert le Soulflow Pile ?', 'Où est le Millennia-Aged Blaze ?', "Combien d'XP pour Combat 24 ?", 'Comment maxer ma Speed ?'], ['What does the Soulflow Pile do?', 'Where is the Millennia-Aged Blaze?', 'How much XP for Combat 24?', 'How do I max my Speed?']);
+  const FICHIERS = [...'jeu prix flips hdv collections accessoires descriptions paliers voyages pnj quetes chapitres rift reperes repetables slayers etages metiers fairy fairy-notes marches zones iles reperes creatures lexique icones sources'.split(' ').map(x => `data/${x}.js`), ...'calc icones objets moyens stat-calc lieux-calc questions-calc questions'.split(' ').map(x => `assets/${x}.js`)];
   $('exemples').innerHTML = EXEMPLES.map(q => `<a href="#${encodeURIComponent(q)}">${esc(q)}</a>`).join('');
   let pret = false;
   const repondre = async () => {

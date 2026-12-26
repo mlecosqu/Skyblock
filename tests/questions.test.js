@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
 const R = path.join(__dirname, '..');
 require('../assets/langue.js'); global.window ||= global;
-for (const f of 'jeu flips accessoires prix hdv collections descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles lexique'.split(' ')) require(`${R}/data/${f}.js`);
+for (const f of 'jeu flips accessoires prix hdv collections descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique'.split(' ')) require(`${R}/data/${f}.js`);
 for (const k of Object.keys(global.window)) if (/^[A-Z_]+$/.test(k)) global[k] ??= global.window[k];
 const Q = require('../assets/questions-calc.js'), I = Q.preparer(global.window), r = q => Q.comprendre(q, I);
 // [question, type attendu, nom attendu, intention]
@@ -11,6 +11,7 @@ const CAS = [
   ['armure necron', 'ensemble', 'Necron Armor'], ['warp castle', 'voyage', 'Travel Scroll to Hub Castle'], ['minion neige', 'minion', 'Snow Minion'], ['Où est Maddox ?', 'pnj', 'Maddox the Slayer', 'ou'], ['better pickaxe', 'tache', 'Buy the Better Pickaxe'],
   ['combien de boss pour enderman 5', 'slayer', 'Voidgloom Seraph'], ['comment battre Sadan', 'etage', 'Sadan', 'battre'], ['étage 7', 'etage', 'Necron'], ["combien d'xp pour combat 24", 'metier', 'Combat'], ['collection de diamant', 'collection', 'Diamond Collection'],
   ['où est la wizard tower', 'lieu', 'Wizard Tower', 'ou'], ["c'est quoi le magic find", 'terme', 'Magic Find', 'effet'], ["comment gagner de l'argent", 'sujet', 'Gagner des coins'], ['quel stuff pour mage f7', 'sujet', 'Stuff de donjon'],
+  ['millenial blaze', 'creature', 'Millennia-Aged Blaze'], ['où est le millenial blaze', 'creature', 'Millennia-Aged Blaze', 'ou'], ['où sont les zealots', 'creature', 'Zealot', 'ou'], ['smoldering tomb', 'lieu', 'Smoldering Tomb'],
   ['How do I get a Hyperion?', 'objet', 'Hyperion', 'obtenir'], ["how to get to spider's den", 'lieu', "Spider's Den", 'ou'],
 ];
 test('chaque question trouve le bon sujet et ce qu’elle demande', () => { for (const [q, g, n, but] of CAS) { const x = r(q); assert.equal(x.g, g, q); assert.equal(x.s.n, n, q); if (but) assert.equal(x.but, but, q); } });

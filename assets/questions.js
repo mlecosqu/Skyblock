@@ -11,7 +11,7 @@
   const co = p => `X ${Math.round(p[0])}, Y ${Math.round(p[1])}, Z ${Math.round(p[2])}`, bouton = (u, n) => `<a class="bouton" href="${esc(u)}">${esc(n)}</a>`, page = p => bouton(WIKI + p, L('Page du wiki', 'Wiki page')), actions = l => l.length ? `<p class="actions">${l.join('')}</p>` : '';
   const chercher = q => bouton('https://hypixelskyblock.minecraft.wiki/index.php?search=' + encodeURIComponent(q), L('Chercher sur le wiki', 'Search the wiki')), titre = t => `<h3>${t}</h3>`, liste = (l, c = 'q-liste') => `<ul class="${c}">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
   const pnj = n => window.PNJ[n] || window.PNJ[n + ' (Rift)'];
-  const situe = n => { const p = pnj(n); return p ? `${esc(n)}${P} ${esc(p[3])}, <b>${co(p)}</b>` : esc(n); };
+  const situe = n => { const p = pnj(n); return p ? `${esc(n)}${P} ${esc(p[3])}, <b>${co(p)}</b>${LX.idDe.has(p[3]) ? ` <a href="${esc(Lieux.adresse(LX.idDe.get(p[3]), p.slice(0, 3), n))}">${L('Carte', 'Map')}</a>` : ''}` : esc(n); };
   const objets = l => `<ul class="q-objets">${l.map(([i, x]) => `<li><a href="#${encodeURIComponent(joli(i))}">${dessin(i)}<span class="r-${rang(i)}">${esc(joli(i))}</span></a>${x ? `<small>${esc(x)}</small>` : ''}</li>`).join('')}</ul>`;
   const chance = c => EN ? c : c.replace(/%/, ' %').replace('.', ',');
 
@@ -26,6 +26,16 @@
   const conditions = i => { const l = D.d[i]?.[1] || [], r = window.JEU.req[i] || F.req[i]; return r && !l.includes(r) ? [...l, L(`${r} pour la recette`, `${r} for the recipe`)] : l; };
   const STAT = /^([A-Z][\w' ]{2,28}): ([+-][\d.,]+%?)$/;
   const SECONDAIRE = /^(Works while|Soulflow costs|Right-click|Breaking Power)/; // lignes vraies mais qui ne disent pas à quoi sert l'objet
+
+  // Lieux : position, warps proches et lien vers la carte ouverte sur ce point (assets/lieux-calc.js).
+  const LX = Lieux.preparer(window), nomIle = id => LX.nomDe.get(id) || id;
+  const pos = p => p[1] === null ? L(`vers X ${Math.round(p[0])}, Z ${Math.round(p[2])}`, `around X ${Math.round(p[0])}, Z ${Math.round(p[2])}`) : co(p), carte = (ile, p, n) => bouton(Lieux.adresse(ile, p, n), L('Voir sur la carte', 'See on the map'));
+  const precision = p => p.precis === 'point' ? '' : `<p class="releve">${p.precis === 'soul' ? L('Ces coordonnées sont celles d’une fairy soul de la zone : elles y mènent, sans en être le centre.', 'These are the coordinates of a fairy soul in the area: they take you there, not to its center.') : L('Position approximative : le milieu de la zone sur notre carte.', 'Approximate position: the middle of the area on our map.')}</p>`;
+  function warps(ile, p) {
+    const libre = window.WARPS_LIBRES, w = (window.POINTS[ile]?.warps || []).filter(y => { const c = y[3].replace('/warp ', ''); return Object.hasOwn(libre, c) || window.VOYAGES.some(v => v.w === c); }), l = p ? [...w].sort((a, b) => Math.hypot(a[0] - p[0], a[2] - p[2]) - Math.hypot(b[0] - p[0], b[2] - p[2])).filter((y, k, t) => k === 0 || y === t.find(z => Object.hasOwn(libre, z[3].replace('/warp ', '')))) : w;
+    return l.length ? titre(p ? L('Les warps les plus proches', 'Closest warps') : L('Ses warps', 'Its warps')) + liste(l.map(y => { const t = window.VOYAGES.find(z => z.w === y[3].replace('/warp ', '')); return `<code>${esc(y[3])}</code>, ${co(y)}${t ? `. ${L('Demande', 'Requires')} <a href="collections.html#voyages/${t.id}">Travel Scroll to ${esc(t.n)}</a>` : ''}`; })) : '';
+  }
+  const habitants = p => { const l = LX.betes.filter(x => x.z.includes(LX.l.find(y => y.cle === p.cle))); return l.length ? titre(L('Créatures de la zone', 'Creatures in the area')) + `<p>${l.map(x => `<a href="#${encodeURIComponent(x.n)}">${esc(x.n)}</a>`).join(', ')}</p>` : ''; };
 
   const R = {
     objet(s, but) {
@@ -67,7 +77,8 @@
     },
     pnj(s) {
       const p = window.PNJ[s.id], n = s.id.replace(/ \(Rift\)$/, ''), vend = F.boutiques.filter(b => b[3] === n || b[3] === s.id), q = window.QUETES.journal.filter(x => !x.retiree && x.pnj?.includes(s.id)), c = window.ECHANGES.contacts.find(x => (x.pnj || x.nom) === s.id);
-      return { nom: s.n, dit: `${p[3]}, ${co(p)}.`, h: (vend.length ? titre(L('Ce qu’il vend', 'What they sell')) + objets(vend.slice(0, 24).map(b => [b[0], Object.entries(b[2]).map(([i, n]) => `${nf.format(n)} ${i === 'SKYBLOCK_COIN' ? 'coins' : i.startsWith('SKYBLOCK_') ? Moyens.capital(i.slice(9)) : joli(i)}`).join(', ') + (b[1] > 1 ? L(` les ${b[1]}`, ` for ${b[1]}`) : '')])) + (vend.length > 24 ? `<p>${L(`Et ${vend.length - 24} autres.`, `And ${vend.length - 24} more.`)}</p>` : '') : '')
+      const ile = LX.idDe.get(p[3]);
+      return { nom: s.n, dit: `${p[3]}, ${co(p)}.`, h: (ile ? actions([carte(ile, p.slice(0, 3), n)]) + warps(ile, p) : '') + (vend.length ? titre(L('Ce qu’il vend', 'What they sell')) + objets(vend.slice(0, 24).map(b => [b[0], Object.entries(b[2]).map(([i, n]) => `${nf.format(n)} ${i === 'SKYBLOCK_COIN' ? 'coins' : i.startsWith('SKYBLOCK_') ? Moyens.capital(i.slice(9)) : joli(i)}`).join(', ') + (b[1] > 1 ? L(` les ${b[1]}`, ` for ${b[1]}`) : '')])) + (vend.length > 24 ? `<p>${L(`Et ${vend.length - 24} autres.`, `And ${vend.length - 24} more.`)}</p>` : '') : '')
         + (q.length ? titre(L('Ses quêtes', 'Their quests')) + liste(q.map(x => `<a href="quetes.html#${x.id}">${esc(x.nom)}</a>`)) : '') + (c ? titre(L('Contact Abiphone', 'Abiphone contact')) + `<p>${c.t ? esc(c.t) + ' ' : ''}<a href="quetes.html#echanges/${c.id}">${L('Voir ce qu’il demande', 'See what they ask for')}</a></p>` : ''), wiki: n };
     },
     quete(s) {
@@ -97,11 +108,17 @@
       return { nom: `${nom} Collection`, dit: L(`Le palier ${k || p.length} demande ${nf.format(x[0])} ${nom}.`, `Tier ${k || p.length} takes ${nf.format(x[0])} ${nom}.`), h: titre(L('Tous les paliers', 'Every tier')) + `<ol class="q-liste">${p.map(y => `<li><b>${nf.format(y[0])}</b>${P} <span lang="en">${esc(y[1].join(', '))}</span></li>`).join('')}</ol>` + actions([bouton('collections.html#objets/' + encodeURIComponent(i), L('Voir la collection', 'See the collection'))]) };
     },
     lieu(s) {
-      const ile = window.FAIRY.iles.find(i => i.id === s.ile).nom, pts = window.POINTS[s.ile], libre = window.WARPS_LIBRES, v = w => { const c = w.replace('/warp ', ''); return Object.hasOwn(libre, c) || window.VOYAGES.some(y => y.w === c); };
-      const w = (pts?.warps || []).filter(y => v(y[3])), pres = s.x === undefined ? w : [...w].sort((a, b) => Math.hypot(a[0] - s.x, a[2] - s.z) - Math.hypot(b[0] - s.x, b[2] - s.z)).slice(0, 2), mene = Object.entries(window.POINTS).flatMap(([id, o]) => (o.portails || []).filter(y => y[3].split(' et ').includes(ile)).map(y => [window.FAIRY.iles.find(i => i.id === id)?.nom, y]));
-      return { nom: s.n, dit: s.x === undefined ? (mene.length ? L(`On y va par le portail de ${mene[0][0]}, en ${co(mene[0][1])}.`, `Go through the portal in ${mene[0][0]}, at ${co(mene[0][1])}.`) : L(`${ile} : c'est une île à part entière.`, `${ile} is an island of its own.`)) : L(`${ile}, vers X ${s.x}, Z ${s.z}.`, `${ile}, around X ${s.x}, Z ${s.z}.`), h: (pres.length ? titre(s.x === undefined ? L('Ses warps', 'Its warps') : L('Les warps les plus proches', 'Closest warps')) + liste(pres.map(y => { const c = y[3].replace('/warp ', ''), t = window.VOYAGES.find(z => z.w === c); return `<code>${esc(y[3])}</code>, ${co(y)}${t ? `. ${L('Demande', 'Requires')} <a href="collections.html#voyages/${t.id}">Travel Scroll to ${esc(t.n)}</a>` : ''}`; })) : '') + (s.x === undefined ? '' : `<p class="releve">${L('Position du nom sur notre carte, à quelques dizaines de blocs près.', 'Position of the name on our map, give or take a few dozen blocks.')}</p>`) + actions([bouton('fairy-souls.html#' + s.ile, L('Voir l’île sur la carte', 'See the island on the map'))]), wiki: s.n };
+      const ile = nomIle(s.ile), p = s.lieu, mene = Object.entries(window.POINTS).flatMap(([id, o]) => (o.portails || []).filter(y => y[3].split(' et ').includes(ile)).map(y => [nomIle(id), y]));
+      if (p) return { nom: s.n, dit: `${ile}, ${pos(p.p)}.`, h: (p.note ? `<p>${esc(p.note)}.</p>` : '') + precision(p) + actions([carte(p.ile, p.p, p.n)]) + warps(p.ile, p.p) + habitants(p), wiki: s.n };
+      return { nom: s.n, dit: mene.length ? L(`On y va par le portail de ${mene[0][0]}, en ${co(mene[0][1])}.`, `Go through the portal in ${mene[0][0]}, at ${co(mene[0][1])}.`) : L(`${ile} : c'est une île à part entière.`, `${ile} is an island of its own.`), h: actions([bouton('fairy-souls.html#' + s.ile, L("Voir l'île sur la carte", 'See the island on the map'))]) + warps(s.ile), wiki: s.n };
     },
-    creature(s) { return { nom: s.n, dit: L(`Butins connus${P} ${s.b.length}.`, `Known drops: ${s.b.length}.`), h: objets(s.b.slice(0, 40).map(([i, c]) => [i, c ? chance(c) : ''])) + `<p class="releve">${L("Butins des objets suivis par le site seulement : la liste peut être incomplète.", 'Only drops of items this site follows: the list may be incomplete.')}</p>`, wiki: s.n.replace(/ [IVX]+$/, '') }; },
+    creature(s) {
+      const x = s.ou?.[0], p = x?.z[0], butins = s.b.length ? titre(L('Butins connus', 'Known drops')) + objets(s.b.slice(0, 40).map(([i, c]) => [i, c ? chance(c) : ''])) + `<p class="releve">${L("Butins des objets suivis par le site seulement : la liste peut être incomplète.", 'Only drops of items this site follows: the list may be incomplete.')}</p>` : '';
+      if (!x) return { nom: s.n, dit: L('Nos sources ne disent pas où la trouver.', 'Our sources do not say where to find it.'), h: butins, wiki: s.n.replace(/ [IVX]+$/, '') };
+      const inconnu = !x.z.length && !x.note, sansCarte = !x.ile;
+      return { nom: s.n, dit: `${x.nomIle}${x.z.length ? P + ' ' + x.z.map(z => z.n).join(', ') : ''}.${x.note ? ' ' + x.note : ''}`, h: (p ? (x.z.length > 1 ? liste(x.z.map(z => `<b>${esc(z.n)}</b>${P} ${pos(z.p)} <a href="${esc(Lieux.adresse(z.ile, z.p, z.n))}">${L('Voir sur la carte', 'See on the map')}</a>`)) : `<p><b>${esc(p.n)}</b>${P} ${pos(p.p)}.${p.note ? ` ${esc(p.note)}.` : ''}</p>` + precision(p) + actions([carte(p.ile, p.p, p.n)])) + warps(p.ile, p.p) : '')
+        + (inconnu ? `<p>${L("Nous connaissons son île, pas l'endroit précis.", 'We know its island, not the exact spot.')}</p>` : '') + (!p && !sansCarte ? actions([bouton('fairy-souls.html#' + x.ile, L("Voir l'île sur la carte", 'See the island on the map'))]) : '') + (sansCarte ? `<p class="releve">${L('Le site n’a pas de carte de cet endroit.', 'This site has no map of this place.')}</p>` : '') + butins, wiki: s.n.replace(/ [IVX]+$/, '') };
+    },
     terme(s, but, n, r) { return but === 'maxer' ? maxer(window.LEXIQUE[s.id], r.texte || '') : R.definir(s); },
     definir(s) { const x = window.LEXIQUE[s.id]; return { nom: x.n, dit: x.t, h: (x.b || x.m ? liste([x.b && `${L('Au départ', 'Starting value')}${P} <b>${esc(x.b)}</b>`, x.m && `Maximum${P} <b>${esc(x.m)}</b>`].filter(Boolean)) : '') + actions([bouton('#' + encodeURIComponent(L(`Comment maxer ${x.n} ?`, `How to max ${x.n}?`)), L('Comment la maxer', 'How to max it')), x.l && bouton(...x.l), page(x.p)].filter(Boolean)) }; },
     sujet(s, but, n, r) { const x = window.SUJETS[s.id]; return { nom: x.n, dit: x.t, h: actions(x.l.map(([u, t]) => bouton(r.etage ? u.replace('#', `?etage=${r.etage}#`) : u, t))) }; },

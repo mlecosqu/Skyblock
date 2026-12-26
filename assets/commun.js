@@ -156,7 +156,7 @@ const Prix = {
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
     <div><a class="marque" href="${haut}index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
     <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
-    <div><h2>${L('À propos', 'About')}</h2><ul>${[['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['avis.html', L('Une idée, une erreur ? Écris-nous', 'Got an idea or found a mistake? Tell us')]].map(lien).join('')}</ul></div>
+    <div><h2>${L('À propos', 'About')}</h2><ul>${[['nouveautes.html', L('Nouveautés du site', "What's new")], ['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['avis.html', L('Une idée, une erreur ? Écris-nous', 'Got an idea or found a mistake? Tell us')]].map(lien).join('')}</ul></div>
   </div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
   // Le formulaire reçoit la page d'où l'on vient, sans le pseudo cherché ni rien du compte.
   document.querySelector('.pied a[href$="avis.html"]').onclick = e => { if (page !== 'avis.html') e.currentTarget.href = `${haut}avis.html#${encodeURIComponent(page + (/^(joueur|parcours)/.test(page) ? '' : location.hash))}`; };

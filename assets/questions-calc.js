@@ -1,6 +1,7 @@
 // Comprendre une question sans IA : trouver de quoi elle parle (sujet) et ce qu'elle demande (intention). Pur et testé.
 // Tout vient des données du site. Aucun sujet assez proche = null : la page dit alors qu'elle ne sait pas, elle n'invente rien.
 const Questions = (() => {
+  const lieux = typeof module !== 'undefined' ? require('./lieux-calc.js') : Lieux;
   const simple = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/\b(l|d|j|s|c|n|m|t|qu)'/g, '$1 ').replace(/'/g, '').replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim();
   const racine = t => t.length > 3 && !/ss$/.test(t) ? t.replace(/s$/, '') : t;
   // Mots français des joueurs, ramenés au nom du jeu.
@@ -56,9 +57,11 @@ const Questions = (() => {
     for (const [k, m] of Object.entries(w.METIERS.niveaux)) ajouter('metier', k, m.n, [m.n + ' xp', m.n + ' skill']);
     for (const [i, n] of Object.values(w.PALIERS.col).flat()) ajouter('collection', i, n + ' Collection');
     const iles = new Map(w.FAIRY.iles.map(i => [i.id, i.nom]));
-    for (const [id, i] of Object.entries(w.ILES)) { ajouter('lieu', id, iles.get(id), [], { ile: id }); for (const [n, x, z] of i.noms) if (n !== iles.get(id)) ajouter('lieu', id + '/' + n, n, [], { ile: id, x, z, malus: 0.01 }); }
+    for (const [id, n] of iles) ajouter('lieu', id, n, [], { ile: id });
+    const X = lieux.preparer(w); for (const p of X.l) if (!w.PNJ[p.n]) ajouter('lieu', p.cle, p.n, [], { ile: p.ile, lieu: p, malus: 0.01 });
     const crea = new Map(); for (const [i, b] of Object.entries(w.COLLECTIONS.butins)) for (const [m, c] of b) { if (!crea.has(m)) crea.set(m, []); crea.get(m).push([i, c]); }
-    for (const [m, b] of crea) ajouter('creature', m, m, [], { b, malus: 0.03 });
+    for (const x of X.betes) { ajouter('creature', x.n, x.n, x.autres, { b: crea.get(x.n) || [], ou: X.betes.filter(y => y.n === x.n), malus: 0.02 }); }
+    for (const [m, b] of crea) if (!X.betes.some(x => x.n === m)) ajouter('creature', m, m, [], { b, malus: 0.03 });
     w.LEXIQUE.forEach((x, k) => ajouter('terme', k, x.n, x.a, { malus: -0.02 }));
     w.SUJETS.forEach((x, k) => ajouter('sujet', k, x.n, x.a, { malus: 0.02 }));
     const df = new Map(), sigles = new Map(); for (const s of l) for (const t of s.t) df.set(t, (df.get(t) || 0) + 1);
@@ -84,7 +87,7 @@ const Questions = (() => {
       let M = 0; for (const x of s.t) { let c = 0; for (const m of p) c = Math.max(c, m.get(x) || 0); M += c * I.poids(x); }
       if (!M) continue;
       let v = 2 * M / (s.p + sq) - (s.malus || 0);
-      if (but === 'ou' && /^(pnj|lieu)$/.test(s.g) || but === 'battre' && /^(slayer|etage|creature)$/.test(s.g) || but === 'prix' && s.g === 'objet' || but === 'obtenir' && /^(objet|ensemble|voyage)$/.test(s.g)) v += 0.03;
+      if (but === 'ou' && /^(pnj|lieu|creature)$/.test(s.g) || but === 'battre' && /^(slayer|etage|creature)$/.test(s.g) || but === 'prix' && s.g === 'objet' || but === 'obtenir' && /^(objet|ensemble|voyage)$/.test(s.g)) v += 0.03;
       if (!(scores.get(s.cle)?.v >= v)) scores.set(s.cle, { v, s });
     }
     for (const x of t) if (!I.df.has(x)) for (const c of I.sigles.get(x) || []) { const s = I.l.find(y => y.cle === c), v = 0.95 - (t.length - 1) * 0.1; if (!(scores.get(c)?.v >= v)) scores.set(c, { v, s }); }

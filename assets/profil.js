@@ -62,10 +62,30 @@ const Profil = (() => {
     const c = nombre(m.dungeons?.dungeon_types?.catacombs?.experience); r.cata = c === null ? null : niveau(c, CATA);
     r.classes = Object.fromEntries(Object.entries(objet(m.dungeons?.player_classes)).filter(([, x]) => nombre(x?.experience) !== null).map(([k, x]) => [k, niveau(x.experience, CATA)]));
     r.bourse = nombre(m.currencies?.coin_purse); r.banque = nombre(p.banking?.balance); r.ap = nombre(m.accessory_bag_storage?.highest_magical_power);
+    // Trophy Fish : un compteur par poisson et par niveau. Trophy Frogs : le même compteur s'il existe, sinon les tâches de SkyBlock Level.
+    const taches = Array.isArray(m.leveling?.completed_tasks) ? m.leveling.completed_tasks : null, NIV = ['BRONZE', 'SILVER', 'GOLD', 'DIAMOND']; r.trophees = [];
+    for (const o of [m.trophy_fish, m.trophy_frog]) for (const [k, v] of Object.entries(objet(o))) { const x = /^(\w+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(k.toUpperCase()); if (x && v > 0) r.trophees.push(`${x[1]}:${NIV.indexOf(x[2])}`); }
+    for (const t of taches || []) { const x = /^TROPHY_(\w+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(String(t).toUpperCase()); if (x) r.trophees.push(`${x[1]}:${NIV.indexOf(x[2])}`); }
+    r.trophees = [...new Set(r.trophees)]; if (!m.trophy_fish) manque.push('Trophy Fish'); if (!m.trophy_frog && !taches) manque.push('Trophy Frogs');
+    const charmes = m.rift?.gallery?.secured_trophies; r.charmes = Array.isArray(charmes) ? charmes.map(x => 'RIFT_TROPHY_' + String(x?.type).toUpperCase()) : []; if (!m.rift) manque.push('Timecharms');
     r.niveauSb = nombre(m.leveling?.experience) === null ? null : Math.floor(m.leveling.experience / 100); r.ames = nombre(m.fairy_soul?.total_collected);
     r.anita = nombre(m.jacobs_contest?.perks?.double_drops); r.cropshot = nombre(m.player_data?.garden_chips?.cropshot);
     const q = jardin?.garden; r.jardin = q ? { n: nombre(q.garden_experience) === null ? null : niveau(q.garden_experience, JARDIN), parcelles: Array.isArray(q.unlocked_plots_ids) ? q.unlocked_plots_ids.length : null, visiteurs: nombre(q.commission_data?.unique_npcs_served) } : null;
     return r;
+  }
+
+  // Musée (/skyblock/museum) : dons du joueur seul, pas de sa coopérative. Rend { dons, special } en identifiants, ou null s'il n'est pas donné.
+  async function musee(j, uuid) {
+    const m = (j?.members || j?.profile?.members)?.[uuid]; if (!m) return null;
+    const special = []; let illisibles = 0;
+    for (const x of Array.isArray(m.special) ? m.special : []) try { const e = (await sac(x.items.data))[0]; if (e) special.push(e.id); else illisibles++; } catch { illisibles++; }
+    return { dons: Object.keys(objet(m.items)), special, illisibles };
+  }
+  // Dons du profil retrouvés sur la page Collections, et ceux que nos listes ne connaissent pas.
+  function classerMusee(x, C) {
+    const connus = new Set(Object.values(C.musee).flat()), ok = new Set(), inconnus = [];
+    for (const i of [...x.dons, ...x.special]) { const k = [i, i.replace(/^STARRED_/, '')].find(k => connus.has(k)); if (k) ok.add(k); else inconnus.push(i); }
+    return { ok: [...ok], inconnus };
   }
 
   // Niveau d'un attribut d'après les éclats déjà absorbés.
@@ -133,7 +153,9 @@ const Profil = (() => {
     s['metiers-maxer'] = { ...objets('metiers-maxer'), ...maxer(r, D.MAXER, D.ECLATS, D.ACCESSOIRES.familles) };
     if (D.DONJONS) ajouter('donjons-pieces', [...Object.keys(D.DONJONS.pieces).filter(i => ids.has(i)), ...fam]);
     const don = objets('donjons'); for (const [k, v] of [['cata', r.cata], ['combat', r.niveaux.COMBAT], ['mining', r.niveaux.MINING], ['ap', r.ap], ['banque', r.banque]]) if (v !== null && v !== undefined) don[k] = String(Math.floor(v)); s.donjons = don;
-    ajouter('collections', D.ACCESSOIRES.familles.map(f => f.findLast(i => ids.has(i))).filter(Boolean).map(i => 'a:' + i));
+    const quatre = (p, l) => { const c = new Set((l || []).map(x => x[0])); return (r.trophees || []).filter(x => c.has(x.split(':')[0])).map(x => p + x); };
+    ajouter('collections', [...D.ACCESSOIRES.familles.map(f => f.findLast(i => ids.has(i))).filter(Boolean).map(i => 'a:' + i), ...quatre('t:', D.TROPHEES), ...quatre('g:', D.GRENOUILLES),
+      ...(D.TIMECHARMS || []).filter(x => (r.charmes || []).includes(x[0])).map(x => 'r:' + x[0]), ...(r.musee && D.COLLECTIONS ? classerMusee(r.musee, D.COLLECTIONS).ok.map(i => 'm:' + i) : [])]);
     const col = Array.isArray(s.collections) ? s.collections : null; // une seule version par famille : la meilleure
     if (col) s.collections = col.filter(x => { if (!x.startsWith('a:')) return true; const f = D.ACCESSOIRES.familles.find(f => f.includes(x.slice(2))); return !f || !f.slice(f.indexOf(x.slice(2)) + 1).some(i => col.includes('a:' + i)); });
     if (r.collection) { const q = objets('collections-objets'); for (const [k, v] of Object.entries(r.collection)) if (v > 0) q[k] = Math.max(q[k] || 0, Math.floor(v)); s['collections-objets'] = q; }
@@ -141,6 +163,6 @@ const Profil = (() => {
     const sl = objets('slayers-xp'); for (const x of D.SLAYERS.l) { const v = r.slayers[x.id] ?? r.slayers[x.cle]; if (v !== undefined) sl[x.id] = Math.max(sl[x.id] || 0, Math.floor(v)); } s['slayers-xp'] = sl;
     return s;
   }
-  return { liste, lire, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
+  return { liste, lire, musee, classerMusee, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
 })();
 if (typeof module !== 'undefined') module.exports = Profil;

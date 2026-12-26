@@ -61,6 +61,8 @@ test('profil : pseudo demandé, clé côté serveur, cinq minutes entre deux lec
   const r = await m.appel('GET', '/profil'); assert.equal(r.s, 200); assert.deepEqual(m.hyp, [['https://api.hypixel.net/v2/skyblock/profiles?uuid=0123456789abcdef0123456789abcdef', 'cle-secrete']]); assert.ok(!JSON.stringify([...r.r.headers]).includes('cle-secrete'));
   const n = await m.appel('GET', '/profil'); assert.equal(n.s, 429); assert.ok(n.j.attente <= 300 && n.j.attente > 290);
   assert.equal((await m.appel('GET', '/garden?profil=../x')).s, 400); m.env.panne = true; const g = await m.appel('GET', '/garden?profil=' + 'a'.repeat(32)); assert.equal(g.s, 502); assert.match(g.j.erreur, /refuse la clé/); assert.ok((await m.appel('GET', '/garden?profil=' + 'a'.repeat(32))).j.attente <= 31);
+  const mu = '/musee?profil=' + 'a'.repeat(32); assert.equal((await m.appel('GET', mu)).s, 502); assert.ok((await m.appel('GET', mu)).j.attente <= 31); m.DB.b.exec('UPDATE essais SET fin = 0');
+  m.env.panne = false; assert.equal((await m.appel('GET', '/musee?profil=../x')).s, 400); assert.equal((await m.appel('GET', '/musee?profil=' + 'a'.repeat(32))).s, 200); assert.match(m.hyp.at(-1)[0], /museum\?profile=a{32}$/); assert.equal((await m.appel('GET', '/musee?profil=' + 'a'.repeat(32))).s, 429);
 });
 test('progression : deux appareils ne s’écrasent pas', async () => {
   const m = await monde(); await m.creer('a@exemple.fr'); const c = x => `{"carnet":1,"donnees":{"q":${x}}}`;

@@ -28,6 +28,14 @@ test('remplir : rien n’est perdu ni décoché', async () => {
   assert.deepEqual(s.metiers.foraging, { budget: '5M', niveau: '25' }); assert.equal(s['metiers-maxer']['foraging/agatha'], 3); assert.ok(s['metiers-pieces'].includes('HELIX_CHOPPER')); assert.deepEqual(s.collections.sort(), ['a:FARMING_TALISMAN', 'a:MOONGLADE_ARTIFACT', 'm:X']);
   assert.deepEqual(s['minions-faits'], { WHEAT: 11 }); assert.equal(s['collections-objets'].LOG, 9999); assert.equal(s['slayers-xp'].zombie, 500); assert.equal(s.donjons.banque, '2000000'); assert.equal(s.donjons.ap, undefined);
 });
+test('musée, Trophy Fish, Trophy Frogs et Timecharms', async () => {
+  global.L = L; for (const f of ['collections', 'collections-textes']) require(`../data/${f}.js`);
+  const m = { ...membre, trophy_fish: { rewards: [1], total_caught: 9, blobfish_bronze: 7, blobfish_gold: 1, blobfish: 8, gusher_silver: 0 }, leveling: { experience: 100, completed_tasks: ['TROPHY_COMMON_FROG_BRONZE', 'AUTRE_TACHE'] }, rift: { gallery: { secured_trophies: [{ type: 'wyldly_supreme' }] } } };
+  const r = await P.lire(rep(m), UUID, null, W.METIERS.niveaux), sp = W.COLLECTIONS.musee.special[0]; r.musee = await P.musee({ members: { [UUID]: { items: { POWER_WITHER: {}, STARRED_BONZO_STAFF: {}, NOUVEAU: {} }, special: [{ items: sac([{ id: sp }]) }, { items: { data: 'abîmé' } }] } } }, UUID);
+  assert.equal(r.musee.illisibles, 1); assert.deepEqual(P.classerMusee(r.musee, W.COLLECTIONS).inconnus, ['NOUVEAU']); assert.equal(await P.musee({ members: {} }, UUID), null);
+  const s = P.remplir(r, { ...W, ECLATS: M.ECLATS }, k => k === 'collections' ? ['p:X'] : null).collections;
+  assert.deepEqual(s.filter(x => !x.startsWith('a:')).sort(), ['g:COMMON_FROG:0', 'm:BONZO_STAFF', 'm:POWER_WITHER', 'm:' + sp, 'p:X', 'r:RIFT_TROPHY_WYLDLY_SUPREME', 't:BLOBFISH:0', 't:BLOBFISH:2'].sort());
+});
 test('profil vide ou d’un autre joueur : pas de plantage', async () => {
   assert.equal(await P.lire(rep(membre), 'c'.repeat(32), null, W.METIERS.niveaux), null); assert.equal(await P.lire({ profiles: null }, UUID, null, {}), null);
   const r = await P.lire(rep({}), UUID, null, W.METIERS.niveaux); assert.ok(r.manque.length >= 6); assert.deepEqual(P.maxer(r, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles), {});

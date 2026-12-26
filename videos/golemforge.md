@@ -4,7 +4,9 @@ Positions et indices d'après le wiki et NotEnoughUpdates, pas vérifiés en jeu
 
 ## Avant de filmer
 - Image horizontale, 1080p, 60 images par seconde si ton PC suit. Shaders coupés : le joueur doit reconnaître son écran.
-- Chat masqué : pas de messages privés ni de pseudos d'autres joueurs à l'image.
+- Chat masqué (Options > Paramètres du chat) : il affiche l'identifiant de ton profil, et parfois des pseudos.
+- Repères de Skyblocker masqués, ou très transparents : de près, le cube cache la fairy soul.
+- De jour si possible : c'est plus lisible.
 - Interface du jeu réduite, coordonnées visibles.
 - Fais un essai de 30 secondes et regarde-le sur ton téléphone.
 
@@ -23,7 +25,7 @@ Le texte est à afficher en anglais pendant le trajet, le numéro en haut à gau
 
 | N° | Départ | Position | Où | Texte à l'écran |
 |---|---|---|---|---|
-| 1 | Warp | -56 81 -270 | Sur l'arche de la mine de cuivre | Copper Mine: on top of the arch |
+| 1 | Warp | -56 81 -270 | Sur l'arche de la mine de cuivre | Copper Mine pad, then on top of the wooden arch |
 | 2 | À pied | -80 70 -263 | Sous un gros rocher | Copper Mine: under a big rock |
 | 3 | À pied | -71 43 -270 | Dans les grottes | Copper Mine: in the caves |
 | 4 | Warp | -9 54 -253 | Dans une grotte ; entrée en 23 72 -245 | In a cave. Entrance: 23 72 -245 |
@@ -48,7 +50,7 @@ Golemforge Fairy Souls (15/15) - Hypixel SkyBlock 0.28
 All 15 Fairy Souls in the Golemforge, in walking order. No talking, just follow the path.
 
 0:00 Start
-0:00 #1 Copper Mine, on top of the arch (-56 81 -270)
+0:00 #1 Copper Mine pad, then on top of the wooden arch (-56 81 -270)
 0:00 #2 Copper Mine, under a big rock (-80 70 -263)
 0:00 #3 Copper Mine, in the caves (-71 43 -270)
 0:00 #4 Cave (-9 54 -253)

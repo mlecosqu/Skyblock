@@ -19,9 +19,10 @@ const Skyblocker = (() => {
     for (let i = 0; i < n || !i; i += 65535) { const t = Math.min(65535, n - i); r.push(+(i + 65535 >= n), t & 255, t >> 8, ~t & 255, ~t >> 8 & 255); for (let j = i; j < i + t; j++) r.push(o[j]); }
     return Uint8Array.from([...r, ...q(c), ...q(n)]);
   }
+  // Teinte légère : à .5, le cube cachait la fairy soul de près (film de Moran).
   // l : [{ n, pos, note }], dans l'ordre de visite. Entrées en jaune, fairy souls en rose.
   function texte(ile, nom, l) {
-    const w = (pos, name, colorComponents) => ({ pos, name, colorComponents, alpha: .5, shouldRender: true });
+    const w = (pos, name, colorComponents) => ({ pos, name, colorComponents, alpha: .15, shouldRender: true });
     const waypoints = l.flatMap(x => [...passages(x.note || '').map(p => w(p.pos, `${x.n} ${p.nom}`, [1, .8, 0])), w(x.pos, `${x.n} Fairy`, [1, .3, .7])]);
     let s = ''; for (const o of gzip(new TextEncoder().encode(JSON.stringify([{ name: `${nom} Fairy Souls`, island: ile, waypoints }])))) s += String.fromCharCode(o);
     return '[Skyblocker-Waypoint-Data-V1]' + btoa(s);

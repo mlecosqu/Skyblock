@@ -7,6 +7,7 @@ minutes.txt, une ligne par repère, dans le temps du film d'origine :
   1 0:05            le trajet vers la fairy soul n° 1 commence à 0:05
   coupe 1:20 1:35   passage à retirer
   fin 9:40          facultatif, arrêt du film
+  flou 0:03 0:14 0 825 670 190   floute un rectangle (x y largeur hauteur, en 1920 x 1080) : chat, pseudo
 Le film commence au premier repère. Les chapitres de la description suivent le film monté.
 """
 import json, pathlib, re, subprocess, sys, tempfile
@@ -18,12 +19,13 @@ def secondes(t):
     return s
 
 def lire(texte, n):
-    """Repères du film d'origine -> (débuts, coupes, fin). Refuse un oubli ou un désordre plutôt que de deviner."""
-    debuts, coupes, fin = {}, [], None
+    """Repères du film d'origine -> (débuts, coupes, fin, flous). Refuse un oubli ou un désordre plutôt que de deviner."""
+    debuts, coupes, fin, flous = {}, [], None, []
     for ligne in texte.splitlines():
         m = ligne.split('#')[0].split()
         if not m: continue
         if m[0] == 'coupe' and len(m) == 3: coupes.append((secondes(m[1]), secondes(m[2])))
+        elif m[0] == 'flou' and len(m) == 7 and all(x.isdigit() for x in m[3:]): flous.append((secondes(m[1]), secondes(m[2]), *map(int, m[3:])))
         elif m[0] == 'fin' and len(m) == 2: fin = secondes(m[1])
         elif m[0].isdigit() and len(m) == 2: debuts[int(m[0])] = secondes(m[1])
         else: raise SystemExit(f'Ligne illisible : {ligne}')
@@ -32,7 +34,7 @@ def lire(texte, n):
     if any(b <= a for a, b in zip(l, l[1:])): raise SystemExit('Les repères ne sont pas dans l\'ordre du film.')
     coupes.sort()
     if any(b <= a for a, b in coupes) or any(c[0] < p[1] for p, c in zip(coupes, coupes[1:])): raise SystemExit('Une coupe est vide ou en chevauche une autre.')
-    return l, coupes, fin
+    return l, coupes, fin, flous
 
 def garder(debut, fin, coupes):
     morceaux, a = [], debut
@@ -56,10 +58,10 @@ def minute(s): s = int(s); return f'{s // 3600}:{s // 60 % 60:02}:{s % 60:02}' i
 def temps_ass(s): c = round(s * 100); return f'{c // 360000}:{c // 6000 % 60:02}:{c // 100 % 60:02}.{c % 100:02}'
 
 def textes(fiche, debuts, total):
-    n = len(debuts); l = []
+    n = len(debuts); l = []; tout = fiche.get('total', n)
     for k, a in enumerate(debuts):
         b = debuts[k + 1] if k + 1 < n else total; ou, dit = fiche['points'][k]
-        l.append(f'Dialogue: 0,{temps_ass(a)},{temps_ass(b)},Num,,0,0,0,,{k + 1}/{n}')
+        l.append(f'Dialogue: 0,{temps_ass(a)},{temps_ass(b)},Num,,0,0,0,,{k + 1}/{tout}')
         l.append(f'Dialogue: 0,{temps_ass(a)},{temps_ass(b)},Texte,,0,0,0,,{dit}\\N{{\\fs38}}X {ou.split()[0]}   Y {ou.split()[1]}   Z {ou.split()[2]}')
     return """[Script Info]
 ScriptType: v4.00+
@@ -82,7 +84,7 @@ def description(fiche, debuts):
 def main(fiche, film, minutes, sortie):
     fiche = json.loads(pathlib.Path(fiche).read_text('utf8')); sortie = pathlib.Path(sortie); sortie.mkdir(parents=True, exist_ok=True)
     duree = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', film], check=True, capture_output=True, text=True).stdout)
-    debuts, coupes, fin = lire(pathlib.Path(minutes).read_text('utf8'), len(fiche['points']))
+    debuts, coupes, fin, flous = lire(pathlib.Path(minutes).read_text('utf8'), len(fiche['points']))
     fin = min(fin or duree, duree)
     if debuts[-1] >= fin: raise SystemExit('Le dernier repère est après la fin du film.')
     morceaux = garder(debuts[0], fin, coupes); d = [place(t, morceaux) for t in debuts]; total = sum(b - a for a, b in morceaux)
@@ -91,8 +93,11 @@ def main(fiche, film, minutes, sortie):
     with tempfile.TemporaryDirectory() as t:
         (pathlib.Path(t) / 'textes.ass').write_text(textes(fiche, d, total), 'utf8')
         choix = '+'.join(f'between(t,{a},{b - 0.001})' for a, b in morceaux)
-        filtre = f"fps=60,select='{choix}',setpts=N/60/TB,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1,ass=textes.ass"
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(pathlib.Path(film).resolve()), '-vf', filtre, '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str((sortie / 'video.mp4').resolve())], check=True, cwd=t)
+        filtre = '[0:v]fps=60,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1'
+        # Flou avant les coupes : ses temps sont ceux du film d'origine, comme le reste de minutes.txt.
+        for k, (a, b, x, y, w, h) in enumerate(flous): filtre += f"[a{k}];[a{k}]split[b{k}][c{k}];[c{k}]crop={w}:{h}:{x}:{y},boxblur=24:3[d{k}];[b{k}][d{k}]overlay={x}:{y}:enable='between(t,{a},{b})'"
+        filtre += f",select='{choix}',setpts=N/60/TB,ass=textes.ass[v]"
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(pathlib.Path(film).resolve()), '-filter_complex', filtre, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str((sortie / 'video.mp4').resolve())], check=True, cwd=t)
     (sortie / 'description.txt').write_text(fiche['titre'] + '\n\n' + description(fiche, d), 'utf8')
     print(f'Film monté : {minute(total)}, dans {sortie}')
 

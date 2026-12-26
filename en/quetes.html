@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest guide</title>
+<meta name="claude:search" content="Every Hypixel SkyBlock quest explained: quest log, Chapters and Rift guide, with steps, coordinates, items to bring and progress tracking.">
+<meta name="description" content="Hypixel SkyBlock quests explained step by step, slayers, daily faction quests and Abiphone contacts.">
+<meta property="og:title" content="Quest guide">
+<meta property="og:description" content="Hypixel SkyBlock quests explained step by step, slayers, daily faction quests and Abiphone contacts.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="quetes.html">
+<main>
+<section class="bande"><h1>Quests and slayers</h1>
+<div class="d-parties quatre" id="parties" role="group" aria-label="Section"><button type="button" data-partie="quetes">Quests</button><button type="button" data-partie="slayers">Slayers</button><button type="button" data-partie="jour">Daily factions</button><button type="button" data-partie="echanges">One-time trades</button></div>
+<div id="p-quetes"><div class="outil"><div class="colonne">
+<label>Area<select id="dom"></select></label>
+<label id="l-camp">Your faction<select id="camp"><option value="">Not chosen yet</option><option value="Mage">Mage</option><option value="Barbarian">Barbarian</option></select></label>
+<label>Search for a quest, a place or an NPC<input id="q" type="search" autocomplete="off"></label>
+<label class="coche"><input id="cache" type="checkbox">Hide what is done</label>
+<div class="chiffres"><div><b id="c-dom"></b><span id="n-dom"></span></div><div><b id="c-tot"></b>in total</div></div>
+<div id="suiv" class="suivante" aria-live="polite"></div>
+</div><div id="res"></div></div></div>
+<div id="p-slayers" hidden><p>Pick a slayer: how many bosses you have left, what they cost, what you unlock and how to beat them.</p>
+<div class="s-choix" id="s-choix" role="group" aria-label="Slayer"></div>
+<form class="champs" id="s-form"><label>Your current XP<input id="s-xp" type="number" inputmode="numeric" min="0" max="100000000" step="1" value="0"></label><label>Target level<select id="s-but"></select></label>
+<label class="coche large"><input id="s-remise" type="checkbox">4% discount: one slayer at level VII</label>
+<label class="coche large"><input id="s-moitie" type="checkbox">Aatrox as mayor with SLASHED Pricing: half price</label>
+<label class="coche large"><input id="s-bonus" type="checkbox">Aatrox as mayor with Slayer XP Buff: 25% more XP</label></form>
+<div id="s-res"></div></div>
+<div id="p-jour" hidden><p>What you can do again every day on the Crimson Isle to earn reputation, and what you need for the next title.</p>
+<form class="champs" id="f-form"><label>Your faction<select id="f-camp"><option value="Mage">Mage</option><option value="Barbarian">Barbarian</option></select></label><label>Your reputation<input id="f-rep" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0"></label></form>
+<div id="f-res"></div></div>
+<div id="p-echanges" hidden><p>Favors to do once for NPCs. Most give you their Abiphone contact: each is worth 10 SkyBlock XP, once.</p>
+<form class="champs filtre" id="e-form"><label>Search for an NPC, an island or an item<input id="e-q" type="search" autocomplete="off"></label><label>Sort by<select id="e-tri"><option value="cout">Cheapest first</option><option value="ile">Island</option></select></label><label class="coche large"><input id="e-cache" type="checkbox">Hide what is done</label></form>
+<div id="e-res"></div></div></section>
+<section class="bande pale"><h2>Where this information comes from</h2>
+<p id="source"></p>
+<p>Slayers, factions and contacts come from the same wiki, read on the same day. When it contradicts itself or says nothing, the page tells you. The items to deliver to factions come from SkyHanni-REPO.</p>
+<p id="releve" class="releve" role="status"></p></section>
+</main>
+<script src="../assets/langue.js"></script>
+<script src="../data/jeu.js"></script>
+<script src="../data/prix.js"></script>
+<script src="../data/pnj.js"></script>
+<script src="../data/icones.js"></script>
+<script src="../assets/icones.js"></script>
+<script src="../data/objets.js"></script>
+<script src="../data/reperes.js"></script>
+<script src="../data/quetes.js"></script>
+<script src="../data/chapitres.js"></script>
+<script src="../data/rift.js"></script>
+<script src="../data/slayers.js"></script>
+<script src="../data/repetables.js"></script>
+<script src="../assets/calc.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../assets/quetes-parties.js"></script>
+<script src="../assets/quetes.js"></script>
+</body>
+</html>

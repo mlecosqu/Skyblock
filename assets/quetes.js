@@ -1,22 +1,22 @@
 {
-  const J = window.JEU, Q = window.QUETES, DOM = { debuts: 'Débuts et Hub', minage: 'Minage', agriculture: 'Agriculture', peche: 'Pêche', foraging: 'Foraging', combat: 'Combat', factions: 'Factions (Crimson Isle)', rift: 'Rift' };
+  const J = window.JEU, Q = window.QUETES, DOM = { debuts: L('Débuts et Hub', 'Early game and Hub'), minage: L('Minage', 'Mining'), agriculture: L('Agriculture', 'Farming'), peche: L('Pêche', 'Fishing'), foraging: 'Foraging', combat: 'Combat', factions: 'Factions (Crimson Isle)', rift: 'Rift' };
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // Tout est ramené à une liste de groupes ; k est la clé de progression.
   const journal = Q.journal.map(q => ({ ...q, k: 'j:' + q.id }));
   const groupes = [
-    ...window.CHAPITRES.flatMap(c => c.ch.map((x, n) => ({ id: `${c.id}-${n + 1}`, d: c.d, titre: c.nom, sous: n ? '' : c.but, guide: c.guide, nom: `${c.nom}, chapitre ${n + 1}`, gain: x.gain, t: x.t.map(([nom, aide]) => ({ nom, aide, k: `c:${c.id}:${n + 1}:${slug(nom)}` })) }))),
-    ...window.RIFT.map(z => ({ id: 'rift-' + z.id, d: 'rift', titre: 'Guide du Rift', nom: z.nom, t: z.t.map(([nom, aide, pnj, tc]) => ({ nom, aide: aide + (tc ? ' Mène à un timecharm.' : ''), pnj, k: `r:${z.id}:${slug(nom)}` })) })),
+    ...window.CHAPITRES.flatMap(c => c.ch.map((x, n) => ({ id: `${c.id}-${n + 1}`, d: c.d, titre: c.nom, sous: n ? '' : c.but, guide: c.guide, nom: `${c.nom}, ${L('chapitre', 'chapter')} ${n + 1}`, gain: x.gain, t: x.t.map(([nom, aide]) => ({ nom, aide, k: `c:${c.id}:${n + 1}:${slug(nom)}` })) }))),
+    ...window.RIFT.map(z => ({ id: 'rift-' + z.id, d: 'rift', titre: L('Guide du Rift', 'Rift Guide'), nom: z.nom, t: z.t.map(([nom, aide, pnj, tc]) => ({ nom, aide: aide + (tc ? L(' Mène à un timecharm.', ' Leads to a timecharm.') : ''), pnj, k: `r:${z.id}:${slug(nom)}` })) })),
   ];
   const fait = new Set(memoire.lire('quetes', [])), ouverts = new Set();
   const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const O = window.OBJETS, R = window.REPERES, nomObj = i => esc(O[i]?.n || J.noms[i] || i), duree = s => s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : `${s / 3600} h`;
-  const lieu = n => window.LIEUX[n] || window.PNJ[n], pnjNom = n => esc(n.replace(/ \((Rift|visiteur)\)$/, ''));
+  const lieu = n => window.LIEUX[n] || window.PNJ[n], pnjNom = n => esc(n.replace(/ \((Rift|visiteur)\)$/, '').replace('Colosseum du Rift', L('Colosseum du Rift', 'Rift Colosseum')).replace('(arrivée)', L('(arrivée)', '(arrival)')));
   // Une ligne « où aller » : nom, île et coordonnées.
   function ou(n) {
     const [nom, p] = Array.isArray(n) ? [n[0], n.slice(1)] : [n, lieu(n)];
-    return `<li><b>${pnjNom(nom)}</b>${!p ? '<small>Coordonnées inconnues</small>' : typeof p === 'string' ? `<small>${esc(p[0].toUpperCase() + p.slice(1))}</small>` : `<small>${esc(p[3])}</small><span class="xyz">X ${Math.floor(p[0])}, Y ${Math.floor(p[1])}, Z ${Math.floor(p[2])}</span>`}</li>`;
+    return `<li><b>${pnjNom(nom)}</b>${!p ? `<small>${L('Coordonnées inconnues', 'Unknown coordinates')}</small>` : typeof p === 'string' ? `<small>${esc(p[0].toUpperCase() + p.slice(1))}</small>` : `<small>${esc(p[3])}</small><span class="xyz">X ${Math.floor(p[0])}, Y ${Math.floor(p[1])}, Z ${Math.floor(p[2])}</span>`}</li>`;
   }
-  const lieux = (l, titre = 'Où aller') => l.length ? `<div class="bloc"><h3>${titre}</h3><ul>${[...new Set(l)].map(ou).join('')}</ul></div>` : '';
+  const lieux = (l, titre = L('Où aller', 'Where to go')) => l.length ? `<div class="bloc"><h3>${titre}</h3><ul>${[...new Set(l)].map(ou).join('')}</ul></div>` : '';
 
   // Recettes et vendeurs des objets de quête, ajoutés à ceux des autres pages pour estimer un coût.
   const jeu = { recettes: { ...J.recettes }, pnj: { ...J.pnj } };
@@ -29,26 +29,26 @@
   function estime(c) {
     const l = Object.entries(c).map(([i, q]) => [i, coute(i, q)]), connus = l.filter(x => x[1] !== null), sans = l.filter(x => x[1] === null);
     if (!connus.length || (l.length === 1 && c.SKYBLOCK_COIN)) return '';
-    return `, soit environ ${coins(connus.reduce((a, x) => a + x[1], 0))} coins${sans.length ? ` sans compter : ${sans.map(x => nomObj(x[0])).join(', ')}` : ''}`;
+    return `${L(', soit environ', ', about')} ${coins(connus.reduce((a, x) => a + x[1], 0))} coins${sans.length ? ` ${L('sans compter :', 'not counting:')} ${sans.map(x => nomObj(x[0])).join(', ')}` : ''}`;
   }
   function sources(i, ici) {
     const o = O[i] || {}, h = [], parPrix = new Map();
     let v = o.v || [];
     if (v.some(x => ici.includes(x[0]))) v = v.filter(x => ici.includes(x[0]));
-    for (const [n, c, q] of v) { const k = `${quantites(c)}${q > 1 ? ` les ${q}` : ''}${estime(c)}`; parPrix.set(k, [...(parPrix.get(k) || []), n]); }
-    for (const [k, n] of parPrix) h.push(`<p>Prix chez ${n.map(pnjNom).join(', ')} : <b>${k}</b></p>${n.filter(x => !ici.includes(x)).length ? `<ul>${n.filter(x => !ici.includes(x)).map(ou).join('')}</ul>` : ''}`);
-    if (o.k) h.push(`<p>Chez Kat, à partir de ${nomObj(o.k[0])} : <b>${quantites({ ...(o.k[1] ? { SKYBLOCK_COIN: o.k[1] } : {}), ...o.k[3] })}</b>, ${duree(o.k[2])} d'attente</p>`);
-    for (const r of (o.r || []).slice(0, 2)) h.push(`<p>${r.f ? `À forger (${duree(r.f)})` : 'À fabriquer'} : <b>${quantites(r.i)}</b>${estime(r.i)}${o.req ? `. Demande : ${esc(o.req)}` : ''}</p>`);
+    for (const [n, c, q] of v) { const k = `${quantites(c)}${q > 1 ? L(` les ${q}`, ` for ${q}`) : ''}${estime(c)}`; parPrix.set(k, [...(parPrix.get(k) || []), n]); }
+    for (const [k, n] of parPrix) h.push(`<p>${L('Prix chez', 'Price at')} ${n.map(pnjNom).join(', ')}${L(' :', ':')} <b>${k}</b></p>${n.filter(x => !ici.includes(x)).length ? `<ul>${n.filter(x => !ici.includes(x)).map(ou).join('')}</ul>` : ''}`);
+    if (o.k) h.push(`<p>${L('Chez Kat, à partir de', 'At Kat, from')} ${nomObj(o.k[0])}${L(' :', ':')} <b>${quantites({ ...(o.k[1] ? { SKYBLOCK_COIN: o.k[1] } : {}), ...o.k[3] })}</b>, ${duree(o.k[2])} ${L("d'attente", 'of waiting')}</p>`);
+    for (const r of (o.r || []).slice(0, 2)) h.push(`<p>${r.f ? `${L('À forger', 'Forge it')} (${duree(r.f)})` : L('À fabriquer', 'Craft it')}${L(' :', ':')} <b>${quantites(r.i)}</b>${estime(r.i)}${o.req ? `. ${L('Demande :', 'Requires:')} ${esc(o.req)}` : ''}</p>`);
     const b = Calc.acheter(Prix.p, i, 1, 'direct');
-    if (b) h.push(`<p>Au bazar : <b>environ ${coins(b.cout)} coins</b></p>`);
-    return h.join('') || "<p>Ni prix ni recette dans nos sources.</p>";
+    if (b) h.push(`<p>${L('Au bazar :', 'On the Bazaar:')} <b>${L('environ', 'about')} ${coins(b.cout)} coins</b></p>`);
+    return h.join('') || `<p>${L('Ni prix ni recette dans nos sources.', 'No price or recipe in our sources.')}</p>`;
   }
   function equipement(r, ici) {
     if (!r.i?.length) return '';
     const g = new Map();
     for (const i of r.i) { const s = sources(i, ici); g.set(s, [...(g.get(s) || []), i]); }
-    const c = r.i.map(i => coute(i, 1)), total = !r.ou && r.i.length > 3 && c.every(x => x !== null) ? `<p>Le tout : <b>environ ${coins(c.reduce((a, x) => a + x, 0))} coins</b></p>` : '';
-    return `<div class="bloc"><h3>${r.ou ? 'Un seul suffit' : r.i.length > 1 ? 'Objets utiles' : 'Objet utile'}</h3>${[...g].map(([s, l]) => `<div class="objet"><b class="nom">${l.map(nomObj).join(', ')}${l.length > 1 ? ' (prix pour un)' : ''}</b>${s}</div>`).join('')}${total}</div>`;
+    const c = r.i.map(i => coute(i, 1)), total = !r.ou && r.i.length > 3 && c.every(x => x !== null) ? `<p>${L('Le tout :', 'All of it:')} <b>${L('environ', 'about')} ${coins(c.reduce((a, x) => a + x, 0))} coins</b></p>` : '';
+    return `<div class="bloc"><h3>${r.ou ? L('Un seul suffit', 'Only one is needed') : r.i.length > 1 ? L('Objets utiles', 'Useful items') : L('Objet utile', 'Useful item')}</h3>${[...g].map(([s, l]) => `<div class="objet"><b class="nom">${l.map(nomObj).join(', ')}${l.length > 1 ? L(' (prix pour un)', ' (price for one)') : ''}</b>${s}</div>`).join('')}${total}</div>`;
   }
   const reperes = (r, l) => r || l.length ? `${r?.n ? `<p>${esc(r.n)}</p>` : ''}${lieux([...l, ...(r?.l || [])])}${equipement(r || {}, [...l, ...(r?.l || [])])}` : '';
   $('dom').innerHTML = Object.keys(DOM).map(d => `<option value="${d}"></option>`).join('');
@@ -60,16 +60,16 @@
 
   function objets(q) {
     const l = Object.entries(q.items).map(([i, n]) => ({ i, n, c: coute(i, n) })), sans = l.filter(x => x.c === null);
-    return `${l.map(x => `${nf.format(x.n)} ${esc(J.noms[x.i])}`).join(', ')}<small>${sans.length === l.length ? 'Prix inconnu' : `Environ ${coins(l.reduce((a, x) => a + (x.c || 0), 0))} coins${sans.length ? `, sans compter : ${sans.map(x => esc(J.noms[x.i])).join(', ')}` : ''}`}</small>`;
+    return `${l.map(x => `${nf.format(x.n)} ${esc(J.noms[x.i])}`).join(', ')}<small>${sans.length === l.length ? L('Prix inconnu', 'Unknown price') : `${L('Environ', 'About')} ${coins(l.reduce((a, x) => a + (x.c || 0), 0))} coins${sans.length ? `${L(', sans compter :', ', not counting:')} ${sans.map(x => esc(J.noms[x.i])).join(', ')}` : ''}`}</small>`;
   }
   function quete(q) {
     const f = fait.has(q.k), av = q.avant && journal.find(x => x.id === q.avant), ligne = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
-    return `<div class="quete" id="${q.id}"><label><input type="checkbox" data-k="${q.k}" aria-label="${esc(q.nom)} terminée"${f ? ' checked' : ''}></label><details data-o="${q.id}"${ouverts.has(q.id) ? ' open' : ''}><summary><span class="${f ? 'fait' : ''}">${esc(q.nom)}</span><small>${esc(q.ou)}${q.branche ? `, camp ${q.branche}` : ''}</small></summary><div class="corps">
-${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? "<p class=\"alerte\">Le wiki signale les quêtes de minage comme dépassées depuis la refonte des mines : certains lieux ou étapes ont pu changer.</p>" : ''}${q.flou ? '<p class="alerte">Le wiki manque de détails sur cette quête : certaines étapes ou récompenses sont incomplètes.</p>' : ''}
-<ol>${q.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>${reperes(R['q:' + q.id], q.pnj || [])}<dl>${ligne('À apporter', q.items && objets(q))}${ligne('Avant', av && `<a href="#${av.id}">${esc(av.nom)}</a>`)}${ligne('Condition', q.cond && esc(q.cond))}${ligne('Récompenses', q.gain && esc(q.gain))}${ligne('Outil', q.lien && `<a href="${q.lien[0]}">${esc(q.lien[1])}</a>`)}</dl></div></details></div>`;
+    return `<div class="quete" id="${q.id}"><label><input type="checkbox" data-k="${q.k}" aria-label="${esc(q.nom)} ${L('terminée', 'done')}"${f ? ' checked' : ''}></label><details data-o="${q.id}"${ouverts.has(q.id) ? ' open' : ''}><summary><span class="${f ? 'fait' : ''}">${esc(q.nom)}</span><small>${esc(q.ou)}${q.branche ? L(`, camp ${q.branche}`, `, ${q.branche} side`) : ''}</small></summary><div class="corps">
+${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p class="alerte">${L('Le wiki signale les quêtes de minage comme dépassées depuis la refonte des mines : certains lieux ou étapes ont pu changer.', 'The wiki flags the mining quests as outdated since the mines were reworked: some places or steps may have changed.')}</p>` : ''}${q.flou ? `<p class="alerte">${L('Le wiki manque de détails sur cette quête : certaines étapes ou récompenses sont incomplètes.', 'The wiki lacks details about this quest: some steps or rewards are incomplete.')}</p>` : ''}
+<ol>${q.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>${reperes(R['q:' + q.id], q.pnj || [])}<dl>${ligne(L('À apporter', 'To bring'), q.items && objets(q))}${ligne(L('Avant', 'Before'), av && `<a href="#${av.id}">${esc(av.nom)}</a>`)}${ligne(L('Condition', 'Requirement'), q.cond && esc(q.cond))}${ligne(L('Récompenses', 'Rewards'), q.gain && esc(q.gain))}${ligne(L('Outil', 'Tool'), q.lien && `<a href="${q.lien[0]}">${esc(q.lien[1])}</a>`)}</dl></div></details></div>`;
   }
   function groupe(g, t, ouvrir) {
-    return `<details class="chap" id="${g.id}" data-o="${g.id}"${ouvrir || ouverts.has(g.id) ? ' open' : ''}><summary>${esc(g.nom)}<small>${g.t.filter(x => fait.has(x.k)).length}/${g.t.length} faits${g.gain ? `. Récompense : ${esc(g.gain)}` : ''}</small></summary><ul class="taches">${t.map(x => `<li><label><input type="checkbox" data-k="${esc(x.k)}"${fait.has(x.k) ? ' checked' : ''}><span class="${fait.has(x.k) ? 'fait' : ''}">${esc(x.nom)}</span></label><div class="corps"><p>${esc(x.aide)}</p>${fait.has(x.k) ? '' : reperes(R[x.nom], x.pnj ? [x.pnj] : [])}</div></li>`).join('')}</ul></details>`;
+    return `<details class="chap" id="${g.id}" data-o="${g.id}"${ouvrir || ouverts.has(g.id) ? ' open' : ''}><summary>${esc(g.nom)}<small>${g.t.filter(x => fait.has(x.k)).length}/${g.t.length} ${L('faits', 'done')}${g.gain ? `. ${L('Récompense :', 'Reward:')} ${esc(g.gain)}` : ''}</small></summary><ul class="taches">${t.map(x => `<li><label><input type="checkbox" data-k="${esc(x.k)}"${fait.has(x.k) ? ' checked' : ''}><span class="${fait.has(x.k) ? 'fait' : ''}">${esc(x.nom)}</span></label><div class="corps"><p>${esc(x.aide)}</p>${fait.has(x.k) ? '' : reperes(R[x.nom], x.pnj ? [x.pnj] : [])}</div></li>`).join('')}</ul></details>`;
   }
   let visee = null;
   const ligne = k => document.querySelector(`#res [data-k="${CSS.escape(k)}"]`)?.closest('li');
@@ -77,22 +77,22 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? "<p cla
     const d = $('dom').value, q = sansAccent($('q').value.trim()), cache = $('cache').checked, montre = k => !cache || !fait.has(k);
     [...$('dom').options].forEach(o => { o.textContent = `${DOM[o.value]} (${compte(o.value)})`; });
     $('l-camp').style.display = d === 'factions' ? '' : 'none';
-    $('c-dom').textContent = compte(d); $('n-dom').textContent = 'dans ce domaine'; $('c-tot').textContent = compte(); memoire.resumer({ quetes: compte().split('/').map(Number) });
+    $('c-dom').textContent = compte(d); $('n-dom').textContent = L('dans ce domaine', 'in this area'); $('c-tot').textContent = compte(); memoire.resumer({ quetes: compte().split('/').map(Number) });
     const jd = actives.filter(x => x.d === d && duCamp(x)), s = jd.find(x => !fait.has(x.k) && prete(x)), gs = groupes.find(g => g.d === d && g.t.some(t => !fait.has(t.k))), ts = gs?.t.find(t => !fait.has(t.k));
-    $('suiv').innerHTML = s ? `À faire maintenant<b class="co">${esc(s.nom)}</b>${esc(s.ou)}<div class="actions"><a class="bouton" href="#${s.id}">Voir les étapes</a></div>` : ts ? `À faire maintenant<b class="co">${esc(ts.nom)}</b>${esc(gs.nom)}<div class="actions"><a class="bouton" href="#${gs.id}">Voir la tâche</a></div>` : 'Domaine terminé.';
+    $('suiv').innerHTML = s ? `${L('À faire maintenant', 'Do this now')}<b class="co">${esc(s.nom)}</b>${esc(s.ou)}<div class="actions"><a class="bouton" href="#${s.id}">${L('Voir les étapes', 'See the steps')}</a></div>` : ts ? `${L('À faire maintenant', 'Do this now')}<b class="co">${esc(ts.nom)}</b>${esc(gs.nom)}<div class="actions"><a class="bouton" href="#${gs.id}">${L('Voir la tâche', 'See the task')}</a></div>` : L('Domaine terminé.', 'Area complete.');
     const cherche = x => sansAccent(JSON.stringify(x)).includes(q);
     const jl = (q ? journal.filter(x => cherche([x.nom, x.ou, x.pnj, x.etapes, x.gain, Object.keys(x.items || {}).map(i => J.noms[i])])) : jd).filter(x => montre(x.k));
     const parties = jl.filter(x => x.retiree), vives = jl.filter(x => !x.retiree), vieilles = q ? parties : journal.filter(x => x.d === d && x.retiree);
-    let h = vives.length ? `<h2>${q ? 'Journal de quêtes' : d === 'factions' ? 'Histoire de la Crimson Isle' : 'Journal de quêtes'}</h2>${vives.map(quete).join('')}` : '', titre = '';
+    let h = vives.length ? `<h2>${!q && d === 'factions' ? L('Histoire de la Crimson Isle', 'Crimson Isle story') : L('Journal de quêtes', 'Quest log')}</h2>${vives.map(quete).join('')}` : '', titre = '';
     for (const g of groupes) {
       if (!q && g.d !== d) continue;
       const t = g.t.filter(x => montre(x.k) && (!q || cherche([x.nom, x.aide, x.pnj, g.nom, R[x.nom]?.l, (R[x.nom]?.i || []).map(nomObj)])));
       if (!t.length) continue;
-      if (g.titre !== titre) { titre = g.titre; h += `<h2>${g.d === 'rift' ? '' : 'Chapters : '}${esc(titre)}</h2>${g.sous ? `<p>${esc(g.sous)}</p>${lieux([g.guide], 'Ton guide')}` : ''}`; }
+      if (g.titre !== titre) { titre = g.titre; h += `<h2>${g.d === 'rift' ? '' : L('Chapters : ', 'Chapters: ')}${esc(titre)}</h2>${g.sous ? `<p>${esc(g.sous)}</p>${lieux([g.guide], L('Ton guide', 'Your guide'))}` : ''}`; }
       h += groupe(g, t, !!q || g === gs);
     }
-    if (vieilles.length) h += `<details class="chap" data-o="retirees"${q || ouverts.has('retirees') ? ' open' : ''}><summary>Quêtes retirées du jeu<small>Elles ne comptent plus dans ta progression</small></summary>${vieilles.map(quete).join('')}</details>`;
-    $('res').innerHTML = h || (q ? '<p>Rien ne correspond à cette recherche.</p>' : '<p>Tout est fait ici.</p>');
+    if (vieilles.length) h += `<details class="chap" data-o="retirees"${q || ouverts.has('retirees') ? ' open' : ''}><summary>${L('Quêtes retirées du jeu', 'Quests removed from the game')}<small>${L('Elles ne comptent plus dans ta progression', 'They no longer count toward your progress')}</small></summary>${vieilles.map(quete).join('')}</details>`;
+    $('res').innerHTML = h || (q ? `<p>${L('Rien ne correspond à cette recherche.', 'Nothing matches this search.')}</p>` : `<p>${L('Tout est fait ici.', 'Everything is done here.')}</p>`);
     if (visee) ligne(visee)?.classList.add('visee');
   }
   $('res').addEventListener('change', e => {
@@ -115,7 +115,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? "<p cla
     const li = visee && ligne(visee);
     if (li) { li.scrollIntoView({ block: 'center' }); } else $(id)?.scrollIntoView();
   }
-  $('source').innerHTML = `Étapes et récompenses résumées d'après le <a href="${Q.wiki}Quests">Hypixel SkyBlock Wiki</a> (pages <a href="${Q.wiki}Quests">Quests</a>, <a href="${Q.wiki}Chapters">Chapters</a> et <a href="${Q.wiki}Rift_Guide">Rift Guide</a>), consulté le ${Q.consulte.split('-').reverse().join('/')}. Les coordonnées, vendeurs et recettes viennent de NotEnoughUpdates-REPO et du wiki. Aucune étape n'a encore été vérifiée en jeu.`;
+  $('source').innerHTML = `${L("Étapes et récompenses résumées d'après le", 'Steps and rewards summarized from the')} <a href="${Q.wiki}Quests">Hypixel SkyBlock Wiki</a> (pages <a href="${Q.wiki}Quests">Quests</a>, <a href="${Q.wiki}Chapters">Chapters</a> ${L('et', 'and')} <a href="${Q.wiki}Rift_Guide">Rift Guide</a>), ${L('consulté le', 'read on')} ${EN ? new Date(Q.consulte + 'T12:00').toLocaleDateString('en-US', { dateStyle: 'long' }) : Q.consulte.split('-').reverse().join('/')}. ${L("Les coordonnées, vendeurs et recettes viennent de NotEnoughUpdates-REPO et du wiki. Aucune étape n'a encore été vérifiée en jeu.", 'Coordinates, sellers and recipes come from NotEnoughUpdates-REPO and the wiki. No step has been checked in game yet.')}`;
   souvenir('quetes.vue', ['dom', 'camp', 'cache'], rendu);
   $('q').addEventListener('input', rendu);
   Prix.suivre(() => { rendu(); dispatchEvent(new Event('prix')); }, false);

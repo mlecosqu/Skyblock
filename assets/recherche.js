@@ -14,7 +14,7 @@ const Recherche = (() => {
         ...window.VOYAGES.map(v => ({ ...fiche('objet', `collections.html#voyages/${v.id}`, `Travel Scroll to ${v.n}`, `${L('Voyage rapide', 'Fast travel')}, ${v.ile}, /warp ${v.w}`, v.id), b: simple(`${v.n} travel scroll to ${v.n} /warp ${v.w}`) })),
         ...Object.entries(window.ACCESSOIRES.noms).filter(([i]) => !window.PRIX.p[i] && !window.HDV.p[i]).map(([i, n]) => fiche('objet', `collections.html#accessoires/${i}`, n, L('Accessoire', 'Accessory'), i)),
         ...Object.values(window.PALIERS.col).flat().map(([i, n, p]) => ({ ...fiche('quete', `collections.html#objets/${encodeURIComponent(i)}`, n, `Collection, ${p.length} ${L('paliers', 'tiers')}`), b: simple(`${n} collection`) })),
-        ...window.QUETES.journal.filter(q => !q.retiree).map(q => fiche('quete', `quetes.html#${q.id}`, q.nom, L(`Quête, ${q.ou}`, `Quest, ${endroit(q.ou)}`))),
+        ...window.QUETES.journal.filter(q => !q.retiree).map(q => fiche('quete', `quetes.html#${q.id}`, q.nom, L(`Quête, ${q.ou}`, `Quest, ${q.ou}`))),
         ...window.CHAPITRES.flatMap(c => c.ch.flatMap((x, k) => x.t.map((t, j) => fiche('quete', `quetes.html#${c.id}-${k + 1}/${j + 1}`, t[0], `${c.nom}, ${L('chapitre', 'chapter')} ${k + 1}`)))),
         ...window.RIFT.flatMap(z => z.t.map((t, j) => fiche('quete', `quetes.html#rift-${z.id}/${j + 1}`, t[0], `Rift, ${z.nom}`))),
         ...window.SLAYERS.l.map(s => ({ ...fiche('quete', `quetes.html#slayers/${s.id}`, s.nom, s.type), b: simple(`${s.nom} ${s.type}`) })),
@@ -22,7 +22,6 @@ const Recherche = (() => {
     } catch { tous = null; attente = null; }
   })();
   // Les lieux gardent leur nom du jeu ; seuls les mots de liaison changent.
-  const endroit = s => s.replace('Toutes les îles', 'All islands').replaceAll(', puis ', ', then ').replaceAll(' et ', ' and ');
   const simple = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const QUETE = '<svg class="trait" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>';
   // Du plus proche au plus lointain : nom exact, début du nom, début d'un mot, ailleurs.

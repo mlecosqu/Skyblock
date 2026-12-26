@@ -14,6 +14,10 @@ const CAS = [
   ['How do I get a Hyperion?', 'objet', 'Hyperion', 'obtenir'], ["how to get to spider's den", 'lieu', "Spider's Den", 'ou'],
 ];
 test('chaque question trouve le bon sujet et ce qu’elle demande', () => { for (const [q, g, n, but] of CAS) { const x = r(q); assert.equal(x.g, g, q); assert.equal(x.s.n, n, q); if (but) assert.equal(x.but, but, q); } });
+test('« comment maxer » une stat, dans les deux langues, sans la confondre avec Maxor', () => {
+  for (const [q, n] of [['comment maxer ma speed', 'Speed'], ['How do I max my Speed?', 'Speed'], ['comment avoir plus de vie', 'Health'], ['augmenter mon intelligence', 'Intelligence'], ['courir plus vite', 'Speed'], ['how to run faster', 'Speed'], ['max out magic find', 'Magic Find'], ['maxer le mining speed', 'Mining Speed'], ['meilleure armure pour la speed', 'Speed'], ['maxer combat wisdom', 'Wisdom']]) { const x = r(q); assert.deepEqual([x?.g, x?.s?.n, x?.but], ['terme', n, 'maxer'], q); }
+  for (const [q, g] of [["maxor's helmet", 'objet'], ['maxer farming', 'metier'], ['comment avoir Speed Artifact', 'objet'], ['gagner plus de coins', 'sujet'], ["c'est quoi la speed", 'terme']]) { const x = r(q); assert.equal(x.g, g, q); assert.notEqual(x.but, 'maxer', q); }
+});
 test('fairy soul : île et numéro', () => { const x = r('fairy soul 10 moonglade'); assert.equal(x.g, 'fairy'); assert.equal(x.ile, 'foraging_2'); assert.deepEqual(x.n, [10]); assert.equal(r('fairy souls').g, 'sujet'); });
 test('question hors sujet : aucune réponse inventée', () => { for (const q of ['quel est le sens de la vie', 'capitale de la france', 'bonjour', 'who are you', 'can i craft a jacuzzi', 'what is the meaning of life', '??', 'xqzvw']) assert.ok(!r(q)?.g, q); });
 test('question trop vague : la page demande de choisir', () => { const x = r('épée'); assert.equal(x.g, null); assert.ok(x.flou && x.autres.length > 1); });

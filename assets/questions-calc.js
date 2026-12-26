@@ -5,7 +5,7 @@ const Questions = (() => {
   const racine = t => t.length > 3 && !/ss$/.test(t) ? t.replace(/s$/, '') : t;
   // Mots français des joueurs, ramenés au nom du jeu.
   const TRADUIRE = { casque: 'helmet', plastron: 'chestplate', jambiere: 'legging', pantalon: 'legging', botte: 'boot', epee: 'sword', pioche: 'pickaxe', foreuse: 'drill', hache: 'axe', canne: 'rod', arc: 'bow', anneau: 'ring', bague: 'ring', artefact: 'artifact', relique: 'relic', familier: 'pet', animal: 'pet', eclat: 'shard', charbon: 'coal', diamant: 'diamond', fer: 'iron', cuivre: 'copper', lingot: 'ingot', bloc: 'block', livre: 'book', enchantement: 'enchantment', ble: 'wheat', citrouille: 'pumpkin', patate: 'potato', carotte: 'carrot', pasteque: 'melon', champignon: 'mushroom', enchante: 'enchanted', enchantee: 'enchanted', loup: 'wolf', araignee: 'spider', armure: 'armor', set: 'armor', ensemble: 'armor', parchemin: 'scroll', cimetiere: 'graveyard', agriculture: 'farming', minage: 'mining', peche: 'fishing', bucheronnage: 'foraging', alchimie: 'alchemy', chasse: 'hunting', quete: 'quest', os: 'bone', perle: 'pearl', potion: 'potion', emeraude: 'emerald', sable: 'sand', bois: 'log', cuir: 'leather', plume: 'feather', poulet: 'chicken', lapin: 'rabbit', mouton: 'mutton', etage: 'floor', eman: 'enderman', zomb: 'zombie', ile: 'island', neige: 'snow', sucre: 'sugar', lait: 'milk', oeuf: 'egg', oiseau: 'bird', grenouille: 'frog', glace: 'ice' };
-  const VIDES = new Set('a an the of to for in on at and or is are do does did i you my me it its this that these with by from as be can could should would will il elle on je tu mon ma mes ton ta tes son sa ses le la les l un une des du de d au aux et ou en dans sur pour par avec est sont que qu qui quoi ce c s se y sert servir quel quelle quels quelles what which how when why who whats s comment combien pourquoi quand many much long need needed get got obtain obtenir obtient avoir trouver find found where situe faut falloir peut on ont fait faire faut besoin savoir know tell dis moi explique expliquer explain mean veut dire signifie donne give work marche fonctionne utiliser use used utilise utilite prix price cost cout coute coutent couter worth valeur value acheter buy vendre sell vaut craft crafter fabriquer make recette recipe demande requis required require requirement requirements condition conditions debloquer unlock aller go there position coordonnee coordonnees coordinates coords location endroit lieu place spot drop dropper drops loot butin farmer tuer battre kill beat defeat vaincre meilleur best avant before apres then stp svp please bonjour hello salut hi hypixel skyblock jeu game est t ai as'.split(' ').map(racine));
+  const VIDES = new Set('a an the of to for in on at and or is are do does did i you my me it its this that these with by from as be can could should would will il elle on je tu mon ma mes ton ta tes son sa ses le la les l un une des du de d au aux et ou en dans sur pour par avec est sont que qu qui quoi ce c s se y sert servir quel quelle quels quelles what which how when why who whats s comment combien pourquoi quand many much long need needed get got obtain obtenir obtient avoir trouver find found where situe faut falloir peut on ont fait faire faut besoin savoir know tell dis moi explique expliquer explain mean veut dire signifie donne give work marche fonctionne utiliser use used utilise utilite prix price cost cout coute coutent couter worth valeur value acheter buy vendre sell vaut craft crafter fabriquer make recette recipe demande requis required require requirement requirements condition conditions debloquer unlock aller go there position coordonnee coordonnees coordinates coords location endroit lieu place spot drop dropper drops loot butin farmer tuer battre kill beat defeat vaincre meilleur best avant before apres then stp svp please bonjour hello salut hi hypixel skyblock jeu game est t ai as plus more'.split(' ').map(racine));
   const lettres = (a, b, max) => { // distance d'écriture, arrêtée au-delà de max
     if (Math.abs(a.length - b.length) > max) return 9;
     let p = Array.from({ length: b.length + 1 }, (_, i) => i), pp = null;
@@ -22,6 +22,10 @@ const Questions = (() => {
     ['obtenir', /\b(obtenir|avoir|trouver|get|obtain|find|farm|farmer|drop|dropper|acheter|buy|fabriquer|craft|crafter|recette|recipe|make|faire)\b/],
     ['battre', /\b(tuer|battre|vaincre|kill|beat|defeat)\b/],
   ];
+  // « Comment maxer ma speed » : le verbe est retiré avant de chercher la stat, sinon « maxer » ressemble à Maxor.
+  const MAXER = /\b(max|maxe[rsz]?|maxed|maxing|maxout|maximum|maximise[rsz]?|maximize|augmente[rsz]?|monte[rz]?|booste?[rz]?|increase|increasing|raise|improve|ameliore[rz]?|optimise[rz]?|optimize|gagne[rz]?|gain|plus de|plus vite|more|faster|higher|best|meilleure?s?|sources?|depasser|cap|limite)\b/g;
+  const INUTILES = /\b(out|stats?|stuff|gear|armure|armor|sets?|equipement|equipment|possible|au|jeu|game|vraiment|really|fast|beaucoup|toute?s?|all|avoir|have|obtenir|get|trouver|where|haut|plus)\b/g;
+  const VITE = /\b(aller|courir|marcher|deplacer|avancer|go|run|walk|move|be)\b.*\b(vite|rapide|rapidement|fast|faster)\b/;
   const intention = q => { const s = simple(q); return INTENTIONS.find(([, r]) => r.test(s))?.[0] || null; };
 
   // Liste de tous les sujets connus. w : les données du site (window dans une page).
@@ -30,7 +34,7 @@ const Questions = (() => {
     const ajouter = (g, id, n, autres = [], plus = {}) => { for (const t of [n, ...autres]) l.push({ g, id, n, cle: g + '/' + id, t: [...new Set(utiles(t, !EN))], ...plus }); };
     const vus = new Map(), voyages = new Set(w.VOYAGES.map(v => v.id));
     for (const [i, brut] of Object.entries(noms)) {
-      if (/_GENERATOR_|^PET_SKIN_/.test(i) || voyages.has(i)) continue;
+      if (/_GENERATOR_|^PET_SKIN_|^SKYBLOCK_COIN$/.test(i) || voyages.has(i)) continue;
       const pet = /^(.+);(\d)$/.exec(i), n = net(brut);
       if (pet && / \((Common|Uncommon|Rare|Epic|Legendary|Mythic)\)$/.test(n)) { const c = 'pet ' + pet[1], x = vus.get(c); if (!x || +x.id.at(-1) < +pet[2]) vus.set(c, { g: 'objet', id: i, n: n.replace(/ \(.*$/, '') + ' Pet' }); continue; }
       const x = vus.get(n); if (/ \((livre|book)\)$|;\d+$/.test(n)) continue; if (!x || !prix(x.id) && prix(i)) vus.set(n, { g: 'objet', id: i, n });
@@ -93,6 +97,15 @@ const Questions = (() => {
   function comprendre(q, I) {
     const s = simple(q), but = intention(q), n = (s.match(/\b\d+\b/g) || []).map(Number), a = mots(q);
     if (!s) return null;
+    const verbe = s.match(MAXER);
+    if (verbe || but === 'obtenir' || VITE.test(s)) {
+      const nu = VITE.test(s) ? 'speed' : s.replace(MAXER, ' ').replace(INUTILES, ' '), terme = l => l.find(x => x.s.g === 'terme' && x.v >= 0.9); let l = classer(nu, I, null);
+      if (verbe && !terme(l)) { const m = classer(nu.replace(/\b(pets?|familiers?|accessoires?|accessory|accessories|talismans?|reforges?|casque|helmet|plastron|chestplate|bottes?|boots|jambieres?|leggings)\b/g, ' '), I, null); if (terme(m)) l = m; }
+      const t = terme(l);
+      // Un objet au nom plus proche garde la main : « avoir Speed Artifact » parle de l'objet.
+      if (t && (verbe || !l.some(x => x.s.g !== 'terme' && x.v > t.v))) return { g: 'terme', s: t.s, but: 'maxer', n, texte: s, v: t.v, autres: l.filter(x => x !== t && x.v >= 0.45).slice(0, 5).map(x => x.s) };
+      if (verbe && /\bmax/.test(s)) { const r = comprendre(s.replace(/\bmax\w*/g, ' '), I); if (r) return r; }
+    }
     const l = classer(q, I, but), rep = (g, plus) => ({ g, but, n, autres: l.filter(x => x.v >= 0.45).slice(0, 5).map(x => x.s), v: 1, ...plus });
     const ile = Object.keys(AUTRES_ILES).find(k => a.includes(racine(k)) || a.includes(k));
     if (/\b(fairy|fairies|ames? fees?)\b/.test(s) && (ile || n.length)) return rep('fairy', { ile: ile ? AUTRES_ILES[ile] : null });

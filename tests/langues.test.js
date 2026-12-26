@@ -10,3 +10,14 @@ test('chaque page française (fr/) a la même structure que l’anglaise (racine
   }
 });
 test('langue.js est chargé avant tout autre script', () => { for (const p of fs.readdirSync(R).filter(f => f.endsWith('.html') && f !== '404.html')) assert.equal(tous(lire(p), /<script src="([^"]+)"/g)[0], 'assets/langue.js', p); });
+test('vidéos des fairy souls : îles et positions connues, adresses bien formées', () => {
+  global.window ||= {}; for (const f of ['fairy', 'fairy-videos']) require('../data/' + f + '.js');
+  const iles = window.FAIRY.iles, V = window.FAIRY_VIDEOS;
+  for (const [id, x] of Object.entries(V)) {
+    const i = iles.find(i => i.id === id); assert.ok(i, id); assert.ok(x.a); const la = new Set(i.souls.map(s => s.join(',')));
+    x.p ? assert.match(x.p, /^PL[\w-]{32}$/) : assert.match(x.v, /^[\w-]{11}$/);
+    const vues = (x.zones || []).flatMap(z => { assert.match(z.v, /^[\w-]{11}$/); assert.ok(z.s.length <= z.n, z.nom); return z.s; }); assert.equal(new Set(vues).size, vues.length);
+    for (const c of [...vues, ...Object.keys(x.t || {})]) assert.ok(la.has(c), id + ' ' + c);
+  }
+  assert.deepEqual(iles.filter(i => !V[i.id]).map(i => i.id), ['mining_1']);
+});

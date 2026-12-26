@@ -20,12 +20,26 @@
   function bascule(k) { trouvees.has(k) ? trouvees.delete(k) : trouvees.add(k); memoire.ecrire('fairy', [...trouvees]); rendu(); }
   // Noms générés en français : départ d'un chemin et portails qui mènent à deux îles.
   const nomme = n => EN ? n.replace("Arrivée sur l'île", 'the arrival point').replace(' et ', ' and ') : n;
+  // Vidéos (data/fairy-videos.js) : simples liens, ouverts dans un autre onglet pour garder la carte en place.
+  const lienVideo = (u, texte, classe = '') => `<a${classe} href="https://www.youtube.com/${u}" target="_blank" rel="noopener">${texte}</a>`;
+  function video(i, s) {
+    const V = window.FAIRY_VIDEOS[i.id], b = ' class="bouton"', voir = L('Voir le vrai endroit en vidéo', 'Watch the real place on video');
+    if (!V) return `${lienVideo('results?search_query=' + encodeURIComponent(`Hypixel SkyBlock ${i.nom} fairy souls`), L('Chercher sur YouTube', 'Search on YouTube'), b)}<small>${L(`Nous n'avons pas trouvé de vidéo sûre pour ${esc(i.nom)}.`, `We found no reliable video for ${esc(i.nom)}.`)}</small>`;
+    const c = s && s.join(','), z = V.zones?.find(z => z.s.includes(c)), t = V.t?.[c] ?? V.debut, n = i.souls.length, par = L(`YouTube, par ${esc(V.a)}${V.d ? `, ${V.d}` : ''}.`, `YouTube, by ${esc(V.a)}${V.d ? `, ${V.d}` : ''}.`);
+    const dit = z ? L(`Vidéo de la zone ${esc(z.nom)} : ${z.n} fairy souls, à toi de repérer celle-ci.`, `Video of the ${esc(z.nom)} area: ${z.n} fairy souls, look for this one.`)
+      : V.t?.[c] !== undefined ? L("La vidéo s'ouvre vers le bon moment.", 'The video opens around the right moment.')
+      : V.p ? L(`Playlist : une vidéo par zone du ${esc(i.nom)}.`, `Playlist: one video per area of the ${esc(i.nom)}.`)
+      : L("Vidéo de toute l'île.", 'Video of the whole island.');
+    const manque = V.n && V.n < n && !z ? ` ${L(`Elle en montre ${V.n} sur ${n}.`, `It shows ${V.n} of ${n}.`)}` : '';
+    return `${lienVideo(z ? 'watch?v=' + z.v : V.p ? 'playlist?list=' + V.p : `watch?v=${V.v}${t ? `&amp;t=${t}s` : ''}`, voir, b)}<small>${dit}${manque} ${par}${V.note && !z ? ' ' + V.note : ''}</small>`;
+  }
   const co = s => `X ${s[0]}, Y ${s[1]}, Z ${s[2]}`;
   function rendu() {
     const i = ile(), t = tour(i), cache = $('cache').checked;
     iles.forEach((x, k) => { $('ile').options[k].textContent = `${x.nom} (${nb(x)}/${x.souls.length})`; });
     $('c-ile').textContent = `${nb(i)}/${t.length}`; $('c-tot').textContent = `${trouve()}/${total}`; memoire.resumer({ fairy: [trouve(), total] });
     const s = t.find(x => cle(i, x) === choix) || t.find(x => !trouvees.has(cle(i, x)));
+    $('video').hidden = !!choix; if (!choix) $('video').innerHTML = `<b>${L('Voir les vrais endroits', 'See the real places')}</b>${video(i)}`;
     if (s && !choix) { $('suiv').innerHTML = `${L('Prochaine : fairy soul n°', 'Next: fairy soul')} ${t.indexOf(s) + 1}<b class="co">${co(s)}</b><div class="actions"><button type="button" class="fort" id="b-voir">${L('Voir sa fiche', 'See its card')}</button></div>`; $('b-voir').onclick = () => choisir(cle(i, s)); }
     else if (!s) $('suiv').textContent = L('Île terminée : tu as trouvé toutes les fairy souls recensées ici.', 'Island complete: you have found every fairy soul listed here.');
     $('suiv').hidden = !!choix; ficher(i, t, choix && s);
@@ -82,7 +96,7 @@
     const n0 = t.indexOf(s), apres = [...t.slice(n0 + 1), ...t.slice(0, n0)].find(x => !trouvees.has(cle(i, x)) && !($('cache').checked && x === s));
     const note = NOTES[k] || [''], suite = apres && marche(i, [s, apres]).l[1];
     const image = nouvelle ? document.createElement('canvas') : f.querySelector('canvas'), cachee = possible && relief && !Carte3D.grotte() && passage(i, s);
-    f.innerHTML = `<div>${relief ? `<button type="button" class="photo" id="b-photo" aria-label="${L('Aller à cet endroit sur la carte', 'Go to this place on the map')}"><span id="p-texte">${L('Image en préparation', 'Preparing the image')}</span></button>` : `<p class="releve">${L("Passe en Relief 3D pour voir une image de l'endroit.", 'Switch to 3D view to see an image of the place.')}</p>`}</div>
+    f.innerHTML = `<div>${relief ? `<button type="button" class="photo" id="b-photo" aria-label="${L('Aller à cet endroit sur la carte', 'Go to this place on the map')}"><span id="p-texte">${L('Image en préparation', 'Preparing the image')}</span></button>` : `<p class="releve">${L("Passe en Relief 3D pour voir une image de l'endroit.", 'Switch to 3D view to see an image of the place.')}</p>`}<div class="video">${relief ? `<small>${L("Cette image est notre reconstruction : le décor du jeu est différent.", 'This image is our reconstruction: the scenery in the game is different.')}</small>` : ''}${video(i, s)}</div></div>
       <div><h2>${L('Fairy soul n°', 'Fairy soul')} ${t.indexOf(s) + 1}</h2><b class="co">${co(s)}</b>${ZONES[k] ? `<div>${L('Zone :', 'Area:')} ${esc(ZONES[k])}</div>` : ''}${cachee ? `<div>${L('Cachée sous la surface', 'Hidden below the surface')}</div>` : ''}${note[0] ? `<p class="ou">${esc(note[0])}.</p>` : ''}${note[1] ? `<ul class="faut">${[...note[1]].map(x => `<li>${LETTRES[x]}.</li>`).join('')}</ul>` : ''}<div class="actions"><button type="button" class="fort" id="b-ok">${fait ? L('Pas encore trouvée', 'Not found yet') : L('Trouvée', 'Found')}</button>${apres ? `<button type="button" id="b-suite">${L('Suivante', 'Next')}</button>` : ''}<button type="button" id="b-co">${L('Copier', 'Copy')}</button><button type="button" id="b-x">${L('Fermer', 'Close')}</button></div>${apres ? `<p class="releve">${suite.w ? L(`Suivante : depuis ${esc(suite.w)}, ${suite.d} blocs.`, `Next: from ${esc(nomme(suite.w))}, ${suite.d} blocks.`) : L(`Suivante : ${suite.d} blocs à pied.`, `Next: ${suite.d} blocks on foot.`)}</p>` : ''}</div>
       <div class="route"><h3>${L(`Chemin depuis ${esc(dep)} : environ ${d} blocs`, `Path from ${esc(nomme(dep))}: about ${d} blocks`)}</h3>${c[1] ? `<button type="button" id="b-dep">${dep === c[1][0] ? L(`Partir de ${esc(c[0][0])}, plus près`, `Start from ${esc(nomme(c[0][0]))}, closer`) : L(`Je n'ai pas ce warp : partir de ${esc(c[1][0])}`, `I don't have this warp: start from ${esc(nomme(c[1][0]))}`)}</button>` : ''}${ligneWarp(dep)}<ol>${e.map((x, n) => `<li><button type="button" data-pas="${n}" id="pas-${n}" aria-pressed="${n === pas}"><b>${n + 1}</b><span>${x.texte}${x.zone ? `${L(", jusqu'à", ', to')} ${esc(x.zone)}` : ''}<small>${co(l[x.b])}</small></span></button></li>`).join('')}</ol></div>`;
     if (relief) { if (nouvelle) { image.width = 640; image.height = 400; } $('b-photo').prepend(image); $('b-photo').onclick = () => { if (vuePhoto) { Carte3D.placer(vuePhoto); bouger(); montrer(); } }; }

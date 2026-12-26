@@ -45,3 +45,8 @@ test('chaque dessin existe, chaque effet cité dans un texte aussi', () => {
   const I = new Function('L', require('node:fs').readFileSync(require('node:path').join(__dirname, '../assets/icones.js'), 'utf8') + ';return Icones')(L), connus = new Set([...I.formes, ...I.cubes]);
   for (const A of Object.values(W)) for (const p of A.perks) { assert.ok(connus.has(p[8].split(',')[0]), p[0] + ' : ' + p[8]); for (const [, k] of p[9].matchAll(/\{(\w+)\}/g)) assert.ok(p[7][k], p[0]); }
 });
+test('pourquoi : ce qu’un perk ajoute et ce qu’il ouvre', () => {
+  const A = W.hotm, c = { palier: 7, coeur: 1, but: 'gemmes' }, r = C.optimiser(A, c); assert.ok(C.apport(A, c, r.niv, 'speedy_mineman') > .1); assert.equal(C.apport(A, c, r.niv, 'mole'), 0); assert.ok(C.ouvre(A, c, r.niv, 'mole').includes('gem_lover')); assert.deepEqual(C.ouvre(A, c, r.niv, 'gem_lover').filter(i => i === 'mole'), []);
+  // Un passage ouvre toujours au moins un perk utile : sinon il n'aurait pas dû être pris.
+  for (const B of Object.values(W)) for (const b of B.buts) { const k = { palier: B.paliers.length, coeur: 1, but: b[0] }, x = C.optimiser(B, k); for (const i in x.niv) if (!C.utile(B, k, x.niv, i) && !b[3].includes(i)) assert.ok(C.ouvre(B, k, x.niv, i).some(j => C.utile(B, k, x.niv, j) || b[3].includes(j)), `${b[0]} : ${i}`); }
+});

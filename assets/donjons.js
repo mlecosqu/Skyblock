@@ -85,16 +85,17 @@
   const DEP = ['HYPERION', 'VALKYRIE', 'ASTRAEA', 'SCYLLA'], PARCHEMINS = ['IMPLOSION_SCROLL', 'WITHER_SHIELD_SCROLL', 'SHADOW_WARP_SCROLL'];
   function options(j) {
     const s = { classe, cata: j.cata, combat: j.combat ?? 20, etoiles: j.etoiles, boss: BOSS[j.e.boss], niveauClasse: j.nclasse ?? Math.min(j.cata, 50), familier: j.nfam ?? 100, banque: j.banque, jeu: $('jeu').value };
-    const RIEN = { id: null, c: 0, v: Sets.vec() }, l = Object.fromEntries([...PLACES, 'arme', 'familier', 'pouvoir'].map(p => [p, [RIEN]]));
+    const RIEN = { id: null, c: 0, v: Sets.vec() }, l = Object.fromEntries([...PLACES, 'arme', 'familier', 'pouvoir'].map(p => [p, [RIEN]])), ecartees = Object.fromEntries(Object.keys(l).map(p => [p, []]));
     const pierre = Object.fromEntries(Object.entries(T.reforges).map(([n, r]) => [n, r.i ? Prix.p[r.i]?.[0] ?? null : 0]));
     const ajouter = (place, id, p, types, plus, extra = 0) => {
-      if (!Object.keys(p.s).length || !permis(id, j)) return;
-      const x = piece(id, { sans: {} }, j); if (x.c === null || x.trou) return;
-      const b = Sets.piece(id, p, s), o = { ...b, ...plus, id, x, c: x.c + (x.plus || 0) + extra, ens: Sets.ensemble(id) };
-      l[place].push(o);
+      if (!Object.keys(p.s).length) return;
+      // Pièce bloquée ou sans prix : hors du calcul, mais gardée pour expliquer pourquoi elle n'est pas proposée.
+      const x = piece(id, { sans: {} }, j), pb = !permis(id, j) ? 'refus' : x.c === null || x.trou ? 'prix' : '', ici = pb ? ecartees[place] : l[place];
+      const b = Sets.piece(id, p, s), o = { ...b, ...plus, id, x, c: x.c + (x.plus || 0) + extra, ens: Sets.ensemble(id), ...(pb && { pb }) };
+      ici.push(o);
       for (const [n, r] of Object.entries(T.reforges)) {
         const f = types.includes(r.e) && pierre[n] !== null && !(j.mining !== null && r.m > j.mining) && Sets.reforge(n, r, p.r, s); if (!f) continue;
-        l[place].push({ ...o, ...f, v: o.v.map((v, i) => v + f.v[i]), r: n, cr: pierre[n] + (r.k?.[p.r] || 0), c: o.c + pierre[n] + (r.k?.[p.r] || 0) });
+        ici.push({ ...o, ...f, v: o.v.map((v, i) => v + f.v[i]), r: n, cr: pierre[n] + (r.k?.[p.r] || 0), c: o.c + pierre[n] + (r.k?.[p.r] || 0) });
       }
     };
     for (const [id, p] of Object.entries(D)) {
@@ -115,7 +116,7 @@
       const u = p.i ? Prix.p[p.i]?.[0] : 0; if (!fini(u) || (j.combat ?? 20) < p.c) continue;
       l.pouvoir.push({ id: n, v: Sets.pouvoir(p, j.ap ?? 250), c: u * 9, p });
     }
-    return { l, s };
+    return { l, s, ecartees };
   }
   const STATS = [['pv', L('Vie', 'Health')], ['def', L('Défense', 'Defense')], ['force', L('Force', 'Strength')], ['cc', L('Chance critique', 'Crit Chance'), '%'], ['dc', L('Dégâts critiques', 'Crit Damage'), '%'], ['int', 'Intelligence'], ['dcap', L('Dégâts des capacités', 'Ability Damage'), '%'], ['va', L("Vitesse d'attaque", 'Attack Speed'), '%'], ['fero', 'Ferocity']];
   const ecart = (a, b) => { const p = Math.round((a / b - 1) * 100); return `${p >= 0 ? '+' : '−'}${nf.format(Math.abs(p))}${L(' %', '%')}`; };
@@ -123,7 +124,7 @@
   const cleCalcul = j => JSON.stringify([classe, j, $('jeu').value, [...possede]]), pret = j => garde.cle === cleCalcul(j) && garde.prix === Prix.p;
   // Calcul par étapes, pour ne pas figer la page ; fin() quand tout est prêt.
   function calcul(j, retenus, fin) {
-    const cle = cleCalcul(j), prix = Prix.p, { l, s } = options(j), r = {}, guide = {}, ranger = x => { garde = { cle, prix, r: x }; fin(); };
+    const cle = cleCalcul(j), prix = Prix.p, { l, s, ecartees } = options(j), r = {}, guide = {}, ranger = x => { garde = { cle, prix, r: x }; fin(); };
     if (!l.arme[0]?.id) return ranger(null);
     // Même calcul avec les seules pièces des guides, pour comparer à budget égal.
     const g = new Set(retenus.flatMap(c => c.pieces.map(x => x.id))), lg = Object.fromEntries(Object.entries(l).map(([k, o]) => [k, k === 'pouvoir' ? o : o.filter(x => !x.id || g.has(x.id))]));
@@ -132,7 +133,7 @@
       const [k, [, p]] = buts[i];
       r[k] = Sets.chercher(l, j.budget, p, s);
       if (comparable) guide[k] = Sets.chercher(lg, j.budget, p, s);
-      if (i + 1 < buts.length) minuteur = setTimeout(() => etape(i + 1), 0); else ranger({ r, guide, s });
+      if (i + 1 < buts.length) minuteur = setTimeout(() => etape(i + 1), 0); else ranger({ r, guide, s, l, ecartees, dits: {} });
     };
     etape(0);
   }
@@ -141,9 +142,18 @@
     if (!x || !x.r[but]) return `<p>${L('Aucune arme de ta classe ne rentre dans ce budget avec un prix connu. Augmente le budget, ou regarde le stuff des guides.', 'No weapon for your class fits this budget with a known price. Raise the budget, or look at the guide gear.')}</p>`;
     const { r, guide, s } = x, t = r[but], g = guide[but], droit = classe === 'mage' && s.jeu !== 'gauche';
     const unite = droit ? L('Dégâts en 5 secondes', 'Damage in 5 seconds') : L('Dégâts par seconde', 'Damage per second');
+    // Pourquoi chaque pièce : dégâts et vie effective avec et sans elle, puis face aux autres pièces.
+    const q = BUTS[but][1], reste = j.budget === null ? Infinity : j.budget - t.cout, note = c => { const b = Sets.evaluer(c, s); return q * Math.log(b.degats + 1) + (1 - q) * Math.log(b.survie + 1); };
+    const effet = (a, b) => { const x = Sets.evaluer(a, s), y = Sets.evaluer(b, s), e = [[y.degats, x.degats, L('de dégâts', 'damage')], [y.survie, x.survie, L('de vie effective', 'effective health')]].filter(([m, n]) => n > 0 && Math.abs(m / n - 1) >= .005).map(([m, n, u]) => `${ecart(m, n)} ${u}`); return e.join(', ') || L('un écart très faible', 'a very small difference'); };
+    const VIDE = { id: null, c: 0, v: Sets.vec() }, manque = o => conditions(o.id, { ...j, combat: j.combat ?? 20 }).filter(c => c[1] !== true).map(c => c[0]).join(', ') || L('une condition à lire en jeu', 'a requirement to read in game');
+    const pq = p => x.dits[but + p] ??= (() => {
+      const o = t.choix[p], nu = o?.r && x.l[p].find(y => y.id === o.id && !y.r && !y.parch === !o.parch), nom = y => (p === 'pouvoir' ? y.id : nomPiece(y.id)) + (y.r ? ` (${y.r})` : '');
+      return Pourquoi.raisons(`${classe}-${p}`, Pourquoi.comparer({ place: p, choix: t.choix, options: x.l[p], ecartees: x.ecartees[p], noter: note, reste, vide: VIDE }),
+        { choix: t.choix, place: p, nom, effet, manque, reste, arme: p === 'arme', plus: nu ? [`<b>Reforge ${esc(o.r)}${L(' :', ':')}</b> ${effet({ ...t.choix, [p]: nu }, t.choix)}.`] : [] });
+    })();
     const ligne = (p, nom) => {
-      const o = t.choix[p]; if (!o?.id) return `<li class="d-vide"><span>${nom}</span><b>${L('Rien dans ce budget', 'Nothing in this budget')}</b></li>`;
-      return lignePiece(o.x) + (o.r || o.parch ? `<li class="d-ref">${o.r ? `<span>${L('Reforge', 'Reforge:')} <b>${esc(o.r)}</b>${T.reforges[o.r].i ? ` ${L('avec', 'with')} ${esc(joli(T.reforges[o.r].i))}${T.reforges[o.r].m ? ` (Mining ${T.reforges[o.r].m})` : ''}` : L(' chez le Blacksmith', ' at the Blacksmith')}</span>${o.cr ? `<b>${plein(o.cr)}</b>` : ''}` : ''}${o.parch ? `<span>${L('Trois parchemins, pour Wither Impact', 'Three scrolls, for Wither Impact')}</span><b>${plein(o.parch)}</b>` : ''}</li>` : '');
+      const o = t.choix[p]; if (!o?.id) return `<li class="d-vide"><span>${nom}</span><b>${L('Rien dans ce budget', 'Nothing in this budget')}</b></li><li class="pq-li">${pq(p)}</li>`;
+      return lignePiece(o.x) + (o.r || o.parch ? `<li class="d-ref">${o.r ? `<span>${L('Reforge', 'Reforge:')} <b>${esc(o.r)}</b>${T.reforges[o.r].i ? ` ${L('avec', 'with')} ${esc(joli(T.reforges[o.r].i))}${T.reforges[o.r].m ? ` (Mining ${T.reforges[o.r].m})` : ''}` : L(' chez le Blacksmith', ' at the Blacksmith')}</span>${o.cr ? `<b>${plein(o.cr)}</b>` : ''}` : ''}${o.parch ? `<span>${L('Trois parchemins, pour Wither Impact', 'Three scrolls, for Wither Impact')}</span><b>${plein(o.parch)}</b>` : ''}</li>` : '') + `<li class="pq-li">${pq(p)}</li>`;
     };
     const bloc = (nom, ps) => `<article class="d-ligne"><header><h3>${nom}</h3><b>${plein(ps.reduce((a, [p]) => a + (t.choix[p]?.c || 0), 0))}</b></header><ul class="col-liste">${ps.map(([p, n]) => ligne(p, n)).join('')}</ul></article>`;
     const pw = t.choix.pouvoir, verif = [...new Set(Object.values(t.choix).flatMap(o => o.x && !o.x.a && D[o.id] ? conditions(o.id, { ...j, combat: j.combat ?? 20 }).filter(c => c[1] === null).map(c => c[0]) : []))];
@@ -152,7 +162,7 @@
       ${g ? `<p class="d-ecart">${L('Face aux pièces des guides, au même budget et avec les mêmes reforges possibles :', 'Compared with the guide pieces, with the same budget and the same reforges available:')} <b>${ecart(t.degats, g.degats)}</b> ${L('de dégâts', 'damage')}, <b>${ecart(t.survie, g.survie)}</b> ${L('de vie effective', 'effective health')}.</p>` : `<p class="d-note">${L("Pas de comparaison avec les guides ici : leur arme ou leur armure n'a pas de prix connu dans ce budget, ou ne se calcule pas ici.", 'No comparison with the guides here: their weapon or armor has no known price within this budget, or cannot be calculated here.')}</p>`}
       ${verif.length ? `<p class="d-note">${L('À vérifier de ton côté :', 'Check on your side:')} ${esc(verif.join(', '))}.</p>` : ''}
       <div class="d-lignes">${bloc(K.noms.arme, [['arme', K.noms.arme]])}${bloc(K.noms.armure, [['casque', L('Casque', 'Helmet')], ['plastron', L('Plastron', 'Chestplate')], ['jambieres', L('Jambières', 'Leggings')], ['bottes', L('Bottes', 'Boots')]])}${bloc(L('Équipement', 'Equipment'), ['collier', 'cape', 'ceinture', 'gants'].map(k => [k, K.noms[k]]))}${bloc(K.noms.familier, [['familier', K.noms.familier]])}
-      <article class="d-ligne"><header><h3>${L('Pouvoir de Maxwell', 'Maxwell power')}</h3><b>${pw.c ? plein(pw.c) : L('Gratuit', 'Free')}</b></header><p class="d-titre">${pw.id ? esc(pw.id) : L('Aucun', 'None')}</p>${pw.id ? `<p>${pw.p.i ? L(`Se débloque avec 9 ${esc(joli(pw.p.i))} chez le Thaumaturgist, dans le Hub.`, `Unlocked with 9 ${esc(joli(pw.p.i))} at the Thaumaturgist, in the Hub.`) : L('Disponible sans pierre.', 'Available without a stone.')} ${L("Calculé pour", 'Calculated for')} ${nf.format(j.ap ?? 250)} ${L("d'Accessory Power", 'Accessory Power')}.</p>` : ''}</article></div>
+      <article class="d-ligne"><header><h3>${L('Pouvoir de Maxwell', 'Maxwell power')}</h3><b>${pw.c ? plein(pw.c) : L('Gratuit', 'Free')}</b></header><p class="d-titre">${pw.id ? esc(pw.id) : L('Aucun', 'None')}</p>${pw.id ? `<p>${pw.p.i ? L(`Se débloque avec 9 ${esc(joli(pw.p.i))} chez le Thaumaturgist, dans le Hub.`, `Unlocked with 9 ${esc(joli(pw.p.i))} at the Thaumaturgist, in the Hub.`) : L('Disponible sans pierre.', 'Available without a stone.')} ${L("Calculé pour", 'Calculated for')} ${nf.format(j.ap ?? 250)} ${L("d'Accessory Power", 'Accessory Power')}.</p>` : ''}${pq('pouvoir')}</article></div>
       <h2>${L('Stats en donjon', 'Stats in dungeons')}</h2><dl class="d-stats">${STATS.map(([k, n, u]) => `<div><dt>${n}</dt><dd>${nf.format(Math.round(t.s[k]))}${u ? L(' ', '') + u : ''}</dd></div>`).join('')}</dl>
       <h2>${L("Comment c'est calculé", 'How it is calculated')}</h2><ul class="origines">
       <li>${L("<b>À quoi ça sert :</b> comparer des tenues entre elles. En jeu, tes chiffres seront différents : tes compétences, talismans, réglages, gemmes et potions ne sont pas comptés.", "<b>What it is for:</b> comparing setups with each other. In game, your numbers will differ: your skills, talismans, tunings, gemstones and potions are not counted.")}</li>
@@ -164,7 +174,8 @@
       <li><b>${L('Règles de calcul :', 'Calculation rules:')}</b> ${L('relevées sur le wiki', 'taken from the wiki')} (<a href="https://hypixelskyblock.minecraft.wiki/w/Damage_Calculation">${L('dégâts', 'damage')}</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Stats">stats</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Powers">${L('pouvoirs', 'powers')}</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Classes">classes</a>) ${L("le 25 décembre 2026. Le wiki signale que sa page sur les dégâts date un peu. Résultats non vérifiés en jeu.", "on December 25, 2026. The wiki notes that its damage page is a bit old. Results not checked in game.")}</li></ul>`;
   }
 
-  function rendu() {
+  const rendu = () => Pourquoi.garder($('res'), dessiner);
+  function dessiner() {
     if ($('p-stuff').hidden) return;
     const j = joueur(), C = K.classes[classe], e = j.e;
     $('err').textContent = j.err;
@@ -199,8 +210,15 @@
       const c = retenus[i], autres = tout[i].filter(x => x !== c).reverse();
       if (!tout[i].length) return '';
       const verif = c ? c.cond.filter(x => x[1] === null).map(x => x[0]) : [];
+      // Pourquoi pas le choix d'au-dessus : trop cher, ou condition non remplie.
+      const haut = tout[i].slice(tout[i].indexOf(c) + 1), libre = haut.find(x => !x.bloque.length), ferme = haut.find(x => x.bloque.length), dispo = j.budget === null ? Infinity : j.budget - cout, d = libre ? libre.c - (c?.c || 0) : 0, dits = [];
+      if (libre) dits.push(d > dispo ? L(`<b>${esc(titre(libre))}</b> est au-dessus, mais coûte ${coins(d)} de plus${libre.trou ? ' au moins' : ''}, et il te reste ${coins(dispo)}.`, `<b>${esc(titre(libre))}</b> is the next step up, but costs ${libre.trou ? 'at least ' : ''}${coins(d)} more, and you have ${coins(dispo)} left.`) : L(`<b>${esc(titre(libre))}</b> est au-dessus : ${esc(libre.op.t)}`, `<b>${esc(titre(libre))}</b> is the next step up: ${esc(libre.op.t)}`));
+      if (ferme) dits.push(L(`<b>${esc(titre(ferme))}</b> est plus haut dans les guides, mais il te manque : ${esc(ferme.bloque.join(', '))}.`, `<b>${esc(titre(ferme))}</b> ranks higher in the guides, but you are missing: ${esc(ferme.bloque.join(', '))}.`));
+      if (!haut.length) dits.push(L('C’est le meilleur choix cité par nos guides pour cet étage.', 'It is the best choice our guides mention for this floor.'));
+      if (c?.op.s.length) dits.push(L(`Choix cité par ${c.op.s.length > 1 ? `${c.op.s.length} guides, dont les liens sont` : 'un guide, dont le lien est'} juste au-dessus.`, `Choice named by ${c.op.s.length > 1 ? `${c.op.s.length} guides, linked` : 'one guide, linked'} just above.`));
+      const raison = c ? Pourquoi.html(`${classe}-guide-${k}`, haut.length ? L('Ce qui te sépare du choix au-dessus', 'What separates you from the next step up') : L('Le meilleur choix de nos guides ici', 'The best choice in our guides here'), dits) : '';
       return `<article class="d-ligne" data-ligne="${k}"><header><h3>${K.noms[k]}</h3><b>${c ? montant(c) : ''}</b></header>
-        ${c ? `<p class="d-titre">${esc(titre(c))}</p><p>${esc(c.op.t)}</p>${c.pieces.length ? `<ul class="col-liste">${c.pieces.map(lignePiece).join('')}</ul>` : ''}${verif.length ? `<p class="d-note">${L('À vérifier de ton côté :', 'Check on your side:')} ${esc(verif.join(', '))}.</p>` : ''}${c.op.s.length ? `<p class="d-note">${L("D'après : ", 'Sources: ')}${sources(c.op.s)}</p>` : ''}` : ''}
+        ${c ? `<p class="d-titre">${esc(titre(c))}</p><p>${esc(c.op.t)}</p>${c.pieces.length ? `<ul class="col-liste">${c.pieces.map(lignePiece).join('')}</ul>` : ''}${verif.length ? `<p class="d-note">${L('À vérifier de ton côté :', 'Check on your side:')} ${esc(verif.join(', '))}.</p>` : ''}${c.op.s.length ? `<p class="d-note">${L("D'après : ", 'Sources: ')}${sources(c.op.s)}</p>` : ''}${raison}` : ''}
         ${autres.length ? `<details data-d="${k}"${ouverts.has(k) ? ' open' : ''}><summary>${L('Autres choix', 'Other choices')} (${autres.length})</summary><ul class="d-autres">${autres.map(x => `<li><div><b>${esc(titre(x))}</b><small>${esc(x.op.t)}</small>${x.bloque.length ? `<small class="d-bloque">${L('Il te manque :', 'You are missing:')} ${esc(x.bloque.join(', '))}</small>` : ''}<small>${L("D'après : ", 'Sources: ')}${sources(x.op.s)}</small></div><b>${montant(x)}</b></li>`).join('')}</ul></details>` : ''}</article>`;
     };
     $('res').innerHTML = `${avis.length ? `<ul class="d-avis">${avis.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
@@ -208,7 +226,7 @@
       <div class="tuiles"><div><span>${L('À acheter', 'To buy')}</span><b>${trous.length ? L('Au moins ', 'At least ') : ''}${plein(cout)}</b></div>${j.budget !== null && cout <= j.budget ? `<div><span>${L('Reste du budget', 'Budget left')}</span><b>${plein(j.budget - cout)}</b></div>` : ''}${trous.length ? `<div><span>${L('Sans prix', 'No price')}</span><b>${trous.length} ${L('pièce', 'piece')}${trous.length > 1 ? 's' : ''}</b></div>` : ''}</div>
       ${trous.length ? `<p class="d-note">${L('Non compté dans le total :', 'Not counted in the total:')} ${esc([...new Set(trous.map(x => nomPiece(x.id)))].join(', '))}.</p>` : ''}
       <div class="d-lignes">${noms.map(bloc).join('')}</div>
-      ${suite.length ? `<h2>${L('À viser ensuite', 'What to aim for next')}</h2><ul class="d-autres">${suite.map(({ k, s, plus }) => `<li><div><b>${esc(titre(s))}</b><small>${K.noms[k]}${s.bloque.length ? `. ${L('Il te manque :', 'You are missing:')} ${esc(s.bloque.join(', '))}` : ''}</small></div><b>${s.pieces.every(x => x.c === null) ? L('Prix inconnu', 'Unknown price') : s.trou ? L('Au moins ', 'At least ') + plein(s.c) : plus > 0 ? L('+ ', '+') + plein(plus) : plein(s.c)}</b></li>`).join('')}</ul>` : ''}
+      ${suite.length ? `<h2>${L('À viser ensuite', 'What to aim for next')}</h2><ul class="d-autres">${suite.map(({ k, s, plus }) => `<li><div><b>${esc(titre(s))}</b><small>${K.noms[k]}${s.bloque.length ? `. ${L('Il te manque :', 'You are missing:')} ${esc(s.bloque.join(', '))}` : ''}</small><small>${esc(s.op.t)}</small></div><b>${s.pieces.every(x => x.c === null) ? L('Prix inconnu', 'Unknown price') : s.trou ? L('Au moins ', 'At least ') + plein(s.c) : plus > 0 ? L('+ ', '+') + plein(plus) : plein(s.c)}</b></li>`).join('')}</ul>` : ''}
       <h2>${L('Reforges et réglages', 'Reforges and tunings')}</h2><dl class="d-reglages">${C.reglages.map(([a, b, s]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}<small>${L("D'après : ", 'Sources: ')}${sources(s.split(' '))}</small></dd></div>`).join('')}</dl>
       <h2>${L('À garder dans ton inventaire', 'To keep in your inventory')}</h2><ul class="d-autres">${utiles.map(([i, , , t, s]) => { const m = meilleur(i), l = conditions(i, j).filter(x => x[1] !== true).map(x => x[0]); return `<li><div><a href="${lieu(i)}"><b>${esc(joli(i))}</b></a><small>${esc(t)}${l.length ? ` ${L('Demande :', 'Requires:')} ${esc(l.join(', '))}.` : ''}</small><small>${L("D'après : ", 'Sources: ')}${sources(s.split(' '))}</small></div><b>${m ? plein(m.c) : L('Prix inconnu', 'Unknown price')}</b></li>`; }).join('')}</ul>
       <h2>${L('À savoir', 'Good to know')}</h2><ul class="origines"><li>${L("<b>Conseils à vérifier :</b> ces stuffs viennent de guides lus le 25 décembre 2026. Aucun joueur ne les a encore relus pour ce site. Quand les guides se contredisent, la fiche le dit.", "<b>Tips to check:</b> this gear comes from guides read on December 25, 2026. No player has reviewed it for this site yet. When guides disagree, the entry says so.")}</li>

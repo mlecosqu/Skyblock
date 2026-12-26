@@ -164,8 +164,16 @@ const ArbresCalc = (() => {
     for (const i in niv) { const p = M.P[i]; if (niv[i] < p[4]) { const w = M.poids(p, d)[1], k = cout(p, niv[i] + 1); if (w > 1e-12) l.push({ id: i, n: niv[i] + 1, cout: k, gain: w, r: w / k }); } }
     return l.sort((a, b) => b.r - a.r).slice(0, nb);
   }
+  // Perks utiles qui ne seraient plus accessibles sans celui-ci : la raison d'être d'un passage.
+  function ouvre(A, c, niv, id) {
+    const C = cases(A), ok = n => n.id !== id && (n.p ? niv[n.id] : c.palier >= 5); if (id === C[0].id) return Object.keys(niv).filter(i => i !== id); const vus = new Set([0]), f = [0];
+    while (f.length) for (const j of C[f.pop()].v) if (!vus.has(j) && ok(C[j])) { vus.add(j); f.push(j); }
+    return C.filter((n, i) => n.p && n.id !== id && niv[n.id] && !vus.has(i)).map(n => n.id);
+  }
+  // Ce que le perk ajoute au résultat, les autres gardés tels quels (0,1 = 10 %).
+  const apport = (A, c, niv, id) => { const s = { ...niv }; delete s[id]; return Math.exp(score(A, c, niv) - score(A, c, s)) - 1; };
   // Ce qu'il faut changer entre l'arbre du joueur et l'arbre conseillé.
   const ecart = (A, moi, niv) => ({ retirer: A.perks.filter(p => moi[p[0]] && !niv[p[0]]).map(p => p[0]), ajouter: Object.keys(niv).filter(i => !moi[i]), monter: Object.keys(niv).filter(i => moi[i] && moi[i] < niv[i]), baisser: Object.keys(niv).filter(i => moi[i] > niv[i]) });
-  return { cout, total, effet, coeur, jetons, but, reglage, cases, relie, ensemble, optimiser, ordre, suivants, score, facteurs, utile, niveaux, ecart, apports };
+  return { cout, total, effet, coeur, jetons, but, reglage, cases, relie, ensemble, optimiser, ordre, ouvre, apport, suivants, score, facteurs, utile, niveaux, ecart, apports };
 })();
 if (typeof module !== 'undefined') module.exports = ArbresCalc;

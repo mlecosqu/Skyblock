@@ -59,11 +59,12 @@
   }
   const ajouter = (t, s) => { for (const k in s) t[k] = (t[k] || 0) + s[k]; return t; };
   function options(j) {
-    const m = T[metier], c = j.cible, l = Object.fromEntries(Object.keys(PLACES).map(p => [p, []])), sans = [];
+    const m = T[metier], c = j.cible, l = Object.fromEntries(Object.keys(PLACES).map(p => [p, []])), sans = [], refus = [];
     const utiles = { farming: ['ff'], mining: ['ms', 'mf', c?.[5]], fishing: ['fs', 'sc'], foraging: ['fo', 'sw'] }[metier];
     const mettre = (place, id, s) => {
       const p = D.pieces[id], cond = conditions(id, j);
-      if (!utiles.some(k => s[k] > 0) || (!possede.has(id) && cond.some(x => x[1] === false))) return;
+      if (!utiles.some(k => s[k] > 0)) return;
+      if (!possede.has(id) && cond.some(x => x[1] === false)) { refus.push({ id, place, s, c: 0, pb: 'refus', manque: cond.filter(x => x[1] === false).map(x => x[0]).join(', ') }); return; }
       const mm = possede.has(id) ? { c: 0 } : meilleur(id), o = { id, place, s, c: mm?.c ?? null, m: mm, a: possede.has(id), r: p?.r || rang(id), verif: possede.has(id) ? [] : cond.filter(x => x[1] === null).map(x => x[0]) };
       if (o.c === null) sans.push(o); else l[place].push(o);
     };
@@ -77,7 +78,7 @@
     for (const f of m.familiers) for (let r = 0; r < 6; r++) { const id = `${f};${r}`, x = D.familiers[id]; if (x) mettre('familier', id, ajouter({ ...x.s }, familier(f, x.o, j))); }
     // Sets complets, achetés d'un bloc : leur bonus ne se voit pas pièce par pièce.
     const ens = m.ensembles.map(e => Object.fromEntries(Object.entries(e.p).map(([p, id]) => [p, l[p].find(o => o.id === id)]))).filter(e => Object.values(e).every(Boolean));
-    return { l, ens, sans };
+    return { l, ens, sans, refus };
   }
   // Stats totales, bonus de set compris.
   function total(choix, j) {
@@ -117,22 +118,26 @@
     return [[L('À acheter', 'To buy'), plein(r.cout)], ...x].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   }
   function stuff(j) {
-    const m = T[metier], { l, ens, sans } = options(j), noter = x => note(x, j), r = C.choisir(l, ens, j.budget, noter);
+    const m = T[metier], { l, ens, sans, refus } = options(j), noter = x => note(x, j), r = C.choisir(l, ens, j.budget, noter);
     calcule = { cout: r.cout, note: r.note };
     if (!r.note) return `<p>${metier === 'mining' ? L(`Aucun outil à ton niveau et dans ce budget n'a la Breaking Power ${j.cible[2]} demandée. Choisis un autre bloc, monte le Heart of the Mountain ou augmente le budget.`, `No tool at your level and within this budget has the required Breaking Power ${j.cible[2]}. Pick another block, level up the Heart of the Mountain or raise the budget.`) : L('Aucun outil à ton niveau ne rentre dans ce budget avec un prix connu.', 'No tool at your level fits this budget with a known price.')}</p>${reglages(m)}`;
     const t = total(r.choix, j), pct = g => `+${L(' ', '')}${nf1.format(g / r.note * 100)}${L(' %', '%')}`, bloque = j.cible && metier !== 'mining' && j.niveau < j.cible[4] ? `<ul class="d-avis"><li>${L('Ce lieu demande', 'This location requires')} ${m.nom} ${j.cible[4]}.</li></ul>` : '';
-    const suite = C.suivants(l, ens, r, noter).slice(0, 5);
+    const suite = C.suivants(l, ens, r, noter).slice(0, 5), reste = j.budget === null ? Infinity : j.budget - r.cout, ecartees = [...refus, ...sans.map(o => ({ ...o, c: 0, pb: 'prix' }))];
+    // Raisons de chaque choix : le résultat avec et sans la pièce, puis face aux autres.
+    const effet = (a, b) => { const x = noter(a), y = noter(b); return x > 0 && y > 0 ? `${y >= x ? '+' : '−'}${nf1.format(Math.abs(y / x - 1) * 100)}${L(' % de résultat', '% output')}` : L('indispensable', 'required'); };
+    const pq = p => Pourquoi.raisons(`${metier}-${p}`, Pourquoi.comparer({ place: p, choix: r.choix, options: l[p], ecartees: ecartees.filter(o => o.place === p), noter: x => { const n = noter(x); return n > 0 ? Math.log(n) : -1e3; }, reste }),
+      { choix: r.choix, place: p, nom: titre, effet, manque: o => o.manque, reste, arme: p === 'outil' && metier !== 'farming', plus: t.set && t.set.p[p] ? [L('Elle fait partie d’un set complet, dont le bonus est compté.', 'It is part of a full set, and the set bonus is counted.')] : [] });
     // Pièces sans prix connu qui amélioreraient le résultat, une par emplacement.
     const gagner = new Map(); for (const o of sans) { const g = noter({ ...r.choix, [o.place]: o }) - r.note; if (g > 1e-9 && !(gagner.get(o.place)?.g >= g)) gagner.set(o.place, { o, g }); }
     const carte = ([nom, ps]) => {
       if (ps[0] === 'outil' && m.sansOutil) return `<article class="d-ligne"><header><h3>${nom}</h3></header><p class="d-titre">${m.sansOutil[0]}</p><p>${phrase(m.sansOutil[1])}</p><p class="d-note">${L('Prix en Brass, donc non compté dans le total.', 'Priced in Brass, so not counted in the total.')} ${L("D'après : ", 'Sources: ')}${sources(m.sansOutil[2])}</p></article>`;
       const o = ps.map(p => r.choix[p]).filter(Boolean), rien = ps.filter(p => !r.choix[p]).map(p => PLACES[p].toLowerCase());
-      return `<article class="d-ligne"><header><h3>${nom}</h3><b>${o.length ? plein(o.reduce((s, x) => s + x.c, 0)) : ''}</b></header>${o.length ? `<ul class="col-liste">${o.map(ligne).join('')}</ul>` : ''}${ps[0] === 'casque' && t.set ? `<p class="d-note">${L('Bonus du set complet compté :', 'Full set bonus counted:')} +${nf.format(t.set.b.ff ?? t.set.b.msNiveau * j.niveau)} ${t.set.b.ff ? 'Farming Fortune' : 'Mining Speed'}.</p>` : ''}${rien.length ? `<p class="d-note">${o.length ? `${L("Rien d'utile à acheter pour :", 'Nothing useful to buy for:')} ${rien.join(', ')}.` : L("Rien d'utile à acheter à ce niveau et dans ce budget.", 'Nothing useful to buy at this level and within this budget.')}</p>` : ''}${ps[0] === 'familier' && o.length ? `<p class="d-note">${L('Stats comptées au niveau 100. Le prix est celui du familier le moins cher, souvent à bas niveau.', 'Stats counted at level 100. The price is for the cheapest pet, often at a low level.')}</p>` : ''}</article>`;
+      return `<article class="d-ligne"><header><h3>${nom}</h3><b>${o.length ? plein(o.reduce((s, x) => s + x.c, 0)) : ''}</b></header>${o.length ? `<ul class="col-liste">${o.map(x => ligne(x) + `<li class="pq-li">${pq(x.place)}</li>`).join('')}</ul>` : ''}${ps[0] === 'casque' && t.set ? `<p class="d-note">${L('Bonus du set complet compté :', 'Full set bonus counted:')} +${nf.format(t.set.b.ff ?? t.set.b.msNiveau * j.niveau)} ${t.set.b.ff ? 'Farming Fortune' : 'Mining Speed'}.</p>` : ''}${rien.length ? `<p class="d-note">${o.length ? `${L("Rien d'utile à acheter pour :", 'Nothing useful to buy for:')} ${rien.join(', ')}.` : L("Rien d'utile à acheter à ce niveau et dans ce budget.", 'Nothing useful to buy at this level and within this budget.')}</p>${o.length ? '' : ps.map(p => pq(p) && (ps.length > 1 ? `<p class="pq-nom">${PLACES[p]}</p>` : '') + pq(p)).join('')}` : ''}${ps[0] === 'familier' && o.length ? `<p class="d-note">${L('Stats comptées au niveau 100. Le prix est celui du familier le moins cher, souvent à bas niveau.', 'Stats counted at level 100. The price is for the cheapest pet, often at a low level.')}</p>` : ''}</article>`;
     };
     const nomCoup = x => { const o = Object.values(x); return o.length > 1 ? L('Set complet ', 'Full set: ') + n(o[0].id).replace(/ (Helmet|Hat|Cap)$/, '') : titre(o[0]); };
     return `${bloque}<p>${phrase(m.but)}</p><div class="tuiles">${tuiles(t, r, j)}</div>
       <div class="d-lignes">${CARTES.map(carte).join('')}</div>
-      ${suite.length ? `<h2>${L('À viser ensuite', 'What to aim for next')}</h2><p>${L('Un achat à la fois, du plus rentable au moins rentable pour tes coins.', 'One purchase at a time, from best to worst value for your coins.')}</p><ul class="d-autres" id="suite">${suite.map(({ x, g, d }) => `<li><div><b>${esc(nomCoup(x))}</b><small>${pct(g)} ${L('de résultat', 'output')}</small></div><b>+${L(' ', '')}${plein(d)}</b></li>`).join('')}</ul>` : ''}
+      ${suite.length ? `<h2>${L('À viser ensuite', 'What to aim for next')}</h2><p>${L('Un achat à la fois, du plus rentable au moins rentable pour tes coins.', 'One purchase at a time, from best to worst value for your coins.')}</p><ul class="d-autres" id="suite">${suite.map(({ x, g, d }) => `<li><div><b>${esc(nomCoup(x))}</b><small>${pct(g)} ${L('de résultat', 'output')}, ${L('soit', 'or')} ${coins(d / (g / r.note * 100))} ${L('coins pour 1 %', 'coins per 1%')}</small></div><b>+${L(' ', '')}${plein(d)}</b></li>`).join('')}</ul>` : ''}
       ${gagner.size ? `<h2>${L('À gagner en jeu', 'Earned in game')}</h2><p>${L('Aucun prix connu pour ces pièces, donc hors du calcul. Coche-les si tu les as.', 'No known price for these pieces, so they are left out of the calculation. Check them if you have them.')}</p><ul class="col-liste m-gagner">${[...gagner.values()].sort((a, b) => b.g - a.g).slice(0, 6).map(({ o }) => ligne(o)).join('')}</ul>` : ''}
       ${reglages(m)}
       <h2>${L('À savoir', 'Good to know')}</h2><ul class="origines"><li>${L(`<b>Ce qui est calculé :</b> les stats nues des pièces, relevées dans l'API d'Hypixel le ${D.date.split('-').reverse().join('/')}, ton niveau et les bonus que tu saisis. Reforges, enchantements, gemmes et perks ne sont pas devinés : leur liste complète est dans <a href="#${metier}/maxer">Tout maxer</a>.`, `<b>What is calculated:</b> the base stats of the pieces, read from the Hypixel API on ${new Date(D.date + 'T12:00').toLocaleDateString('en-US', { dateStyle: 'long' })}, your level and the bonuses you enter. Reforges, enchantments, gemstones and perks are not guessed: the full list is in <a href="#${metier}/maxer">Max everything</a>.`)}</li>
@@ -155,7 +160,8 @@
       <p class="d-note">${L("Les conseils viennent du wiki et n'ont pas été vérifiés en jeu.", 'The tips come from the wiki and have not been checked in game.')}</p>`;
   }
 
-  function rendu() {
+  const rendu = () => Pourquoi.garder($('res'), dessiner);
+  function dessiner() {
     const j = lire(); $('err').textContent = j.err; if (j.err) { $('res').innerHTML = ''; return; }
     const ouvert = document.activeElement?.dataset?.p;
     $('res').innerHTML = (mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j)) + (metier === 'mining' || metier === 'foraging' ? `<p><a href="arbres.html#${metier === 'mining' ? 'hotm' : 'hotf'}">${L(`Trouver le meilleur arbre Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'}`, `Find the best Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'} tree`)}</a></p>` : '');

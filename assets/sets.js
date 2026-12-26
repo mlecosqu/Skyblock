@@ -193,6 +193,8 @@ const Sets = (() => {
     if (B < Infinity) best = finalistes(candidats).map(echanger).sort((a, b) => b.n - a.n)[0];
     return { choix: Object.fromEntries(places.map((p, i) => [p, best.c[i]])), cout: cout(best.c), ...bilan(best.c, complets(best.c), j) };
   }
+  // Bilan d'une tenue { emplacement: pièce }, bonus d'ensemble compris : sert à dire ce qu'apporte chaque pièce.
+  const evaluer = (choix, j) => { const a = ['casque', 'plastron', 'jambieres', 'bottes'].map(p => choix[p]?.ens); return bilan(Object.values(choix), a[0] && a.every(e => e === a[0]) ? [effet(a[0], j)] : [], j); };
   const effet = (e, j) => { const x = ENSEMBLES[e]; return { ...x, v: x.classe ? vec(x.classe[j.classe]) : null }; };
   // Retire les choix battus partout par un choix au plus aussi cher.
   function alleger(l, j) {
@@ -213,6 +215,6 @@ const Sets = (() => {
     return r;
   }
   const ensemble = id => { const m = /^(?:STARRED_)?(.+)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/.exec(id); return m && ENSEMBLES[m[1]] ? m[1] : null; };
-  return { K, vec, bonusCata, multAP, pouvoir, piece, familier, reforge, depart, bilan, chercher, reduire, ensemble };
+  return { K, vec, bonusCata, multAP, pouvoir, piece, familier, reforge, depart, bilan, evaluer, chercher, reduire, ensemble };
 })();
 if (typeof module !== 'undefined') module.exports = Sets;

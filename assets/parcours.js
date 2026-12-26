@@ -115,7 +115,7 @@
       const b = e.target.closest('[data-c]'); if (!b) return; const k = b.dataset.c;
       agir(b, L('Un instant…', 'One moment…'), async () => {
         if (k === 'pseudo') return pseudo();
-        if (k === 'donnees') { const [m, p] = [await Compte.appel('GET', '/moi'), await Compte.appel('GET', '/progression')], a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ compte: m, progression: p.corps ? JSON.parse(p.corps) : null }, null, 1)], { type: 'application/json' })); a.href = u; a.download = L('mon-compte-skymentor.json', 'my-account-carnet-skyblock.json'); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4); return; }
+        if (k === 'donnees') { const [m, p] = [await Compte.appel('GET', '/moi'), await Compte.appel('GET', '/progression')], a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ compte: m, progression: p.corps ? JSON.parse(p.corps) : null }, null, 1)], { type: 'application/json' })); a.href = u; a.download = L('mon-compte-skymentor.json', 'my-account-skymentor.json'); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4); return; }
         await Compte.envoyer().catch(() => {}); await Compte.appel('POST', k === 'partout' ? '/sortir-partout' : '/sortir', {}); await fini(L('Tu es déconnecté. Ta progression reste sur cet appareil.', 'You are logged out. Your progress stays on this device.'));
       });
     };

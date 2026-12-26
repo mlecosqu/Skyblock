@@ -132,7 +132,7 @@ const Prix = {
 {
   // Menu : à gauche sur grand écran, derrière le bouton « Menu » sur téléphone. [adresse, nom, icône dessinée dans un carré de 16].
   const pages = [
-    ['index.html', L('Accueil', 'Home'), 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
+    ['index.html', L('Accueil', 'Home'), 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['questions.html', L('Questions', 'Ask a question'), 'M2 2.5h12v8.5H8L4.5 14v-3H2zM6.2 5.5a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.7.5-.7 1M8 9.2v.3'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
     ['flips.html#hdv', L('Hôtel des ventes', 'Auction House'), 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', L("Prix d'un objet", 'Item prices'), 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
     ['joueur.html', L('Joueurs', 'Players'), 'M5 2h6v5H5zM3 14V9h10v5'],
     ['argent.html', L('Gagner des coins', 'Make coins'), 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', L('Quêtes', 'Quests'), 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['donjons.html', L('Donjons', 'Dungeons'), 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'], ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],

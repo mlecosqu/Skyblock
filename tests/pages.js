@@ -16,6 +16,9 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForURL(/Skyblock\/quetes\.html#/, { timeout: 8000 }).catch(() => pb.push('en : recherche de quête')); await pg.click('#langue'); await pg.waitForURL(/fr\/quetes\.html/).catch(() => pb.push('passage au français')); await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
       await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/Skyblock\/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('en : recherche de joueur')); await pg.waitForTimeout(300); await lire('joueur');
     }
+    if (p === 'questions') for (const q of ['what does the soulflow pile do', 'where is maddox', 'aotv price', 'xp combat 24', 'fairy soul 10 moonglade', 'fairy souls park', 'beat sadan', 'floor 7', 'enderman slayer 5', 'ultimate wise', 'necron armor', 'warp castle', 'snow minion', 'better pickaxe', 'wizard tower', 'how to get to the crimson isle', 'diamond collection', 'golden dragon', 'nightmare', 'reforger', 'mage gear f7', 'magic find', 'sword', 'meaning of life']) {
+      await pg.fill('#question', q); await pg.click('#demande button'); await pg.waitForTimeout(60); if ((await pg.innerText('#reponse')).length < 40) pb.push('en : sans réponse ' + q); await lire(q);
+    }
     if (p === 'flips') {
       const aller = async h => { await pg.evaluate(x => { location.hash = x; }, h); await pg.waitForTimeout(150); };
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD', 'bazar/ENCHANTED_DIAMOND', 'craft/ZZ']));
@@ -124,8 +127,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 13) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 13)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 14) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 14)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (p === 'legal' ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
@@ -142,6 +145,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (await pg.locator('#trouves a.joueur').count() !== 1) pb.push('index : recherche de joueur absente');
       if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('index : recherche déborde');
       if (out) await pg.screenshot({ path: `${out}/index-cherche-${nom}.png` });
+      await pg.fill('#cherche', 'où est Maddox ?'); await pg.press('#cherche', 'Enter'); await pg.waitForFunction(() => /X -84/.test(document.getElementById('reponse')?.textContent), null, { timeout: 15000 }).catch(() => pb.push('index : question sans réponse')); await pg.goBack();
       await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForSelector('.visee, .quete details[open]', { timeout: 8000 }).catch(() => pb.push('index : la recherche ne mène pas à la quête')); await pg.goBack();
       await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('index : Entrée ne mène pas au joueur'));
     }
@@ -174,6 +178,13 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       for (const id of ['SPEED_RELIC', 'HEGEMONY_ARTIFACT', 'ABICASE_REZAR', 'TINY_DANCER', 'POWDER_OF_THE_PEOPLE']) { await aller('accessoires/' + id); await saine(id); }
       await aller('musee'); await pg.fill('#c-budget', '50M'); await saine('panier du musée'); if (!/SkyBlock XP/.test(await pg.innerText('#c-panier'))) pb.push('collections : panier du musée absent'); if (out) await pg.screenshot({ path: `${out}/collections-panier-${nom}.png`, fullPage: true });
       await aller('poissons/SHRIMP_THE_FISH'); await saine('poisson');
+    }
+    if (p === 'questions') {
+      const dire = async (q, attendu) => { await pg.fill('#question', q); await pg.click('#demande button'); await pg.waitForFunction(x => new RegExp(x, 'i').test(document.getElementById('reponse').textContent), attendu, { timeout: 5000 }).catch(() => pb.push(`questions ${nom} : ${q}`)); const t = await pg.innerText('#reponse'); if (/undefined|NaN|\[object|\bnull\b/.test(t)) pb.push(`questions : ${q} mal affichée`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`questions ${nom} : ${q} déborde`); };
+      for (const [q, a] of [['À quoi sert le Soulflow Pile ?', 'Overflow'], ['Où est Maddox ?', 'X -84, Y 68'], ['prix aotv', 'Aspect of the Void.*coins'], ['xp combat 24', '2.322.425 XP'], ['fairy soul 10 moonglade', 'X -663'], ['fairy souls park', '12 sur The Park'], ['battre sadan', 'Le combat'], ['étage 7 master', 'Master 7'], ['enderman slayer 5', '5.000 XP'], ['prix ultimate wise', 'Ultimate Wise 5'], ['armure necron', 'Les pièces'], ['warp castle', '/warp castle'], ['snow minion', 'action'], ['better pickaxe', 'Thomas'], ['où est la wizard tower', 'Hub, vers'], ['collection diamant 5', 'palier 5'], ['golden dragon', 'niveau 100'], ['nightmare', 'Butins'], ['reforger', 'Blacksmith'], ['stuff mage f7', 'Choisir mon stuff'], ['magic find', 'Maximum'], ['quel est le sens de la vie', 'Je ne sais pas']]) await dire(q, a);
+      await dire('épée', 'De quoi parles-tu'); await pg.locator('#reponse [data-autre]').first().click(); if (!await pg.locator('#reponse .q-dit').count()) pb.push('questions : choix sans effet');
+      await dire('fairy soul 10 moonglade', 'X -663'); if (out) await pg.screenshot({ path: `${out}/questions-${nom}.png`, fullPage: true });
+      await pg.locator('#reponse a[href*="fairy-souls.html#foraging_2/10"]').click(); await pg.waitForFunction(() => document.getElementById('ile')?.value === 'foraging_2' && /-663/.test(document.body.textContent) && document.querySelector('#b-trajet'), null, { timeout: 15000 }).catch(() => pb.push('questions : lien vers la fairy soul'));
     }
     if (p === 'joueur') {
       // Réponses simulées : pas de vrai joueur ni de lecture complète dans les tests.
@@ -465,6 +476,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls', 'questions'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours', 'questions'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

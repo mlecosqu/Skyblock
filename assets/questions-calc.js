@@ -1,0 +1,113 @@
+// Comprendre une question sans IA : trouver de quoi elle parle (sujet) et ce qu'elle demande (intention). Pur et testé.
+// Tout vient des données du site. Aucun sujet assez proche = null : la page dit alors qu'elle ne sait pas, elle n'invente rien.
+const Questions = (() => {
+  const simple = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/\b(l|d|j|s|c|n|m|t|qu)'/g, '$1 ').replace(/'/g, '').replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim();
+  const racine = t => t.length > 3 && !/ss$/.test(t) ? t.replace(/s$/, '') : t;
+  // Mots français des joueurs, ramenés au nom du jeu.
+  const TRADUIRE = { casque: 'helmet', plastron: 'chestplate', jambiere: 'legging', pantalon: 'legging', botte: 'boot', epee: 'sword', pioche: 'pickaxe', foreuse: 'drill', hache: 'axe', canne: 'rod', arc: 'bow', anneau: 'ring', bague: 'ring', artefact: 'artifact', relique: 'relic', familier: 'pet', animal: 'pet', eclat: 'shard', charbon: 'coal', diamant: 'diamond', fer: 'iron', cuivre: 'copper', lingot: 'ingot', bloc: 'block', livre: 'book', enchantement: 'enchantment', ble: 'wheat', citrouille: 'pumpkin', patate: 'potato', carotte: 'carrot', pasteque: 'melon', champignon: 'mushroom', enchante: 'enchanted', enchantee: 'enchanted', loup: 'wolf', araignee: 'spider', armure: 'armor', set: 'armor', ensemble: 'armor', parchemin: 'scroll', cimetiere: 'graveyard', agriculture: 'farming', minage: 'mining', peche: 'fishing', bucheronnage: 'foraging', alchimie: 'alchemy', chasse: 'hunting', quete: 'quest', os: 'bone', perle: 'pearl', potion: 'potion', emeraude: 'emerald', sable: 'sand', bois: 'log', cuir: 'leather', plume: 'feather', poulet: 'chicken', lapin: 'rabbit', mouton: 'mutton', etage: 'floor', eman: 'enderman', zomb: 'zombie', ile: 'island', neige: 'snow', sucre: 'sugar', lait: 'milk', oeuf: 'egg', oiseau: 'bird', grenouille: 'frog', glace: 'ice' };
+  const VIDES = new Set('a an the of to for in on at and or is are do does did i you my me it its this that these with by from as be can could should would will il elle on je tu mon ma mes ton ta tes son sa ses le la les l un une des du de d au aux et ou en dans sur pour par avec est sont que qu qui quoi ce c s se y sert servir quel quelle quels quelles what which how when why who whats s comment combien pourquoi quand many much long need needed get got obtain obtenir obtient avoir trouver find found where situe faut falloir peut on ont fait faire faut besoin savoir know tell dis moi explique expliquer explain mean veut dire signifie donne give work marche fonctionne utiliser use used utilise utilite prix price cost cout coute coutent couter worth valeur value acheter buy vendre sell vaut craft crafter fabriquer make recette recipe demande requis required require requirement requirements condition conditions debloquer unlock aller go there position coordonnee coordonnees coordinates coords location endroit lieu place spot drop dropper drops loot butin farmer tuer battre kill beat defeat vaincre meilleur best avant before apres then stp svp please bonjour hello salut hi hypixel skyblock jeu game est t ai as'.split(' ').map(racine));
+  const lettres = (a, b, max) => { // distance d'écriture, arrêtée au-delà de max
+    if (Math.abs(a.length - b.length) > max) return 9;
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i), pp = null;
+    for (let i = 1; i <= a.length; i++) { const l = [i]; for (let j = 1; j <= b.length; j++) { l[j] = Math.min(p[j] + 1, l[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) l[j] = Math.min(l[j], pp[j - 2] + 1); } pp = p; p = l; }
+    return p[b.length];
+  };
+  const mots = s => simple(s).split(' ').filter(Boolean).map(racine);
+  const utiles = (s, vf) => { const l = mots(s).map(t => vf && TRADUIRE[t] || t), u = l.filter(t => !VIDES.has(t)); return u.length ? u : l; };
+  const INTENTIONS = [
+    ['ou', /\b(ou (est|sont|se|trouver|trouve|aller|c est)|where|coordonnees?|coords?|coordinates|position|location|situe|comment aller|how (do i|to) (get to|go))\b|^ou /],
+    ['prix', /\b(combien (ca |il |elle )?(coute|vaut|coutent)|prix|cout|coute|coutent|vaut|cher|price|cost|costs|worth|how much (is|are|does|for))\b/],
+    ['condition', /\b(demande|requis|require[sd]?|requirements?|conditions?|quel niveau|what level|il faut quoi|faut il|debloquer|unlock|utiliser)\b/],
+    ['effet', /\b(sert|servent|fait quoi|que fait|what (does|do|is|are)|whats|effets?|c est quoi|qu est ce|utilite|explique|explain|signifie|veut dire|mean|marche|fonctionne|works?)\b/],
+    ['obtenir', /\b(obtenir|avoir|trouver|get|obtain|find|farm|farmer|drop|dropper|acheter|buy|fabriquer|craft|crafter|recette|recipe|make|faire)\b/],
+    ['battre', /\b(tuer|battre|vaincre|kill|beat|defeat)\b/],
+  ];
+  const intention = q => { const s = simple(q); return INTENTIONS.find(([, r]) => r.test(s))?.[0] || null; };
+
+  // Liste de tous les sujets connus. w : les données du site (window dans une page).
+  function preparer(w) {
+    const l = [], net = n => n.replace(/^[^\x20-\x7e]+ +/, '').trim(), noms = { ...w.ACCESSOIRES.noms, ...w.JEU.noms, ...w.FLIPS.noms }, prix = i => !!(w.PRIX.p[i] || w.HDV.p[i]);
+    const ajouter = (g, id, n, autres = [], plus = {}) => { for (const t of [n, ...autres]) l.push({ g, id, n, cle: g + '/' + id, t: [...new Set(utiles(t, !EN))], ...plus }); };
+    const vus = new Map(), voyages = new Set(w.VOYAGES.map(v => v.id));
+    for (const [i, brut] of Object.entries(noms)) {
+      if (/_GENERATOR_|^PET_SKIN_/.test(i) || voyages.has(i)) continue;
+      const pet = /^(.+);(\d)$/.exec(i), n = net(brut);
+      if (pet && / \((Common|Uncommon|Rare|Epic|Legendary|Mythic)\)$/.test(n)) { const c = 'pet ' + pet[1], x = vus.get(c); if (!x || +x.id.at(-1) < +pet[2]) vus.set(c, { g: 'objet', id: i, n: n.replace(/ \(.*$/, '') + ' Pet' }); continue; }
+      const x = vus.get(n); if (/ \((livre|book)\)$|;\d+$/.test(n)) continue; if (!x || !prix(x.id) && prix(i)) vus.set(n, { g: 'objet', id: i, n });
+    }
+    for (const x of vus.values()) ajouter(x.g, x.id, x.n, [], / (Skin|Dye|Rune [IVX]+)$/.test(x.n) ? { malus: 0.12 } : prix(x.id) ? {} : { malus: 0.02 });
+    for (const [i, [n]] of Object.entries(w.DESCRIPTIONS.e)) ajouter('enchantement', i, n, [n + ' enchantment'], { malus: 0.03 });
+    for (const [i, p] of Object.entries(w.COLLECTIONS.sets)) {
+      const m = p.map(x => net(noms[x] || x).split(' ')); let k = 0; while (m.length > 1 && m.every(x => x[k] && x[k] === m[0][k])) k++;
+      if (k) ajouter('ensemble', i, m[0].slice(0, k).join(' ').replace(/'s$/, '') + ' Armor');
+    }
+    for (const v of w.VOYAGES) ajouter('voyage', v.id, `Travel Scroll to ${v.n}`, [`${v.n} warp`, `warp ${v.w}`]);
+    for (const [i, m] of Object.entries(w.JEU.minions)) ajouter('minion', i, m.nom);
+    for (const [n] of Object.entries(w.PNJ)) { const r = / \(Rift\)$/; l.push({ g: 'pnj', id: n, n, cle: 'pnj/' + n, t: [...new Set(utiles(n.replace(r, ''), !EN))], malus: r.test(n) ? 0.03 : 0 }); }
+    for (const q of w.QUETES.journal) if (!q.retiree) ajouter('quete', q.id, q.nom, [q.nom + ' quest'], { malus: 0.01 });
+    for (const c of w.CHAPITRES) c.ch.forEach((x, k) => x.t.forEach((t, j) => ajouter('tache', `${c.id}-${k + 1}/${j + 1}`, t[0], [], { malus: 0.02, texte: t[1], pnj: t[2], ou: `${c.nom}, ${L('chapitre', 'chapter')} ${k + 1}` })));
+    for (const z of w.RIFT) z.t.forEach((t, j) => ajouter('tache', `rift-${z.id}/${j + 1}`, t[0], [], { malus: 0.02, texte: t[1], pnj: t[2], ou: `Rift, ${z.nom}` }));
+    for (const s of w.SLAYERS.l) ajouter('slayer', s.id, s.nom, [s.type, s.type + ' boss']);
+    for (const [k, e] of Object.entries(w.ETAGES)) { ajouter('etage', k, e.b); for (const x of e.w) if (x.replace(/_/g, ' ') !== e.b) ajouter('etage', k, x.replace(/_/g, ' ')); }
+    for (const [k, m] of Object.entries(w.METIERS.niveaux)) ajouter('metier', k, m.n, [m.n + ' xp', m.n + ' skill']);
+    for (const [i, n] of Object.values(w.PALIERS.col).flat()) ajouter('collection', i, n + ' Collection');
+    const iles = new Map(w.FAIRY.iles.map(i => [i.id, i.nom]));
+    for (const [id, i] of Object.entries(w.ILES)) { ajouter('lieu', id, iles.get(id), [], { ile: id }); for (const [n, x, z] of i.noms) if (n !== iles.get(id)) ajouter('lieu', id + '/' + n, n, [], { ile: id, x, z, malus: 0.01 }); }
+    const crea = new Map(); for (const [i, b] of Object.entries(w.COLLECTIONS.butins)) for (const [m, c] of b) { if (!crea.has(m)) crea.set(m, []); crea.get(m).push([i, c]); }
+    for (const [m, b] of crea) ajouter('creature', m, m, [], { b, malus: 0.03 });
+    w.LEXIQUE.forEach((x, k) => ajouter('terme', k, x.n, x.a, { malus: -0.02 }));
+    w.SUJETS.forEach((x, k) => ajouter('sujet', k, x.n, x.a, { malus: 0.02 }));
+    const df = new Map(), sigles = new Map(); for (const s of l) for (const t of s.t) df.set(t, (df.get(t) || 0) + 1);
+    for (const s of l) { const t = simple(s.n).split(' '); if (t.length > 2 && s.g === 'objet') { const c = t.map(x => x[0]).join(''); if (!sigles.has(c)) sigles.set(c, new Set()); sigles.get(c).add(s.cle); } }
+    const poids = t => Math.log(1 + l.length / (df.get(t) || 1));
+    for (const s of l) s.p = s.t.reduce((a, t) => a + poids(t), 0);
+    return { l, df, poids, sigles, w, mots: [...df.keys()] };
+  }
+
+  // Mots connus correspondant à un mot tapé : lui-même, sinon le début d'un nom ou une faute de frappe.
+  function proches(t, I) {
+    if (I.df.has(t)) return new Map([[t, 1]]);
+    const m = new Map(), max = t.length >= 8 ? 2 : t.length >= 5 ? 1 : 0;
+    if (/^\d+$/.test(t)) return m;
+    for (const v of I.mots) { if (t.length >= 4 && v.startsWith(t)) m.set(v, 0.85); else if (max && v.length >= 4 && v[0] === t[0] && lettres(t, v, max) <= max) m.set(v, 0.85); else if (t.length > 5 && v.length >= 5 && t.startsWith(v) && t.length - v.length < 3) m.set(v, 0.75); }
+    return m;
+  }
+
+  function classer(q, I, but) {
+    const t = [...new Set(utiles(q, !EN))], p = t.map(x => proches(x, I)), scores = new Map(), nombre = x => /^\d+$/.test(x);
+    const sq = t.reduce((a, x, k) => a + (p[k].size ? Math.max(...[...p[k].keys()].map(I.poids)) : nombre(x) ? 0 : I.poids(x) * 0.6), 0) || 1;
+    for (const s of I.l) {
+      let M = 0; for (const x of s.t) { let c = 0; for (const m of p) c = Math.max(c, m.get(x) || 0); M += c * I.poids(x); }
+      if (!M) continue;
+      let v = 2 * M / (s.p + sq) - (s.malus || 0);
+      if (but === 'ou' && /^(pnj|lieu)$/.test(s.g) || but === 'battre' && /^(slayer|etage|creature)$/.test(s.g) || but === 'prix' && s.g === 'objet' || but === 'obtenir' && /^(objet|ensemble|voyage)$/.test(s.g)) v += 0.03;
+      if (!(scores.get(s.cle)?.v >= v)) scores.set(s.cle, { v, s });
+    }
+    for (const x of t) if (!I.df.has(x)) for (const c of I.sigles.get(x) || []) { const s = I.l.find(y => y.cle === c), v = 0.95 - (t.length - 1) * 0.1; if (!(scores.get(c)?.v >= v)) scores.set(c, { v, s }); }
+    // Un terme comme « vie » ne vaut réponse que si la question ne parle de rien d'autre.
+    return [...scores.values()].filter(x => x.s.g !== 'terme' || x.v >= 0.8).sort((a, b) => b.v - a.v || a.s.n.length - b.s.n.length);
+  }
+
+  // Îles demandées par leur nom, par leur warp ou en français.
+  const AUTRES_ILES = { galatea: 'foraging_2', moonglade: 'foraging_2', torrhus: 'foraging_3', spider: 'combat_1', end: 'combat_3', park: 'foraging_1', nether: 'crimson_isle', crimson: 'crimson_isle', barn: 'farming_1', farming: 'farming_1', dwarven: 'mining_3', deep: 'mining_2', golemforge: 'mining_1', jerry: 'winter', bayou: 'fishing_1', lotus: 'lotus_atoll', dungeon: 'dungeon_hub', safari: 'safari', hub: 'hub' };
+  function comprendre(q, I) {
+    const s = simple(q), but = intention(q), n = (s.match(/\b\d+\b/g) || []).map(Number), a = mots(q);
+    if (!s) return null;
+    const l = classer(q, I, but), rep = (g, plus) => ({ g, but, n, autres: l.filter(x => x.v >= 0.45).slice(0, 5).map(x => x.s), v: 1, ...plus });
+    const ile = Object.keys(AUTRES_ILES).find(k => a.includes(racine(k)) || a.includes(k));
+    if (/\b(fairy|fairies|ames? fees?)\b/.test(s) && (ile || n.length)) return rep('fairy', { ile: ile ? AUTRES_ILES[ile] : null });
+    const e = /\b(?:f|m|floor|etage|master(?: mode)?)(?: |)([1-7])\b/.exec(s), top = l[0];
+    if (e && /\b(stuff|gear|armure|armor|set|equipement|mage|archer|berserk|tank|healer)\b/.test(s)) return rep('sujet', { s: I.l.find(x => x.g === 'sujet' && x.t.join(' ') === utiles('stuff mage', !EN).join(' ')), etage: (/\b(m[1-7]|master)/.test(s) ? 'M' : 'F') + e[1] });
+    if (e && /\b(coffre|chest|loot)/.test(s)) return rep('sujet', { s: I.l.find(x => x.g === 'sujet' && x.t.includes('coffre')), etage: 'F' + e[1] });
+    if (e && !(top?.v > 0.8 && top.s.g === 'objet')) return rep('etage', { s: I.l.find(x => x.g === 'etage' && x.id === e[1]), master: /\b(m[1-7]|master)/.test(s) });
+    // « épée », « un familier dragon » : plusieurs sujets se valent, la page demande lequel.
+    const flou = top && top.v < 0.75 && l[1]?.v > top.v - 0.02;
+    if (!top || top.v < 0.55 || flou) return { g: null, flou: !!flou && top.v >= 0.55, but, n, v: top?.v || 0, autres: l.filter(x => x.v >= 0.25).slice(0, 5).map(x => x.s) };
+    return { g: top.s.g, s: top.s, but, n, v: top.v, autres: l.slice(1).filter(x => x.v >= Math.max(0.45, top.v - 0.35)).slice(0, 5).map(x => x.s) };
+  }
+
+  // XP à gagner dans un Skill, du niveau a au niveau b. x : XP totale de chaque niveau.
+  const xp = (x, a, b) => a >= 0 && b > a && b <= x.length ? x[b - 1] - (a ? x[a - 1] : 0) : null;
+  return { simple, intention, preparer, comprendre, xp, estQuestion: q => /\?\s*$/.test(q) || /^(comment|combien|ou |quel|quelle|quels|quelles|pourquoi|quand|qu |que |c est quoi|a quoi|how|what|where|which|why|when|who|can |do |does |is |il faut)/.test(simple(q) + ' ') };
+})();
+if (typeof module !== 'undefined') module.exports = Questions;

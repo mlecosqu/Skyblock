@@ -1,7 +1,7 @@
 // Page « Collections » : musée, poissons de Coral, trophées et timecharms. Progression gardée sur l'appareil (carnet.collections).
 // Clés : m: don au musée, x: pièce d'ensemble possédée, p: poisson, t: et g: trophée et grenouille par niveau, r: timecharm, v: parchemin de voyage (lu aussi par la carte).
 {
-  const C = window.COLLECTIONS, F = window.FLIPS, { moyens, meilleur, options, recettes, capital, NOM_MOYEN } = Moyens, fini = Number.isFinite, boite = $('fiche');
+  const C = window.COLLECTIONS, F = window.FLIPS, { moyens, meilleur, options, recettes, capital, NOM_MOYEN, bloc: blocMoyens } = Moyens, fini = Number.isFinite, boite = $('fiche');
   const CATS = EN ? { combat: 'Combat', farming: 'Farming', mining: 'Mining', fishing: 'Fishing', foraging: 'Foraging', dungeoneering: 'Dungeons', hunting: 'Hunting', special: 'Special items' }
     : { combat: 'Combat', farming: 'Agriculture', mining: 'Minage', fishing: 'Pêche', foraging: 'Bûcheronnage', dungeoneering: 'Donjons', hunting: 'Chasse', special: L('Objets spéciaux', 'Special items') };
   const NIVEAUX = ['Bronze', L('Argent', 'Silver'), L('Or', 'Gold'), L('Diamant', 'Diamond')], PAS = 60, lies = new Set(C.lies.split(',')), fait = new Set(memoire.lire('collections', []));
@@ -128,17 +128,6 @@
   }
 
   // Fenêtre d'un objet : toutes les façons de l'obtenir, recette et liste d'achats.
-  function blocMoyens(id) {
-    const l = moyens(id), m = meilleur(id);
-    let h = l.length ? `<ul class="moyens">${l.map(x => `<li${x === m ? ' class="top"' : ''}><div><b>${x.q || x.u ? `<a href="${x.u || 'quetes.html#' + x.q}">${esc(x.n)}</a>` : esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}${x.b ? `<small>${x.b.slice(0, 8).map(([n, c]) => esc(n) + (c ? `${L(' :', ':')} ${esc(EN ? c.replace(' %', '%') : c)}` : '')).join('<br>')}${x.b.length > 8 ? `<br>${L('et', 'and')} ${x.b.length - 8} ${L('autres', 'more')}` : ''}</small>` : ''}</div>${fini(x.c) ? `<b>${plein(x.c)}</b>` : ''}</li>`).join('')}</ul>` : `<p>${L("Nos sources ne disent pas comment l'obtenir", 'Our sources do not say how to get it')}${C.wiki[id] ? L(' : regarde sa page sur le wiki', ': see its wiki page') : ''}.</p>`;
-    const craft = l.find(x => x.t === 'craft');
-    if (craft) {
-      const r = Calc.arbre(Prix.p, recettes, id, 1, { ...options(), forge: !!craft.forge, choix: {} }), base = r?.d.r || F.recettes[id][0], req = F.req[id];
-      h += `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${esc(req)}</b></p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
-        ${r ? `<h3>${L("Liste d'achats", 'Shopping list')}</h3><p class="releve">${L("Chaque ingrédient est fabriqué si cela revient moins cher que de l'acheter.", 'Each ingredient is crafted if that is cheaper than buying it.')}</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul><p class="actions"><a class="bouton" href="flips.html#${craft.forge ? 'forge' : 'craft'}/${encodeURIComponent(id)}">${L('Voir toutes les étapes', 'See every step')}</a></p>` : ''}`;
-    }
-    return h + `<p class="actions">${Prix.p[id] || window.HDV.p[id] ? `<a class="bouton" href="${lieu(id)}">${L('Évolution du prix', 'Price history')}</a>` : ''}${C.wiki[id] ? `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/w/${esc(C.wiki[id])}">${L('Page du wiki', 'Wiki page')}</a>` : ''}</p>`;
-  }
   function detail() {
     if (onglet === 'objets' || onglet === 'accessoires') {
       const o = onglet === 'objets', x = o ? plus.ficheObjet(ouvert) : plus.ficheAccessoire(ouvert, blocMoyens(ouvert));

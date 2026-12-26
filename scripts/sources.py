@@ -71,6 +71,8 @@ for p in (NEU / 'items').glob('POTION_*;*.json'):
 potions = [[f'{n}_{k}', propre(nu(json.loads((NEU / 'items' / f'{n};{k}.json').read_text())['displayname'])), m[1]] for n, k in sorted(hautes.items()) if (m := re.search(r'((?:Grants|Increases|Gain) .*?\.)(?: |$)(?!\d)', propre(texte(f'{n};{k}'))))]
 
 gemmes = {k: [v['statName'], v['stats']['PERFECT'].get('LEGENDARY'), v['stats']['FINE'].get('LEGENDARY')] for k, v in lire('gemstones.json')['gemstoneTypes'].items() if 'PERFECT' in v['stats']}
+# NEU garde l'ancienne valeur du Citrine, moitié trop basse : wiki, et +32 lu en jeu sur une hache légendaire à deux Perfect Citrine (26 décembre 2026).
+if gemmes['CITRINE'][1] == 8: gemmes['CITRINE'][1:] = [16, 10]
 f = ROOT / 'data' / 'sources.js'
 f.write_text('// Généré par scripts/sources.py, ne pas modifier à la main.\nwindow.SOURCES=' + json.dumps({'places': {k: ','.join(v) for k, v in places.items()}, 'reforges': reforges, 'gemmes': gemmes, 'eclats': eclats, 'potions': potions, 'plus': plus}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(plus), 'objets absents des descriptions :', ' '.join(plus)); print( len(eclats), potions[:12], len(potions))

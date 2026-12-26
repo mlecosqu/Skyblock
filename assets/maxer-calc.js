@@ -25,7 +25,7 @@ const MaxerCalc = (() => {
   function achats(l, niv, cible) {
     const o = opt(l), a = o.a ? o.a[cible] : l[5], reste = l[4] - niv; if (!a || reste <= 0) return null;
     if (a[0] === '~') { const [r, id] = a.slice(1).split(':'); return { [id]: ECLATS[r].slice(niv).reduce((s, n) => s + n, 0) }; }
-    if (l[4] > 1 && !o.u && niv > 0) return null; // livre déjà acheté : la suite se gagne en jouant
+    if (!o.u && niv > 0) return null; // livre ou familier déjà acheté : la suite se gagne en jouant
     const r = {}; for (const x of a.split('+')) { const [id, q] = x.split('*'); r[id] = (r[id] || 0) + (Number(q) || 1) * (o.u ? reste : 1); }
     return r;
   }

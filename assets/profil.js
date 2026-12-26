@@ -98,7 +98,7 @@ const Profil = (() => {
   const o = (g, f) => ({ g, f }), ref = (g, n) => o(g, e => e.modifier === n), ench = (g, n, v) => o(g, e => { const k = e.enchantments?.[n] || 0; return v ? k >= v : k; }), champ = (g, n) => o(g, e => +e[n] || 0);
   const boost = (g, n, v) => o(g, e => (e.booster_tiers?.[n] ?? (Array.isArray(e.boosters) && e.boosters.includes(n) ? 1 : 0)) >= v), gem = (g, s, v) => o(g, e => gemmes(e, s) >= v), piece = (g, n, v) => o(g, e => String(e[n]?.part ?? e[n] ?? '').toUpperCase() === v);
   const REGLES = {
-    foraging: { etoiles: o('outil', e => e.id === 'HELIX_CHOPPER' ? +e.upgrade_level || 0 : 0), 'b-hache': boost('outil', 'sweep', 1), 'b-hache2': boost('outil', 'sweep', 2), 'f-hache': boost('outil', 'foraging_fortune', 1), 'f-hache2': boost('outil', 'foraging_fortune', 2), moonglade: ref('outil', 'moonglade'), singularite: champ('outil', 'wood_singularity_count'), absorb: ench('outil', 'absorb'), impression: ench('outil', 'ultimate_first_impression', 5), 'g-hache': gem('outil', 'CITRINE', 2),
+    foraging: { etoiles: o('outil', e => e.id === 'HELIX_CHOPPER' ? +e.upgrade_level || 0 : 0), frenzy: o('outil', e => e.id === 'HELIX_CHOPPER' ? Math.floor((+e.logs_cut || 0) / 20000) : 0), 'b-hache': boost('outil', 'sweep', 1), 'b-hache2': boost('outil', 'sweep', 2), 'f-hache': boost('outil', 'foraging_fortune', 1), 'f-hache2': boost('outil', 'foraging_fortune', 2), moonglade: ref('outil', 'moonglade'), singularite: champ('outil', 'wood_singularity_count'), absorb: ench('outil', 'absorb'), impression: ench('outil', 'ultimate_first_impression', 5), 'g-hache': gem('outil', 'CITRINE', 2),
       'b-armure': boost('armure', 'sweep', 1), 'b-armure2': boost('armure', 'sweep', 2), 'f-armure': boost('armure', 'foraging_fortune', 1), 'f-armure2': boost('armure', 'foraging_fortune', 2), pledge: ench('armure', 'forest_pledge', 5), jacinthe: ench('armure', 'forest_pledge', 6), groovy: ref('armure', 'groovy'), 'g-armure': gem('armure', 'CITRINE', 2), 'ceinture-s': o('equip', e => e.id === 'SAFARI_BELT' && e.modifier === 'majestic'),
       'b-equip': boost('equip', 'sweep', 1), 'b-equip2': boost('equip', 'sweep', 2), 'f-equip': boost('equip', 'foraging_fortune', 1), 'f-equip2': boost('equip', 'foraging_fortune', 2), marshy: ref('equip', 'marshy'),
       'h-sweep': 'sweep', 'h-fortune': 'foraging_fortune', 'h-madness': 'foraging_madness', 'h-speed': 'forest_speed', 'h-strength': 'forest_strength', 'h-half': 'half_empty', 'h-lottery': 'lottery', 'h-slicer': 'maniac_slicer', 'h-early': 'early_bird' },
@@ -134,7 +134,8 @@ const Profil = (() => {
       else if (g) n = compter(r, m, g.g, g.f);
       else if (k === 'niveau') n = r.niveaux[m.toUpperCase()] ?? null;
       else if (a[0] === '~') { if (r.attributs) n = niveauAttribut(r.attributs[cleAttribut(l[2])] || 0, ECLATS[a.slice(1).split(':')[0]]); }
-      else if (/;\d$/.test(a)) { const [t, q] = a.split(';'); n = r.familiers.some(f => f.id === t && f.r >= +q && f.n >= (DRAGON.test(t) ? 200 : 100)) ? 1 : 0; }
+      else if (/;\d$/.test(a)) { // Les stats d'un familier montent avec son niveau : niveau 85 = 0,85. Dragons : seulement au niveau 200, leur montée n'est pas régulière.
+        const [t, q] = a.split(';'), mieux = Math.max(0, ...r.familiers.filter(f => f.id === t && f.r >= +q).map(f => f.n)); n = DRAGON.test(t) ? +(mieux >= 200) : Math.min(1, mieux / 100); if (n > 0) { res[`${m}/${k}`] = n; continue; } }
       else if (l[1] === L('Familier', 'Pet') && a && !a.includes('+')) n = r.familiers.some(f => f.tenu === a) ? 1 : 0;
       else if (l[1] === L('Accessoires', 'Accessories')) n = accessoire(a) ? 1 : 0;
       else if (a && l[4] === 1 && a.split('+').every(i => P[i])) n = a.split('+').every(i => ids.has(i)) ? 1 : 0;

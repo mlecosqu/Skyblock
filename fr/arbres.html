@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimiseur HotM et HotF Hypixel SkyBlock : meilleur arbre</title>
+<meta name="claude:search" content="Trouve le meilleur arbre Heart of the Mountain et Heart of the Forest d'Hypixel SkyBlock selon ton but, ton palier, tes tokens et ta poudre.">
+<meta name="description" content="Trouve le meilleur arbre Heart of the Mountain et Heart of the Forest d'Hypixel SkyBlock selon ton but, ton palier, tes tokens et ta poudre.">
+<meta property="og:title" content="Optimiseur HotM et HotF Hypixel SkyBlock : meilleur arbre">
+<meta property="og:description" content="Trouve le meilleur arbre Heart of the Mountain et Heart of the Forest d'Hypixel SkyBlock selon ton but, ton palier, tes tokens et ta poudre.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://skymentor.app/fr/arbres.html">
+<link rel="alternate" hreflang="en" href="https://skymentor.app/arbres.html">
+<link rel="alternate" hreflang="fr" href="https://skymentor.app/fr/arbres.html">
+<link rel="alternate" hreflang="x-default" href="https://skymentor.app/arbres.html">
+<meta property="og:url" content="https://skymentor.app/fr/arbres.html">
+<meta property="og:site_name" content="SkyMentor">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://skymentor.app/assets/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="arbres.html">
+<main>
+<section class="bande" id="outil"><h1>Optimiseur HotM et HotF</h1>
+<p>Choisis ce que tu veux farmer. La page trouve les perks à prendre, dans quel ordre et à quel niveau, avec tes tokens et ta poudre.</p>
+<div class="d-modes" id="parties" role="group" aria-label="Arbre"><button type="button" data-partie="hotm">Heart of the Mountain</button><button type="button" data-partie="hotf">Heart of the Forest</button></div>
+<div class="outil"><form class="champs" id="form"></form><div id="res"></div></div>
+<details id="reglages"><summary>Comment c’est calculé</summary><ul><li>Les arbres possibles sont comparés pour garder celui qui rapporte le plus pour ton but. Avec un budget de poudre, la recherche est très bonne mais pas toujours parfaite.</li><li>Un perk s'ouvre s'il touche un perk déjà pris. Nous supposons que le cœur de l'arbre sert de passage sans prendre de token : le wiki ne le dit pas clairement.</li><li>Le gain est estimé : vitesse, fortune et autres bonus sont multipliés entre eux. Nous supposons que 100 de Spread donnent un bloc de plus, et les seuils de vitesse du jeu ne sont pas comptés.</li><li>Le niveau en plus du Blue Cheese Goblin Omelette n'est pas compté.</li><li>Coûts et tokens viennent du wiki, effets et places du projet NotEnoughUpdates. Quand ils se contredisent, la fiche du perk le dit.</li></ul></details>
+</section>
+</main>
+<dialog id="fiche"></dialog>
+<script src="../assets/langue.js"></script>
+<script src="../data/arbres.js"></script>
+<script src="../assets/calc.js"></script>
+<script src="../assets/arbres-calc.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../assets/icones.js"></script>
+<script src="../assets/arbres.js"></script>
+</body>
+</html>

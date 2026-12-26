@@ -158,7 +158,7 @@
   function rendu() {
     const j = lire(); $('err').textContent = j.err; if (j.err) { $('res').innerHTML = ''; return; }
     const ouvert = document.activeElement?.dataset?.p;
-    $('res').innerHTML = mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j);
+    $('res').innerHTML = (mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j)) + (metier === 'mining' || metier === 'foraging' ? `<p><a href="arbres.html#${metier === 'mining' ? 'hotm' : 'hotf'}">${L(`Trouver le meilleur arbre Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'}`, `Find the best Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'} tree`)}</a></p>` : '');
     if (ouvert) $('res').querySelector(`[data-p="${CSS.escape(ouvert)}"]`)?.focus({ preventScroll: true });
   }
   function page() {

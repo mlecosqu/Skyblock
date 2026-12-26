@@ -58,3 +58,7 @@ test('« Tout maxer » : mêmes cases en anglais (familiers et accessoires compr
     console.log(JSON.stringify(P.maxer(r, W.MAXER, {}, W.ACCESSOIRES.familles)));`, lancer = (...a) => require('node:child_process').execFileSync(process.execPath, ['-e', code, ...a], { cwd: __dirname + '/..', encoding: 'utf8' });
   const fr = lancer(), en = lancer('en'); assert.equal(en, fr); for (const k of ['foraging/frog', 'foraging/acc-m', 'farming/bandana-j']) assert.equal(JSON.parse(fr)[k], 1, k);
 });
+test('arbres : perks lus dans le profil, inconnus notés, réglages du joueur gardés', async () => {
+  require('../data/arbres.js'); const r = await P.lire(rep({ ...membre, skill_tree: { ...membre.skill_tree, nodes: { ...membre.skill_tree.nodes, mining: { mining_speed: 999, core_of_the_mountain: 3, zz: 2, toggle_zz: true } } } }), UUID, null, W.METIERS.niveaux), av = { arbres: { hotm: { but: 'poudre', budget: { mithril: '1M' } } } };
+  const s = P.remplir(r, { ...W, ECLATS: M.ECLATS }, k => av[k] ?? null).arbres; assert.deepEqual(s.hotm, { but: 'poudre', budget: { mithril: '1M' }, palier: 3, coeur: 3, moi: { mining_speed: 50 }, inconnus: ['zz'] }); assert.deepEqual(s.hotf.moi, { sweep: 50, foraging_madness: 1, half_full: 4 });
+});

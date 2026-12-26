@@ -151,6 +151,15 @@ const Profil = (() => {
     if (r.hotm !== null) reg.mining = { ...reg.mining, hotm: String(r.hotm) }; if (r.jardin?.n) reg.farming = { ...reg.farming, garden: String(r.jardin.n) }; s.metiers = reg;
     const fam = r.familiers.filter(f => f.n >= (DRAGON.test(f.id) ? 200 : 100)).map(f => f.id + ';' + f.r);
     ajouter('metiers-pieces', [...Object.keys(D.METIERS.pieces).filter(i => ids.has(i)), ...fam.filter(i => D.METIERS.familiers[i])]);
+    // Arbres : les réglages du joueur restent, son arbre et son palier sont remplacés. Un perk inconnu de nos données est noté à part, la page le dit.
+    if (D.ARBRES) {
+      const av = objet(avant('arbres')); s.arbres = { ...av };
+      for (const [k, b, n] of [['hotm', r.noeuds.mining, r.hotm], ['hotf', r.noeuds.foraging, r.hotf]]) {
+        const A = D.ARBRES[k], l = Object.entries(b).filter(([i, x]) => typeof x === 'number' && x > 0 && i !== A.coeur), x = { ...objet(av[k]) }; if (n) x.palier = n; if (nombre(b[A.coeur])) x.coeur = b[A.coeur];
+        if (l.length) { x.moi = Object.fromEntries(l.filter(([i]) => A.perks.some(p => p[0] === i)).map(([i, y]) => [i, Math.min(y, A.perks.find(p => p[0] === i)[4])])); x.inconnus = l.map(e => e[0]).filter(i => !(i in x.moi)).slice(0, 20); }
+        s.arbres[k] = x;
+      }
+    }
     s['metiers-maxer'] = { ...objets('metiers-maxer'), ...maxer(r, D.MAXER, D.ECLATS, D.ACCESSOIRES.familles) };
     if (D.DONJONS) ajouter('donjons-pieces', [...Object.keys(D.DONJONS.pieces).filter(i => ids.has(i)), ...fam]);
     const don = objets('donjons'); for (const [k, v] of [['cata', r.cata], ['combat', r.niveaux.COMBAT], ['mining', r.niveaux.MINING], ['ap', r.ap], ['banque', r.banque]]) if (v !== null && v !== undefined) don[k] = String(Math.floor(v)); s.donjons = don;

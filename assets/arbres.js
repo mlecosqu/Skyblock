@@ -1,0 +1,121 @@
+// Page arbres.html : optimiseur du Heart of the Mountain et du Heart of the Forest. Calculs : assets/arbres-calc.js. Réglages et arbre du joueur : clé carnet.arbres.
+{
+  const W = window.ARBRES, C = ArbresCalc, garde = memoire.lire('arbres', {}), objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, sauver = () => memoire.ecrire('arbres', garde);
+  let quel = 'hotm', plan = null, vue = 'plan', minuteur = 0, jeton = 0;
+  const etat = () => { const e = garde[quel] = objet(garde[quel]); for (const k of ['budget', 'base', 'options', 'garder', 'moi']) e[k] = objet(e[k]); if (!Array.isArray(e.eviter)) e.eviter = []; return e; };
+  const A = () => W[quel], perk = i => A().perks.find(p => p[0] === i), n0 = x => nf.format(x), pc = x => nf1.format(x * 100) + L(' %', '%');
+  const valeurDe = (p, k, n) => nf2.format(C.effet(p, k, n)), texte = (p, n) => p[9].replace(/\{(\w+)\}/g, (_, k) => valeurDe(p, k, n));
+  const dessin = p => Icones.image(p[8]), monnaie = m => A().monnaies[m][0];
+  const palier = () => Math.max(1, Math.min(A().paliers.length, Math.floor(+etat().palier) || 7));
+  const depense = m => Object.entries(etat().moi).reduce((s, [i, n]) => { const p = perk(i); return p && p[5] === m ? s + C.total(p, n) : s; }, 0);
+  // Réglages du calcul. La réserve vide veut dire « sans limite » ; sinon la poudre déjà dans l'arbre s'ajoute, puisqu'une réinitialisation la rend.
+  function conf(plus = {}) {
+    const e = etat(), b = {}; for (const m in A().monnaies) { const x = lireMontant(e.budget[m] ?? ''); b[m] = x === null ? null : x + depense(m); }
+    return { palier: palier(), coeur: e.coeur ?? 1, but: e.but, budget: b, base: e.base, options: e.options, garder: e.garder, eviter: e.eviter, ...plus };
+  }
+  const NOMS = { vit: ['Mining Speed', ''], hb: [L('Vitesse grâce aux capacités, en moyenne', 'Speed from abilities, on average'), '%'], for: ['Mining Fortune', ''], pri: ['Pristine', ''], sps: ['Gemstone Spread', ''], sp: ['Mining Spread', ''], trouve: [L('Mineshafts trouvés', 'Mineshafts found'), '%'], corps: [L('Frozen Corpse de plus', 'Extra Frozen Corpse'), '%'], butin: [L('Objet de plus par Corpse', 'Extra item per Corpse'), '%'], vang: ['Vanguard Corpse', '%'], ferraille: ['Suspicious Scrap', '%'],
+    po: [L('Poudre', 'Powder'), '%'], ch: [L('Coffres trouvés', 'Chests found'), '%'], sa: ['Wisdom', ''], swe: ['Sweep', ''], ffo: ['Foraging Fortune', ''], cad: [L('Butin des Tree Gifts', 'Tree Gift loot'), '%'], star: [L('Points de concours', 'Contest points'), '%'], hf: ['Hunter Fortune', ''], combat: [L('Stats de combat', 'Combat stats'), '%'] };
+
+  function formulaire() {
+    const e = etat(), a = A(), b = C.but(a, e);
+    const nombres = (n, v, d = 1) => Array.from({ length: n - d + 1 }, (_, i) => `<option${i + d === v ? ' selected' : ''}>${i + d}</option>`).join('');
+    $('form').innerHTML = `<label class="large">${L('Ton but', 'Your goal')}<select data-k="but">${a.buts.map(x => `<option value="${x[0]}"${x === b ? ' selected' : ''}>${x[1]}</option>`).join('')}</select><small>${b[4]}</small></label>
+      <label>${L(`Palier ${a.court}`, `${a.court} tier`)}<select data-k="palier">${nombres(a.paliers.length, palier())}</select></label>
+      <label>${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'}<select data-k="coeur"${palier() < 5 ? ' disabled' : ''}>${palier() < 5 ? `<option>${L('Dès le palier 5', 'From tier 5')}</option>` : nombres(a.coeurs.jetons.length - 1, C.coeur(a, conf()))}</select></label>
+      ${Object.entries(a.monnaies).map(([m, [n]]) => `<label class="large">${n}${L(' en réserve', ' in reserve')}<input data-m="${m}" autocomplete="off" placeholder="${L('Vide : sans limite', 'Empty: no limit')}" value="${esc(e.budget[m] ?? '')}">${depense(m) ? `<small>${L(`Plus ${n0(depense(m))} déjà dans ton arbre.`, `Plus ${n0(depense(m))} already in your tree.`)}</small>` : ''}<small class="alerte" data-err="${m}"></small></label>`).join('')}
+      ${a.options.map(([k, n]) => `<label class="coche large"><input type="checkbox" data-o="${k}"${e.options[k] ? ' checked' : ''}>${n}</label>`).join('')}
+      <details class="large" id="stats"><summary>${L('Mes stats sans cet arbre', 'My stats without this tree')}</summary><p class="d-note">${L("Elles servent à équilibrer les perks entre eux. Vide, la page prend le chiffre en gris, notre supposition.", 'They balance the perks against each other. If empty, the page uses the gray number, our assumption.')}</p><div class="champs">${a.reglages.map(([k, n, d, max]) => `<label>${n}<input type="number" inputmode="decimal" min="0" max="${max}" step="any" data-b="${k}" placeholder="${d}" value="${esc(e.base[k] ?? '')}"></label>`).join('')}</div></details>`;
+    erreurs();
+  }
+  const erreurs = () => { for (const x of document.querySelectorAll('[data-err]')) { const v = etat().budget[x.dataset.err]; x.textContent = v && lireMontant(v) === null ? L('Montant illisible, écris par exemple 1,5M. Compté sans limite.', 'Unreadable amount, write 1.5M for example. Counted as no limit.') : ''; } };
+
+  function grille() {
+    const a = A(), e = etat(), niv = vue === 'plan' ? plan.niv : e.moi, pal = palier(), cases = C.cases(a), coeurOk = pal >= 5, la = n => n.p ? !!niv[n.id] : coeurOk && n.v.some(j => cases[j].p && niv[cases[j].id]);
+    const l = [];
+    for (let y = a.paliers.length; y; y--) {
+      l.push(`<span class="ar-pal${y > pal ? ' ferme' : ''}" aria-hidden="true">${y}</span>`);
+      for (let x = 0; x < 7; x++) {
+        const n = cases.find(c => c.x === x && c.y === y); if (!n) { l.push('<i></i>'); continue; }
+        const ici = la(n), lien = (dx, dy) => ici && n.v.some(j => cases[j].x === x + dx && cases[j].y === y + dy && la(cases[j])), cl = `${ici ? ' pris' : ''}${y > pal ? ' ferme' : ''}${lien(1, 0) ? ' a-droite' : ''}${lien(0, -1) ? ' a-bas' : ''}`;
+        if (!n.p) { const c = C.coeur(a, conf()); l.push(`<button type="button" class="ar-case coeur${cl}" data-p="${n.id}" aria-label="${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'}, ${L('niveau', 'level')} ${c}">${Icones.image('coeur,ff5a5a')}<b>${c}</b></button>`); continue; }
+        const v = niv[n.id] || 0, utile = vue === 'plan' && ici && sert(n.id), change = vue === 'plan' && Object.keys(e.moi).length && v !== (e.moi[n.id] || 0) && v;
+        const dit = `${n.p[1]}, ${v ? L(`niveau ${v} sur ${n.p[4]}`, `level ${v} of ${n.p[4]}`) : y > pal ? L(`palier ${y}`, `tier ${y}`) : L('pas pris', 'not taken')}${vue === 'plan' && v && !utile ? L(', passage', ', passage') : ''}${e.garder[n.id] ? L(', toujours pris', ', always taken') : ''}${e.eviter.includes(n.id) ? L(', jamais pris', ', never taken') : ''}`;
+        l.push(`<button type="button" class="ar-case${cl}${v >= n.p[4] ? ' max' : ''}${vue === 'plan' && ici && !utile ? ' passage' : ''}" data-p="${n.id}" aria-label="${esc(dit)}" title="${esc(n.p[1])}">${dessin(n.p)}${v ? `<b>${v}</b>` : ''}${change ? `<em aria-hidden="true"></em>` : ''}${e.garder[n.id] ? '<u aria-hidden="true">+</u>' : e.eviter.includes(n.id) ? '<u aria-hidden="true">×</u>' : ''}</button>`);
+      }
+    }
+    return `<div class="ar-grille">${l.join('')}</div>`;
+  }
+  let utiles = new Set(); const sert = i => utiles.has(i);
+  function resultat() {
+    const a = A(), c = conf(), e = etat(), b = C.but(a, c), fact = C.facteurs(a, c, plan.niv), aMoi = Object.keys(e.moi).length, note = i => C.score(a, c, i);
+    const nom = (d, k) => NOMS[typeof d === 'string' ? d : k[0]], tuiles = b[2].map(([d, k], i) => [nom(d, k), fact[i]]).filter(x => x[1] > .005);
+    const gain = aMoi ? Math.exp(plan.note - note(e.moi)) - 1 : null, x = aMoi ? C.ecart(a, e.moi, plan.niv) : null, limite = Object.values(c.budget).some(v => v !== null);
+    const noms = l => l.map(i => `<b>${esc(perk(i)[1])}</b>`).join(', ');
+    $('res').innerHTML = `<div class="d-modes ar-vues" role="group" aria-label="${L('Arbre affiché', 'Tree shown')}"><button type="button" data-vue="plan" aria-pressed="${vue === 'plan'}">${L('Arbre conseillé', 'Best tree')}</button><button type="button" data-vue="moi" aria-pressed="${vue === 'moi'}">${L('Mon arbre', 'My tree')}</button></div>
+      ${vue === 'moi' ? `<p>${aMoi ? L(`${Object.keys(e.moi).length} perks notés. Touche une case pour changer un niveau.`, `${Object.keys(e.moi).length} perks saved. Tap a square to change a level.`) : L('Touche chaque perk que tu as déjà et donne son niveau. La page dira ensuite quoi changer.', 'Tap each perk you already have and enter its level. The page will then tell you what to change.')}${SERVEUR ? ` <a href="parcours.html">${L('Remplir depuis mon profil Hypixel', 'Fill in from my Hypixel profile')}</a>` : ''}</p>${e.inconnus?.length ? `<p class="alerte">${L('Perks de ton profil que la page ne reconnaît pas :', 'Perks from your profile this page does not know:')} ${e.inconnus.map(esc).join(', ')}.</p>` : ''}` : ''}
+      ${grille()}
+      ${vue === 'plan' ? `<p class="ar-legende"><span><i class="l1"></i>${L('utile à ton but', 'useful for your goal')}</span><span><i class="l2"></i>${L('passage, niveau 1 suffit', 'passage, level 1 is enough')}</span>${aMoi ? `<span><i class="l3"></i>${L('différent de ton arbre', 'different from your tree')}</span>` : ''}</p>` : aMoi ? `<p><button type="button" id="vider">${L('Effacer mon arbre', 'Clear my tree')}</button></p>` : ''}
+      ${plan.manque.length ? `<p class="alerte">${L('Impossible à ce palier ou avec tes tokens :', 'Not possible at this tier or with your tokens:')} ${noms(plan.manque)}.</p>` : ''}
+      <h2>${L('Ce que donne l’arbre conseillé', 'What the best tree gives')}</h2>
+      <div class="tuiles">${tuiles.map(([[n, u], v]) => `<div><span>${n}</span><b>+${nf1.format(v)}${u ? L(' ', '') + u : ''}</b></div>`).join('')}<div class="neutre"><span>Tokens</span><b>${plan.pris} / ${plan.jetons}</b></div>${gain !== null ? `<div><span>${L('Par rapport à ton arbre', 'Compared with your tree')}</span><b>${gain > .0005 ? '+' + pc(gain) : L('Déjà le meilleur', 'Already the best')}</b></div>` : ''}</div>
+      ${plan.jetons > plan.pris ? `<p>${L(`Il te reste ${plan.jetons - plan.pris} token${plan.jetons - plan.pris > 1 ? 's' : ''} : rien d'autre n'aide ce but avec tes réglages. Touche un perk qui te plaît et choisis « Toujours le prendre ».`, `You have ${plan.jetons - plan.pris} token${plan.jetons - plan.pris > 1 ? 's' : ''} left: nothing else helps this goal with your settings. Tap a perk you like and choose “Always take it”.`)}</p>` : ''}
+      ${x && (x.retirer.length || x.ajouter.length || x.monter.length || x.baisser.length) ? `<h2>${L('Ce qui change', 'What changes')}</h2><ul class="ar-ecart">${[[L('À retirer', 'Remove'), x.retirer], [L('À ajouter', 'Add'), x.ajouter], [L('À monter', 'Level up'), x.monter], [L('À laisser plus bas', 'Keep lower'), x.baisser]].filter(y => y[1].length).map(([t, l]) => `<li>${t}${L(' :', ':')} ${noms(l)}</li>`).join('')}</ul>${x.retirer.length || x.baisser.length ? `<p class="d-note">${L(`Il faut réinitialiser l'arbre. C'est gratuit et tu récupères tes tokens et ta poudre, sauf celle mise dans le ${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'}.`, `You need to reset the tree. It is free and gives back your tokens and ${quel === 'hotm' ? 'powder' : 'Whispers'}, except what you put in the ${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'}.`)}</p>` : ''}` : ''}
+      <h2>${L('Dans quel ordre', 'In what order')}</h2><ol class="mx-suite ar-ordre">${plan.ordre.map((i, k) => { const p = perk(i), n = plan.niv[i], t = C.total(p, n), u = sert(i) || e.garder[i] || b[3].includes(i); return `<li>${dessin(p)}<div><button type="button" class="lien" data-p="${i}">${k + 1}. ${esc(p[1])}</button><small>${u ? esc(texte(p, n)) : L('Passage : sert à ouvrir la suite.', 'Passage: opens the way to the next perks.')}</small></div><div class="ar-niv"><b>${p[4] > 1 ? `${n} / ${p[4]}` : ''}</b>${t ? `<small>${coins(t)} ${monnaie(p[5]).split(' ')[0]}</small>` : ''}</div></li>`; }).join('')}</ol>
+      <h2>${L('Ce que ça coûte', 'What it costs')}</h2><ul class="ar-ecart">${Object.keys(a.monnaies).map(m => `<li>${monnaie(m)}${L(' :', ':')} <b>${n0(plan.depense[m])}</b>${c.budget[m] !== null ? L(`, il t'en reste ${n0(plan.reste[m])}`, `, ${n0(plan.reste[m])} left`) : ''}</li>`).join('')}</ul>
+      <div id="suite"></div>`;
+    if (limite) { const l = C.suivants(a, c, plan.niv); if (l.length) $('suite').innerHTML = `<h2>${L('Et ensuite', 'What next')}</h2><ol class="mx-suite">${l.map(y => `<li>${dessin(perk(y.id))}<div><b>${esc(perk(y.id)[1])}, ${L('niveau', 'level')} ${y.n}</b><small>${esc(texte(perk(y.id), y.n))}</small></div><div class="ar-niv"><b>${coins(y.cout)}</b><small>${monnaie(perk(y.id)[5])}</small></div></li>`).join('')}</ol>`; }
+    // Un palier de plus, ou un niveau de cœur de plus : deux calculs entiers, faits après l'affichage.
+    const moi = ++jeton; setTimeout(() => {
+      if (moi !== jeton || !$('suite')) return; const p = palier(), k = C.coeur(a, c), l = [], plus = n => Math.exp(n - plan.note) - 1, dire = (t, g) => l.push(`<li>${t}${L(' :', ':')} <b>${g > .0005 ? '+' + pc(g) : L('rien de plus pour ce but', 'nothing more for this goal')}</b></li>`);
+      if (p < a.paliers.length) dire(L(`Au palier ${p + 1} (${n0(a.xp[p] - a.xp[p - 1])} XP de plus)`, `At tier ${p + 1} (${n0(a.xp[p] - a.xp[p - 1])} more XP)`), plus(C.optimiser(a, conf({ palier: p + 1 })).note));
+      if (k && k < a.coeurs.jetons.length - 1) dire(`${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'} ${k + 1} (${n0(a.coeurs.couts[k][1])} ${monnaie(a.coeurs.couts[k][0])}, ${a.coeurs.dit[k].replace(/\.$/, '')})`, plus(C.optimiser(a, conf({ coeur: k + 1 })).note));
+      if (l.length && $('suite')) $('suite').insertAdjacentHTML('beforeend', `<h2>${L('Ce que t’apporterait la suite', 'What the next steps would bring')}</h2><ul class="ar-ecart">${l.join('')}</ul>`);
+    }, 60);
+  }
+  function calculer() { const c = conf(); plan = C.optimiser(A(), c); utiles = new Set(Object.keys(plan.niv).filter(i => C.utile(A(), c, plan.niv, i))); resultat(); }
+  const refaire = () => { clearTimeout(minuteur); jeton++; minuteur = setTimeout(calculer, 250); };
+
+  function ouvrir(id) {
+    const e = etat(), a = A(), p = perk(id), f = $('fiche');
+    if (!p) {
+      const k = C.coeur(a, conf()); f.innerHTML = `<div class="ar-fiche"><h2>${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'}</h2><p>${L('Il s’ouvre au palier 5, son premier niveau est gratuit, et il ne prend pas de token. Ce que tu y mets n’est pas rendu par une réinitialisation.', 'It opens at tier 5, its first level is free, and it does not take a token. What you put in is not given back by a reset.')}</p><ol class="ar-coeur">${a.coeurs.couts.map(([m, n], i) => `<li${i < k ? ' class="ok"' : ''}><b>${n ? `${n0(n)} ${monnaie(m)}` : L('Gratuit', 'Free')}</b><br>${a.coeurs.dit[i]}</li>`).join('')}</ol><p class="actions"><button type="button" data-fermer>${L('Fermer', 'Close')}</button></p></div>`; f.showModal(); return;
+    }
+    const o = p[10] || {}, n = plan?.niv[id] || 0, moi = e.moi[id] || 0, cases = C.cases(a), c = cases.find(x => x.id === id), voisins = c.v.map(j => cases[j].p ? cases[j].p[1] : quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'), choix = e.garder[id] ? 'oui' : e.eviter.includes(id) ? 'non' : '';
+    const paliers = [...new Set([1, n, Math.round(p[4] / 2), p[4]])].filter(x => x > 0).sort((x, y) => x - y);
+    f.innerHTML = `<div class="ar-fiche" data-id="${id}"><h2>${dessin(p)}${esc(p[1])}</h2><p>${esc(texte(p, n || p[4]))}</p>${o.a ? `<p class="d-note">${L('Une seule capacité peut être choisie à la fois.', 'Only one ability can be selected at a time.')}</p>` : ''}${o.n ? `<p class="d-note">${esc(o.n)}</p>` : ''}
+      ${p[4] > 1 ? `<div class="scroll"><table><thead><tr><th>${L('Niveau', 'Level')}</th>${Object.keys(p[7]).length ? `<th>${L('Effet', 'Effect')}</th>` : ''}<th class="n">${L('Coût en tout', 'Total cost')}</th></tr></thead><tbody>${paliers.map(x => `<tr><td>${x}${x === n ? L(' (conseillé)', ' (best)') : ''}</td>${Object.keys(p[7]).length ? `<td>${Object.keys(p[7]).map(k => valeurDe(p, k, x)).join(' / ')}</td>` : ''}<td class="n">${n0(C.total(p, x))}</td></tr>`).join('')}</tbody></table></div><p class="d-note">${L('En', 'In')} ${monnaie(p[5])}.</p>` : ''}
+      <p>${L(`Palier ${p[3]}. S'ouvre depuis : `, `Tier ${p[3]}. Opens from: `)}${voisins.map(esc).join(', ')}.</p>
+      <div class="champs"><label>${L('Mon niveau actuel', 'My current level')}<input type="number" inputmode="numeric" min="0" max="${p[4]}" id="f-moi" value="${moi || ''}" placeholder="0"></label>
+      <label>${L('Dans l’arbre conseillé', 'In the best tree')}<select id="f-choix"><option value="">${L('Laisser choisir', 'Let the page choose')}</option><option value="oui"${choix === 'oui' ? ' selected' : ''}>${L('Toujours le prendre', 'Always take it')}</option><option value="non"${choix === 'non' ? ' selected' : ''}>${L('Jamais', 'Never')}</option></select></label>
+      ${p[4] > 1 ? `<label class="large" id="f-l"${choix === 'oui' ? '' : ' hidden'}>${L('À quel niveau au moins', 'At least at level')}<input type="number" inputmode="numeric" min="1" max="${p[4]}" id="f-niv" value="${e.garder[id] || p[4]}"></label>` : ''}</div>
+      <p class="actions"><button type="button" class="fort" id="f-ok">${L('Valider', 'Save')}</button><button type="button" data-fermer>${L('Annuler', 'Cancel')}</button></p></div>`;
+    f.showModal();
+  }
+  function valider() {
+    const id = document.querySelector('.ar-fiche').dataset.id, p = perk(id), e = etat(), n = Math.max(0, Math.min(p[4], Math.round(+$('f-moi').value) || 0)), ch = $('f-choix').value; if (n) e.moi[id] = n; else delete e.moi[id];
+    delete e.garder[id]; e.eviter = e.eviter.filter(i => i !== id); if (ch === 'oui') e.garder[id] = p[4] > 1 ? Math.max(1, Math.min(p[4], Math.round(+$('f-niv').value) || p[4])) : 1; if (ch === 'non' && id !== A().perks[0][0]) e.eviter.push(id);
+    sauver(); $('fiche').close(); formulaire(); calculer(); $('res').querySelector(`.ar-case[data-p="${id}"]`)?.focus({ preventScroll: true });
+  }
+
+  function aller() {
+    const [h, b] = location.hash.slice(1).split('/'); quel = Object.hasOwn(W, h) ? h : 'hotm'; const e = etat(); if (b && A().buts.some(x => x[0] === b)) { e.but = b; sauver(); }
+    for (const x of $('parties').children) x.setAttribute('aria-pressed', x.dataset.partie === quel); vue = 'plan'; formulaire(); calculer();
+  }
+  $('parties').onclick = e => { const p = e.target.dataset.partie; if (p) location.hash = p; };
+  $('form').onsubmit = e => e.preventDefault();
+  $('form').addEventListener('input', x => {
+    const t = x.target, d = t.dataset, e = etat();
+    if (d.k) { e[d.k] = d.k === 'but' ? t.value : +t.value; sauver(); const f = $('stats').open; formulaire(); $('stats').open = f; $('form').querySelector(`[data-k="${d.k}"]`).focus({ preventScroll: true }); if (d.k === 'but' && location.hash.includes('/')) history.replaceState(null, '', '#' + quel); calculer(); return; }
+    if (d.m) { e.budget[d.m] = t.value.trim(); erreurs(); } else if (d.o) e.options[d.o] = t.checked; else if (d.b) { if (t.value === '') delete e.base[d.b]; else e.base[d.b] = +t.value; } else return;
+    sauver(); refaire();
+  });
+  $('res').addEventListener('click', e => {
+    const v = e.target.closest('[data-vue]'), p = e.target.closest('[data-p]');
+    if (v) { vue = v.dataset.vue; resultat(); $('res').querySelector(`[data-vue="${vue}"]`).focus({ preventScroll: true }); } else if (p) ouvrir(p.dataset.p);
+    else if (e.target.id === 'vider' && confirm(L('Effacer les niveaux notés pour cet arbre ?', 'Clear the levels saved for this tree?'))) { const x = etat(); x.moi = {}; delete x.inconnus; sauver(); formulaire(); calculer(); }
+  });
+  $('fiche').addEventListener('click', e => { if (e.target === $('fiche') || e.target.closest('[data-fermer]')) $('fiche').close(); else if (e.target.id === 'f-ok') valider(); });
+  $('fiche').addEventListener('change', e => { if (e.target.id === 'f-choix' && $('f-l')) $('f-l').hidden = e.target.value !== 'oui'; });
+  $('fiche').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); valider(); } });
+  addEventListener('hashchange', aller); aller();
+}

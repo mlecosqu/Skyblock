@@ -6,12 +6,12 @@ workers_dev = false                  # pas d'adresse en workers.dev : le cookie 
 preview_urls = false
 
 [vars]
-SITE = "https://exemple.fr"          # adresse exacte du site, sans barre à la fin
-EXPEDITEUR = "SkyMentor <compte@exemple.fr>"
+SITE = "https://skymentor.app"          # adresse exacte du site, sans barre à la fin
+EXPEDITEUR = "SkyMentor <compte@skymentor.app>"
 OUVERT = "non"                       # « oui » ouvre l'inscription à tous. Pas avant d'avoir complété legal.html
 
 [[routes]]
-pattern = "api.exemple.fr"
+pattern = "api.skymentor.app"
 custom_domain = true
 
 [[d1_databases]]

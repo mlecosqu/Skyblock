@@ -1,6 +1,6 @@
 # Projet : SkyMentor
 
-Répondre en français. Le site est en deux langues. Site d'outils pour les joueurs d'Hypixel SkyBlock. Le projet est reparti de zéro le 25 décembre 2026 à la demande de Moran ; l'ancien « mélangeur de stuff mage » reste dans l'historique Git (commit `ef6a071`). Nom choisi par Moran le 26 décembre 2026 : SkyMentor (avant : « Carnet SkyBlock »). Domaine pas encore acheté. Les noms internes en `carnet` (clés `carnet.*`, base, cookie, format des sauvegardes, calcul du mot de passe) ne changent jamais.
+Répondre en français. Le site est en deux langues. Site d'outils pour les joueurs d'Hypixel SkyBlock. Le projet est reparti de zéro le 25 décembre 2026 à la demande de Moran ; l'ancien « mélangeur de stuff mage » reste dans l'historique Git (commit `ef6a071`). Nom choisi par Moran le 26 décembre 2026 : SkyMentor (avant : « Carnet SkyBlock »). Domaine : `skymentor.app` (Cloudflare). Les noms internes en `carnet` (clés `carnet.*`, base, cookie, format des sauvegardes, calcul du mot de passe) ne changent jamais.
 
 ## Vision de Moran
 
@@ -98,9 +98,9 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 
 ## Mise en ligne
 
-GitHub Pages, branche `main`, dossier racine (choix de Moran, 25 décembre 2026) : tout ajout à `main` part donc en ligne. `.nojekyll` : fichiers servis tels quels. `404.html` renvoie vers `/Skyblock/` et `/Skyblock/fr/`.
+GitHub Pages, branche `main`, dossier racine (choix de Moran, 25 décembre 2026) : tout ajout à `main` part donc en ligne. `.nojekyll` : fichiers servis tels quels. Domaine `skymentor.app` : le fichier `CNAME` ajouté par GitHub sur `main` doit rester. `404.html` renvoie vers `/` et `/fr/`.
 
 ## Suite prévue
 
 1. Retours des joueurs, surtout sur les quêtes et les compos « à vérifier ».
-2. Domaine, puis mise en marche des comptes.
+2. Mise en marche des comptes.

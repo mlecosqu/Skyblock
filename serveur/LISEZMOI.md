@@ -4,11 +4,11 @@ Le serveur tourne chez Cloudflare (Workers et D1), les e-mails partent par Resen
 
 **Aucune clé ne doit entrer dans ce dépôt, qui est public.** Les quatre secrets se saisissent dans le tableau de bord de Cloudflare.
 
-Dans la suite, `domaine.fr` est le domaine choisi. Le site doit être sur ce domaine et le serveur sur `api.domaine.fr` : avec une adresse en `github.io` ou `workers.dev`, les navigateurs bloqueraient le cookie de connexion.
+Le domaine est `skymentor.app`, acheté chez Cloudflare le 26 décembre 2026. Le site doit être sur ce domaine et le serveur sur `api.skymentor.app` : avec une adresse en `github.io` ou `workers.dev`, les navigateurs bloqueraient le cookie de connexion.
 
-1. **Domaine.** L'acheter, puis l'ajouter à Cloudflare. Dans GitHub : Settings > Pages > Custom domain.
+1. **Domaine.** Acheté. D'abord GitHub : Settings > Pages > Custom domain, `skymentor.app` (GitHub ajoute un fichier `CNAME` à `main`, le garder). Ensuite Cloudflare > DNS : deux enregistrements `CNAME`, `@` et `www`, vers `mlecosqu.github.io`, « DNS uniquement » (nuage gris). Puis GitHub : Enforce HTTPS, obligatoire pour un `.app`.
 2. **Base.** Cloudflare > D1 > Create Database, nom `carnet`, et **Data location > Specify jurisdiction > European Union** (impossible à changer ensuite). Ouvrir Console, coller le contenu de `schema.sql`. Copier l'identifiant de la base dans `wrangler.toml` (`database_id`) : ce n'est pas un secret.
-3. **Réglages publics.** Dans `wrangler.toml` : `SITE`, `EXPEDITEUR` et l'adresse sous `[[routes]]`.
+3. **Réglages publics.** Faits dans `wrangler.toml` : `SITE`, `EXPEDITEUR` et l'adresse sous `[[routes]]`.
 4. **Serveur.** Cloudflare > Workers > créer un Worker depuis le dépôt GitHub. Nom `carnet-comptes`, dossier racine `serveur`.
 5. **E-mails.** Compte Resend, ajouter le domaine, recopier chez Cloudflare les enregistrements DNS demandés, créer une clé limitée à l'envoi.
 6. **Clé Hypixel.** Sur https://developer.hypixel.net, déclarer une application pour le site. Une clé sans aucune demande 14 jours après sa création, ou pendant plus de 28 jours, est désactivée.
@@ -17,7 +17,7 @@ Dans la suite, `domaine.fr` est le domaine choisi. Le site doit être sur ce dom
    - `RESEND` : la clé d'envoi ;
    - `POIVRE` : une valeur au hasard de 40 caractères au moins, gardée aussi en lieu sûr. La perdre ou la changer rend tous les comptes inutilisables ;
    - `ESSAI` : les adresses autorisées avant l'ouverture, séparées par des virgules.
-8. **Brancher le site.** Dans `assets/commun.js`, mettre `https://api.domaine.fr` dans `SERVEUR`. « Mon parcours » apparaît dans le menu et la partie « Comptes » de `legal.html` s'affiche. Seules les adresses de `ESSAI` peuvent s'inscrire.
+8. **Brancher le site.** Dans `assets/commun.js`, mettre `https://api.skymentor.app` dans `SERVEUR`. « Mon parcours » apparaît dans le menu et la partie « Comptes » de `legal.html` s'affiche. Seules les adresses de `ESSAI` peuvent s'inscrire.
 9. **Vérifier avec un vrai profil** que niveaux, objets et attributs sont bien lus.
 10. **Ouvrir.** Compléter d'abord le responsable et le contact dans `legal.html` et `fr/legal.html` (« À compléter avant l'ouverture »). Puis mettre `OUVERT = "oui"` dans `wrangler.toml`.
 

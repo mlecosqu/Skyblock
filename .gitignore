@@ -2,3 +2,5 @@ vendor/
 __pycache__/
 node_modules/
 data/historique/hdv.js
+videos/*.mp4
+videos/*.mkv

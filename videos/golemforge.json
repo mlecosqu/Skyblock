@@ -1,0 +1,22 @@
+{
+  "titre": "Golemforge Fairy Souls (15/15) - Hypixel SkyBlock 0.28",
+  "ile": "Golemforge",
+  "intro": "All 15 Fairy Souls in the Golemforge, in walking order. No talking, just follow the path.",
+  "points": [
+    ["-56 81 -270", "Copper Mine: under the arch"],
+    ["-80 70 -263", "Copper Mine: under a big rock"],
+    ["-71 43 -270", "Copper Mine: in the caves"],
+    ["-9 54 -253", "In a cave. Entrance: 23 72 -245"],
+    ["20 74 -293", "Near Golemsmith Gertrude"],
+    ["-45 79 -330", "Iron Mine: under the wooden crates"],
+    ["-59 116 -342", "Iron Mine: top of the island"],
+    ["-64 91 -360", "Iron Mine: behind the island"],
+    ["-1 61 -270", "In a cave. Entrance: -14 73 -275"],
+    ["5 115 -309", "On the golem statue"],
+    ["8 80 -306", "In a cave. Entrance: 6 80 -318"],
+    ["3 89 -287", "On the crane"],
+    ["48 100 -305", "Gold Mine. Entrance: 57 94 -317"],
+    ["41 62 -330", "Gold Mine: in a pool. Ladder: 54 68 -319"],
+    ["68 70 -326", "Gold Mine. Entrance behind the island: 76 76 -326"]
+  ]
+}

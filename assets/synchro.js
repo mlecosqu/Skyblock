@@ -2,9 +2,9 @@
 // carnet.compte = { v: version connue du serveur, b: empreintes de chaque clé au dernier échange }. Jamais de mot de passe ni de jeton ici.
 const Compte = (() => {
   async function appel(methode, chemin, corps) {
-    let r; try { r = await fetch(SERVEUR + chemin, { method: methode, credentials: 'include', body: corps === undefined ? undefined : typeof corps === 'string' ? corps : JSON.stringify(corps), signal: AbortSignal.timeout(20000) }); } catch { throw Object.assign(new Error('Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.'), { statut: 0 }); }
+    let r; try { r = await fetch(SERVEUR + chemin, { method: methode, credentials: 'include', body: corps === undefined ? undefined : typeof corps === 'string' ? corps : JSON.stringify(corps), signal: AbortSignal.timeout(20000) }); } catch { throw Object.assign(new Error(L('Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.', 'The server is not responding. Check your connection, then try again.')), { statut: 0 }); }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j.erreur || 'Le serveur a eu un problème. Réessaie dans un moment.'), { statut: r.status, attente: j.attente });
+    if (!r.ok) throw Object.assign(new Error((EN && j.error) || j.erreur || L('Le serveur a eu un problème. Réessaie dans un moment.', 'The server had a problem. Try again in a moment.')), { statut: r.status, attente: j.attente });
     return j;
   }
   // Le mot de passe ne quitte jamais l'appareil : seul ce résultat, long à calculer, est envoyé. Ne rien changer ici, les comptes existants en dépendent.

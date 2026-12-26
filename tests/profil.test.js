@@ -38,3 +38,10 @@ test('deux appareils : clé par clé, un décochage passe, deux changements se r
   assert.equal(S.reunir(s, { a: [1], b: [1, 3], c: 'x', g: 7 }, base), true);
   assert.deepEqual({ ...s }, { 'carnet.a': '[1]', 'carnet.b': '[1,2,3]', 'carnet.c': '"y"', 'carnet.e': '1', 'carnet.f': '2', 'carnet.g': '7', 'carnet.compte': '{"v":1}' });
 });
+
+test('« Tout maxer » : mêmes cases en anglais (familiers et accessoires compris)', () => {
+  const code = `if (process.argv[1]) globalThis.document = { documentElement: { lang: 'en' } }; global.window = {}; for (const f of ['metiers', 'maxer', 'accessoires']) require('./data/' + f + '.js'); const P = require('./assets/profil.js'), W = window, lignes = Object.values(W.MAXER).flatMap(m => m.lignes);
+    const ids = lignes.map(l => l[5]).filter(a => typeof a === 'string'), r = { objets: ids.flatMap(a => a.split('+')).map(id => ({ id })), niveaux: {}, noeuds: { mining: {}, foraging: {} }, attributs: null, familiers: ids.filter(a => /;\\d$/.test(a)).map(a => ({ id: a.split(';')[0], r: +a.split(';')[1], n: 200, tenu: 'YELLOW_BANDANA' })) };
+    console.log(JSON.stringify(P.maxer(r, W.MAXER, {}, W.ACCESSOIRES.familles)));`, lancer = (...a) => require('node:child_process').execFileSync(process.execPath, ['-e', code, ...a], { cwd: __dirname + '/..', encoding: 'utf8' });
+  const fr = lancer(), en = lancer('en'); assert.equal(en, fr); for (const k of ['foraging/frog', 'foraging/acc-m', 'farming/bandana-j']) assert.equal(JSON.parse(fr)[k], 1, k);
+});

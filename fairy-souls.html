@@ -19,6 +19,8 @@
 <div class="outil"><div>
 <label>Island<select id="ile"></select></label>
 <div class="chiffres" style="margin-top:16px"><div><b id="c-ile"></b>on this island</div><div><b id="c-tot"></b>in total</div></div>
+<div class="actions"><button type="button" id="tout"></button><button type="button" id="annuler" hidden>Undo</button></div><p id="rapide-dit" role="status"></p>
+<details class="mod" id="lot"><summary>Check several numbers or whole islands</summary><form id="rapide" class="rapide"><label>Check several numbers<input id="numeros" autocomplete="off" placeholder="Example: 1-12, 15, 20"></label><button type="submit">Check</button><button type="button" id="retirer">Uncheck</button></form><div id="finies" class="finies"></div></details>
 <label class="coche"><input id="cache" type="checkbox">Hide the ones I have found</label>
 <label class="coche"><input id="trajet" type="checkbox">Show the visiting order</label>
 <label class="coche"><input id="chemin" type="checkbox" checked>Show the path to follow</label>
@@ -44,9 +46,7 @@
 <section class="bande pale"><h2>Your rewards from Tia</h2><p>Tia is in the Hub (<span id="tia-ou"></span>). She takes 5 fairy souls at a time and gives 10 SkyBlock XP. Some trades add a Backpack slot. The stat bonuses have been gone since 2022.</p>
 <label class="vitesse">Trades already done<input id="echanges" inputmode="numeric" autocomplete="off" placeholder="0"></label><div class="tuiles" id="tia"></div></section>
 <section class="bande"><h2>All positions on the island</h2><p>The numbers follow our visiting order on foot, going back to a warp when it is shorter. They are not numbers from the game.</p>
-<form id="rapide" class="rapide"><label>Check several numbers<input id="numeros" autocomplete="off" placeholder="Example: 1-12, 15, 20"></label><button type="submit">Check</button><button type="button" id="retirer">Uncheck</button><button type="button" id="annuler" hidden>Undo</button></form><p id="rapide-dit" role="status"></p>
-<details><summary>Check whole islands</summary><div id="finies" class="finies"></div></details>
-<ul id="liste" class="liste"></ul><div class="actions"><button type="button" id="tout"></button></div></section>
+<ul id="liste" class="liste"></ul></section>
 <section class="bande pale"><h2>Off the map</h2><p>These 18 fairy souls count in the game's total, but have no fixed place on our maps.</p><div id="hors"></div></section>
 <section class="bande"><h2>Is the list complete?</h2><p id="compte"></p><details><summary>Five Hub positions are uncertain</summary><p id="douteuses"></p></details><p class="releve">Locations and rewards from the <a href="https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls">wiki</a>, read on December 25, 2026. Nothing has been checked in game.</p></section>
 </main>

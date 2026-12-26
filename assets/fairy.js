@@ -49,7 +49,7 @@
     else if (!s) $('suiv').textContent = L('Île terminée : tu as trouvé toutes les fairy souls recensées ici.', 'Island complete: you have found every fairy soul listed here.');
     $('suiv').hidden = !!choix; ficher(i, t, choix && s);
     $('liste').innerHTML = t.map((x, n) => { const k = cle(i, x), f = trouvees.has(k); return cache && f ? '' : `<li class="soul-l"><label class="coche"><input type="checkbox" data-k="${esc(k)}"${f ? ' checked' : ''}><span class="${f ? 'fait' : ''}">${n + 1}. ${co(x)}${ZONES[k] || NOTES[k]?.[0] ? `<small>${esc([ZONES[k], NOTES[k]?.[0]].filter(Boolean).join(L(' : ', ': ')))}</small>` : ''}</span></label><button type="button" data-voir="${esc(k)}" aria-label="${L('Voir la fiche de la fairy soul', 'See the card of fairy soul')} ${n + 1}">${L('Voir', 'See')}</button></li>`; }).join('');
-    $('tout').textContent = nb(i) === t.length ? L("Tout décocher sur l'île", 'Uncheck the whole island') : L("Tout cocher sur l'île", 'Check the whole island');
+    $('tout').textContent = nb(i) === t.length ? L("Tout décocher sur cette île", 'Uncheck this whole island') : L(`J'ai déjà tout sur cette île (${t.length})`, `I already have them all here (${t.length})`);
     iles.forEach((x, k) => { const b = vignettes[k]; b.setAttribute('aria-pressed', x === i); b.lastChild.textContent = nb(x) === x.souls.length ? L('Terminée', 'Complete') : `${nb(x)} ${L('sur', 'of')} ${x.souls.length}`; });
     suivi(); dessiner(i, t, s, cache);
   }
@@ -88,7 +88,7 @@
   }
   $('rapide').addEventListener('submit', e => { e.preventDefault(); numeros(true); });
   $('retirer').onclick = () => numeros(false);
-  $('annuler').onclick = () => { trouvees.clear(); avantSaisie.forEach(k => trouvees.add(k)); memoire.ecrire('fairy', avantSaisie); $('annuler').hidden = true; $('rapide-dit').textContent = L('Annulé.', 'Undone.'); rendu(); $('numeros').focus(); };
+  $('annuler').onclick = () => { trouvees.clear(); avantSaisie.forEach(k => trouvees.add(k)); memoire.ecrire('fairy', avantSaisie); $('annuler').hidden = true; $('rapide-dit').textContent = L('Annulé.', 'Undone.'); rendu(); $('tout').focus(); };
   $('finies').addEventListener('change', e => { const i = iles.find(x => x.id === e.target.dataset.f), oui = e.target.checked; enBloc(i.souls.map(s => cle(i, s)), oui, n => L(`${i.nom} : ${n} ${oui ? 'cochée' : 'décochée'}${n > 1 ? 's' : ''}.`, `${i.nom}: ${n} ${oui ? 'checked' : 'unchecked'}.`)); });
   function choisir(k) { choix = k; long = false; pas = -1; rendu(); if (relief) { if (Carte3D.etat().dist < Carte3D.etat().loin * .8) suivre(); } }
   const liberer = () => { choix = null; pas = -1; rendu(); $('defile').focus({ preventScroll: true }); };
@@ -256,7 +256,7 @@
   $('carte').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viser(e); } });
   $('liste').addEventListener('change', e => { const k = e.target.dataset.k; bascule(k); document.querySelector(`#liste [data-k="${CSS.escape(k)}"]`)?.focus(); });
   $('liste').addEventListener('click', e => { const k = e.target.dataset.voir; if (k) { choisir(k); $('haut').scrollIntoView(); montrer(); } });
-  $('tout').onclick = () => { const i = ile(), plein = nb(i) === i.souls.length; i.souls.forEach(s => trouvees[plein ? 'delete' : 'add'](cle(i, s))); memoire.ecrire('fairy', [...trouvees]); choix = null; rendu(); };
+  $('tout').onclick = () => { const i = ile(), plein = nb(i) === i.souls.length; choix = null; enBloc(i.souls.map(s => cle(i, s)), !plein, n => L(`${i.nom} : ${n} ${plein ? 'décochée' : 'cochée'}${n > 1 ? 's' : ''}.`, `${i.nom}: ${n} ${plein ? 'unchecked' : 'checked'}.`)); };
   $('compte').textContent = L(`Oui, d'après nos sources : ${surCarte} sur nos cartes et ${hors.length} ailleurs font les ${F.annonce} fairy souls du jeu. Pour savoir où il t'en manque, regarde le détail par île dans le Quest Log du menu SkyBlock.`, `Yes, according to our sources: ${surCarte} on our maps and ${hors.length} elsewhere make the game's ${F.annonce} fairy souls. To see where you are missing some, check the list by island in the Quest Log of the SkyBlock Menu.`);
   souvenir('fairy.vue', ['ile', 'cache', 'trajet', 'coupe', 'chemin', 'ouvrir', 'miens', 'speed', 'echanges'], e => { if (e === 'speed' || e === 'echanges') { suivi(); return; } if (e === 'ile') { $('numeros').value = ''; $('rapide-dit').textContent = ''; } if (!['miens', 'chemin', 'ouvrir', 'trajet', 'coupe'].includes(e)) { choix = null; pas = -1; } photoDe = ''; rendu(); });
   afficher(relief);

@@ -67,7 +67,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         // Chaque fiche de l'île, lue d'un coup : indications, conditions et chemin.
         const t = await pg.evaluate(() => { let t = ''; for (const k of [...document.querySelectorAll('#liste [data-voir]')].map(b => b.dataset.voir)) { document.querySelector(`#liste [data-voir="${CSS.escape(k)}"]`).click(); t += '\n' + k + ' ' + document.getElementById('fiche').textContent; document.getElementById('b-dep')?.click(); t += document.getElementById('fiche').textContent; } document.getElementById('b-x').click(); return t; }), m = t.match(FRANCAIS); if (m) pb.push(`en/fairy ${i} : ` + t.slice(Math.max(0, m.index - 60), m.index + 40)); if (!/Path from/.test(t) || /NaN|undefined/.test(t)) pb.push(`en/fairy ${i} : fiche invalide`);
       }
-      await pg.selectOption('#ile', 'hub'); await pg.fill('#numeros', '1-12, 15'); await pg.press('#numeros', 'Enter'); if (!/13 fairy souls checked on Hub/.test(await pg.innerText('#rapide-dit'))) pb.push('en/fairy : saisie rapide'); await lire('saisie 1'); await pg.click('#annuler'); await lire('annuler 1'); await pg.fill('#numeros', '1-999'); await pg.press('#numeros', 'Enter'); await lire('erreur 1');
+      await pg.selectOption('#ile', 'hub'); await pg.click('#lot summary'); await pg.fill('#numeros', '1-12, 15'); await pg.press('#numeros', 'Enter'); if (!/13 fairy souls checked on Hub/.test(await pg.innerText('#rapide-dit'))) pb.push('en/fairy : saisie rapide'); await lire('saisie 1'); await pg.click('#annuler'); await lire('annuler 1'); await pg.fill('#numeros', '1-999'); await pg.press('#numeros', 'Enter'); await lire('erreur 1');
       for (const w of ['castle', 'hub', 'carnival']) { await pg.locator(`.vers[data-w="/warp ${w}"]`).focus(); await pg.keyboard.press('Enter'); await pg.waitForFunction(() => !/Loading/.test(document.getElementById('warp').textContent), null, { timeout: 20000 }); await lire('warp 1 ' + w); }
       await pg.click('#warp [data-ferme]'); await pg.click('#v3'); await pg.click('#b-voir'); await pg.waitForFunction(() => /map/.test(document.getElementById('p-texte').textContent), null, { timeout: 25000 }).catch(() => pb.push('en/fairy : image absente')); await lire('fiche');
     }
@@ -289,7 +289,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
 
       await pg.click('#b-voir'); if (!(await pg.innerText('#fiche')).includes('Chemin depuis')) pb.push('fairy : chemin absent');
       await pg.waitForFunction(() => document.getElementById('p-texte').textContent.includes('carte'), null, { timeout: 20000 }).catch(() => pb.push('fairy : image absente'));
-      await pg.click('.mod summary'); await pg.click('#b-mod'); await pg.waitForFunction(() => /Copi/.test(document.getElementById('b-mod').textContent)); if (!/81 fairy souls en rose/.test(await pg.innerText('#mod-dit'))) pb.push('fairy : parcours Skyblocker ' + await pg.innerText('#mod-dit'));
+      await pg.click('details:has(#b-mod) summary'); await pg.click('#b-mod'); await pg.waitForFunction(() => /Copi/.test(document.getElementById('b-mod').textContent)); if (!/81 fairy souls en rose/.test(await pg.innerText('#mod-dit'))) pb.push('fairy : parcours Skyblocker ' + await pg.innerText('#mod-dit'));
       await pg.click('#b-trajet'); await pg.waitForFunction(() => /Copi/.test(document.getElementById('b-trajet').textContent));
       if (!(await pg.getAttribute('#fiche .video a', 'href')).startsWith('https://www.youtube.com/')) pb.push('fairy : lien vidéo absent');
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
@@ -297,7 +297,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       // Tournées, saisie rapide, récompenses et fairy souls hors de la carte.
       await pg.click('#v2');
       const compte = async () => (await pg.innerText('#c-tot')).split('/').map(Number), [c0, tout] = await compte(); if (tout !== 295 || c0 !== 1) pb.push('fairy : total ' + tout);
-      await pg.fill('#numeros', '1-12, 15'); await pg.press('#numeros', 'Enter'); const c1 = (await compte())[0]; if (c1 < 13 || c1 > 14) pb.push('fairy : saisie rapide ' + c1);
+      await pg.click('#tout'); if ((await compte())[0] !== 81) pb.push('fairy : île entière'); await pg.click('#annuler'); if ((await compte())[0] !== c0) pb.push('fairy : annuler une île entière');
+      await pg.click('#lot summary'); await pg.fill('#numeros', '1-12, 15'); await pg.press('#numeros', 'Enter'); const c1 = (await compte())[0]; if (c1 < 13 || c1 > 14) pb.push('fairy : saisie rapide ' + c1);
       if (!/2 échanges/.test(await pg.innerText('#tia'))) pb.push('fairy : échanges mal comptés'); await pg.fill('#echanges', '2'); if (!/Rien/.test(await pg.innerText('#tia'))) pb.push('fairy : échanges déjà faits ignorés');
       await pg.fill('#numeros', '1-999'); await pg.press('#numeros', 'Enter'); if ((await compte())[0] !== c1 || !/s'arrête/.test(await pg.innerText('#rapide-dit'))) pb.push('fairy : numéro hors de l\'île accepté');
       await pg.fill('#numeros', '1-12, 15'); await pg.click('#retirer'); if ((await compte())[0] >= c1) pb.push('fairy : décocher cassé'); await pg.click('#annuler'); if ((await compte())[0] !== c1) pb.push('fairy : annuler cassé');

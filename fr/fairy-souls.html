@@ -19,6 +19,8 @@
 <div class="outil"><div>
 <label>Île<select id="ile"></select></label>
 <div class="chiffres" style="margin-top:16px"><div><b id="c-ile"></b>sur cette île</div><div><b id="c-tot"></b>en tout</div></div>
+<div class="actions"><button type="button" id="tout"></button><button type="button" id="annuler" hidden>Annuler</button></div><p id="rapide-dit" role="status"></p>
+<details class="mod" id="lot"><summary>Cocher plusieurs numéros ou des îles entières</summary><form id="rapide" class="rapide"><label>Cocher plusieurs numéros<input id="numeros" autocomplete="off" placeholder="Exemple : 1-12, 15, 20"></label><button type="submit">Cocher</button><button type="button" id="retirer">Décocher</button></form><div id="finies" class="finies"></div></details>
 <label class="coche"><input id="cache" type="checkbox">Masquer celles que j'ai trouvées</label>
 <label class="coche"><input id="trajet" type="checkbox">Afficher l'ordre de visite</label>
 <label class="coche"><input id="chemin" type="checkbox" checked>Afficher le chemin à suivre</label>
@@ -44,9 +46,7 @@
 <section class="bande pale"><h2>Tes récompenses chez Tia</h2><p>Tia est au Hub (<span id="tia-ou"></span>). Elle prend 5 fairy souls à la fois et donne 10 SkyBlock XP. Certains échanges ajoutent un emplacement de Backpack. Les bonus de stats n'existent plus depuis 2022.</p>
 <label class="vitesse">Échanges déjà faits<input id="echanges" inputmode="numeric" autocomplete="off" placeholder="0"></label><div class="tuiles" id="tia"></div></section>
 <section class="bande"><h2>Toutes les positions de l'île</h2><p>Les numéros suivent notre ordre de visite à pied, en revenant à un warp quand c'est plus court. Ce ne sont pas des numéros du jeu.</p>
-<form id="rapide" class="rapide"><label>Cocher plusieurs numéros<input id="numeros" autocomplete="off" placeholder="Exemple : 1-12, 15, 20"></label><button type="submit">Cocher</button><button type="button" id="retirer">Décocher</button><button type="button" id="annuler" hidden>Annuler</button></form><p id="rapide-dit" role="status"></p>
-<details><summary>Cocher des îles entières</summary><div id="finies" class="finies"></div></details>
-<ul id="liste" class="liste"></ul><div class="actions"><button type="button" id="tout"></button></div></section>
+<ul id="liste" class="liste"></ul></section>
 <section class="bande pale"><h2>Hors de la carte</h2><p>Ces 18 fairy souls comptent dans le total du jeu, mais n'ont pas de place fixe sur nos cartes.</p><div id="hors"></div></section>
 <section class="bande"><h2>La liste est-elle complète ?</h2><p id="compte"></p><details><summary>Cinq positions du Hub ne sont pas sûres</summary><p id="douteuses"></p></details><p class="releve">Emplacements et récompenses d'après le <a href="https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls">wiki</a>, lu le 25 décembre 2026. Rien n'a été vérifié en jeu.</p></section>
 </main>

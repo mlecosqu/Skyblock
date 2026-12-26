@@ -6,9 +6,7 @@
   g.EN = g.LANGUE === 'en';
   g.L = (fr, en) => EN ? en : fr;
   g.LOCALE = EN ? 'en-US' : 'fr-FR';
-  // Dossier de chaque langue, et chemin d'ici vers la racine du site.
-  g.DOSSIERS = { fr: '', en: 'en/' };
+  // Dossier de chaque langue (anglais par défaut, à la racine), et chemin d'ici vers la racine du site.
+  g.DOSSIERS = { fr: 'fr/', en: '' };
   g.RACINE = doc?.currentScript?.getAttribute('src').replace(/assets\/langue\.js.*$/, '') ?? '';
-  // Pages déjà traduites. Les autres ouvrent la version française depuis les pages anglaises. À vider quand tout sera traduit.
-  g.TRADUITES = ['argent.html', 'collections.html', 'donjons.html', 'fairy-souls.html', 'flips.html', 'index.html', 'joueur.html', 'legal.html', 'metiers.html', 'minions.html', 'objet.html', 'parcours.html', 'quetes.html'];
 }

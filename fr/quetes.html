@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide des quêtes</title>
+<meta name="claude:search" content="Toutes les quêtes d'Hypixel SkyBlock expliquées en français : journal, Chapters et guide du Rift, avec étapes, coordonnées, objets à apporter et suivi de progression.">
+<meta name="description" content="Quêtes Hypixel SkyBlock expliquées étape par étape, slayers, quêtes de faction du jour et contacts Abiphone.">
+<meta property="og:title" content="Guide des quêtes">
+<meta property="og:description" content="Quêtes Hypixel SkyBlock expliquées étape par étape, slayers, quêtes de faction du jour et contacts Abiphone.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="quetes.html">
+<main>
+<section class="bande"><h1>Quêtes et slayers</h1>
+<div class="d-parties quatre" id="parties" role="group" aria-label="Partie"><button type="button" data-partie="quetes">Quêtes</button><button type="button" data-partie="slayers">Slayers</button><button type="button" data-partie="jour">Factions du jour</button><button type="button" data-partie="echanges">Échanges uniques</button></div>
+<div id="p-quetes"><div class="outil"><div class="colonne">
+<label>Domaine<select id="dom"></select></label>
+<label id="l-camp">Ta faction<select id="camp"><option value="">Pas encore choisie</option><option value="Mage">Mage</option><option value="Barbarian">Barbarian</option></select></label>
+<label>Chercher une quête, un lieu ou un PNJ<input id="q" type="search" autocomplete="off"></label>
+<label class="coche"><input id="cache" type="checkbox">Masquer ce qui est fait</label>
+<div class="chiffres"><div><b id="c-dom"></b><span id="n-dom"></span></div><div><b id="c-tot"></b>en tout</div></div>
+<div id="suiv" class="suivante" aria-live="polite"></div>
+</div><div id="res"></div></div></div>
+<div id="p-slayers" hidden><p>Choisis un slayer : combien de boss il te reste, ce qu'ils coûtent, ce que tu débloques et comment les battre.</p>
+<div class="s-choix" id="s-choix" role="group" aria-label="Slayer"></div>
+<form class="champs" id="s-form"><label>Ton XP actuelle<input id="s-xp" type="number" inputmode="numeric" min="0" max="100000000" step="1" value="0"></label><label>Niveau voulu<select id="s-but"></select></label>
+<label class="coche large"><input id="s-remise" type="checkbox">Remise de 4 % : un slayer au niveau VII</label>
+<label class="coche large"><input id="s-moitie" type="checkbox">Aatrox maire avec SLASHED Pricing : moitié prix</label>
+<label class="coche large"><input id="s-bonus" type="checkbox">Aatrox maire avec Slayer XP Buff : 25 % d'XP en plus</label></form>
+<div id="s-res"></div></div>
+<div id="p-jour" hidden><p>Ce qui se refait chaque jour sur la Crimson Isle pour gagner de la réputation, et ce qu'il te manque pour le titre suivant.</p>
+<form class="champs" id="f-form"><label>Ta faction<select id="f-camp"><option value="Mage">Mage</option><option value="Barbarian">Barbarian</option></select></label><label>Ta réputation<input id="f-rep" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0"></label></form>
+<div id="f-res"></div></div>
+<div id="p-echanges" hidden><p>Des services à rendre une seule fois à des PNJ. La plupart donnent leur contact Abiphone : chacun rapporte 10 SkyBlock XP, une fois.</p>
+<form class="champs filtre" id="e-form"><label>Chercher un PNJ, une île ou un objet<input id="e-q" type="search" autocomplete="off"></label><label>Trier par<select id="e-tri"><option value="cout">Le moins cher d'abord</option><option value="ile">Île</option></select></label><label class="coche large"><input id="e-cache" type="checkbox">Masquer ce qui est fait</label></form>
+<div id="e-res"></div></div></section>
+<section class="bande pale"><h2>D'où viennent ces informations</h2>
+<p id="source"></p>
+<p>Slayers, factions et contacts viennent du même wiki, consulté le même jour. Quand il se contredit ou ne dit rien, la page l'indique. Les objets à livrer aux factions viennent de SkyHanni-REPO.</p>
+<p id="releve" class="releve" role="status"></p></section>
+</main>
+<script src="../assets/langue.js"></script>
+<script src="../data/jeu.js"></script>
+<script src="../data/prix.js"></script>
+<script src="../data/pnj.js"></script>
+<script src="../data/icones.js"></script>
+<script src="../assets/icones.js"></script>
+<script src="../data/objets.js"></script>
+<script src="../data/reperes.js"></script>
+<script src="../data/quetes.js"></script>
+<script src="../data/chapitres.js"></script>
+<script src="../data/rift.js"></script>
+<script src="../data/slayers.js"></script>
+<script src="../data/repetables.js"></script>
+<script src="../assets/calc.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../assets/quetes-parties.js"></script>
+<script src="../assets/quetes.js"></script>
+</body>
+</html>

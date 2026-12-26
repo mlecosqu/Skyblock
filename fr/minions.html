@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculateur de minions</title>
+<meta name="claude:search" content="Calcule les items et les coins nécessaires pour monter un minion Hypixel SkyBlock jusqu'au niveau 11, avec les prix du bazar.">
+<meta name="description" content="Minions Hypixel SkyBlock : coût jusqu'au niveau XII, gain par jour avec carburant et améliorations, et fabrications les moins chères pour un emplacement.">
+<meta property="og:title" content="Calculateur de minions">
+<meta property="og:description" content="Minions Hypixel SkyBlock : coût jusqu'au niveau XII, gain par jour avec carburant et améliorations, et fabrications les moins chères pour un emplacement.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="minions.html">
+<main>
+<section class="bande" id="outil"><h1>Minions</h1>
+<div class="d-parties" id="parties" role="group" aria-label="Partie"><button type="button" data-partie="cout">Coût</button><button type="button" data-partie="gains">Gains</button><button type="button" data-partie="places">Emplacements</button></div>
+<p id="releve" class="releve" role="status"></p>
+<div id="p-cout"><p>Ce qu'il faut réunir pour fabriquer un minion ou le monter de niveau, au meilleur prix.</p>
+<div class="outil"><form class="champs" id="form">
+<label class="large">Minion<select id="mi"></select></label>
+<label>Niveau actuel<select id="de"></select></label>
+<label>Niveau voulu<select id="a"></select></label>
+<label>Nombre de minions<input id="nb" type="number" inputmode="numeric" min="1" max="100" value="1"></label>
+<label>Achat au bazar<select id="mode"><option value="direct">Immédiat</option><option value="ordre">Par ordre</option></select></label>
+<label class="coche large"><input id="craft" type="checkbox" checked>Fabriquer moi-même si c'est moins cher</label>
+</form>
+<div id="res" aria-live="polite"></div></div>
+<h2>Coût de chaque niveau</h2><div id="niv" class="barres"></div>
+<h2>Si tu farmes tout toi-même</h2><p>Toutes les matières compressées sont ramenées à la ressource de base.</p><div class="scroll" id="brut"></div></div>
+<div id="p-gains" hidden><p>Ce que rapporte chaque minion par jour, et le temps qu'il met à se rembourser. Clique sur un minion pour voir le détail.</p>
+<form class="champs" id="g-form">
+<label>Niveau des minions<select id="g-niveau"></select></label>
+<label>Carburant<select id="g-carburant"></select></label>
+<label>Amélioration 1<select id="g-am1"></select></label>
+<label>Amélioration 2<select id="g-am2"></select></label>
+<label>Vente au bazar<select id="g-vente"><option value="direct">Immédiate</option><option value="ordre">Par ordre, plus lent</option></select></label>
+<label>Trier par<select id="g-tri"><option value="net">Gain par jour</option><option value="jours">Remboursement le plus rapide</option></select></label>
+<label>Catégorie<select id="g-cat"><option value="">Toutes</option></select></label>
+<label>Nombre de minions identiques<input id="g-nb" type="number" inputmode="numeric" min="1" max="33" value="1"></label>
+<details class="large"><summary>Autres bonus de vitesse</summary><div class="champs">
+<label class="coche large"><input id="g-infusion" type="checkbox">Mithril Infusion, + 10 %</label>
+<label class="coche large"><input id="g-libre" type="checkbox">Free Will réussi, + 10 %</label>
+<label class="coche large"><input id="g-carte" type="checkbox">Postcard sur ton île, + 5 %</label>
+<label class="coche large"><input id="g-cristal" type="checkbox">Cristal de la catégorie, + 10 % (ferme, mine ou bois)</label>
+<label>Beacon<select id="g-beacon"><option value="0">Aucun</option><option value="2">Niveau I, + 2 %</option><option value="4">Niveau II, + 4 %</option><option value="6">Niveau III, + 6 %</option><option value="8">Niveau IV, + 8 %</option><option value="10">Niveau V, + 10 %</option></select></label>
+<label>Autre bonus, en %<input id="g-autre" type="number" inputmode="numeric" min="0" max="300" value="0"></label></div></details>
+</form>
+<p id="g-err" class="alerte" role="alert"></p><div id="g-res"></div>
+<h2>Comment c'est calculé ?</h2><ul>
+<li><b>Récoltes :</b> quantités moyennes du wiki. La plupart des minions récoltent une action sur deux : la première pose ou fait apparaître, la seconde récolte.</li>
+<li><b>Vitesse :</b> les bonus s'additionnent. Les catalyseurs et le Tasty Cheese multiplient les objets, sans changer la vitesse.</li>
+<li><b>Vente :</b> la meilleure revente entre bazar et PNJ, y compris sous forme compressée. Une vente automatique par hopper rapporte moins.</li>
+<li><b>Mise de départ :</b> fabrication du minion jusqu'au niveau choisi, améliorations et carburant illimité. Les bonus de vitesse cochés à part n'y sont pas comptés.</li>
+<li><b>Non compté :</b> l'XP, le temps passé à vider les minions et les pertes si le stock déborde.</li></ul></div>
+<div id="p-places" hidden><p>Chaque niveau de chaque minion fabriqué une première fois compte pour débloquer des emplacements. Indique où tu en es : le site choisit les fabrications suivantes les moins chères.</p>
+<div id="e-res" aria-live="polite"></div>
+<h2>Tes minions déjà fabriqués</h2><p>Pour chacun, le plus haut niveau que toi ou ta coop avez fabriqué. En jeu : menu SkyBlock, « Crafted Minions ».</p>
+<form class="champs filtre" id="e-form"><label>Chercher un minion<input id="e-q" type="search" autocomplete="off"></label><label>Tout mettre au niveau<select id="e-tous"><option value="">Choisir</option></select></label><label class="coche large"><input id="e-xii" type="checkbox">Proposer aussi les niveaux XII (le wiki ne dit pas clairement s'ils comptent)</label></form>
+<div id="e-liste" class="m-niveaux"></div></div></section>
+</main>
+<dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>
+<script src="../assets/langue.js"></script>
+<script src="../data/jeu.js"></script>
+<script src="../data/prix.js"></script>
+<script src="../data/flips.js"></script>
+<script src="../data/minions.js"></script>
+<script src="../data/recoltes.js"></script>
+<script src="../assets/calc.js"></script>
+<script src="../assets/minions-calc.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../data/icones.js"></script>
+<script src="../assets/icones.js"></script>
+<script src="../assets/objets.js"></script>
+<script src="../assets/minions.js"></script>
+<script src="../assets/minions-gains.js"></script>
+</body>
+</html>

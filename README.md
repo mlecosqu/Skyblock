@@ -1,6 +1,6 @@
 # Carnet SkyBlock
 
-Site d'outils gratuits, en français, pour les joueurs d'Hypixel SkyBlock. Site statique : ouvrir `index.html` suffit.
+Site d'outils gratuits, en anglais et en français, pour les joueurs d'Hypixel SkyBlock. Site statique : ouvrir `index.html` (anglais) ou `fr/index.html` (français) suffit.
 
 - `quetes.html` : journal de quêtes, Chapters et guide du Rift expliqués, avec coordonnées, prix, recettes et progression.
 - `minions.html` : items et coins pour monter un minion.

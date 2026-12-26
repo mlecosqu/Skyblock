@@ -6,15 +6,15 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   const FRANCAIS = /[àâçèéêëîïôùû«»]|\b(les|des|une|pour|avec|dans|sur|ton|tes|est|sont|et|du|voir|prix|aucun)\b/i;
   const anglais = async (p, [nom, w, h, theme]) => {
     const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`en/${p} : introuvable ${r.url()}`); });
-    await pg.goto('file://' + path.resolve(__dirname, '../en', p + '.html')); await pg.waitForTimeout(500);
+    await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html')); await pg.waitForTimeout(500);
     const lire = async quoi => { const t = (await pg.evaluate(() => { const c = document.body.cloneNode(true); for (const x of c.querySelectorAll('script,style,[lang=fr]')) x.remove(); return [c.textContent, ...[...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(x => ['aria-label', 'title', 'placeholder'].map(a => x.getAttribute(a) || '').join(' '))].join('\n').replace(/Stillgore Château|Déjà Vu Alley|Chocolat à la Vapeur/g, ''); })), m = t.match(FRANCAIS); if (m) pb.push(`en/${p} ${nom} ${quoi} : reste du français « ${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')} »`); if (/NaN|undefined/.test(t)) pb.push(`en/${p} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`en/${p} ${nom} ${quoi} : déborde`); if (out && !/\d/.test(quoi)) await pg.screenshot({ path: `${out}/en-${p}-${quoi}-${nom}.png`, fullPage: true }); };
     await lire('ouverture');
-    if (await pg.evaluate(() => [...document.querySelectorAll('a[href]:not(#langue)')].some(a => { const x = /^([a-z-]+\.html)/.exec(a.getAttribute('href'))?.[1]; return x && !TRADUITES.includes(x); }))) pb.push(`en/${p} : lien vers une page absente`);
+    if (await pg.evaluate(() => [...document.querySelectorAll('a[href]:not(#langue)')].some(a => { const x = /^([a-z-]+\.html)/.exec(a.getAttribute('href'))?.[1]; return x && ![...document.querySelectorAll('#nav a, .pied a')].some(b => b.getAttribute('href').startsWith(x)) && x !== 'parcours.html'; }))) pb.push(`en/${p} : lien vers une page absente`);
     if (p === 'index') {
       await pg.evaluate(() => { memoire.resumer({ fairy: [12, 295], 'c-musee': [3, 647, 'Musée'] }); memoire.ecrire('favoris', ['objet/EMERALD']); }); await pg.reload(); await lire('suivi');
       for (const q of ['hyperion', 'shard', 'better pickaxe', 'crimson isle', 'travel']) { await pg.fill('#cherche', q); await pg.waitForSelector('#trouves [data-type]', { timeout: 15000 }); await lire('recherche ' + q); }
-      await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForURL(/en\/quetes\.html#/, { timeout: 8000 }).catch(() => pb.push('en : recherche de quête')); await pg.click('#langue'); await pg.waitForURL(/Skyblock\/quetes\.html/).catch(() => pb.push('passage au français')); await pg.goto('file://' + path.resolve(__dirname, '../en/index.html'));
-      await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/en\/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('en : recherche de joueur')); await pg.waitForTimeout(300); await lire('joueur');
+      await pg.fill('#cherche', 'better pickaxe'); await pg.click('#trouves [data-type=quete]'); await pg.waitForURL(/Skyblock\/quetes\.html#/, { timeout: 8000 }).catch(() => pb.push('en : recherche de quête')); await pg.click('#langue'); await pg.waitForURL(/fr\/quetes\.html/).catch(() => pb.push('passage au français')); await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
+      await pg.fill('#cherche', 'zz_test_zz'); await pg.press('#cherche', 'Enter'); await pg.waitForURL(/Skyblock\/joueur\.html#zz_test_zz/, { timeout: 8000 }).catch(() => pb.push('en : recherche de joueur')); await pg.waitForTimeout(300); await lire('joueur');
     }
     if (p === 'flips') {
       const aller = async h => { await pg.evaluate(x => { location.hash = x; }, h); await pg.waitForTimeout(150); };
@@ -114,14 +114,14 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (p === 'objet') for (const i of ['EMERALD', 'HYPERION', 'GRIFFIN;4', 'ZZ_INCONNU']) { await pg.evaluate(x => { location.hash = x; }, i); await pg.waitForTimeout(600); for (let k = 0; k < 5; k++) { await pg.click(`[data-p="${k}"]`); await lire(`${i} ${k}`.replace(';', '')); } }
     if (p === 'legal') {
       await pg.evaluate(() => memoire.ecrire('favoris', ['objet/EMERALD'])); await pg.click('details summary'); await pg.fill('#s-texte', await pg.evaluate(() => Sauvegarde.creer(localStorage, '2026-12-25'))); await pg.click('#s-lire'); await lire('sauvegarde'); await pg.click('#s-ajouter'); await pg.fill('#s-texte', 'zz'); await pg.click('#s-lire'); await pg.click('#effacer'); await lire('effacer');
-      await pg.goto(pg.url().split('#')[0] + '#vie-privee'); await pg.click('#langue'); await pg.waitForURL(/Skyblock\/legal\.html#vie-privee/, { timeout: 4000 }).catch(() => pb.push('langue : endroit perdu'));
+      await pg.goto(pg.url().split('#')[0] + '#vie-privee'); await pg.click('#langue'); await pg.waitForURL(/fr\/legal\.html#vie-privee/, { timeout: 4000 }).catch(() => pb.push('langue : endroit perdu'));
     }
     await pg.close();
   };
   const tester = async (p, [nom, w, h, theme]) => {
     const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme });
     pg.on('pageerror', e => pb.push(`${p} ${nom} : ${e.message}`));
-    await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html'));
+    await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
     if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 13) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
@@ -389,7 +389,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('[data-s="vente"]'); if (await pg.locator('#graphe path').count() !== 1) pb.push('objet : courbe non masquée'); await saine('bazar');
       for (const k of [0, 1, 2, 3]) { await pg.click(`[data-p="${k}"]`); await saine('période ' + k); }
       await pg.fill('#cherche', 'hyperion'); await pg.click('#trouves a[data-type="objet"]'); await pg.waitForFunction(() => document.getElementById('titre').textContent.includes('Hyperion') && document.getElementById('actuel').textContent.includes('Annonce')); await saine('hôtel des ventes');
-      await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '..', 'objet.html') + '#N_EXISTE_PAS'); await pg.waitForFunction(() => document.getElementById('graphe').textContent); await saine('inconnu');
+      await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '../fr', 'objet.html') + '#N_EXISTE_PAS'); await pg.waitForFunction(() => document.getElementById('graphe').textContent); await saine('inconnu');
     }
     if (p === 'flips') {
       const ids = await pg.$$eval('#cartes a', l => l.map(a => a.getAttribute('href').slice(1)));
@@ -449,7 +449,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('#favoris .etoile'); if (await pg.isVisible('#favoris')) pb.push('favoris : non retiré');
       await pg.click('#cartes a[href="#bazar"]'); await pg.fill('#budget', 'abc'); if (!await pg.innerText('#err')) pb.push('flips : budget invalide non signalé');
       await pg.fill('#budget', ''); await pg.fill('#gmin', '100k'); if ((await pg.$$eval('#res .gain', l => l.map(e => +e.textContent.replace(/[^\d,]/g, '').replace(',', '.')))).some(x => x < 1e5)) pb.push('flips : gain minimum ignoré');
-      await pg.fill('#gmin', ''); await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '..', 'flips.html') + '#craft/PLASMAFLUX_POWER_ORB'); await pg.waitForSelector('#fiche[open]').catch(() => pb.push('craft : lien direct cassé'));
+      await pg.fill('#gmin', ''); await pg.goto('about:blank'); await pg.goto('file://' + path.resolve(__dirname, '../fr', 'flips.html') + '#craft/PLASMAFLUX_POWER_ORB'); await pg.waitForSelector('#fiche[open]').catch(() => pb.push('craft : lien direct cassé'));
       const montant = async () => +(await pg.innerText('#fiche .tuiles b')).replace(/\D/g, ''), un = await montant();
       if (await pg.locator('#fiche .grille3 .case').count() !== 9) pb.push('craft : grille');
       await pg.click('#fiche [data-c]'); if (!/bazar|ventes|PNJ/i.test(await pg.innerText('.compare'))) pb.push('craft : comparaison absente');

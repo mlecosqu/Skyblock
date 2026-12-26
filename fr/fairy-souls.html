@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte des fairy souls</title>
+<meta name="claude:search" content="Carte illustrée des fairy souls d'Hypixel SkyBlock, île par île, avec coordonnées, ordre de visite et suivi de progression.">
+<meta name="description" content="Carte illustrée des fairy souls d'Hypixel SkyBlock, île par île, avec coordonnées, ordre de visite et suivi de progression.">
+<meta property="og:title" content="Carte des fairy souls">
+<meta property="og:description" content="Carte illustrée des fairy souls d'Hypixel SkyBlock, île par île, avec coordonnées, ordre de visite et suivi de progression.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="fairy-souls.html">
+<main>
+<section class="bande" id="haut"><h1>Carte des fairy souls</h1>
+<div class="outil"><div>
+<label>Île<select id="ile"></select></label>
+<div class="chiffres" style="margin-top:16px"><div><b id="c-ile"></b>sur cette île</div><div><b id="c-tot"></b>en tout</div></div>
+<label class="coche"><input id="cache" type="checkbox">Masquer celles que j'ai trouvées</label>
+<label class="coche"><input id="trajet" type="checkbox">Afficher l'ordre de visite</label>
+<label class="coche"><input id="chemin" type="checkbox" checked>Afficher le chemin à suivre</label>
+<label class="coche"><input id="miens" type="checkbox">Partir seulement des warps que j'ai débloqués</label>
+<label class="coche" id="l-ouvrir"><input id="ouvrir" type="checkbox" checked>Ouvrir le terrain sur les passages cachés</label>
+<div id="suiv" class="suivante" aria-live="polite"></div>
+</div><div><div class="cadre"><div id="defile" class="defile" tabindex="-1"><div id="toile" class="toile"><canvas id="decor" aria-hidden="true"></canvas><canvas id="trois" aria-hidden="true" hidden></canvas><svg id="carte" class="carte" role="group" aria-label="Carte illustrée vue de dessus, nord en haut"></svg></div></div>
+<div class="vues" role="group" aria-label="Type de vue"><button type="button" id="v3">Relief 3D</button><button type="button" id="v2">Plan</button></div>
+<button type="button" class="tous" id="tous" hidden>Revoir tous les points</button>
+<div class="zoom"><button type="button" id="nord" aria-label="Remettre le nord en haut et recadrer"><span>▲<br>N</span></button><button type="button" id="gauche" aria-label="Tourner la carte">↻</button><button type="button" id="pencher" aria-label="Changer l'inclinaison">⤒</button><button type="button" id="plus" aria-label="Agrandir la carte">+</button><button type="button" id="moins" aria-label="Réduire la carte" disabled>−</button></div></div>
+<div id="fiche" class="fiche" hidden></div>
+<div id="warp" class="infowarp" aria-live="polite" hidden></div>
+<p class="releve etages" id="etages" hidden></p>
+<label class="coche" id="l-coupe" hidden><input id="coupe" type="checkbox">Couper les étages au-dessus de la fairy soul en cours</label>
+<p class="releve" id="a3" hidden>Touche une bille rose pour ses coordonnées, son image et son chemin. Fais glisser pour tourner. Pour te déplacer : deux doigts, ou clic droit. Pour zoomer : pince, + et −, ou Ctrl + molette.</p>
+<p class="releve">Quand une fairy soul est choisie, les autres points sont masqués. Rose : fairy soul (grise une fois trouvée). Violet : portail. Jaune : warp, avec un bord rouge s'il te manque son Travel Scroll ; touche-le pour savoir comment l'obtenir. En relief, contour pointillé : sous la surface. La carte est notre reconstruction en cubes, pas une copie bloc par bloc du jeu. Les formes, les hauteurs, les rivières et les lieux suivent la géographie du jeu, en simplifié ; les hauteurs loin des chemins sont estimées, et les arbres et petits décors sont placés librement. En relief, les monuments sont des dessins simplifiés, faits d'après des vues du jeu ; la place de certains est approximative. Le chemin jaune suit le réseau de chemins relevé par la communauté (SkyHanni) ; une tranchée dans le terrain montre un passage souterrain, dont la largeur et les parois sont inventées. Dans les grottes à étages, regarde la zone et la hauteur (Y) de chaque fairy soul.</p></div></div></section>
+<section class="bande pale"><h2>Choisis une île</h2><div id="iles" class="iles"></div></section>
+<section class="bande"><h2>Ta prochaine tournée</h2><p>Les îles où il t'en manque, en commençant par le moins de marche pour chaque fairy soul.</p>
+<label class="vitesse">Ta Speed<input id="speed" inputmode="numeric" autocomplete="off" placeholder="100"></label>
+<ul id="tournees" class="tournees"></ul><p class="releve">Longueur mesurée sur les chemins connus de SkyHanni, en revenant à un warp quand c'est plus court. Temps en sprintant, sans compter les sauts, les escalades ni les recherches.</p></section>
+<section class="bande pale"><h2>Tes récompenses chez Tia</h2><p>Tia est au Hub (<span id="tia-ou"></span>). Elle prend 5 fairy souls à la fois et donne 10 SkyBlock XP. Certains échanges ajoutent un emplacement de Backpack. Les bonus de stats n'existent plus depuis 2022.</p>
+<label class="vitesse">Échanges déjà faits<input id="echanges" inputmode="numeric" autocomplete="off" placeholder="0"></label><div class="tuiles" id="tia"></div></section>
+<section class="bande"><h2>Toutes les positions de l'île</h2><p>Les numéros suivent notre ordre de visite à pied, en revenant à un warp quand c'est plus court. Ce ne sont pas des numéros du jeu.</p>
+<form id="rapide" class="rapide"><label>Cocher plusieurs numéros<input id="numeros" autocomplete="off" placeholder="Exemple : 1-12, 15, 20"></label><button type="submit">Cocher</button><button type="button" id="retirer">Décocher</button><button type="button" id="annuler" hidden>Annuler</button></form><p id="rapide-dit" role="status"></p>
+<details><summary>Cocher des îles entières</summary><div id="finies" class="finies"></div></details>
+<ul id="liste" class="liste"></ul><div class="actions"><button type="button" id="tout"></button></div></section>
+<section class="bande pale"><h2>Hors de la carte</h2><p>Ces 18 fairy souls comptent dans le total du jeu, mais n'ont pas de place fixe sur nos cartes.</p><div id="hors"></div></section>
+<section class="bande"><h2>La liste est-elle complète ?</h2><p id="compte"></p><details><summary>Cinq positions du Hub ne sont pas sûres</summary><p id="douteuses"></p></details><p class="releve">Emplacements et récompenses d'après le <a href="https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls">wiki</a>, lu le 25 décembre 2026. Rien n'a été vérifié en jeu.</p></section>
+</main>
+<script src="../assets/langue.js"></script>
+<script src="../data/fairy.js"></script>
+<script src="../data/iles.js"></script>
+<script src="../data/zones.js"></script>
+<script src="../data/relief.js"></script>
+<script src="../data/chemins.js"></script>
+<script src="../data/marches.js"></script>
+<script src="../data/fairy-notes.js"></script>
+<script src="../data/voyages.js"></script>
+<script src="../assets/calc.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../assets/terrain.js"></script>
+<script src="../data/lieux.js"></script>
+<script src="../assets/modeles3d.js"></script>
+<script src="../assets/carte3d.js"></script>
+<script src="../assets/fairy.js"></script>
+</body>
+</html>

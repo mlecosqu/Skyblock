@@ -23,8 +23,8 @@ const profil = { profiles: [{ profile_id: 'b'.repeat(32), cute_name: 'Mango', se
   const lien = () => mails.at(-1).text.match(/\S+#lien=\w+/)[0];
 
   // Premier appareil : une case cochée avant le compte, puis création.
-  const A = await appareil('tel', 390, 'light'); await A.goto(SITE + '/index.html'); await A.evaluate(() => { memoire.ecrire('collections', ['v:essai']); });
-  await A.goto(SITE + '/parcours.html'); await A.waitForSelector('#f-lien'); await A.photo('accueil'); await A.fill('#mail2', 'joueur@exemple.fr'); await A.click('#f-lien [type=submit]'); await dit(A, "C'est envoyé");
+  const A = await appareil('tel', 390, 'light'); await A.goto(SITE + '/fr/index.html'); await A.evaluate(() => { memoire.ecrire('collections', ['v:essai']); });
+  await A.goto(SITE + '/fr/parcours.html'); await A.waitForSelector('#f-lien'); await A.photo('accueil'); await A.fill('#mail2', 'joueur@exemple.fr'); await A.click('#f-lien [type=submit]'); await dit(A, "C'est envoyé");
   await A.goto('about:blank'); await A.goto(lien()); await A.waitForSelector('#f-passe'); vu(!A.url().includes('lien='), 'le lien reste dans l’adresse'); await A.photo('passe');
   await A.fill('#mail', 'joueur@exemple.fr'); await A.fill('#passe', PASSE); await A.check('#age'); await A.click('#f-passe [type=submit]'); await dit(A, 'Ton compte est créé');
   await A.fill('#pseudo', 'testeur'); await A.photo('pseudo'); await A.click('#f-pseudo [type=submit]'); await dit(A, 'Profil lu'); await A.waitForTimeout(500); await A.photo('tableau');
@@ -32,27 +32,27 @@ const profil = { profiles: [{ profile_id: 'b'.repeat(32), cute_name: 'Mango', se
   vu(await A.evaluate(() => memoire.lire('metiers-maxer', {})['foraging/moonglade'] === 1 && memoire.lire('collections', []).includes('v:essai') && memoire.lire('metiers', {}).farming.garden === '7'), 'pages mal remplies : ' + await A.evaluate(() => JSON.stringify([memoire.lire('metiers-maxer'), memoire.lire('collections'), memoire.lire('metiers')])));
   const avant = await A.innerText('#conseils'); await A.fill('#budget', '100k'); await A.press('#budget', 'Enter'); await A.waitForTimeout(200); vu(await A.innerText('#conseils') !== avant, 'budget sans effet');
   await A.selectOption('#choix', 'c'.repeat(32)); await dit(A, 'Profil lu'); vu(/Kiwi/.test(await A.innerText('#vue')), 'changement de profil'); await A.click('#lire'); await dit(A, 'Réessaie dans');
-  await A.goto(SITE + '/metiers.html#foraging/maxer'); await A.waitForTimeout(1500); vu(await A.locator('#nav a:has-text("Mon parcours")').count() === 1, 'menu sans Mon parcours');
+  await A.goto(SITE + '/fr/metiers.html#foraging/maxer'); await A.waitForTimeout(1500); vu(await A.locator('#nav a:has-text("Mon parcours")').count() === 1, 'menu sans Mon parcours');
 
   // Second appareil : tout arrive, puis une case décochée d'un côté se décoche de l'autre.
-  const B = await appareil('pc', 1280, 'dark'); await B.goto(SITE + '/parcours.html'); await B.waitForSelector('#f-entrer'); await B.photo('accueil');
+  const B = await appareil('pc', 1280, 'dark'); await B.goto(SITE + '/fr/parcours.html'); await B.waitForSelector('#f-entrer'); await B.photo('accueil');
   await B.fill('#mail', 'joueur@exemple.fr'); await B.fill('#passe', 'mauvais-passe'); await B.click('#f-entrer [type=submit]'); await dit(B, 'incorrect');
   await B.fill('#passe', PASSE); await B.click('#f-entrer [type=submit]'); await B.waitForSelector('#lire', { timeout: 15000 }); vu(await B.evaluate(() => memoire.lire('collections', []).includes('v:essai')), 'progression non reçue');
   await B.waitForTimeout(500); await B.evaluate(async () => { memoire.ecrire('collections', memoire.lire('collections', []).filter(x => x !== 'v:essai').concat('v:deux')); await Compte.envoyer(); });
-  await A.goto(SITE + '/quetes.html'); await A.waitForFunction(() => typeof memoire === 'object' && memoire.lire('collections', []).includes('v:deux'), null, { timeout: 8000 }).catch(() => pb.push('synchronisation absente')); await A.waitForTimeout(1500); vu(!await A.evaluate(() => memoire.lire('collections', []).includes('v:essai')), 'case décochée revenue');
+  await A.goto(SITE + '/fr/quetes.html'); await A.waitForFunction(() => typeof memoire === 'object' && memoire.lire('collections', []).includes('v:deux'), null, { timeout: 8000 }).catch(() => pb.push('synchronisation absente')); await A.waitForTimeout(1500); vu(!await A.evaluate(() => memoire.lire('collections', []).includes('v:essai')), 'case décochée revenue');
   await A.waitForTimeout(1000);
   // Les deux changent en même temps : réunion.
   await A.evaluate(() => memoire.ecrire('collections', [...memoire.lire('collections', []), 'v:a'])); await B.evaluate(async () => { await Compte.recevoir(); memoire.ecrire('collections', [...memoire.lire('collections', []), 'v:b']); await Compte.envoyer(); });
   vu(await A.evaluate(async () => { try { await Compte.envoyer(); return false; } catch (e) { await Compte.recevoir(); await Compte.envoyer(); return e.statut === 409; } }), 'conflit non vu'); vu(await A.evaluate(() => ['v:a', 'v:b', 'v:deux'].every(x => memoire.lire('collections', []).includes(x))), 'conflit mal réuni');
 
   // Sortie et suppression.
-  await B.goto(SITE + '/parcours.html'); await B.waitForSelector('#reglages'); await B.waitForTimeout(800); await B.click('#lire'); await B.waitForTimeout(500); await B.click('#reglages summary'); await B.photo('tableau');
+  await B.goto(SITE + '/fr/parcours.html'); await B.waitForSelector('#reglages'); await B.waitForTimeout(800); await B.click('#lire'); await B.waitForTimeout(500); await B.click('#reglages summary'); await B.photo('tableau');
   await B.fill('#mail', 'joueur@exemple.fr'); await B.fill('#passe', PASSE); await B.click('#f-supprimer [type=submit]'); await dit(B, 'supprimé'); vu(b.prepare('SELECT count(*) n FROM comptes').get().n === 0, 'compte non supprimé');
-  await A.goto(SITE + '/parcours.html'); await A.waitForSelector('#f-entrer'); vu(await A.evaluate(() => !memoire.lire('compte', null) && memoire.lire('collections', []).includes('v:a')), 'progression locale perdue');
+  await A.goto(SITE + '/fr/parcours.html'); await A.waitForSelector('#f-entrer'); vu(await A.evaluate(() => !memoire.lire('compte', null) && memoire.lire('collections', []).includes('v:a')), 'progression locale perdue');
   // En anglais : e-mail, création, profil lu, refus du serveur et suppression, sans un mot de français.
   const FRANCAIS = /[àâçèéêëîïôùû«»]|\b(les|des|une|pour|avec|dans|sur|ton|tes|est|sont|et|du|voir|prix|aucun)\b/i, E = await appareil('en', 390, 'light'), anglais = async o => { const t = (await E.evaluate(() => { const m = document.querySelector('main').cloneNode(true); return m.textContent + ' ' + [...m.querySelectorAll('[aria-label],[placeholder],[title]')].map(e => ['aria-label', 'placeholder', 'title'].map(a => e.getAttribute(a) || '').join(' ')).join(' '); })).replace(/\s+/g, ' '), i = t.search(FRANCAIS); if (i >= 0) pb.push(`en ${o} : reste du français « ${t.slice(Math.max(0, i - 50), i + 50)} »`); };
-  await E.goto(SITE + '/en/parcours.html'); await E.waitForSelector('#f-lien'); await anglais('accueil'); await E.fill('#mail2', 'player@exemple.fr'); await E.click('#f-lien [type=submit]'); await dit(E, 'Sent.'); await anglais('lien');
-  await E.goto('about:blank'); await E.goto(lien()); await E.waitForSelector('#f-passe'); vu(E.url().endsWith('/en/parcours.html'), 'lien anglais : ' + E.url()); await anglais('passe'); await E.fill('#mail', 'player@exemple.fr'); await E.fill('#passe', PASSE); await E.check('#age'); await E.click('#f-passe [type=submit]'); await dit(E, 'Your account is created');
+  await E.goto(SITE + '/parcours.html'); await E.waitForSelector('#f-lien'); await anglais('accueil'); await E.fill('#mail2', 'player@exemple.fr'); await E.click('#f-lien [type=submit]'); await dit(E, 'Sent.'); await anglais('lien');
+  await E.goto('about:blank'); await E.goto(lien()); await E.waitForSelector('#f-passe'); vu(E.url() === SITE + '/parcours.html', 'lien anglais : ' + E.url()); await anglais('passe'); await E.fill('#mail', 'player@exemple.fr'); await E.fill('#passe', PASSE); await E.check('#age'); await E.click('#f-passe [type=submit]'); await dit(E, 'Your account is created');
   await anglais('pseudo'); await E.fill('#pseudo', 'testeur'); await E.click('#f-pseudo [type=submit]'); await dit(E, 'Profile read'); await E.waitForTimeout(500); await E.click('#reglages summary'); await anglais('tableau'); await E.photo('tableau'); vu(/did not give: .*pets|did not give: .*attributes/.test(await E.innerText('#vue')), 'en : manque absent');
   await E.click('#lire'); await dit(E, 'Try again in'); await anglais('refus'); await E.fill('#mail', 'player@exemple.fr'); await E.fill('#passe', 'mauvais-passe'); await E.click('#f-supprimer [type=submit]'); await dit(E, 'Wrong password'); await E.fill('#passe', PASSE); await E.click('#f-supprimer [type=submit]'); await dit(E, 'Your account is deleted');
   vu(!recus.some(x => x.includes(PASSE)), 'mot de passe envoyé en clair');

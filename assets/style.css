@@ -198,5 +198,5 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 .p-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:14px 0 24px}.p-cartes .objet h2{margin-top:0}#outil .p-cartes .mx-suite li{margin:0}
 #outil .p-cartes .objet h2{margin:0 0 6px}.p-passe input,.p-passe button{margin:0!important;height:46px}#vue form>.d-note{margin-top:12px}#outil #vue .duo+.d-note{margin-top:22px}#reglages h3{margin:24px 0 6px}
 #vue .duo{row-gap:32px}
-#langue{margin-left:auto;padding:10px 4px;font-weight:700}@media(min-width:1100px){#langue{order:3;margin:0;padding:10px 14px;border-top:2px solid var(--trait)}}[lang=en] #nav a[hreflang=fr]::after,[lang=en] .pied a[hreflang=fr]::after,[lang=en] a.titre[hreflang=fr]::after,[lang=en] .raccourcis a[hreflang=fr] b::after{content:"French";margin-left:8px;font-size:12px;font-weight:400;opacity:.75}
+#langue{margin-left:auto;padding:10px 4px;font-weight:700}@media(min-width:1100px){#langue{order:3;margin:0;padding:10px 14px;border-top:2px solid var(--trait)}}
 @media(max-width:600px){.tete{gap:0 10px}#langue{font-size:15px}#menu{padding:8px 12px}}@media(max-width:380px){.tete .marque{font-size:18px}}

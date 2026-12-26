@@ -25,8 +25,8 @@ test('création, connexion, déconnexion', async () => {
   assert.equal((await m.appel('POST', '/entrer', { email: 'moi@exemple.fr', cle: CLE2 })).s, 401); assert.equal((await m.appel('POST', '/entrer', { email: ' MOI@exemple.fr', cle: CLE })).s, 200);
 });
 test('anglais : e-mail, lien vers la page anglaise, et un texte anglais à chaque refus', async () => {
-  const m = await monde(); await m.appel('POST', '/lien', { email: 'en@exemple.fr', langue: 'en' }); const x = m.mails.at(-1); assert.match(x.subject, /^Create your/); assert.match(x.text, /\/en\/parcours\.html#lien=[0-9a-f]{64}\n/); assert.doesNotMatch(x.text, /[éèàêç]/);
-  await m.appel('POST', '/lien', { email: 'fr@exemple.fr', langue: 'n importe' }); assert.match(m.mails.at(-1).text, /[^n]\/parcours\.html#lien=/);
+  const m = await monde(); await m.appel('POST', '/lien', { email: 'en@exemple.fr', langue: 'n importe' }); const x = m.mails.at(-1); assert.match(x.subject, /^Create your/); assert.match(x.text, /[a-z]\/parcours\.html#lien=[0-9a-f]{64}\n/); assert.doesNotMatch(x.text, /[éèàêç]/);
+  await m.appel('POST', '/lien', { email: 'fr@exemple.fr', langue: 'fr' }); assert.match(m.mails.at(-1).text, /\/fr\/parcours\.html#lien=/);
   const r = await m.appel('GET', '/moi', undefined, { cookie: 'x=y' }); assert.equal(r.j.erreur, 'Connecte-toi pour continuer.'); assert.equal(r.j.error, 'Log in to continue.');
   const code = require('node:fs').readFileSync(__dirname + '/../serveur/worker.mjs', 'utf8'); for (const l of code.split('\n')) for (const [, q] of l.matchAll(/new Refus\(\d+, (.*)/g)) assert.match(q, /^\.\.\.|^("[^"]+"|'(?:\\'|[^'])+'), ["'][A-Z]/, q);
 });

@@ -19,6 +19,6 @@ Dans la suite, `domaine.fr` est le domaine choisi. Le site doit être sur ce dom
    - `ESSAI` : les adresses autorisées avant l'ouverture, séparées par des virgules.
 8. **Brancher le site.** Dans `assets/commun.js`, mettre `https://api.domaine.fr` dans `SERVEUR`. « Mon parcours » apparaît dans le menu et la partie « Comptes » de `legal.html` s'affiche. Seules les adresses de `ESSAI` peuvent s'inscrire.
 9. **Vérifier avec un vrai profil** que niveaux, objets et attributs sont bien lus.
-10. **Ouvrir.** Compléter d'abord le responsable et le contact dans `legal.html` (« À compléter avant l'ouverture »). Puis mettre `OUVERT = "oui"` dans `wrangler.toml`.
+10. **Ouvrir.** Compléter d'abord le responsable et le contact dans `legal.html` et `fr/legal.html` (« À compléter avant l'ouverture »). Puis mettre `OUVERT = "oui"` dans `wrangler.toml`.
 
 Fuite de données : prévenir la CNIL dans les 72 heures, sauf si elle est sans risque pour les joueurs, et déconnecter tout le monde en vidant la table `sessions`.

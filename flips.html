@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flips SkyBlock : toutes les méthodes</title>
-<meta name="claude:search" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, favoris et flips selon ton budget.">
-<meta name="description" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, favoris et flips selon ton budget.">
-<meta property="og:title" content="Flips SkyBlock : toutes les méthodes">
-<meta property="og:description" content="Toutes les méthodes de flip d'Hypixel SkyBlock : bazar, craft, forge, Kat, hôtel des ventes, PNJ, fusion d'éclats, livres, composteur, maires, favoris et flips selon ton budget.">
+<title>SkyBlock flips: every method</title>
+<meta name="claude:search" content="Every flipping method in Hypixel SkyBlock: Bazaar, craft, forge, Kat, Auction House, NPCs, shard fusion, books, composter, mayors, favorites and flips for your budget.">
+<meta name="description" content="Every flipping method in Hypixel SkyBlock: Bazaar, craft, forge, Kat, Auction House, NPCs, shard fusion, books, composter, mayors, favorites and flips for your budget.">
+<meta property="og:title" content="SkyBlock flips: every method">
+<meta property="og:description" content="Every flipping method in Hypixel SkyBlock: Bazaar, craft, forge, Kat, Auction House, NPCs, shard fusion, books, composter, mayors, favorites and flips for your budget.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
@@ -15,74 +15,74 @@
 </head>
 <body data-page="flips.html">
 <main>
-<section class="bande" id="accueil"><h1>Choisis ta méthode de flip</h1>
-<p>Chaque outil calcule le gain après taxes et le limite à ton budget.</p>
+<section class="bande" id="accueil"><h1>Choose your flipping method</h1>
+<p>Each tool works out the profit after taxes and keeps it within your budget.</p>
 <div id="favoris" hidden></div>
 <div class="methodes" id="cartes"></div><div id="conseils" class="guide"></div></section>
-<section class="bande" id="outil" hidden><p><a href="#" id="retour">Toutes les méthodes</a></p>
+<section class="bande" id="outil" hidden><p><a href="#" id="retour">All methods</a></p>
 <h1 id="titre" tabindex="-1"></h1><p id="aide"></p><div id="questions" class="questions"></div>
 <p id="releve" class="releve" role="status"></p>
 <div id="ah" hidden>
-<div class="panneau"><div class="p-tete"><h2>Nouvelles annonces sous le marché</h2><p id="a-etat" role="status"></p><button type="button" id="a-marche">Mettre en pause</button></div>
+<div class="panneau"><div class="p-tete"><h2>New auctions below market</h2><p id="a-etat" role="status"></p><button type="button" id="a-marche">Pause</button></div>
 <form id="a-form"><div class="ligne">
-<label>Gain minimum<input id="a-gmin" inputmode="text" value="50k" aria-describedby="a-err"></label>
-<label>Gain calculé sur<select id="a-mode"><option value="auto">Le plus prudent des deux</option><option value="ventes">Ventes conclues</option><option value="annonces">Annonce la moins chère</option></select></label>
-<div class="boutons"><button type="button" data-volet="a-filtres" aria-expanded="false" aria-controls="a-filtres">Filtres</button><button type="button" data-volet="a-reglages" aria-expanded="false" aria-controls="a-reglages">Réglages</button></div>
+<label>Minimum profit<input id="a-gmin" inputmode="text" value="50k" aria-describedby="a-err"></label>
+<label>Profit based on<select id="a-mode"><option value="auto">The safer of the two</option><option value="ventes">Completed sales</option><option value="annonces">Cheapest listing</option></select></label>
+<div class="boutons"><button type="button" data-volet="a-filtres" aria-expanded="false" aria-controls="a-filtres">Filters</button><button type="button" data-volet="a-reglages" aria-expanded="false" aria-controls="a-reglages">Settings</button></div>
 </div>
-<label class="coche"><input id="a-bin" type="checkbox" checked>BIN seulement</label><label class="coche"><input id="a-avance" type="checkbox">Mode avancé</label>
+<label class="coche"><input id="a-bin" type="checkbox" checked>BIN only</label><label class="coche"><input id="a-avance" type="checkbox">Advanced mode</label>
 <div id="a-filtres" class="volet" hidden><div class="ligne">
-<label>Budget par objet<input id="a-budget" inputmode="text" placeholder="Sans limite" aria-describedby="a-err"></label>
-<label>Marge minimum (%)<input id="a-marge" type="number" inputmode="numeric" min="0" value="5"></label>
-<label>Ventes par jour, au moins<input id="a-vol" type="number" inputmode="numeric" min="0" value="0"></label>
-<label>Catégorie<select id="a-cat"><option value="">Toutes</option><option value="weapon">Armes</option><option value="armor">Armures</option><option value="accessories">Accessoires</option><option value="pet">Familiers</option><option value="consumables">Consommables</option><option value="misc">Divers</option></select></label>
-<label>Rareté<select id="a-rang"><option value="">Toutes</option><option value="COMMON">Common</option><option value="UNCOMMON">Uncommon</option><option value="RARE">Rare</option><option value="EPIC">Epic</option><option value="LEGENDARY">Legendary</option><option value="MYTHIC">Mythic</option></select></label>
-<label>Seulement les noms contenant<input id="a-oui" autocomplete="off" placeholder="necron, storm"></label>
-<label>Jamais les noms contenant<input id="a-non" autocomplete="off" placeholder="skin, minion"></label>
-</div><label class="coche"><input id="a-skins" type="checkbox">Montrer aussi les skins, teintures et runes, longs à revendre</label>
-<label class="coche"><input id="a-sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés</label></div>
-<div id="a-reglages" class="volet" hidden><label class="coche"><input id="a-son" type="checkbox">Jouer un son à chaque trouvaille</label><label class="coche"><input id="a-vendus" type="checkbox" checked>Garder les annonces vendues, avec l'étiquette « Vendu »</label></div>
+<label>Budget per item<input id="a-budget" inputmode="text" placeholder="No limit" aria-describedby="a-err"></label>
+<label>Minimum margin (%)<input id="a-marge" type="number" inputmode="numeric" min="0" value="5"></label>
+<label>Sales per day, at least<input id="a-vol" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>Category<select id="a-cat"><option value="">All</option><option value="weapon">Weapons</option><option value="armor">Armor</option><option value="accessories">Accessories</option><option value="pet">Pets</option><option value="consumables">Consumables</option><option value="misc">Misc</option></select></label>
+<label>Rarity<select id="a-rang"><option value="">All</option><option value="COMMON">Common</option><option value="UNCOMMON">Uncommon</option><option value="RARE">Rare</option><option value="EPIC">Epic</option><option value="LEGENDARY">Legendary</option><option value="MYTHIC">Mythic</option></select></label>
+<label>Only names containing<input id="a-oui" autocomplete="off" placeholder="necron, storm"></label>
+<label>Never names containing<input id="a-non" autocomplete="off" placeholder="skin, minion"></label>
+</div><label class="coche"><input id="a-skins" type="checkbox">Also show skins, dyes and runes, slow to resell</label>
+<label class="coche"><input id="a-sus" type="checkbox">Also show margins over 100%, often manipulated prices</label></div>
+<div id="a-reglages" class="volet" hidden><label class="coche"><input id="a-son" type="checkbox">Play a sound for each find</label><label class="coche"><input id="a-vendus" type="checkbox" checked>Keep sold auctions, with a "Sold" label</label></div>
 <p id="a-err" class="alerte" role="alert"></p></form>
-<div class="barre"><label class="coche"><input id="a-suivre" type="checkbox" checked>Défilement automatique</label><button type="button" id="a-vider">Vider la liste</button></div>
-<ul id="a-cartes" class="ruban" tabindex="0" aria-label="Annonces trouvées, de la plus ancienne à la plus récente"></ul>
-<p class="releve">Tout est gratuit et sans compte. Les annonces arrivent une à deux minutes après leur mise en vente, le temps qu'Hypixel publie ses données. La recherche lit environ 1,5 Mo par minute et s'arrête quand l'onglet est masqué.</p>
-<p class="barre">Remettre les réglages de départ <button type="button" id="a-defaut">Réinitialiser</button></p></div>
+<div class="barre"><label class="coche"><input id="a-suivre" type="checkbox" checked>Auto-scroll</label><button type="button" id="a-vider">Clear the list</button></div>
+<ul id="a-cartes" class="ruban" tabindex="0" aria-label="Auctions found, oldest to newest"></ul>
+<p class="releve">Everything is free and needs no account. Auctions show up one to two minutes after they are listed, the time it takes Hypixel to publish its data. The search reads about 1.5 MB per minute and stops when the tab is hidden.</p>
+<p class="barre">Go back to the default settings <button type="button" id="a-defaut">Reset</button></p></div>
 <div id="a-detail" class="panneau" tabindex="-1"></div>
-<div class="panneau"><div class="p-tete"><h2>Résumé de la recherche</h2></div><dl id="a-resume"></dl></div>
-<h2>Questions fréquentes</h2><div id="a-questions" class="questions"></div><div id="a-conseils"></div>
+<div class="panneau"><div class="p-tete"><h2>Search summary</h2></div><dl id="a-resume"></dl></div>
+<h2>Common questions</h2><div id="a-questions" class="questions"></div><div id="a-conseils"></div>
 </div>
-<div id="b-hdv" class="etat"><p id="hdv" role="status"></p><button type="button" id="relire">Relire l'hôtel des ventes (environ 60 Mo)</button></div>
+<div id="b-hdv" class="etat"><p id="hdv" role="status"></p><button type="button" id="relire">Read the Auction House again (about 60&nbsp;MB)</button></div>
 <form id="form"><div class="ligne">
-<label>Nom de l'objet<input id="q" type="search" autocomplete="off"></label>
-<label>Trier par<select id="tri"><option value="gain">Gain</option><option value="marge">Marge en %</option><option value="plafond">Gain total possible</option></select></label>
-<label>Gain minimum<input id="gmin" inputmode="text" placeholder="Aucun" aria-describedby="err"></label>
-<label>Budget<input id="budget" inputmode="text" placeholder="Sans limite" aria-describedby="err"></label>
-<label>Coins bloqués au plus<select id="horizon"><option value="1">1 heure</option><option value="6">6 heures</option><option value="24" selected>1 jour</option><option value="72">3 jours</option><option value="168">7 jours</option></select></label>
-<label>Fiabilité<select id="fiab"><option value="r">Cacher les flips risqués</option><option value="b">Seulement les fiables</option><option value="">Tout montrer</option></select></label>
-<label>Niveau du familier<input id="niveau" type="number" inputmode="numeric" min="1" max="100" value="1"></label>
-<label>Emplacements de forge<input id="slots" type="number" inputmode="numeric" min="1" max="7" value="2"></label>
+<label>Item name<input id="q" type="search" autocomplete="off"></label>
+<label>Sort by<select id="tri"><option value="gain">Profit</option><option value="marge">Margin in %</option><option value="plafond">Total possible profit</option></select></label>
+<label>Minimum profit<input id="gmin" inputmode="text" placeholder="None" aria-describedby="err"></label>
+<label>Budget<input id="budget" inputmode="text" placeholder="No limit" aria-describedby="err"></label>
+<label>Coins tied up for at most<select id="horizon"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>1 day</option><option value="72">3 days</option><option value="168">7 days</option></select></label>
+<label>Reliability<select id="fiab"><option value="r">Hide risky flips</option><option value="b">Reliable only</option><option value="">Show all</option></select></label>
+<label>Pet level<input id="niveau" type="number" inputmode="numeric" min="1" max="100" value="1"></label>
+<label>Forge slots<input id="slots" type="number" inputmode="numeric" min="1" max="7" value="2"></label>
 <label>Composter Speed<input id="vitesse" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
 <label>Multi Drop<input id="multi" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
 <label>Cost Reduction<input id="reduction" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
-<label>Comparer avec<select id="ref"></select></label>
-<label>Montrer<select id="sens"><option value="">Hausses et baisses</option><option value="h">Hausses</option><option value="b">Baisses</option></select></label>
-<label class="colonnes">Affichage<select id="col"><option value="3">3 colonnes</option><option value="2">2 colonnes</option><option value="4">4 colonnes</option></select></label>
-</div><details id="reglages"><summary>Plus de réglages</summary><div class="ligne">
-<label>Volume min. par heure<input id="vol" type="number" inputmode="numeric" min="0" value="10"></label>
-<label>En vente au minimum<input id="stock" type="number" inputmode="numeric" min="1" value="3"></label>
-<label>Taxe du bazar (%)<input id="taxe" type="number" inputmode="decimal" min="0" max="10" step="0.05" value="1.25"></label>
-<label>Revendre où<select id="ou"><option value="">Partout</option><option value="bazar">Bazar seulement</option><option value="hdv">Hôtel des ventes seulement</option></select></label>
-<label>Acheter<select id="achat"><option value="direct">Immédiatement</option><option value="ordre">Par ordre d'achat</option></select></label>
-<label>Revendre au bazar<select id="vente"><option value="offre">Par offre de vente</option><option value="direct">Immédiatement</option></select></label>
-<label>Réduction de durée (%)<input id="rapide" type="number" inputmode="decimal" min="0" max="60" value="0"></label>
-<label>Part du marché (%)<input id="part" type="number" inputmode="numeric" min="1" max="100" value="20"></label>
-<label>Durée max. du cycle (h)<input id="duree" type="number" inputmode="numeric" min="1" value="24"></label>
+<label>Compare with<select id="ref"></select></label>
+<label>Show<select id="sens"><option value="">Rises and drops</option><option value="h">Rises</option><option value="b">Drops</option></select></label>
+<label class="colonnes">Layout<select id="col"><option value="3">3 columns</option><option value="2">2 columns</option><option value="4">4 columns</option></select></label>
+</div><details id="reglages"><summary>More settings</summary><div class="ligne">
+<label>Min. volume per hour<input id="vol" type="number" inputmode="numeric" min="0" value="10"></label>
+<label>For sale, at least<input id="stock" type="number" inputmode="numeric" min="1" value="3"></label>
+<label>Bazaar tax (%)<input id="taxe" type="number" inputmode="decimal" min="0" max="10" step="0.05" value="1.25"></label>
+<label>Sell where<select id="ou"><option value="">Anywhere</option><option value="bazar">Bazaar only</option><option value="hdv">Auction House only</option></select></label>
+<label>Buy<select id="achat"><option value="direct">Instantly</option><option value="ordre">With a buy order</option></select></label>
+<label>Sell at the Bazaar<select id="vente"><option value="offre">With a sell offer</option><option value="direct">Instantly</option></select></label>
+<label>Time reduction (%)<input id="rapide" type="number" inputmode="decimal" min="0" max="60" value="0"></label>
+<label>Market share (%)<input id="part" type="number" inputmode="numeric" min="1" max="100" value="20"></label>
+<label>Max. cycle time (h)<input id="duree" type="number" inputmode="numeric" min="1" value="24"></label>
 </div>
-<label class="coche"><input id="etages" type="checkbox" checked>Fabriquer aussi les ingrédients quand c'est moins cher</label>
-<label class="coche"><input id="skins" type="checkbox">Montrer aussi les skins, teintures et runes, longs à revendre</label>
-<label class="coche"><input id="sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés ou périmés</label></details></form>
-<fieldset id="parmi" class="parmi" hidden><legend>Méthodes à comparer</legend></fieldset>
-<p id="err" class="alerte" role="alert"></p><p id="consigne" class="releve">Clique sur une carte pour voir le détail.</p><div id="res"></div>
-<div class="actions"><button type="button" id="plus">Afficher plus</button></div>
+<label class="coche"><input id="etages" type="checkbox" checked>Also craft the ingredients when it is cheaper</label>
+<label class="coche"><input id="skins" type="checkbox">Also show skins, dyes and runes, slow to resell</label>
+<label class="coche"><input id="sus" type="checkbox">Also show margins over 100%, often manipulated or outdated prices</label></details></form>
+<fieldset id="parmi" class="parmi" hidden><legend>Methods to compare</legend></fieldset>
+<p id="err" class="alerte" role="alert"></p><p id="consigne" class="releve">Click a card to see the details.</p><div id="res"></div>
+<div class="actions"><button type="button" id="plus">Show more</button></div>
 </section>
 </main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>

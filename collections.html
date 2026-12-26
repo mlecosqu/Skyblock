@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Collections et musée SkyBlock</title>
-<meta name="claude:search" content="Compléter le musée, les poissons de Coral, les trophées, les timecharms et les Travel Scrolls d'Hypixel SkyBlock.">
-<meta name="description" content="Compléter le musée, les poissons de Coral, les Trophy Fish, les Trophy Frogs et les timecharms d'Hypixel SkyBlock.">
-<meta property="og:title" content="Collections et musée SkyBlock">
-<meta property="og:description" content="Compléter le musée, les poissons de Coral, les Trophy Fish, les Trophy Frogs et les timecharms d'Hypixel SkyBlock.">
+<title>SkyBlock collections and museum</title>
+<meta name="claude:search" content="Complete the museum, Coral's fish, the trophies, the timecharms and the Travel Scrolls in Hypixel SkyBlock.">
+<meta name="description" content="Complete the museum, Coral's fish, the Trophy Fish, the Trophy Frogs and the timecharms in Hypixel SkyBlock.">
+<meta property="og:title" content="SkyBlock collections and museum">
+<meta property="og:description" content="Complete the museum, Coral's fish, the Trophy Fish, the Trophy Frogs and the timecharms in Hypixel SkyBlock.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
@@ -15,28 +15,28 @@
 </head>
 <body data-page="collections.html">
 <main><section class="bande" id="outil"><h1>Collections</h1>
-<p>Coche ce que tu as déjà. Clique sur un objet pour voir comment l'obtenir et à quel prix.</p>
+<p>Check what you already have. Click an item to see how to get it and at what price.</p>
 <p id="releve" class="releve" role="status"></p>
 <nav class="collections" id="onglets" aria-label="Collections"></nav>
 <h2 id="c-titre" tabindex="-1"></h2><div id="c-intro"></div>
 <div class="tuiles" id="c-tuiles"></div>
-<form class="champs filtre" id="c-form"><label>Chercher<input id="c-q" type="search" autocomplete="off"></label>
-<label data-o="musee">Catégorie<select id="c-cat"></select></label>
-<label data-o="musee">Comment l'obtenir<select id="c-moyen"><option value="">Tous les moyens</option><option value="hdv">Hôtel des ventes</option><option value="bazar">Bazar</option><option value="craft">Craft ou forge</option><option value="pnj">Boutique ou échange</option><option value="butin">Butin</option><option value="autre">Autre</option></select></label>
-<label data-o="musee">Trier par<select id="c-tri"><option value="prix">Moins cher d'abord</option><option value="ratio">Moins cher par point de SkyBlock XP</option><option value="xp">Plus de SkyBlock XP</option><option value="nom">Nom</option></select></label>
-<label data-o="objets">Catégorie<select id="o-cat"></select></label>
-<label data-o="objets">Trier par<select id="o-tri"><option value="jeu">Ordre du jeu</option><option value="proche">Palier le plus proche</option><option value="nom">Nom</option></select></label>
-<label data-o="accessoires">Trier par<select id="a-tri"><option value="ratio">Moins cher par point</option><option value="prix">Moins cher d'abord</option><option value="points">Plus de points</option><option value="nom">Nom</option></select></label>
-<label data-o="musee accessoires">Budget<input id="c-budget" inputmode="decimal" autocomplete="off" placeholder="Exemple : 20M"></label>
-<label class="coche large"><input type="checkbox" id="c-cache">Cacher ce qui est fait</label></form>
+<form class="champs filtre" id="c-form"><label>Search<input id="c-q" type="search" autocomplete="off"></label>
+<label data-o="musee">Category<select id="c-cat"></select></label>
+<label data-o="musee">How to get it<select id="c-moyen"><option value="">All methods</option><option value="hdv">Auction House</option><option value="bazar">Bazaar</option><option value="craft">Craft or Forge</option><option value="pnj">Shop or trade</option><option value="butin">Drop</option><option value="autre">Other</option></select></label>
+<label data-o="musee">Sort by<select id="c-tri"><option value="prix">Cheapest first</option><option value="ratio">Cheapest per SkyBlock XP point</option><option value="xp">Most SkyBlock XP</option><option value="nom">Name</option></select></label>
+<label data-o="objets">Category<select id="o-cat"></select></label>
+<label data-o="objets">Sort by<select id="o-tri"><option value="jeu">Game order</option><option value="proche">Closest tier</option><option value="nom">Name</option></select></label>
+<label data-o="accessoires">Sort by<select id="a-tri"><option value="ratio">Cheapest per point</option><option value="prix">Cheapest first</option><option value="points">Most points</option><option value="nom">Name</option></select></label>
+<label data-o="musee accessoires">Budget<input id="c-budget" inputmode="decimal" autocomplete="off" placeholder="Example: 20M"></label>
+<label class="coche large"><input type="checkbox" id="c-cache">Hide what is done</label></form>
 <div id="c-panier" role="status"></div>
 <ul class="col-liste" id="c-liste"></ul><p class="actions"><button type="button" id="c-plus" hidden></button></p>
-<h2>À savoir</h2>
-<ul class="origines"><li><b>Prix :</b> bazar en direct, et dernier relevé de l'hôtel des ventes. C'est l'annonce la moins chère, pas une moyenne.</li>
-<li><b>Objets « soulbound » :</b> ils ne s'échangent pas entre joueurs. Il faut les fabriquer ou les gagner toi-même.</li>
-<li><b>Sans prix :</b> le site l'affiche comme inconnu et ne le compte pas dans le total.</li>
-<li><b>Collections et accessoires :</b> paliers, raretés et façons d'obtenir de l'API publique d'Hypixel ; points d'Accessory Power et versions de NotEnoughUpdates-REPO ; règles du wiki. Les collections de boss des donjons ne sont pas dans l'API, donc pas ici.</li>
-<li><b>Sources :</b> liste du musée, recettes et butins de NotEnoughUpdates-REPO ; poissons et trophées d'après le <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, qui signale ses pages sur les trophées comme à revoir. Rien n'a été vérifié en jeu.</li></ul>
+<h2>Good to know</h2>
+<ul class="origines"><li><b>Prices:</b> live Bazaar, and the latest Auction House reading. It is the cheapest listing, not an average.</li>
+<li><b>Soulbound items:</b> they cannot be traded between players. You must craft or earn them yourself.</li>
+<li><b>No price:</b> the site shows it as unknown and does not count it in the total.</li>
+<li><b>Collections and accessories:</b> tiers, rarities and ways to get them from the public Hypixel API; Accessory Power points and versions from NotEnoughUpdates-REPO; rules from the wiki. Dungeon boss collections are not in the API, so they are not here.</li>
+<li><b>Sources:</b> museum list, recipes and drops from NotEnoughUpdates-REPO; fish and trophies from the <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, which marks its trophy pages as needing review. Nothing has been checked in game.</li></ul>
 </section></main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>
 <script src="assets/langue.js"></script>

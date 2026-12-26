@@ -1,51 +1,51 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Donjons SkyBlock : stuff, coffres et étages</title>
-<meta name="description" content="Catacombs d'Hypixel SkyBlock : stuff par classe et budget, gain moyen des coffres de chaque étage et fiche de chaque boss.">
-<meta property="og:title" content="Donjons SkyBlock : stuff, coffres et étages">
-<meta property="og:description" content="Catacombs d'Hypixel SkyBlock : stuff par classe et budget, gain moyen des coffres de chaque étage et fiche de chaque boss.">
+<title>SkyBlock dungeons: gear, chests and floors</title>
+<meta name="description" content="Hypixel SkyBlock Catacombs: gear by class and budget, average chest profit on each floor and a page for each boss.">
+<meta property="og:title" content="SkyBlock dungeons: gear, chests and floors">
+<meta property="og:description" content="Hypixel SkyBlock Catacombs: gear by class and budget, average chest profit on each floor and a page for each boss.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="donjons.html">
-<main><section class="bande" id="outil"><h1>Donjons</h1>
-<div class="d-parties" id="parties" role="group" aria-label="Partie"><button type="button" data-partie="stuff">Stuff</button><button type="button" data-partie="coffres">Coffres</button><button type="button" data-partie="etages">Étages</button></div>
-<p data-pour="stuff">Choisis ta classe, ton étage et ton budget. Coche les pièces que tu as déjà : le reste du budget passe dans les autres.</p>
+<main><section class="bande" id="outil"><h1>Dungeons</h1>
+<div class="d-parties" id="parties" role="group" aria-label="Section"><button type="button" data-partie="stuff">Gear</button><button type="button" data-partie="coffres">Chests</button><button type="button" data-partie="etages">Floors</button></div>
+<p data-pour="stuff">Choose your class, floor and budget. Check the pieces you already have: the rest of the budget goes to the others.</p>
 <p id="releve" class="releve" role="status"></p>
-<div class="classes" id="classes" data-pour="stuff" role="group" aria-label="Classe"></div>
+<div class="classes" id="classes" data-pour="stuff" role="group" aria-label="Class"></div>
 <p id="d-classe" data-pour="stuff"></p>
 <form class="champs filtre" id="d-form">
-<label>Étage<select id="etage"></select></label>
-<label data-pour="stuff">Budget<input id="budget" inputmode="decimal" placeholder="Sans limite" autocomplete="off" aria-describedby="err"></label>
-<label data-pour="stuff">Niveau Catacombs<input id="cata" inputmode="numeric" autocomplete="off"></label>
-<label data-pour="stuff">Niveau de Combat<input id="combat" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
-<label class="coche large" data-pour="stuff"><input type="checkbox" id="fini">J'ai déjà terminé cet étage</label>
-<details class="large" data-pour="stuff"><summary>Slayers et étoiles</summary><div class="champs">
-<label>Zombie Slayer<input id="zombie" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
-<label>Enderman Slayer<input id="enderman" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
-<label class="large">Étoiles à compter dans le prix<select id="etoiles"><option value="0">Aucune</option><option value="1">1 étoile</option><option value="2">2 étoiles</option><option value="3">3 étoiles</option><option value="4">4 étoiles</option><option value="5">5 étoiles</option></select></label></div></details>
-<div class="large" data-pour="stuff"><details class="large" id="d-calcul"><summary>Précisions pour les sets calculés</summary><div class="champs">
-<label>Niveau de classe<input id="nclasse" inputmode="numeric" placeholder="Comme Catacombs" autocomplete="off"></label>
+<label>Floor<select id="etage"></select></label>
+<label data-pour="stuff">Budget<input id="budget" inputmode="decimal" placeholder="No limit" autocomplete="off" aria-describedby="err"></label>
+<label data-pour="stuff">Catacombs level<input id="cata" inputmode="numeric" autocomplete="off"></label>
+<label data-pour="stuff">Combat level<input id="combat" inputmode="numeric" placeholder="Not specified" autocomplete="off"></label>
+<label class="coche large" data-pour="stuff"><input type="checkbox" id="fini">I have already finished this floor</label>
+<details class="large" data-pour="stuff"><summary>Slayers and stars</summary><div class="champs">
+<label>Zombie Slayer<input id="zombie" inputmode="numeric" placeholder="Not specified" autocomplete="off"></label>
+<label>Enderman Slayer<input id="enderman" inputmode="numeric" placeholder="Not specified" autocomplete="off"></label>
+<label class="large">Stars to include in the price<select id="etoiles"><option value="0">None</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option><option value="4">4 stars</option><option value="5">5 stars</option></select></label></div></details>
+<div class="large" data-pour="stuff"><details class="large" id="d-calcul"><summary>Details for calculated sets</summary><div class="champs">
+<label>Class level<input id="nclasse" inputmode="numeric" placeholder="Same as Catacombs" autocomplete="off"></label>
 <label>Accessory Power<input id="ap" inputmode="numeric" placeholder="250" autocomplete="off"></label>
-<label>Niveau de Mining<input id="mining" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
-<label>Niveau du familier<input id="nfam" inputmode="numeric" placeholder="100" autocomplete="off"></label>
-<label>Coins en banque<input id="banque" inputmode="decimal" placeholder="0" autocomplete="off"></label>
-<label class="large" id="l-jeu">Façon de jouer le Mage<select id="jeu"><option value="droit">Clic droit : capacités</option><option value="gauche">Clic gauche : rayon</option></select></label></div></details></div>
+<label>Mining level<input id="mining" inputmode="numeric" placeholder="Not specified" autocomplete="off"></label>
+<label>Pet level<input id="nfam" inputmode="numeric" placeholder="100" autocomplete="off"></label>
+<label>Coins in the bank<input id="banque" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+<label class="large" id="l-jeu">How you play Mage<select id="jeu"><option value="droit">Right click: abilities</option><option value="gauche">Left click: beam</option></select></label></div></details></div>
 </form>
 <div id="p-stuff"><p id="err" class="alerte" role="alert"></p>
-<div class="d-modes" id="modes" role="group" aria-label="Type de stuff"><button type="button" data-mode="guides">Stuff des guides</button><button type="button" data-mode="calcul">Sets calculés</button></div>
+<div class="d-modes" id="modes" role="group" aria-label="Type of gear"><button type="button" data-mode="guides">Guide gear</button><button type="button" data-mode="calcul">Calculated sets</button></div>
 <div id="res"></div></div>
 <form class="champs filtre" id="c-champs" hidden>
-<label>Score du run<select id="score"><option value="300">S+ (300 ou plus)</option><option value="270">S (270 à 299)</option><option value="230">A (230 à 269)</option><option value="0">Moins de 230</option></select></label>
-<label>Minutes par run<input id="duree" inputmode="decimal" placeholder="Pour le gain par heure" autocomplete="off"></label>
-<label>Revente au bazar<select id="vente"><option value="direct">Vente immédiate</option><option value="ordre">Ordre de vente</option></select></label>
-<label>Objet recherché<select id="butin"></select></label>
-<label class="coche large"><input type="checkbox" id="cle">J'ouvre un deuxième coffre avec une Dungeon Chest Key</label></form>
+<label>Run score<select id="score"><option value="300">S+ (300 or more)</option><option value="270">S (270 to 299)</option><option value="230">A (230 to 269)</option><option value="0">Below 230</option></select></label>
+<label>Minutes per run<input id="duree" inputmode="decimal" placeholder="For profit per hour" autocomplete="off"></label>
+<label>Selling at the Bazaar<select id="vente"><option value="direct">Instant sell</option><option value="ordre">Sell order</option></select></label>
+<label>Item you want<select id="butin"></select></label>
+<label class="coche large"><input type="checkbox" id="cle">I open a second chest with a Dungeon Chest Key</label></form>
 <div id="p-autres" hidden></div>
 </section></main>
 <script src="assets/langue.js"></script>

@@ -139,8 +139,8 @@ const Prix = {
     ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
   ];
   if (SERVEUR) pages.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
-  // Autre langue : la même page si elle est traduite, au même endroit (#…).
-  const autre = L('en', 'fr'), page = document.body.dataset.page, ailleurs = RACINE + DOSSIERS[autre] + (autre === 'fr' || TRADUITES.includes(page) ? page : 'index.html');
+  // Autre langue : la même page, au même endroit (#…).
+  const autre = L('en', 'fr'), page = document.body.dataset.page, ailleurs = RACINE + DOSSIERS[autre] + page;
   document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = document.body.dataset.page, ici = pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
@@ -148,7 +148,7 @@ const Prix = {
   $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
   tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
   addEventListener('hashchange', situer); situer();
-  $('langue').onclick = e => { if (ailleurs.endsWith(page)) e.currentTarget.href = ailleurs + location.hash; };
+  $('langue').onclick = e => { e.currentTarget.href = ailleurs + location.hash; };
   const lien = ([u, n]) => `<li><a href="${u}">${n}</a></li>`;
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
     <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
@@ -160,9 +160,4 @@ const Prix = {
   if (SERVEUR && document.body.dataset.page !== 'parcours.html' && memoire.lire('compte', null)) addEventListener('load', async () => { try { if (typeof Sauvegarde === 'undefined') await injecter('assets/sauvegarde.js'); await injecter('assets/synchro.js'); } catch { /* le site marche sans */ } });
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });
-  // Le temps de la traduction : depuis une page anglaise, un lien vers une page pas encore traduite ouvre la version française, et le dit (style.css).
-  if (EN) {
-    const suivre = () => { for (const a of document.querySelectorAll('a[href]:not([hreflang])')) { const p = /^([a-z-]+\.html)/.exec(a.getAttribute('href'))?.[1]; if (p && !TRADUITES.includes(p)) { a.href = RACINE + DOSSIERS.fr + a.getAttribute('href'); a.hreflang = 'fr'; } } };
-    suivre(); new MutationObserver(suivre).observe(document.body, { childList: true, subtree: true });
-  }
 }

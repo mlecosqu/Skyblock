@@ -77,10 +77,10 @@ async function envoyer(c, a, sujet, texte) {
 }
 const compteDe = (c, e) => c.db('SELECT * FROM comptes WHERE email = ?', e).first();
 
-// Le message reçu et la page ouverte sont dans la langue de la page d'où vient la demande. Page anglaise : à changer si les dossiers du site changent.
+// Le message reçu et la page ouverte sont dans la langue de la page d'où vient la demande. Mêmes dossiers que DOSSIERS (assets/langue.js).
 const COURRIER = {
-  fr: { page: '/parcours.html', sujet: ['Créer ton compte Carnet SkyBlock', 'Choisir un nouveau mot de passe'], debut: ['Pour créer ton compte Carnet SkyBlock', 'Pour choisir un nouveau mot de passe'], texte: (d, l) => `Bonjour,\n\n${d}, ouvre ce lien dans l'heure :\n${l}\n\nSi tu n'as rien demandé, ignore ce message : rien ne changera.\n\nCarnet SkyBlock, site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.` },
-  en: { page: '/en/parcours.html', sujet: ['Create your Carnet SkyBlock account', 'Choose a new password'], debut: ['To create your Carnet SkyBlock account', 'To choose a new password'], texte: (d, l) => `Hello,\n\n${d}, open this link within the hour:\n${l}\n\nIf you did not ask for this, ignore this message: nothing will change.\n\nCarnet SkyBlock, a fan site, not affiliated with or endorsed by Hypixel or Mojang.` },
+  fr: { page: '/fr/parcours.html', sujet: ['Créer ton compte Carnet SkyBlock', 'Choisir un nouveau mot de passe'], debut: ['Pour créer ton compte Carnet SkyBlock', 'Pour choisir un nouveau mot de passe'], texte: (d, l) => `Bonjour,\n\n${d}, ouvre ce lien dans l'heure :\n${l}\n\nSi tu n'as rien demandé, ignore ce message : rien ne changera.\n\nCarnet SkyBlock, site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.` },
+  en: { page: '/parcours.html', sujet: ['Create your Carnet SkyBlock account', 'Choose a new password'], debut: ['To create your Carnet SkyBlock account', 'To choose a new password'], texte: (d, l) => `Hello,\n\n${d}, open this link within the hour:\n${l}\n\nIf you did not ask for this, ignore this message: nothing will change.\n\nCarnet SkyBlock, a fan site, not affiliated with or endorsed by Hypixel or Mojang.` },
 };
 async function preparer(c, e, langue) {
   const h = await empreinte(c, e), existe = await compteDe(c, h), essai = (c.env.ESSAI || '').toLowerCase().split(',').map(x => x.trim()).includes(e);
@@ -100,7 +100,7 @@ const ROUTES = {
     const b = await corps(c), e = adresse(b.email);
     await limiter(c, 'lien-ip:' + ip(c), 10, 60 * MIN); await limiter(c, 'lien:' + e, 3, 60 * MIN);
     // Après la réponse : le temps de réponse ne révèle rien non plus.
-    c.ctx.waitUntil(preparer(c, e, b.langue === 'en' ? 'en' : 'fr').catch(x => console.error(x.message)));
+    c.ctx.waitUntil(preparer(c, e, b.langue === 'fr' ? 'fr' : 'en').catch(x => console.error(x.message)));
     return c.json({ ok: true });
   },
   async 'POST /lien/voir'(c) {

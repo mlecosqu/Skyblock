@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gagner des coins</title>
-<meta name="claude:search" content="Compare les façons de gagner des coins dans Hypixel SkyBlock : ferme, minage, slayers, créatures, avec les prix en direct.">
-<meta name="description" content="Compare les façons de gagner des coins dans Hypixel SkyBlock : ferme, minage, slayers, créatures, avec les prix en direct.">
-<meta property="og:title" content="Gagner des coins">
-<meta property="og:description" content="Compare les façons de gagner des coins dans Hypixel SkyBlock : ferme, minage, slayers, créatures, avec les prix en direct.">
+<title>Make coins</title>
+<meta name="claude:search" content="Compare the ways to make coins in Hypixel SkyBlock: farming, mining, slayers, mobs, with live prices.">
+<meta name="description" content="Compare the ways to make coins in Hypixel SkyBlock: farming, mining, slayers, mobs, with live prices.">
+<meta property="og:title" content="Make coins">
+<meta property="og:description" content="Compare the ways to make coins in Hypixel SkyBlock: farming, mining, slayers, mobs, with live prices.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
@@ -15,33 +15,33 @@
 </head>
 <body data-page="argent.html">
 <main>
-<section class="bande" id="outil"><h1>Gagner des coins</h1>
-<p>Quelle activité rapporte le plus en ce moment ? Les gains par heure sont calculés avec les prix en direct et tes réglages. Clique sur une tâche pour voir le calcul, changer ton rythme ou noter ta propre session.</p>
+<section class="bande" id="outil"><h1>Make coins</h1>
+<p>Which activity pays the most right now? Profit per hour is calculated with live prices and your settings. Click a task to see the calculation, change your pace or record your own session.</p>
 <p id="releve" class="releve" role="status"></p>
-<details id="reglages"><summary>Tes réglages : stats et façon de vendre</summary><form class="champs" id="form">
-<label>Vente au bazar<select id="vente"><option value="direct">Immédiate</option><option value="ordre">Par ordre, plus lent</option></select></label>
-<label>Score en donjon<select id="score"><option value="300">S+</option><option value="270">S</option><option value="230">A</option></select></label>
+<details id="reglages"><summary>Your settings: stats and how you sell</summary><form class="champs" id="form">
+<label>Bazaar sales<select id="vente"><option value="direct">Instant</option><option value="ordre">By order, slower</option></select></label>
+<label>Dungeon score<select id="score"><option value="300">S+</option><option value="270">S</option><option value="230">A</option></select></label>
 <label>Farming Fortune<input id="ferme" type="number" inputmode="numeric" min="0" max="5000" value="600"></label>
-<label>Blocs récoltés par seconde<input id="blocs" type="number" inputmode="decimal" min="0.1" max="20" step="0.1" value="16"></label>
+<label>Blocks broken per second<input id="blocs" type="number" inputmode="decimal" min="0.1" max="20" step="0.1" value="16"></label>
 <label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000" value="3000"></label>
-<label>Mining Fortune totale<input id="fortune" type="number" inputmode="numeric" min="0" max="10000" value="500"></label>
+<label>Total Mining Fortune<input id="fortune" type="number" inputmode="numeric" min="0" max="10000" value="500"></label>
 <label>Pristine<input id="pristine" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="5"></label>
 <label>Magic Find<input id="magie" type="number" inputmode="numeric" min="0" max="500" value="50"></label>
-<label>Temps passé à miner, en %<input id="part" type="number" inputmode="numeric" min="1" max="100" value="60"></label>
+<label>Time spent mining, in %<input id="part" type="number" inputmode="numeric" min="1" max="100" value="60"></label>
 </form></details>
 <p id="err" class="alerte" role="alert"></p>
-<p class="releve">Les réglages de départ sont un exemple. Mets tes propres stats : le classement change beaucoup.</p>
+<p class="releve">The default settings are an example. Enter your own stats: the ranking changes a lot.</p>
 <div class="barre sommaire" id="cats"></div>
-<div class="champs filtre"><label>Chercher une tâche ou une île<input id="q" type="search" autocomplete="off"></label><label>Catégorie<select id="cat"><option value="">Toutes</option></select></label></div>
+<div class="champs filtre"><label>Search for a task or an island<input id="q" type="search" autocomplete="off"></label><label>Category<select id="cat"><option value="">All</option></select></label></div>
 <div id="res"></div>
-<h2>D'où viennent ces chiffres ?</h2>
+<h2>Where do these numbers come from?</h2>
 <ul class="origines">
-<li><b>Calculé :</b> ferme et minage, avec les règles du jeu et tes stats. Les trajets, les récoltes spéciales et les bonus d'outil ne sont pas comptés.</li>
-<li><b>Rythme supposé :</b> le butin moyen vient des probabilités connues, mais le nombre de runs, de boss ou de créatures par heure est notre estimation. Change-le pour le tien.</li>
-<li><b>Ton rythme :</b> le même calcul, avec le nombre que tu as indiqué.</li>
-<li><b>Ta mesure :</b> ce que tu as vraiment gagné pendant une session que tu as notée.</li>
-<li><b>À compléter :</b> il manque ton rythme, ou une donnée fiable. La fiche dit souvent laquelle. Aucun chiffre n'est inventé.</li></ul>
-<p>Un objet qui ne se vend qu'à l'hôtel des ventes est compté 2 fois par heure au plus, car il part lentement. Les objets forgés et la limite de vente quotidienne aux PNJ ne sont pas pris en compte. Le nombre de joueurs sur chaque tâche n'est pas affiché, car Hypixel ne le donne pas par activité.</p>
+<li><b>Calculated:</b> farming and mining, with the game's rules and your stats. Travel time, special crops and tool bonuses are not counted.</li>
+<li><b>Assumed pace:</b> average loot comes from known odds, but the number of runs, bosses or mobs per hour is our estimate. Change it to yours.</li>
+<li><b>Your pace:</b> the same calculation, with the number you entered.</li>
+<li><b>Your record:</b> what you really earned during a session you recorded.</li>
+<li><b>To fill in:</b> your pace or a reliable number is missing. The details often say which one. No number is made up.</li></ul>
+<p>An item that only sells at the Auction House is counted 2 times per hour at most, because it sells slowly. Forged items and the daily NPC selling limit are not taken into account. The number of players on each task is not shown, because Hypixel does not give it per activity.</p>
 </section>
 </main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>

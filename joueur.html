@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Joueur SkyBlock</title>
-<meta name="claude:search" content="Annonces et enchères en cours d'un joueur d'Hypixel SkyBlock, avec les liens vers ses profils.">
-<meta name="description" content="Annonces et enchères en cours d'un joueur d'Hypixel SkyBlock, avec les liens vers ses profils.">
-<meta property="og:title" content="Joueur SkyBlock">
-<meta property="og:description" content="Annonces et enchères en cours d'un joueur d'Hypixel SkyBlock, avec les liens vers ses profils.">
+<title>SkyBlock player</title>
+<meta name="claude:search" content="A Hypixel SkyBlock player's current auctions and bids, with links to their profiles.">
+<meta name="description" content="A Hypixel SkyBlock player's current auctions and bids, with links to their profiles.">
+<meta property="og:title" content="SkyBlock player">
+<meta property="og:description" content="A Hypixel SkyBlock player's current auctions and bids, with links to their profiles.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
@@ -15,19 +15,19 @@
 </head>
 <body data-page="joueur.html">
 <main><section class="bande">
-<div class="chercher"><label for="cherche">Chercher un joueur, un objet ou une quête</label><input id="cherche" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ton pseudo, Hyperion…"><ul id="trouves" hidden></ul></div>
-<h1 id="titre" tabindex="-1">Joueurs</h1>
-<p id="etat" role="status">Tape un pseudo Minecraft pour voir ses annonces en cours et ouvrir ses profils.</p>
+<div class="chercher"><label for="cherche">Search for a player, an item or a quest</label><input id="cherche" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your username, Hyperion…"><ul id="trouves" hidden></ul></div>
+<h1 id="titre" tabindex="-1">Players</h1>
+<p id="etat" role="status">Type a Minecraft username to see their current auctions and open their profiles.</p>
 <div id="fiche-joueur" hidden>
 <div class="actions" id="liens"></div>
-<div id="lecture"><p>La recherche lit tout l'hôtel des ventes : environ 60 Mo, de quelques secondes à une minute selon ta connexion. Évite de la lancer en données mobiles.</p>
-<div class="actions"><button type="button" class="fort" id="lire">Chercher ses annonces</button><button type="button" id="stop" hidden>Arrêter</button></div>
-<progress id="avance" max="1" value="0" hidden aria-label="Lecture de l'hôtel des ventes"></progress></div>
-<div id="resultats" hidden><div class="onglets" role="group" aria-label="Type d'annonces"><button type="button" data-o="ventes" aria-pressed="true">Annonces</button><button type="button" data-o="offres" aria-pressed="false">Ses offres</button></div>
+<div id="lecture"><p>This search reads the whole Auction House: about 60 MB, from a few seconds to a minute depending on your connection. Avoid running it on mobile data.</p>
+<div class="actions"><button type="button" class="fort" id="lire">Find their auctions</button><button type="button" id="stop" hidden>Stop</button></div>
+<progress id="avance" max="1" value="0" hidden aria-label="Reading the Auction House"></progress></div>
+<div id="resultats" hidden><div class="onglets" role="group" aria-label="Type of auction"><button type="button" data-o="ventes" aria-pressed="true">Auctions</button><button type="button" data-o="offres" aria-pressed="false">Their bids</button></div>
 <div class="annonces" id="annonces"></div></div>
 </div>
-<details><summary>Pourquoi je ne vois pas les anciennes ventes ?</summary><p>L'API publique d'Hypixel ne montre que les annonces en cours. Une annonce vendue ou expirée disparaît. Les sites qui affichent des ventes de plusieurs mois les ont enregistrées eux-mêmes au fil du temps : le bouton SkyCofl ouvre leur historique.</p></details>
-<details><summary>Que garde le site sur les joueurs ?</summary><p>Rien. Les annonces sont lues par ton navigateur et oubliées quand tu quittes la page. Le pseudo est envoyé à <a href="https://playerdb.co">PlayerDB</a>, un service qui donne l'identifiant Minecraft correspondant.</p></details>
+<details><summary>Why can't I see past sales?</summary><p>Hypixel's public API only shows current auctions. Once an auction sells or expires, it is gone. Sites that show months of sales recorded them over time: the SkyCofl button opens their history.</p></details>
+<details><summary>What does this site keep about players?</summary><p>Nothing. Your browser reads the auctions and forgets them when you leave the page. The username is sent to <a href="https://playerdb.co">PlayerDB</a>, a service that returns the matching Minecraft ID.</p></details>
 </section></main>
 <script src="assets/langue.js"></script>
 <script src="data/jeu.js"></script>

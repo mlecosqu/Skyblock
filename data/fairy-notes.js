@@ -184,7 +184,7 @@ window.FAIRY_NOTES={
 "farming_1:143,90,-243":[L("Sur le côté, en haut de la cheminée", 'On the side, at the top of the chimney')],
 "mining_1:-9,54,-253":[L("Dans une grotte ; entrée en 23 72 -245", 'In a cave; entrance at 23 72 -245'), "N"],
 "mining_1:-45,79,-330":[L("Sous les caisses en bois de la mine de fer", 'Under the wooden crates of the iron mine')],
-"mining_1:-56,81,-270":[L("Sous l'arche de la mine de cuivre", 'Under the arch of the copper mine')],
+"mining_1:-56,81,-270":[L("Sur l'arche de la mine de cuivre", 'On top of the arch in the copper mine')],
 "mining_1:-59,116,-342":[L("En haut de l'île de la mine de fer", 'At the top of the iron mine island')],
 "mining_1:-64,91,-360":[L("Derrière l'île de la mine de fer", 'Behind the iron mine island')],
 "mining_1:-71,43,-270":[L("Dans les grottes", 'In the caves')],

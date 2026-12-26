@@ -23,7 +23,7 @@ Le texte est à afficher en anglais pendant le trajet, le numéro en haut à gau
 
 | N° | Départ | Position | Où | Texte à l'écran |
 |---|---|---|---|---|
-| 1 | Warp | -56 81 -270 | Sous l'arche de la mine de cuivre | Copper Mine: under the arch |
+| 1 | Warp | -56 81 -270 | Sur l'arche de la mine de cuivre | Copper Mine: on top of the arch |
 | 2 | À pied | -80 70 -263 | Sous un gros rocher | Copper Mine: under a big rock |
 | 3 | À pied | -71 43 -270 | Dans les grottes | Copper Mine: in the caves |
 | 4 | Warp | -9 54 -253 | Dans une grotte ; entrée en 23 72 -245 | In a cave. Entrance: 23 72 -245 |
@@ -48,7 +48,7 @@ Golemforge Fairy Souls (15/15) - Hypixel SkyBlock 0.28
 All 15 Fairy Souls in the Golemforge, in walking order. No talking, just follow the path.
 
 0:00 Start
-0:00 #1 Copper Mine, under the arch (-56 81 -270)
+0:00 #1 Copper Mine, on top of the arch (-56 81 -270)
 0:00 #2 Copper Mine, under a big rock (-80 70 -263)
 0:00 #3 Copper Mine, in the caves (-71 43 -270)
 0:00 #4 Cave (-9 54 -253)

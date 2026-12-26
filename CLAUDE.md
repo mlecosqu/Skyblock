@@ -1,6 +1,6 @@
-# Projet : Carnet SkyBlock
+# Projet : SkyMentor
 
-Répondre en français. Le site est en deux langues. Site d'outils pour les joueurs d'Hypixel SkyBlock. Le projet est reparti de zéro le 25 décembre 2026 à la demande de Moran ; l'ancien « mélangeur de stuff mage » reste dans l'historique Git (commit `ef6a071`). « Carnet SkyBlock » est un nom provisoire.
+Répondre en français. Le site est en deux langues. Site d'outils pour les joueurs d'Hypixel SkyBlock. Le projet est reparti de zéro le 25 décembre 2026 à la demande de Moran ; l'ancien « mélangeur de stuff mage » reste dans l'historique Git (commit `ef6a071`). Nom choisi par Moran le 26 décembre 2026 : SkyMentor (avant : « Carnet SkyBlock »). Domaine pas encore acheté. Les noms internes en `carnet` (clés `carnet.*`, base, cookie, format des sauvegardes, calcul du mot de passe) ne changent jamais.
 
 ## Vision de Moran
 
@@ -103,4 +103,4 @@ GitHub Pages, branche `main`, dossier racine (choix de Moran, 25 décembre 2026)
 ## Suite prévue
 
 1. Retours des joueurs, surtout sur les quêtes et les compos « à vérifier ».
-2. Nom définitif du site et domaine, puis mise en marche des comptes.
+2. Domaine, puis mise en marche des comptes.

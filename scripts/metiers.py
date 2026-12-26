@@ -11,7 +11,7 @@ NEU = Path(sys.argv[1])
 
 def lire(n, chemin):
     if len(sys.argv) > n: return json.load(open(sys.argv[n]))
-    q = urllib.request.Request('https://api.hypixel.net/v2/resources/skyblock/' + chemin, headers={'User-Agent': 'carnet-skyblock'})
+    q = urllib.request.Request('https://api.hypixel.net/v2/resources/skyblock/' + chemin, headers={'User-Agent': 'skymentor'})
     return json.load(urllib.request.urlopen(q, timeout=60))
 
 

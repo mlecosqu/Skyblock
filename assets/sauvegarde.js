@@ -58,7 +58,7 @@ else if (document.getElementById('sauver')) {
   const texte = () => Sauvegarde.creer(localStorage, new Date().toISOString());
   $('sauver').onclick = () => {
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([texte()], { type: 'application/json' }));
-    a.href = u; a.download = `carnet-skyblock-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
+    a.href = u; a.download = `skymentor-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
     dire(L('Fichier prêt : regarde dans tes téléchargements.', 'Your file is ready. Look in your downloads.'));
   };
   $('s-copier').onclick = () => copier($('s-copier'), texte());

@@ -1,4 +1,4 @@
-# Carnet SkyBlock
+# SkyMentor
 
 Site d'outils gratuits, en anglais et en français, pour les joueurs d'Hypixel SkyBlock. Site statique : ouvrir `index.html` (anglais) ou `fr/index.html` (français) suffit.
 

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if len(sys.argv) > 1:
     api = json.load(open(sys.argv[1]))
 else:
-    q = urllib.request.Request('https://api.hypixel.net/v2/resources/skyblock/items', headers={'User-Agent': 'carnet-skyblock'})
+    q = urllib.request.Request('https://api.hypixel.net/v2/resources/skyblock/items', headers={'User-Agent': 'skymentor'})
     api = json.load(urllib.request.urlopen(q, timeout=60))
 
 PLACES = {'HELMET': 'casque', 'CHESTPLATE': 'plastron', 'LEGGINGS': 'jambieres', 'BOOTS': 'bottes', 'NECKLACE': 'collier', 'CLOAK': 'cape', 'BELT': 'ceinture', 'GLOVES': 'gants', 'BRACELET': 'gants',

@@ -7,7 +7,7 @@ preview_urls = false
 
 [vars]
 SITE = "https://exemple.fr"          # adresse exacte du site, sans barre à la fin
-EXPEDITEUR = "Carnet SkyBlock <compte@exemple.fr>"
+EXPEDITEUR = "SkyMentor <compte@exemple.fr>"
 OUVERT = "non"                       # « oui » ouvre l'inscription à tous. Pas avant d'avoir complété legal.html
 
 [[routes]]

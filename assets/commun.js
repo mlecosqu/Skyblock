@@ -142,7 +142,7 @@ const Prix = {
   if (SERVEUR) pages.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   // Autre langue : la même page, au même endroit (#…).
   const autre = L('en', 'fr'), page = document.body.dataset.page, ailleurs = RACINE + DOSSIERS[autre] + page;
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">Carnet SkyBlock</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = document.body.dataset.page, ici = pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
@@ -152,7 +152,7 @@ const Prix = {
   $('langue').onclick = e => { e.currentTarget.href = ailleurs + location.hash; };
   const lien = ([u, n]) => `<li><a href="${u}">${n}</a></li>`;
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
-    <div><a class="marque" href="index.html">Carnet SkyBlock</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
+    <div><a class="marque" href="index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
     <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
     <div><h2>${L('À propos', 'About')}</h2><ul>${[['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['https://github.com/mlecosqu/Skyblock/issues', L('Signaler une erreur', 'Report a mistake')]].map(lien).join('')}</ul></div>
   </div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);

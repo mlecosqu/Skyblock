@@ -1,4 +1,4 @@
-// Serveur des comptes de Carnet SkyBlock (Cloudflare Workers + D1). Testé par tests/serveur.test.js.
+// Serveur des comptes de SkyMentor (Cloudflare Workers + D1). Testé par tests/serveur.test.js.
 // Secrets, à saisir chez l'hébergeur, jamais dans le dépôt : HYPIXEL (clé d'API), POIVRE (longue valeur au hasard), RESEND (envoi d'e-mails),
 // ESSAI (adresses autorisées tant que OUVERT n'est pas « oui », séparées par des virgules).
 // Mot de passe : l'offre gratuite ne laisse que 10 ms de calcul par demande. Le calcul lent (PBKDF2, 600 000 tours) est donc fait par le navigateur,
@@ -79,8 +79,8 @@ const compteDe = (c, e) => c.db('SELECT * FROM comptes WHERE email = ?', e).firs
 
 // Le message reçu et la page ouverte sont dans la langue de la page d'où vient la demande. Mêmes dossiers que DOSSIERS (assets/langue.js).
 const COURRIER = {
-  fr: { page: '/fr/parcours.html', sujet: ['Créer ton compte Carnet SkyBlock', 'Choisir un nouveau mot de passe'], debut: ['Pour créer ton compte Carnet SkyBlock', 'Pour choisir un nouveau mot de passe'], texte: (d, l) => `Bonjour,\n\n${d}, ouvre ce lien dans l'heure :\n${l}\n\nSi tu n'as rien demandé, ignore ce message : rien ne changera.\n\nCarnet SkyBlock, site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.` },
-  en: { page: '/parcours.html', sujet: ['Create your Carnet SkyBlock account', 'Choose a new password'], debut: ['To create your Carnet SkyBlock account', 'To choose a new password'], texte: (d, l) => `Hello,\n\n${d}, open this link within the hour:\n${l}\n\nIf you did not ask for this, ignore this message: nothing will change.\n\nCarnet SkyBlock, a fan site, not affiliated with or endorsed by Hypixel or Mojang.` },
+  fr: { page: '/fr/parcours.html', sujet: ['Créer ton compte SkyMentor', 'Choisir un nouveau mot de passe'], debut: ['Pour créer ton compte SkyMentor', 'Pour choisir un nouveau mot de passe'], texte: (d, l) => `Bonjour,\n\n${d}, ouvre ce lien dans l'heure :\n${l}\n\nSi tu n'as rien demandé, ignore ce message : rien ne changera.\n\nSkyMentor, site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.` },
+  en: { page: '/parcours.html', sujet: ['Create your SkyMentor account', 'Choose a new password'], debut: ['To create your SkyMentor account', 'To choose a new password'], texte: (d, l) => `Hello,\n\n${d}, open this link within the hour:\n${l}\n\nIf you did not ask for this, ignore this message: nothing will change.\n\nSkyMentor, a fan site, not affiliated with or endorsed by Hypixel or Mojang.` },
 };
 async function preparer(c, e, langue) {
   const h = await empreinte(c, e), existe = await compteDe(c, h), essai = (c.env.ESSAI || '').toLowerCase().split(',').map(x => x.trim()).includes(e);

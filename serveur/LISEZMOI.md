@@ -17,7 +17,7 @@ Le domaine est `skymentor.app`, acheté chez Cloudflare le 26 décembre 2026. Le
    - `RESEND` : la clé d'envoi ;
    - `POIVRE` : une valeur au hasard de 40 caractères au moins, gardée aussi en lieu sûr. La perdre ou la changer rend tous les comptes inutilisables ;
    - `ESSAI` : les adresses autorisées avant l'ouverture, séparées par des virgules.
-8. **Brancher le site.** Dans `assets/commun.js`, mettre `https://api.skymentor.app` dans `SERVEUR`. « Mon parcours » apparaît dans le menu et la partie « Comptes » de `legal.html` s'affiche. Seules les adresses de `ESSAI` peuvent s'inscrire.
+8. **Brancher le site.** Fait : `SERVEUR` (`assets/commun.js`) vaut `https://api.skymentor.app` sur `skymentor.app` seulement, vide ailleurs (aperçu, fichiers locaux). « Mon parcours » apparaît dans le menu et la partie « Comptes » de `legal.html` s'affiche. Seules les adresses de `ESSAI` peuvent s'inscrire.
 9. **Vérifier avec un vrai profil** que niveaux, objets et attributs sont bien lus.
 10. **Ouvrir.** Compléter d'abord le responsable et le contact dans `legal.html` et `fr/legal.html` (« À compléter avant l'ouverture »). Puis mettre `OUVERT = "oui"` dans `wrangler.toml`.
 

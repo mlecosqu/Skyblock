@@ -12,8 +12,8 @@ function lireMontant(s) {
   const m = String(s).replace(/\s/g, '').replace(EN ? /,(?=\d{3}(\D|$))/g : /(?!)/, '').replace(',', '.').toLowerCase().match(/^(\d+(?:\.\d+)?)(k|m|md|b)?$/);
   return m ? m[1] * ({ k: 1e3, m: 1e6, md: 1e9, b: 1e9 }[m[2]] || 1) : null;
 }
-// Adresse du serveur des comptes (dossier serveur/), sans barre à la fin. Vide : pas de comptes, et la page « Mon parcours » n'est pas dans le menu.
-const SERVEUR = window.SERVEUR_ESSAI ?? '';
+// Adresse du serveur des comptes (dossier serveur/), sans barre à la fin. Vide hors de skymentor.app : pas de comptes, et la page « Mon parcours » n'est pas dans le menu.
+const SERVEUR = window.SERVEUR_ESSAI ?? (location.hostname === 'skymentor.app' ? 'https://api.skymentor.app' : '');
 const memoire = {
   lire(k, d) { try { return JSON.parse(localStorage.getItem('carnet.' + k)) ?? d; } catch { return d; } },
   // Avancement affiché par l'accueil : { page: [fait, total] }, écrit par chaque page.

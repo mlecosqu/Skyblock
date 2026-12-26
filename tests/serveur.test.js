@@ -7,7 +7,7 @@ function base() {
   return { b, prepare: q => p(q), batch: async l => { b.exec('BEGIN'); try { l.forEach(x => x.faire()); b.exec('COMMIT'); } catch (e) { b.exec('ROLLBACK'); throw e; } } };
 }
 async function monde(plus = {}) {
-  const { default: W } = await import('../serveur/worker.mjs'), DB = base(), mails = [], hyp = [], env = { SITE, DB, POIVRE: 'p'.repeat(40), RESEND: 're', EXPEDITEUR: 'x', OUVERT: 'oui', HYPIXEL: 'cle-secrete', ...plus };
+  const { default: W } = await import('../serveur/worker.mjs'), DB = base(), mails = [], hyp = [], env = { SITE, DB, POIVRE: 'p'.repeat(40), RESEND: 're', EXPEDITEUR: 'x', OUVERT: 'oui', HYPIXEL: ' cle-secrete\n', ...plus };
   global.fetch = async (u, o) => { if (u.includes('resend')) { mails.push(JSON.parse(o.body)); return new Response('{}'); } hyp.push([u, o.headers['API-Key']]); return env.panne ? new Response('non', { status: 403 }) : new Response('{"success":true,"profiles":[]}'); };
   let cookie = '';
   const appel = async (m, u, b, o = {}) => {
@@ -60,7 +60,7 @@ test('profil : pseudo demandé, clé côté serveur, cinq minutes entre deux lec
   assert.equal((await m.appel('POST', '/minecraft', { uuid: 'x', pseudo: 'Bob' })).s, 400); assert.equal((await m.appel('POST', '/minecraft', { uuid: '0123456789abcdef0123456789ABCDEF', pseudo: 'Bob' })).s, 200);
   const r = await m.appel('GET', '/profil'); assert.equal(r.s, 200); assert.deepEqual(m.hyp, [['https://api.hypixel.net/v2/skyblock/profiles?uuid=0123456789abcdef0123456789abcdef', 'cle-secrete']]); assert.ok(!JSON.stringify([...r.r.headers]).includes('cle-secrete'));
   const n = await m.appel('GET', '/profil'); assert.equal(n.s, 429); assert.ok(n.j.attente <= 300 && n.j.attente > 290);
-  assert.equal((await m.appel('GET', '/garden?profil=../x')).s, 400); m.env.panne = true; const g = await m.appel('GET', '/garden?profil=' + 'a'.repeat(32)); assert.equal(g.s, 502); assert.ok((await m.appel('GET', '/garden?profil=' + 'a'.repeat(32))).j.attente <= 31);
+  assert.equal((await m.appel('GET', '/garden?profil=../x')).s, 400); m.env.panne = true; const g = await m.appel('GET', '/garden?profil=' + 'a'.repeat(32)); assert.equal(g.s, 502); assert.match(g.j.erreur, /refuse la clé/); assert.ok((await m.appel('GET', '/garden?profil=' + 'a'.repeat(32))).j.attente <= 31);
 });
 test('progression : deux appareils ne s’écrasent pas', async () => {
   const m = await monde(); await m.creer('a@exemple.fr'); const c = x => `{"carnet":1,"donnees":{"q":${x}}}`;

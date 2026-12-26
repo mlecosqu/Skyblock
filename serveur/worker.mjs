@@ -171,14 +171,15 @@ const ROUTES = {
 async function hypixel(c, champ, chemin) {
   const r = await moi(c);
   if (!r.uuid) throw new Refus(400, 'Associe d\'abord ton pseudo Minecraft.', 'Link your Minecraft username first.');
-  if (!c.env.HYPIXEL) throw new Refus(503, "La lecture des profils n'est pas encore branchée.", 'Reading profiles is not set up yet.');
+  const cleApi = (c.env.HYPIXEL || '').trim();
+  if (!cleApi) throw new Refus(503, "La lecture des profils n'est pas encore branchée.", 'Reading profiles is not set up yet.');
   const adr = chemin(r), pris = await c.db(`UPDATE comptes SET ${champ} = ?1 WHERE id = ?2 AND ${champ} <= ?3 RETURNING id`, c.t, r.id, c.t - ATTENTE).first();
   if (!pris) throw new Refus(429, 'Ton profil vient d\'être lu.', 'Your profile was just read.', { attente: Math.ceil((r[champ] + ATTENTE - c.t) / 1000) });
-  let x; try { x = await fetch('https://api.hypixel.net/v2/skyblock/' + adr, { headers: { 'API-Key': c.env.HYPIXEL }, signal: AbortSignal.timeout(15000) }); } catch { x = null; }
+  let x; try { x = await fetch('https://api.hypixel.net/v2/skyblock/' + adr, { headers: { 'API-Key': cleApi, 'User-Agent': 'SkyMentor (https://skymentor.app)' }, signal: AbortSignal.timeout(15000) }); } catch (e) { console.error('Hypixel : ' + e.name); x = null; }
   if (!x?.ok) {
     await c.db(`UPDATE comptes SET ${champ} = ? WHERE id = ?`, c.t - ATTENTE + 30e3, r.id).run(); // nouvel essai possible dans 30 secondes
-    console.error('Hypixel : ' + (x?.status ?? 'injoignable'));
-    throw new Refus(502, ...(x?.status === 429 ? ["L'API d'Hypixel est très demandée. Réessaie dans une minute.", 'The Hypixel API is very busy. Try again in a minute.'] : ["L'API d'Hypixel ne répond pas. Réessaie dans un moment.", 'The Hypixel API is not responding. Try again in a moment.']));
+    console.error('Hypixel : ' + (x ? x.status + ' ' + (await x.text().catch(() => '')).slice(0, 200) : 'injoignable'));
+    throw new Refus(502, ...(x?.status === 429 ? ["L'API d'Hypixel est très demandée. Réessaie dans une minute.", 'The Hypixel API is very busy. Try again in a minute.'] : x?.status === 403 ? ["Hypixel refuse la clé du site. Ce n'est pas ta faute : c'est à nous de la corriger.", 'Hypixel rejects the key of this site. This is on us to fix, not on you.'] : [`L'API d'Hypixel ne répond pas (${x?.status ?? 'aucune réponse'}). Réessaie dans un moment.`, `The Hypixel API is not responding (${x?.status ?? 'no answer'}). Try again in a moment.`]));
   }
   return new Response(x.body, { headers: { ...c.tetes, 'Content-Type': 'application/json; charset=utf-8' } });
 }

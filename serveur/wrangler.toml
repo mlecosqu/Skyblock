@@ -21,3 +21,10 @@ database_id = "35b3b936-a87b-4a98-b302-0f4ed1e18ec6"
 
 [triggers]
 crons = ["17 3 * * *"]               # ménage quotidien
+
+# Journal : seulement nos messages d'erreur, pas les demandes (elles contiennent l'adresse IP des joueurs).
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = false

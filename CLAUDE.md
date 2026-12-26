@@ -63,6 +63,8 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Méthode de travail (demande de Moran, 25 décembre 2026) : un onglet à la fois, fini en entier avant le suivant ; toutes les questions au début, une seule liste de retouches, puis `main`. Ordre : Donjons, Gagner des coins, Minions, Quêtes, Métiers, Collections, Fairy souls, Flips et prix, accueil et mise en ligne.
 - Après chaque changement : `node --test` et `node tests/pages.js` (`node tests/pages.js - flips` pour une seule page, `FORMAT=tel` ou `FORMAT=pc` pour un seul format).
 
+- Référencement (demande de Moran, 26 décembre 2026) : titre, adresse officielle, langues et image de partage (`assets/partage.png`, dessin à nous) dans chaque page ; `sitemap.xml` et `robots.txt` à la main, une nouvelle page s'y ajoute (testé). `joueur.html` et `parcours.html` sont en `noindex` ; retirer celui de `parcours.html` à l'ouverture des inscriptions. Google ignore ce qui suit `#` : une page par stat, île ou minion reste à faire.
+
 ## Règles de calcul
 
 - Bazar : `buy_summary[0]` = achat immédiat, `sell_summary[0]` = vente immédiate. L'API publique accepte les appels depuis un navigateur, sans clé.

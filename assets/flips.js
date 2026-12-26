@@ -263,7 +263,7 @@
     if (deplacer && actif && avant === actif) return montrer(cle);
     if (boite.open) boite.close();
     $('accueil').hidden = !!actif; $('outil').hidden = !actif;
-    document.title = actif ? L(`${actif.t} : Flips SkyBlock`, `${actif.t}: SkyBlock flips`) : L('Flips SkyBlock : toutes les méthodes', 'SkyBlock flips: every method');
+    document.title = actif ? L(`${actif.t} : Flips SkyBlock`, `${actif.t}: SkyBlock flips`) : L('Flips Hypixel SkyBlock : toutes les méthodes, prix en direct', 'Hypixel SkyBlock flips: every method, live prices');
     clearInterval(suivi);
     $('ah').hidden = actif?.id !== 'hdv'; Encheres[actif?.id === 'hdv' ? 'ouvrir' : 'fermer']();
     if (actif) {

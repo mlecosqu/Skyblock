@@ -130,7 +130,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
     if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 13) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
     if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 13)) pb.push(`${p} ${nom} : menu inattendu`);
-    if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (p === 'legal' ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
+    if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (/^(legal|avis)$/.test(p) ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
     if (await pg.$('#releve')) console.log(p, nom, await pg.innerText('#releve'));
@@ -491,6 +491,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

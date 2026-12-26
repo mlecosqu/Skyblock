@@ -73,3 +73,17 @@ test('suppression et ménage : il ne reste rien', async () => {
   assert.equal((await m.appel('POST', '/supprimer', { cle: CLE2 })).s, 403); assert.equal((await m.appel('POST', '/supprimer', { cle: CLE })).s, 200); const n = () => ['comptes', 'sessions', 'liens', 'progression'].map(t => m.DB.b.prepare(`SELECT count(*) n FROM ${t}`).get().n); assert.deepEqual(n(), [0, 0, 0, 0]);
   await m.creer('b@exemple.fr'); await m.appel('PUT', '/progression?version=0', '{"carnet":1,"donnees":{}}'); await m.W.scheduled(null, m.env); assert.deepEqual(n(), [1, 1, 0, 1]); m.DB.b.exec('UPDATE comptes SET vu = 1'); await m.W.scheduled(null, m.env); assert.deepEqual(n(), [0, 0, 0, 0]);
 });
+
+test('messages des joueurs : gardés, transmis, limités, et effacés après un an', async () => {
+  const m = await monde({ AVIS: ' moi@exemple.fr ' }), lire = () => m.DB.b.prepare('SELECT * FROM avis ORDER BY id').all(), dire = (b, o) => m.appel('POST', '/avis', { genre: 'idee', langue: 'fr', page: 'flips.html#kat', message: 'Ajoutez les potions, merci !', ...b }, o);
+  m.DB.b.exec('DROP TABLE avis'); assert.equal((await dire()).s, 200, 'la table se crée toute seule');
+  assert.deepEqual({ ...lire()[0], id: 0, cree: 0 }, { id: 0, cree: 0, genre: 'idee', langue: 'fr', page: 'flips.html#kat', message: 'Ajoutez les potions, merci !' });
+  assert.deepEqual(m.mails[0].to, ['moi@exemple.fr']); assert.match(m.mails[0].subject, /^SkyMentor, idée : Ajoutez/); assert.match(m.mails[0].text, /page flips\.html#kat[\s\S]*Ajoutez les potions/);
+  assert.equal((await dire({ message: ' court ' })).s, 400); assert.equal((await dire({ message: 'x'.repeat(2001) })).s, 413); assert.equal((await dire({ message: 12 })).s, 400); assert.equal((await dire({}, { origine: 'https://ailleurs.test' })).s, 403);
+  assert.equal((await dire({ piege: 'robot' })).s, 200); assert.equal(lire().length, 1, 'robot ignoré');
+  await dire({ genre: 'constructor', langue: 'x', page: 'a\nb', message: 'Première ligne\nSeconde ligne' }); assert.deepEqual([lire()[1].genre, lire()[1].langue, lire()[1].page, lire()[1].message], ['autre', 'en', 'a b', 'Première ligne\nSeconde ligne']); assert.doesNotMatch(m.mails[1].subject, /\n/);
+  for (let i = 0; i < 3; i++) assert.equal((await dire()).s, 200); const r = await dire(); assert.equal(r.s, 429); assert.ok(r.j.error && r.j.erreur);
+  for (let i = 0; i < 45; i++) assert.equal((await dire({}, { ip: '9.9.9.' + i })).s, 200); assert.equal(m.mails.length, 40, 'e-mails plafonnés'); assert.equal(lire().length, 50);
+  m.DB.b.exec('UPDATE avis SET cree = 1 WHERE id = 1'); await m.W.scheduled(null, m.env); assert.equal(lire().length, 49);
+  const s = await monde(); assert.equal((await s.appel('POST', '/avis', { message: 'Sans adresse réglée' })).s, 200); assert.equal(s.mails.length, 0);
+});

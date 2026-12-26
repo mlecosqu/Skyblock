@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Got an idea or found a mistake? Tell SkyMentor</title>
+<meta name="description" content="Suggest an addition or report a mistake on SkyMentor, with no account and no email address.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="avis.html">
+<main>
+<section class="bande"><h1>Got an idea or found a mistake?</h1>
+<p>Tell us what the site is missing, what is wrong or what does not work. No account needed.</p>
+<form class="avis" id="f-avis">
+<label>Your message is about<select id="genre"><option value="idee">An idea for the site</option><option value="erreur">Wrong information</option><option value="panne">Something that does not work</option><option value="autre">Something else</option></select></label>
+<label>Page or tool, if you know it<input id="page" maxlength="200" autocomplete="off"></label>
+<label>Message<textarea id="message" maxlength="2000" rows="7" required></textarea></label>
+<p class="releve" id="reste"></p>
+<label class="piege" aria-hidden="true">Leave this field empty<input id="site" tabindex="-1" autocomplete="off"></label>
+<p><button type="submit" class="fort">Send message</button></p>
+<p id="dire" role="status"></p>
+<p class="releve">We read every message but cannot reply, because we do not know who wrote it. Don't include anything personal. <a href="legal.html#vie-privee">What we keep</a>.</p>
+</form>
+<p id="sans" hidden>The form only works on <a href="https://skymentor.app/avis.html">skymentor.app</a>.</p>
+<h2>What helps us most</h2><ul class="q-liste">
+<li><b>For a mistake:</b> the value shown here and the one you see in game.</li>
+<li><b>For an idea:</b> what you were trying to do in game when you thought of it.</li>
+<li><b>For a problem:</b> your device, your browser and what you did just before.</li></ul>
+<p>Have a GitHub account? You can also <a href="https://github.com/mlecosqu/Skyblock/issues">open a public issue</a>.</p>
+</section>
+</main>
+<script src="assets/langue.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/avis.js"></script>
+</body>
+</html>

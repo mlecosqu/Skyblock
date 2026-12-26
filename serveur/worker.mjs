@@ -1,9 +1,9 @@
 // Serveur des comptes de SkyMentor (Cloudflare Workers + D1). Testé par tests/serveur.test.js.
 // Secrets, à saisir chez l'hébergeur, jamais dans le dépôt : HYPIXEL (clé d'API), POIVRE (longue valeur au hasard), RESEND (envoi d'e-mails),
-// ESSAI (adresses autorisées tant que OUVERT n'est pas « oui », séparées par des virgules).
+// AVIS (adresse qui reçoit les messages des joueurs ; sans elle, ils sont seulement gardés dans la base), ESSAI (adresses autorisées tant que OUVERT n'est pas « oui », séparées par des virgules).
 // Mot de passe : l'offre gratuite ne laisse que 10 ms de calcul par demande. Le calcul lent (PBKDF2, 600 000 tours) est donc fait par le navigateur,
 // qui n'envoie que son résultat ; le serveur le hache encore, avec un sel par compte et POIVRE. Ne pas changer POIVRE : tous les comptes seraient perdus.
-const MIN = 60e3, JOUR = 864e5, SESSION = 60 * JOUR, LIEN = 60 * MIN, ATTENTE = 5 * MIN, INACTIF = 730 * JOUR, MAXI = 600000, COOKIE = '__Host-carnet';
+const MIN = 60e3, JOUR = 864e5, SESSION = 60 * JOUR, LIEN = 60 * MIN, ATTENTE = 5 * MIN, INACTIF = 730 * JOUR, AVIS_GARDE = 365 * JOUR, MAXI = 600000, COOKIE = '__Host-carnet';
 const HEX = /^[0-9a-f]{64}$/, EMAIL = /^[^\s@<>"',;:\\]{1,64}@[^\s@<>"',;:\\]+\.[^\s@<>"',;:\\]{2,}$/, enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const hasard = () => hex(crypto.getRandomValues(new Uint8Array(32)));
@@ -38,6 +38,7 @@ export default {
       q('DELETE FROM sessions WHERE fin < ?', t), q('DELETE FROM liens WHERE fin < ?', t), q('DELETE FROM essais WHERE fin < ?', t),
       q('DELETE FROM progression WHERE compte IN (SELECT id FROM comptes WHERE vu < ?)', t - INACTIF), q('DELETE FROM sessions WHERE compte IN (SELECT id FROM comptes WHERE vu < ?)', t - INACTIF), q('DELETE FROM comptes WHERE vu < ?', t - INACTIF),
     ]);
+    await env.DB.batch([q(TABLE_AVIS), q('DELETE FROM avis WHERE cree < ?', t - AVIS_GARDE)]);
   },
 };
 
@@ -92,8 +93,31 @@ async function preparer(c, e, langue) {
   }
 }
 
+// Messages des joueurs (avis.html). La table est créée ici aussi : la base existait avant elle.
+const TABLE_AVIS = 'CREATE TABLE IF NOT EXISTS avis (id INTEGER PRIMARY KEY, cree INTEGER NOT NULL, genre TEXT NOT NULL, langue TEXT NOT NULL, page TEXT NOT NULL, message TEXT NOT NULL)';
+const GENRES = { idee: 'Idée', erreur: 'Erreur', panne: 'Panne', autre: 'Autre' };
+// Au plus 40 e-mails par jour : l'offre gratuite en donne 100, à partager avec les comptes. Les messages suivants restent dans la base.
+async function prevenir(c, m) {
+  if (!c.env.AVIS) return;
+  try { await limiter(c, 'avis-courrier', 40, JOUR); } catch (e) { if (e instanceof Refus) return; throw e; }
+  await envoyer(c, c.env.AVIS.trim(), `SkyMentor, ${GENRES[m.genre].toLowerCase()} : ${m.message.replace(/\s+/g, ' ').slice(0, 60)}`, `${GENRES[m.genre]}, page ${m.page || 'non précisée'}, site en ${m.langue === 'fr' ? 'français' : 'anglais'}\n\n${m.message}\n\n---\nÉcrit par un visiteur anonyme : méfie-toi des liens.`);
+}
+
 const ROUTES = {
   'GET /etat': c => c.json({ ouvert: c.env.OUVERT === 'oui' }),
+
+  // Sans compte, et jamais relié à un compte. piege : champ invisible, rempli seulement par les robots.
+  async 'POST /avis'(c) {
+    const b = await corps(c, 8000), propre = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, n) : '';
+    const m = { genre: Object.hasOwn(GENRES, b.genre) ? b.genre : 'autre', langue: b.langue === 'fr' ? 'fr' : 'en', page: propre(b.page, 200).replace(/\n/g, ' '), message: propre(b.message, 2001) };
+    if (m.message.length < 10) throw new Refus(400, 'Ton message est trop court. Donne un peu plus de détails.', 'Your message is too short. Please add a few details.');
+    if (m.message.length > 2000) throw new Refus(413, 'Ton message est trop long : 2 000 caractères au plus.', 'Your message is too long: 2,000 characters at most.');
+    if (b.piege) return c.json({ ok: true });
+    await limiter(c, 'avis:' + ip(c), 5, 60 * MIN); await limiter(c, 'avis-tous', 500, JOUR);
+    await c.env.DB.batch([c.db(TABLE_AVIS), c.db('INSERT INTO avis (cree, genre, langue, page, message) VALUES (?, ?, ?, ?, ?)', c.t, m.genre, m.langue, m.page, m.message)]);
+    c.ctx.waitUntil(prevenir(c, m).catch(x => console.error(x.message)));
+    return c.json({ ok: true });
+  },
 
   // Création et mot de passe oublié : même demande, même réponse, pour ne pas révéler qui a un compte. On choisit le mot de passe après avoir ouvert le lien reçu.
   async 'POST /lien'(c) {

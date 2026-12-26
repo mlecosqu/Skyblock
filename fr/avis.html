@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une idée, une erreur ? Écris à SkyMentor</title>
+<meta name="description" content="Propose un ajout ou signale une erreur sur SkyMentor, sans compte ni adresse e-mail.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="avis.html">
+<main>
+<section class="bande"><h1>Une idée, une erreur ?</h1>
+<p>Dis-nous ce qui manque au site, ce qui est faux ou ce qui ne marche pas. Pas besoin de compte.</p>
+<form class="avis" id="f-avis">
+<label>Ton message concerne<select id="genre"><option value="idee">Une idée d’ajout</option><option value="erreur">Une information fausse</option><option value="panne">Quelque chose qui ne marche pas</option><option value="autre">Autre chose</option></select></label>
+<label>Page ou outil concerné, si tu le sais<input id="page" maxlength="200" autocomplete="off"></label>
+<label>Message<textarea id="message" maxlength="2000" rows="7" required></textarea></label>
+<p class="releve" id="reste"></p>
+<label class="piege" aria-hidden="true">Laisse ce champ vide<input id="site" tabindex="-1" autocomplete="off"></label>
+<p><button type="submit" class="fort">Envoyer le message</button></p>
+<p id="dire" role="status"></p>
+<p class="releve">Nous lisons tous les messages, mais nous ne pouvons pas y répondre : nous ne savons pas qui écrit. N'y mets rien de personnel. <a href="legal.html#vie-privee">Ce que nous gardons</a>.</p>
+</form>
+<p id="sans" hidden>Le formulaire marche seulement sur <a href="https://skymentor.app/fr/avis.html">skymentor.app</a>.</p>
+<h2>Ce qui nous aide le plus</h2><ul class="q-liste">
+<li><b>Pour une erreur :</b> la valeur affichée ici et celle que tu vois en jeu.</li>
+<li><b>Pour une idée :</b> ce que tu voulais faire en jeu quand elle t’est venue.</li>
+<li><b>Pour une panne :</b> ton appareil, ton navigateur et ce que tu as fait juste avant.</li></ul>
+<p>Tu as un compte GitHub ? Tu peux aussi <a href="https://github.com/mlecosqu/Skyblock/issues">ouvrir un message public</a>.</p>
+</section>
+</main>
+<script src="../assets/langue.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../assets/avis.js"></script>
+</body>
+</html>

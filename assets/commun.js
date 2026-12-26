@@ -156,8 +156,10 @@ const Prix = {
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
     <div><a class="marque" href="${haut}index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
     <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
-    <div><h2>${L('À propos', 'About')}</h2><ul>${[['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['https://github.com/mlecosqu/Skyblock/issues', L('Signaler une erreur', 'Report a mistake')]].map(lien).join('')}</ul></div>
+    <div><h2>${L('À propos', 'About')}</h2><ul>${[['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['avis.html', L('Une idée, une erreur ? Écris-nous', 'Got an idea or found a mistake? Tell us')]].map(lien).join('')}</ul></div>
   </div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
+  // Le formulaire reçoit la page d'où l'on vient, sans le pseudo cherché ni rien du compte.
+  document.querySelector('.pied a[href$="avis.html"]').onclick = e => { if (page !== 'avis.html') e.currentTarget.href = `${haut}avis.html#${encodeURIComponent(page + (/^(joueur|parcours)/.test(page) ? '' : location.hash))}`; };
   for (const e of document.querySelectorAll('[data-comptes]')) e.hidden = (e.dataset.comptes === 'oui') !== !!SERVEUR;
   // Compte ouvert sur cet appareil : la progression suit d'un appareil à l'autre.
   if (SERVEUR && document.body.dataset.page !== 'parcours.html' && memoire.lire('compte', null)) addEventListener('load', async () => { try { if (typeof Sauvegarde === 'undefined') await injecter('assets/sauvegarde.js'); await injecter('assets/synchro.js'); } catch { /* le site marche sans */ } });

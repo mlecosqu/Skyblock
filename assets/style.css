@@ -224,3 +224,4 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 @media(max-width:480px){.ar-grille{gap:7px 5px;grid-template-columns:14px repeat(7,minmax(0,1fr))}.ar-case b{font-size:11px}}
 .pq{font-size:15px}.pq summary{padding:8px 0;cursor:pointer;color:var(--doux);font-weight:400}.pq summary b{color:var(--fee)}#outil .pq ul{margin:0 0 10px;padding-left:20px;list-style:disc}#outil .pq li{display:list-item;margin:0 0 6px;padding:0;border:0;max-width:62ch}
 #outil .col-liste .pq-li{display:block;padding:0;border-top:0}#outil .pq-li:empty{display:none}.pq-nom{margin:8px 0 0;font-weight:700}.pq-dit{padding:10px 12px;border-left:3px solid var(--fee);background:var(--champ)}
+#outil .plan a{text-decoration:none}#outil .plan a span>b{text-decoration:underline}

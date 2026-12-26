@@ -27,22 +27,22 @@ const Recherche = (() => {
   const QUESTION = '<svg class="trait" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12V11H8l-3.5 3v-3H2zM6.2 5.5a1.8 1.8 0 1 1 2.5 1.6c-.5.2-.7.5-.7 1M8 9.2v.3"/></svg>';
   // Du plus proche au plus lointain : nom exact, début du nom, début d'un mot, ailleurs.
   const proche = (x, b) => x.b === b ? 0 : x.b.startsWith(b) ? 1 : x.b.includes(' ' + b) ? 2 : 3;
-  // Une phrase plutôt qu'un nom : la page des questions y répond (assets/questions-calc.js comprend la phrase).
+  // Une phrase plutôt qu'un nom : l'accueil y répond sous la barre (assets/questions.js).
   const question = q => /\?\s*$/.test(q) || q.split(/\s+/).length > 2 && /^(comment|combien|o[uù] |quel|pourquoi|quand|qu'|que |c'est quoi|[aà] quoi|il faut|how|what|where|which|why|when|can |do |does |is )/i.test(q);
   const adresse = p => 'joueur.html#' + encodeURIComponent(p);
 
   function brancher() {
-    const champ = $('cherche'), liste = $('trouves');
+    const champ = $('cherche'), liste = $('trouves'), ici = document.body.dataset.page === 'index.html';
     const montrer = () => {
       const q = champ.value.trim(), b = simple(q);
       liste.hidden = q.length < 2;
       if (liste.hidden) { liste.innerHTML = ''; return; }
       const tri = (x, y) => proche(x, b) - proche(y, b) || x.n.length - y.n.length, trouves = (tous || []).filter(x => x.b.includes(b)).sort(tri);
       const l = [...trouves.filter(x => x.type === 'objet').slice(0, 5), ...trouves.filter(x => x.type === 'quete').slice(0, 4)].sort((x, y) => proche(x, b) - proche(y, b));
-      const demander = `<li><a data-type="question" href="questions.html#${encodeURIComponent(q)}">${QUESTION}<span>${esc(q)}<small>${L('Poser la question', 'Ask this question')}</small></span></a></li>`, phrase = question(q);
+      const demander = `<li><a data-type="question" href="${ici ? '' : 'index.html'}#${encodeURIComponent(q)}">${QUESTION}<span>${esc(q)}<small>${L('Poser la question', 'Ask this question')}</small></span></a></li>`, phrase = question(q);
       liste.innerHTML = (phrase ? demander : '') + l.map(x => `<li><a data-type="${x.type}" href="${x.u}">${x.icone ? dessin(x.icone) : QUETE}<span>${esc(x.n)}${x.sous ? `<small>${esc(x.sous)}</small>` : ''}</span></a></li>`).join('')
         + (PSEUDO.test(q) ? `<li><a class="joueur" href="${adresse(q)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6v5H5zM3 14V9h10v5"/></svg><span>${L('Joueur', 'Player')} ${esc(q)}<small>${L('Ses annonces en cours et ses profils', 'Current auctions and profiles')}</small></span></a></li>` : '')
-        + (!phrase && /\s/.test(q) ? demander : '')
+        + (!phrase && (/\s/.test(q) || l.length) ? demander : '')
         || (tous ? `<li>${L('Aucun objet, quête ou pseudo de ce nom.', 'No item, quest or player with that name.')}</li>` : `<li>${L('Chargement des objets…', 'Loading items…')}</li>`);
     };
     champ.addEventListener('focus', () => charger().then(montrer), { once: true });

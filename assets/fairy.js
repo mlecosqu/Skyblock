@@ -260,7 +260,7 @@
   $('compte').textContent = L(`Oui, d'après nos sources : ${surCarte} sur nos cartes et ${hors.length} ailleurs font les ${F.annonce} fairy souls du jeu. Pour savoir où il t'en manque, regarde le détail par île dans le Quest Log du menu SkyBlock.`, `Yes, according to our sources: ${surCarte} on our maps and ${hors.length} elsewhere make the game's ${F.annonce} fairy souls. To see where you are missing some, check the list by island in the Quest Log of the SkyBlock Menu.`);
   souvenir('fairy.vue', ['ile', 'cache', 'trajet', 'coupe', 'chemin', 'ouvrir', 'miens', 'speed', 'echanges'], e => { if (e === 'speed' || e === 'echanges') { suivi(); return; } if (e === 'ile') { $('numeros').value = ''; $('rapide-dit').textContent = ''; } if (!['miens', 'chemin', 'ouvrir', 'trajet', 'coupe'].includes(e)) { choix = null; pas = -1; } photoDe = ''; rendu(); });
   afficher(relief);
-  // fairy-souls.html#foraging_2/10 ouvre la dixième fairy soul de l'île (lien de la page des questions).
+  // fairy-souls.html#foraging_2/10 ouvre la dixième fairy soul de l'île (lien donné par les réponses de l'accueil).
   const parAdresse = () => { const [id, n] = location.hash.slice(1).split('/'), i = iles.find(x => x.id === id); if (!i) return; $('ile').value = id; $('ile').dispatchEvent(new Event('change', { bubbles: true })); const s = tour(i)[n - 1]; if (s) { choisir(cle(i, s)); $('haut').scrollIntoView(); } };
   addEventListener('hashchange', parAdresse); parAdresse();
   const ro = new ResizeObserver(() => rendu()); ro.observe($('carte'));

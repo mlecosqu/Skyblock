@@ -34,3 +34,16 @@ for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = Icones.ima
     $('flash-bloc').hidden = false;
   } catch { /* API injoignable : section cachée */ }
 })();
+// Questions posées dans la barre : la réponse s'affiche dessous. Les données (environ 4 Mo, moins d'1 Mo compressées) ne sont chargées qu'à la première question.
+{
+  const EXEMPLES = L(['À quoi sert le Soulflow Pile ?', 'Où est Maddox ?', "Combien d'XP pour Combat 24 ?"], ['What does the Soulflow Pile do?', 'Where is Maddox?', 'How much XP for Combat 24?']);
+  const FICHIERS = [...'jeu prix flips hdv collections accessoires descriptions paliers voyages pnj quetes chapitres rift reperes repetables slayers etages metiers fairy fairy-notes marches zones iles lexique icones'.split(' ').map(x => `data/${x}.js`), ...'calc icones objets moyens questions-calc questions'.split(' ').map(x => `assets/${x}.js`)];
+  $('exemples').innerHTML = EXEMPLES.map(q => `<a href="#${encodeURIComponent(q)}">${esc(q)}</a>`).join('');
+  let pret = false;
+  const repondre = async () => {
+    if (pret || location.hash.length < 2) return;
+    $('s-reponse').hidden = false; document.body.classList.add('repondu'); $('reponse').innerHTML = `<p>${L('Je cherche la réponse…', 'Looking for the answer…')}</p>`; scrollTo(0, 0);
+    try { await Promise.all(FICHIERS.map(injecter)); pret = true; } catch { $('reponse').innerHTML = `<p class="alerte" role="alert">${L("Les données n'ont pas pu être chargées. Vérifie ta connexion, puis pose à nouveau ta question.", 'The data could not be loaded. Check your connection, then ask again.')}</p>`; }
+  };
+  addEventListener('hashchange', repondre); repondre();
+}

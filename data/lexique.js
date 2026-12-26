@@ -1,4 +1,4 @@
-// Termes du jeu et sujets du site, pour la page des questions. Rédigé à la main d'après le wiki, consulté le 26 décembre 2026
+// Termes du jeu et sujets du site, pour les questions posées à l'accueil. Rédigé à la main d'après le wiki, consulté le 26 décembre 2026
 // (pages Stats, Mana, Magic Find, Accessory Power, Breaking Power, Soulflow). Valeur absente du wiki = absente ici.
 if (typeof L === 'undefined') require('../assets/langue.js');
 // n : nom ; a : autres mots pour le demander ; t : explication ; b : valeur de départ ; m : maximum ; p : page du wiki ; l : page du site.

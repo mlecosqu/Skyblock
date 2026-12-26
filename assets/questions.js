@@ -1,8 +1,9 @@
-// Page « Questions » : affiche la réponse trouvée par assets/questions-calc.js. Tout vient des données du site ; rien n'est envoyé.
+// Réponse aux questions posées dans la barre de l'accueil (index.html#<question>), trouvée par assets/questions-calc.js. Tout vient des données du site ; rien n'est envoyé.
+// Chargé par accueil.js à la première question seulement, avec toutes les données.
 {
   const WIKI = 'https://hypixelskyblock.minecraft.wiki/w/', C = window.COLLECTIONS, D = window.DESCRIPTIONS, F = window.FLIPS, I = Questions.preparer(window), fini = Number.isFinite;
+  if (!Prix.p) Object.assign(Prix, { p: window.PRIX.p, t: window.PRIX.t }); // chargé après commun.js sur l'accueil
   const ROMAIN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'], P = L(' :', ':');
-  const EXEMPLES = L(['À quoi sert le Soulflow Pile ?', 'Comment avoir une Hyperion ?', 'Où est Maddox ?', "C'est quoi le Magic Find ?", 'Prix AOTV', "Combien d'XP pour Combat 24 ?", 'Fairy soul 10 Moonglade', 'Comment battre Sadan ?'], ['What does the Soulflow Pile do?', 'How do I get a Hyperion?', 'Where is Maddox?', 'What is Magic Find?', 'AOTV price', 'How much XP for Combat 24?', 'Fairy soul 10 Moonglade', 'How do I beat Sadan?']);
   const TYPES = L({ objet: 'Objet', enchantement: 'Enchantement', ensemble: 'Armure', voyage: 'Voyage rapide', minion: 'Minion', pnj: 'Personnage', quete: 'Quête', tache: 'Quête', slayer: 'Slayer', etage: 'Donjon', metier: 'Skill', collection: 'Collection', lieu: 'Lieu', creature: 'Créature', terme: 'Stat', sujet: 'Page du site' }, { objet: 'Item', enchantement: 'Enchantment', ensemble: 'Armor', voyage: 'Fast travel', minion: 'Minion', pnj: 'NPC', quete: 'Quest', tache: 'Quest', slayer: 'Slayer', etage: 'Dungeon', metier: 'Skill', collection: 'Collection', lieu: 'Place', creature: 'Mob', terme: 'Stat', sujet: 'Site page' });
   const co = p => `X ${Math.round(p[0])}, Y ${Math.round(p[1])}, Z ${Math.round(p[2])}`, bouton = (u, n) => `<a class="bouton" href="${esc(u)}">${esc(n)}</a>`, page = p => bouton(WIKI + p, L('Page du wiki', 'Wiki page')), actions = l => l.length ? `<p class="actions">${l.join('')}</p>` : '';
   const chercher = q => bouton('https://hypixelskyblock.minecraft.wiki/index.php?search=' + encodeURIComponent(q), L('Chercher sur le wiki', 'Search the wiki')), titre = t => `<h3>${t}</h3>`, liste = (l, c = 'q-liste') => `<ul class="${c}">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -112,7 +113,7 @@
   const puces = (l, t) => l.length ? `${titre(t)}<p class="q-autres">${l.map((s, k) => `<button type="button" class="mini" data-autre="${k}">${esc(s.n)} <small>${TYPES[s.g]}</small></button>`).join('')}</p>` : '';
   let courant = null, autres = [];
   function rendu() {
-    $('exemples').hidden = !!courant;
+    $('s-reponse').hidden = !courant; document.body.classList.toggle('repondu', !!courant);
     if (!courant) { $('reponse').innerHTML = ''; autres = []; return; }
     const { q, r } = courant, cles = new Set();
     // Une même réponse n'est proposée qu'une fois.
@@ -122,16 +123,13 @@
     $('reponse').innerHTML = `<h2>${x.icone || ''}<span${x.rang ? ` class="r-${x.rang}"` : ''}>${esc(x.nom)}</span></h2><p class="q-dit"${x.jeu ? ' lang="en"' : ''}>${esc(x.dit)}</p>${x.h}${x.wiki ? actions([chercher(x.wiki)]) : ''}${puces(autres, L('Tu parlais d’autre chose ?', 'Did you mean something else?'))}`;
   }
   function repondre(q) {
-    q = q.trim().slice(0, 200); $('question').value = q;
+    q = q.trim().slice(0, 200); $('cherche').value = q;
     courant = q && Questions.simple(q) ? { q, r: Questions.comprendre(q, I) } : null; rendu();
   }
   const lire = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
-  const poser = q => { q = q.trim(); if (!q) { $('question').focus(); return; } const h = '#' + encodeURIComponent(q); if (location.hash === h) repondre(q); else location.hash = h; };
-  $('demande').onsubmit = e => { e.preventDefault(); $('question').blur(); poser($('question').value); };
-  $('exemples').innerHTML = EXEMPLES.map(q => `<button type="button">${esc(q)}</button>`).join('');
-  $('exemples').onclick = e => { const b = e.target.closest('button'); if (b) poser(b.textContent); };
+  $('q-fermer').onclick = () => { history.pushState(null, '', location.pathname + location.search); repondre(''); $('cherche').focus(); };
   $('reponse').addEventListener('click', e => { const b = e.target.closest('[data-autre]'); if (!b) return; const s = autres[b.dataset.autre], r = courant.r; courant = { q: courant.q, r: { ...r, g: s.g, s, autres: [...(r.s ? [r.s] : []), ...r.autres] } }; rendu(); $('reponse').focus({ preventScroll: true }); $('reponse').scrollIntoView({ block: 'nearest' }); });
-  addEventListener('hashchange', () => { repondre(lire()); if (courant) $('reponse').focus({ preventScroll: true }); scrollTo(0, 0); });
-  repondre(lire());
+  const venir = () => { repondre(lire()); if (courant) { $('reponse').focus({ preventScroll: true }); scrollTo(0, 0); } };
+  addEventListener('hashchange', venir); addEventListener('popstate', () => { if (!location.hash) repondre(''); }); venir();
   Prix.suivre(() => { Moyens.vider(); rendu(); });
 }

@@ -137,22 +137,24 @@ const Prix = {
     ['flips.html#hdv', L('Hôtel des ventes', 'Auction House'), 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', L("Prix d'un objet", 'Item prices'), 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
     ['joueur.html', L('Joueurs', 'Players'), 'M5 2h6v5H5zM3 14V9h10v5'],
     ['argent.html', L('Gagner des coins', 'Make coins'), 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', L('Quêtes', 'Quests'), 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['donjons.html', L('Donjons', 'Dungeons'), 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'], ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
-    ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['flips.html#guides', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
+    ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['guides/index.html', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
   ];
+  // Les pages de guides/ sont un dossier plus bas que les outils.
+  const page = document.body.dataset.page, guide = page.startsWith('guides/'), haut = guide ? '../' : '';
   if (SERVEUR) pages.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   // Autre langue : la même page, au même endroit (#…).
-  const autre = L('en', 'fr'), page = document.body.dataset.page, ailleurs = RACINE + DOSSIERS[autre] + page;
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
+  const autre = L('en', 'fr'), ailleurs = RACINE + DOSSIERS[autre] + page;
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
-  const situer = () => { const p = document.body.dataset.page, ici = pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
+  const situer = () => { const p = page, ici = guide ? '../guides/index.html' : pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
   $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
   tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
   addEventListener('hashchange', situer); situer();
   $('langue').onclick = e => { e.currentTarget.href = ailleurs + location.hash; };
-  const lien = ([u, n]) => `<li><a href="${u}">${n}</a></li>`;
+  const lien = ([u, n]) => `<li><a href="${/^http/.test(u) ? u : haut + u}">${n}</a></li>`;
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">
-    <div><a class="marque" href="index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
+    <div><a class="marque" href="${haut}index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
     <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
     <div><h2>${L('À propos', 'About')}</h2><ul>${[['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['https://github.com/mlecosqu/Skyblock/issues', L('Signaler une erreur', 'Report a mistake')]].map(lien).join('')}</ul></div>
   </div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);

@@ -93,7 +93,10 @@
   const garder = () => { memoire.ecrire('minions-faits', faits); places(); };
 
   function rendu() { if (partie === 'gains') gains(); else if (partie === 'places') { places(); liste(); } }
+  // #cout/SNOW ouvre le coût d'un minion (liens des pages guides/).
   function aller(p, ecrire = true) {
+    const [q, code] = p.split('/'); p = q;
+    if (window.JEU.minions[code] && $('mi').value !== code) { $('mi').value = code; $('mi').dispatchEvent(new Event('input', { bubbles: true })); }
     partie = ['cout', 'gains', 'places'].includes(p) ? p : 'cout';
     for (const x of ['cout', 'gains', 'places']) $('p-' + x).hidden = x !== partie;
     document.querySelectorAll('#parties [data-partie]').forEach(b => b.setAttribute('aria-pressed', b.dataset.partie === partie));

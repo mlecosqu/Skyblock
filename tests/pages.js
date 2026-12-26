@@ -478,7 +478,19 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     }
     await pg.close();
   };
+  // Guides (scripts/guides.js) : toutes les pages, dans les deux langues, sans erreur, sans débordement, icônes dessinées.
+  const guides = async ([nom, w, h, theme]) => {
+    const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme }), R = path.resolve(__dirname, '..'); let ou = ''; pg.on('pageerror', e => pb.push(`${ou} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`${ou} : introuvable ${r.url()}`); });
+    for (const d of ['guides', 'fr/guides']) for (const f of require('fs').readdirSync(path.join(R, d))) {
+      ou = `${d}/${f} ${nom}`; await pg.goto('file://' + path.join(R, d, f), { waitUntil: 'domcontentloaded' });
+      const x = await pg.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('[data-ic]')].some(e => !e.firstChild), document.querySelectorAll('#nav [aria-current]').length, document.querySelector('.marque').href, document.getElementById('langue').href]);
+      if (x[0]) pb.push(ou + ' : déborde en largeur'); if (x[1]) pb.push(ou + ' : icône absente'); if (x[2] !== 1) pb.push(ou + ' : menu');
+      if (x[3] !== `file://${path.join(R, d, '../index.html')}` || x[4] !== `file://${path.join(R, d === 'guides' ? 'fr/guides' : 'guides', f)}`) pb.push(ou + ' : liens de tête ' + x.slice(3));
+    }
+    await pg.goto('file://' + path.join(R, 'fr/minions.html') + '#cout/SNOW'); await pg.waitForTimeout(300); if (await pg.inputValue('#mi') !== 'SNOW') pb.push('minions.html#cout/SNOW');
+    await pg.close();
+  };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

@@ -290,6 +290,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('#b-voir'); if (!(await pg.innerText('#fiche')).includes('Chemin depuis')) pb.push('fairy : chemin absent');
       await pg.waitForFunction(() => document.getElementById('p-texte').textContent.includes('carte'), null, { timeout: 20000 }).catch(() => pb.push('fairy : image absente'));
       await pg.click('.mod summary'); await pg.click('#b-mod'); await pg.waitForFunction(() => /Copi/.test(document.getElementById('b-mod').textContent)); if (!/81 fairy souls en rose/.test(await pg.innerText('#mod-dit'))) pb.push('fairy : parcours Skyblocker ' + await pg.innerText('#mod-dit'));
+      await pg.click('#b-trajet'); await pg.waitForFunction(() => /Copi/.test(document.getElementById('b-trajet').textContent));
       if (!(await pg.getAttribute('#fiche .video a', 'href')).startsWith('https://www.youtube.com/')) pb.push('fairy : lien vidéo absent');
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');

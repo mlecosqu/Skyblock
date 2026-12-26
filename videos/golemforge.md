@@ -29,14 +29,14 @@ Le texte est à afficher en anglais pendant le trajet, le numéro en haut à gau
 | 2 | À pied | -80 70 -263 | Sous un gros rocher | Copper Mine: under a big rock |
 | 3 | À pied | -71 43 -270 | Dans les grottes | Copper Mine: in the caves |
 | 4 | Warp | -9 54 -253 | Dans une grotte ; entrée en 23 72 -245 | In a cave. Entrance: 23 72 -245 |
-| 5 | Warp | 20 74 -293 | Près de la Golemsmith Gertrude | Near Golemsmith Gertrude |
+| 5 | Warp | 20 74 -293 | Dans la forge, sur les rails au-dessus de la lave | In the forge, on the rails above the lava |
 | 6 | Warp | -45 79 -330 | Sous les caisses en bois | Iron Mine: under the wooden crates |
 | 7 | À pied | -59 116 -342 | En haut de l'île | Iron Mine: top of the island |
 | 8 | À pied | -64 91 -360 | Derrière l'île | Iron Mine: behind the island |
 | 9 | Warp | -1 61 -270 | Dans une grotte ; entrée en -14 73 -275 | In a cave. Entrance: -14 73 -275 |
 | 10 | À pied | 5 115 -309 | Sur la statue du golem | On the golem statue |
 | 11 | À pied | 8 80 -306 | Dans une grotte ; entrée en 6 80 -318 | In a cave. Entrance: 6 80 -318 |
-| 12 | À pied | 3 89 -287 | Sur la grue | On the crane |
+| 12 | À pied | 3 89 -287 | Sur le chargement d'or de la grue | On the gold load of the crane |
 | 13 | À pied | 48 100 -305 | Dans la mine d'or ; entrée en 57 94 -317 | Gold Mine. Entrance: 57 94 -317 |
 | 14 | À pied | 41 62 -330 | Dans un bassin ; échelle en 54 68 -319 | Gold Mine: in a pool. Ladder: 54 68 -319 |
 | 15 | À pied | 68 70 -326 | Entrée derrière l'île, en 76 76 -326 | Gold Mine. Entrance behind the island: 76 76 -326 |
@@ -54,14 +54,14 @@ All 15 Fairy Souls in the Golemforge, in walking order. No talking, just follow 
 0:00 #2 Copper Mine, under a big rock (-80 70 -263)
 0:00 #3 Copper Mine, in the caves (-71 43 -270)
 0:00 #4 Cave (-9 54 -253)
-0:00 #5 Near Golemsmith Gertrude (20 74 -293)
+0:00 #5 In the forge, on the rails above the lava (20 74 -293)
 0:00 #6 Iron Mine, under the crates (-45 79 -330)
 0:00 #7 Iron Mine, top (-59 116 -342)
 0:00 #8 Iron Mine, behind the island (-64 91 -360)
 0:00 #9 Cave (-1 61 -270)
 0:00 #10 Golem statue (5 115 -309)
 0:00 #11 Cave (8 80 -306)
-0:00 #12 Crane (3 89 -287)
+0:00 #12 On the gold load of the crane (3 89 -287)
 0:00 #13 Gold Mine (48 100 -305)
 0:00 #14 Gold Mine, in a pool (41 62 -330)
 0:00 #15 Gold Mine, behind the island (68 70 -326)

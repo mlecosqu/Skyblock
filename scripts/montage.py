@@ -84,6 +84,7 @@ def description(fiche, debuts):
 def main(fiche, film, minutes, sortie):
     fiche = json.loads(pathlib.Path(fiche).read_text('utf8')); sortie = pathlib.Path(sortie); sortie.mkdir(parents=True, exist_ok=True)
     duree = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', film], check=True, capture_output=True, text=True).stdout)
+    n, m = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', film], check=True, capture_output=True, text=True).stdout.strip().strip(',').split('/')); ips = min(60, round(n / m))
     debuts, coupes, fin, flous = lire(pathlib.Path(minutes).read_text('utf8'), len(fiche['points']))
     fin = min(fin or duree, duree)
     if debuts[-1] >= fin: raise SystemExit('Le dernier repère est après la fin du film.')
@@ -93,11 +94,11 @@ def main(fiche, film, minutes, sortie):
     with tempfile.TemporaryDirectory() as t:
         (pathlib.Path(t) / 'textes.ass').write_text(textes(fiche, d, total), 'utf8')
         choix = '+'.join(f'between(t,{a},{b - 0.001})' for a, b in morceaux)
-        filtre = '[0:v]fps=60,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1'
+        filtre = f'[0:v]fps={ips},scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:-1:-1'
         # Flou avant les coupes : ses temps sont ceux du film d'origine, comme le reste de minutes.txt.
         for k, (a, b, x, y, w, h) in enumerate(flous): filtre += f"[a{k}];[a{k}]split[b{k}][c{k}];[c{k}]crop={w}:{h}:{x}:{y},boxblur=24:3[d{k}];[b{k}][d{k}]overlay={x}:{y}:enable='between(t,{a},{b})'"
-        filtre += f",select='{choix}',setpts=N/60/TB,ass=textes.ass[v]"
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(pathlib.Path(film).resolve()), '-filter_complex', filtre, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str((sortie / 'video.mp4').resolve())], check=True, cwd=t)
+        filtre += f",select='{choix}',setpts=N/{ips}/TB,ass=textes.ass[v]"
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(pathlib.Path(film).resolve()), '-filter_complex', filtre, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str((sortie / 'video.mp4').resolve())], check=True, cwd=t)
     (sortie / 'description.txt').write_text(fiche['titre'] + '\n\n' + description(fiche, d), 'utf8')
     print(f'Film monté : {minute(total)}, dans {sortie}')
 

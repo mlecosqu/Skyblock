@@ -33,12 +33,17 @@
     const manque = V.n && V.n < n && !z ? ` ${L(`Elle en montre ${V.n} sur ${n}.`, `It shows ${V.n} of ${n}.`)}` : '';
     return `${lienVideo(z ? 'watch?v=' + z.v : V.p ? 'playlist?list=' + V.p : `watch?v=${V.v}${t ? `&amp;t=${t}s` : ''}`, voir, b)}<small>${dit}${manque} ${par}${V.note && !z ? ' ' + V.note : ''}</small>`;
   }
+  // Repères du mod Skyblocker : seulement les fairy souls qui manquent, sauf si l'île est finie. Mêmes numéros que la liste.
+  const aCopier = i => { const l = tour(i).map((s, k) => ({ n: k + 1, pos: s, note: NOTES[cle(i, s)]?.[0] })), m = l.filter(x => !trouvees.has(cle(i, x.pos))); return m.length ? m : l; };
+  $('b-mod').onclick = e => { const i = ile(); copier(e.target, Skyblocker.texte(i.id, i.nom, aCopier(i))); };
   const co = s => `X ${s[0]}, Y ${s[1]}, Z ${s[2]}`;
   function rendu() {
     const i = ile(), t = tour(i), cache = $('cache').checked;
     iles.forEach((x, k) => { $('ile').options[k].textContent = `${x.nom} (${nb(x)}/${x.souls.length})`; });
     $('c-ile').textContent = `${nb(i)}/${t.length}`; $('c-tot').textContent = `${trouve()}/${total}`; memoire.resumer({ fairy: [trouve(), total] });
     const s = t.find(x => cle(i, x) === choix) || t.find(x => !trouvees.has(cle(i, x)));
+    const m = aCopier(i), p = m.reduce((a, x) => a + Skyblocker.passages(x.note || '').length, 0);
+    $('mod-dit').textContent = L(`${i.nom} : ${m.length} fairy soul${m.length > 1 ? 's' : ''} en rose${p ? `, ${p} passage${p > 1 ? 's' : ''} en jaune (entrée, échelle)` : ', aucun passage connu'}.${nb(i) && nb(i) < t.length ? ' Celles que tu as cochées ne sont pas copiées.' : ''}`, `${i.nom}: ${m.length} fairy soul${m.length > 1 ? 's' : ''} in pink${p ? `, ${p} waypoint${p > 1 ? 's' : ''} in yellow for the way in (entrance, ladder)` : ', no known way in'}.${nb(i) && nb(i) < t.length ? ' The ones you checked are not copied.' : ''}`);
     $('video').hidden = !!choix; if (!choix) $('video').innerHTML = `<b>${L('Voir les vrais endroits', 'See the real places')}</b>${video(i)}`;
     if (s && !choix) { $('suiv').innerHTML = `${L('Prochaine : fairy soul n°', 'Next: fairy soul')} ${t.indexOf(s) + 1}<b class="co">${co(s)}</b><div class="actions"><button type="button" class="fort" id="b-voir">${L('Voir sa fiche', 'See its card')}</button></div>`; $('b-voir').onclick = () => choisir(cle(i, s)); }
     else if (!s) $('suiv').textContent = L('Île terminée : tu as trouvé toutes les fairy souls recensées ici.', 'Island complete: you have found every fairy soul listed here.');

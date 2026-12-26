@@ -60,6 +60,17 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#g-carburant', 'CATALYST'); await pg.selectOption('#g-am1', 'DIAMOND_SPREADING'); await pg.selectOption('#g-cat', { index: 1 }); await lire('double 1'); await pg.fill('#g-nb', '0'); await lire('erreur 1'); await pg.fill('#g-nb', '3'); await pg.click('[data-m]'); await lire('fiche'); await pg.click('[data-fermer]');
       await pg.click('[data-partie="places"]'); await lire('places'); await pg.click('[data-fait]'); for (const n of ['4', '11']) { await pg.selectOption('#e-tous', n); await lire('tous ' + n); } await pg.check('#e-xii'); await pg.fill('#e-q', 'zz'); await lire('introuvable');
     }
+    if (p === 'fairy-souls') {
+      await pg.click('#v2'); await pg.fill('#speed', '100'); await pg.click('#tournees [data-tour=""]');
+      for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) {
+        await pg.selectOption('#ile', i); await lire(i + ' 1');
+        // Chaque fiche de l'île, lue d'un coup : indications, conditions et chemin.
+        const t = await pg.evaluate(() => { let t = ''; for (const k of [...document.querySelectorAll('#liste [data-voir]')].map(b => b.dataset.voir)) { document.querySelector(`#liste [data-voir="${CSS.escape(k)}"]`).click(); t += '\n' + k + ' ' + document.getElementById('fiche').textContent; document.getElementById('b-dep')?.click(); t += document.getElementById('fiche').textContent; } document.getElementById('b-x').click(); return t; }), m = t.match(FRANCAIS); if (m) pb.push(`en/fairy ${i} : ` + t.slice(Math.max(0, m.index - 60), m.index + 40)); if (!/Path from/.test(t) || /NaN|undefined/.test(t)) pb.push(`en/fairy ${i} : fiche invalide`);
+      }
+      await pg.selectOption('#ile', 'hub'); await pg.fill('#numeros', '1-12, 15'); await pg.press('#numeros', 'Enter'); if (!/13 fairy souls checked on Hub/.test(await pg.innerText('#rapide-dit'))) pb.push('en/fairy : saisie rapide'); await lire('saisie 1'); await pg.click('#annuler'); await lire('annuler 1'); await pg.fill('#numeros', '1-999'); await pg.press('#numeros', 'Enter'); await lire('erreur 1');
+      for (const w of ['castle', 'hub', 'carnival']) { await pg.locator(`.vers[data-w="/warp ${w}"]`).focus(); await pg.keyboard.press('Enter'); await pg.waitForFunction(() => !/Loading/.test(document.getElementById('warp').textContent), null, { timeout: 20000 }); await lire('warp 1 ' + w); }
+      await pg.click('#warp [data-ferme]'); await pg.click('#v3'); await pg.click('#b-voir'); await pg.waitForFunction(() => /map/.test(document.getElementById('p-texte').textContent), null, { timeout: 25000 }).catch(() => pb.push('en/fairy : image absente')); await lire('fiche');
+    }
     if (p === 'quetes') {
       const ouvrir = () => pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })), partie = async x => { await pg.click(`[data-partie="${x}"]`); await pg.waitForTimeout(100); };
       // Le texte replié est lu aussi ; on déplie seulement pour voir les débordements.
@@ -409,7 +420,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
           await pg.click('#a-marche'); if (!/En pause/.test(await pg.innerText('#a-etat'))) pb.push('hdv : pause sans effet');
           const t = await pg.innerText('#ah'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`hdv ${nom} : valeur invalide`);
         }
-        if (!['guides', 'maire', 'recents', 'hdv'].includes(i) && !await pg.$$eval('#res tbody tr, #res .objet', l => l.length)) pb.push(`flips ${i} : vide`);
+        const lignes = () => pg.$$eval('#res tbody tr, #res .objet', l => l.length);
+        if (!['guides', 'maire', 'recents', 'hdv'].includes(i) && !await lignes()) {
+          // Le marché peut vider une liste filtrée : sans volume minimum ni tri de fiabilité, elle doit se remplir.
+          const regler = v => pg.evaluate(v => { for (const [k, x] of Object.entries(v)) { const e = document.getElementById(k); if (e) { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); } } }, v), avant = await pg.evaluate(() => ({ vol: document.getElementById('vol')?.value, fiab: document.getElementById('fiab')?.value }));
+          await regler({ vol: '0', fiab: '' }); if (!await lignes()) pb.push(`flips ${i} : vide`); await regler(avant);
+        }
         if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
         if (await pg.$('#res [data-k]')) {
           if (i !== 'recents' && !await pg.locator('#res .fiab').count()) pb.push(`flips ${i} : fiabilité absente`);
@@ -445,6 +461,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'argent', 'quetes', 'minions', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(['index', 'joueur', 'legal', 'flips', 'objet', 'argent', 'metiers', 'minions', 'donjons', 'collections', 'quetes', 'fairy-souls'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

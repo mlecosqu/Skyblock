@@ -2,6 +2,7 @@
 // Un prix P[id] = [achat immédiat, vente immédiate, achetés/semaine, vendus/semaine, carnet des ventes [[quantité, prix]…],
 //   [unités en offre de vente, unités demandées, nombre d'offres, nombre d'ordres d'achat]]
 // Un prix de l'hôtel des ventes H[clé] = [le plus bas, le plus bas sans amélioration, en vente, dont sans amélioration, nom]
+if (typeof L === 'undefined') require('./langue.js');
 const Calc = (() => {
   const fini = x => typeof x === 'number' && isFinite(x);
 
@@ -569,8 +570,8 @@ const Calc = (() => {
 
   // Découpe un chemin de data/chemins.js en consignes lisibles. Nord = -z, est = +x.
   function etapes(l) {
-    const CAP = ["l'est", 'le sud-est', 'le sud', 'le sud-ouest', "l'ouest", 'le nord-ouest', 'le nord', 'le nord-est'], r = []; let a = 0;
-    const plat = (p, q) => Math.hypot(q[0] - p[0], q[2] - p[2]), cap = (p, q) => Math.atan2(q[2] - p[2], q[0] - p[0]), blocs = n => `${n} bloc${n > 1 ? 's' : ''}`;
+    const CAP = EN ? ['east', 'southeast', 'south', 'southwest', 'west', 'northwest', 'north', 'northeast'] : ["l'est", 'le sud-est', 'le sud', 'le sud-ouest', "l'ouest", 'le nord-ouest', 'le nord', 'le nord-est'], r = []; let a = 0;
+    const plat = (p, q) => Math.hypot(q[0] - p[0], q[2] - p[2]), cap = (p, q) => Math.atan2(q[2] - p[2], q[0] - p[0]), blocs = n => `${n} ${L('bloc', 'block')}${n > 1 ? 's' : ''}`;
     const genre = (p, q) => q[3] === -1 ? 'saut' : Math.abs(q[1] - p[1]) >= 4 && plat(p, q) < Math.abs(q[1] - p[1]) * .5 ? 'vertical' : 'marche';
     while (a < l.length - 1) {
       let b = a + 1; const g = genre(l[a], l[b]);
@@ -581,8 +582,8 @@ const Calc = (() => {
         b++;
       }
       let long = 0; for (let k = a; k < b; k++) long += Math.hypot(...[0, 1, 2].map(j => l[k + 1][j] - l[k][j]));
-      const dy = Math.round(l[b][1] - l[a][1]), d = Math.max(1, Math.round(long)), pente = Math.abs(dy) < 4 ? '' : dy > 0 ? `, en montant de ${dy}` : `, en descendant de ${-dy}`;
-      const texte = g === 'saut' ? 'Prends le téléporteur, le tremplin ou le grand saut' : g === 'vertical' ? dy > 0 ? `Monte de ${blocs(dy)}` : `Descends de ${blocs(-dy)}` : `Va vers ${CAP[(Math.round(cap(l[a], l[b]) / (Math.PI / 4)) + 8) % 8]} sur ${blocs(d)}${pente}`;
+      const dy = Math.round(l[b][1] - l[a][1]), d = Math.max(1, Math.round(long)), pente = Math.abs(dy) < 4 ? '' : dy > 0 ? L(`, en montant de ${dy}`, `, going up ${dy}`) : L(`, en descendant de ${-dy}`, `, going down ${-dy}`);
+      const texte = g === 'saut' ? L('Prends le téléporteur, le tremplin ou le grand saut', 'Take the teleporter, the launch pad or the big jump') : g === 'vertical' ? dy > 0 ? L(`Monte de ${blocs(dy)}`, `Go up ${blocs(dy)}`) : L(`Descends de ${blocs(-dy)}`, `Go down ${blocs(-dy)}`) : `${L('Va vers', 'Go')} ${CAP[(Math.round(cap(l[a], l[b]) / (Math.PI / 4)) + 8) % 8]} ${L('sur', 'for')} ${blocs(d)}${pente}`;
       r.push({ texte, a, b, zone: typeof l[b][3] === 'string' ? l[b][3] : '', long: g === 'saut' ? 0 : d }); a = b;
     }
     return r;

@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), vm = require('node:vm'), Calc = require('../assets/calc.js');
-const lire = f => { const c = { window: {} }; vm.runInNewContext(fs.readFileSync(`${__dirname}/../data/${f}.js`, 'utf8'), c); return c.window; };
+const lire = f => { const c = { window: {}, L }; vm.runInNewContext(fs.readFileSync(`${__dirname}/../data/${f}.js`, 'utf8'), c); return c.window; };
 
 test('tournée : reprend un warp quand marcher est plus long', () => {
   const M = { w: [['/warp a', 10, 20, 500], ['/warp b', 600, 600, 5]], s: [[0, 12, 480], [12, 0, 470], [480, 470, 0]] };

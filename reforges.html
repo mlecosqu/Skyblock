@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Reforges: the best one for each item: SkyMentor</title>
+<meta name="description" content="Pick an item and what you want to improve: the strongest reforge, the cheapest one that does almost as well, and why.">
+<meta property="og:title" content="Reforges: the best one for each item: SkyMentor">
+<meta property="og:description" content="Pick an item and what you want to improve: the strongest reforge, the cheapest one that does almost as well, and why.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://skymentor.app/reforges.html">
+<link rel="alternate" hreflang="en" href="https://skymentor.app/reforges.html">
+<link rel="alternate" hreflang="fr" href="https://skymentor.app/fr/reforges.html">
+<link rel="alternate" hreflang="x-default" href="https://skymentor.app/reforges.html">
+<meta property="og:url" content="https://skymentor.app/reforges.html">
+<meta property="og:site_name" content="SkyMentor">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://skymentor.app/assets/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/polices/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/saison.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="reforges.html">
+<main><section class="bande" id="outil"><h1>Reforges</h1>
+<p>The best reforge depends on the item, your stats and your goal.</p>
+<div id="miens"></div>
+<form id="f-rf"><div class="champs filtre"><label>Item<input id="objet" list="noms" autocomplete="off" aria-describedby="o-dit" placeholder="Hyperion, Necron's Helmet…"></label><label>Or its type<select id="genre"></select></label><label>Rarity<select id="rarete"></select></label><label>What you want to improve<select id="but"></select></label></div>
+<datalist id="noms"></datalist><p id="o-dit" role="status"></p>
+<details class="mod" id="stats"><summary>Your stats</summary><div class="champs filtre" id="stats-c"></div><p class="d-note" id="stats-d"></p></details></form>
+<div id="res"></div>
+<details class="aide"><summary>How is this computed?</summary><p>Damage: Damage, Strength, Crit Chance (100% at most), Crit Damage, Attack Speed and Ferocity together, hitting nonstop. Abilities: Intelligence and Ability Damage, assuming the ability benefits from all your Intelligence. The game rounds melee hit speed: a small gain of Attack Speed may change nothing.</p><p>Only unconditional effects are counted (Ancient, Withered, Loving, Renowned, Perfect). Others are shown with the game’s text.</p><p>At the Blacksmith, a basic reforge costs 500 coins and is random, with the same chance for each: the price shown is an average, you may be more or less lucky. Applying a stone costs more for rarer stones. A new reforge replaces the old one.</p><p>Rules: <a href="https://hypixelskyblock.minecraft.wiki/w/Reforging">wiki, Reforging page</a>, read on December 27, 2026. Nothing was checked in game.</p></details>
+<p id="releve" class="releve" role="status"></p>
+</section></main>
+<script src="assets/langue.js"></script>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/flips.js"></script>
+<script src="data/hdv.js"></script>
+<script src="data/collections.js"></script>
+<script src="data/icones.js"></script>
+<script src="data/reforges.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/icones.js"></script>
+<script src="assets/objets.js"></script>
+<script src="assets/reforges-calc.js"></script>
+<script src="assets/reforges.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-global.window = global.window || {}; global.L ??= (fr, en) => en; for (const f of ['quetes', 'chapitres', 'rift', 'repetables', 'paliers', 'collections-textes', 'flips', 'jeu']) require(`../data/${f}.js`);
+global.window = global.window || {}; global.L ??= (fr, en) => en; for (const f of ['quetes', 'chapitres', 'rift', 'repetables', 'paliers', 'collections-textes', 'voyages', 'flips', 'jeu']) require(`../data/${f}.js`);
 const Q = require('../assets/quetes-profil.js'), D = { ...window, nom: i => ({ ENCHANTED_SWORD: 'Fancy Sword' }[i] || i) }, VIDE = { objets: [], collection: null, trophees: [], noeuds: { foraging: {} }, hotf: null, jardin: null, ames: null };
 const lire = (m, r = {}) => Q.deduire(Q.indices(m), { ...VIDE, ...r }, D), journal = new Set(window.QUETES.journal.map(q => 'j:' + q.id));
 const cles = new Set([...journal, ...window.CHAPITRES.flatMap(c => c.ch.flatMap((h, n) => h.t.map(t => `c:${c.id}:${n + 1}:${Q.slug(t[0])}`))), ...window.RIFT.flatMap(z => z.t.map(t => `r:${z.id}:${Q.slug(t[0])}`))]);
@@ -8,7 +8,8 @@ const noms = new Set(window.CHAPITRES.flatMap(c => c.ch.flatMap(h => h.t.map(t =
 test('profil vide ou illisible : rien n’est coché', () => { for (const m of [{}, null, { objectives: 3, leveling: [], rift: 'x' }]) { const r = lire(m); assert.deepEqual([r.quetes, r.contacts, r.faction, r.inconnus], [[], [], null, []]); } });
 test('les correspondances visent de vraies tâches', () => {
   for (const [z, n] of Object.values(Q.RIFT)) assert.ok(cles.has(`r:${z}:${Q.slug(n)}`), n);
-  for (const n of Object.values(Q.HINA)) assert.ok(noms.has(n), n); for (const i of Object.values(Q.ACCES)) assert.ok(journal.has('j:' + i), i);
+  for (const n of Object.values(Q.HINA)) assert.ok(noms.has(n), n); for (const i of [...Object.values(Q.ACCES), ...Object.keys(Q.JOURNAL)]) assert.ok(journal.has('j:' + i), i);
+  for (const n of Object.keys(Q.CHAPITRE)) assert.ok(noms.has(n), n); for (const v of Object.values(Q.VOYAGE)) assert.ok(window.VOYAGES.some(x => x.id === v + '_TRAVEL_SCROLL'), v);
 });
 test('objectif terminé reconnu, objectif en cours non coché, inconnu signalé', () => {
   const r = lire({ objectives: { tutorial: ['x'], explore_hub: { status: 'COMPLETE' }, lost_and_found: { status: 'ACTIVE' }, truc: { status: 'COMPLETE' } }, leveling: { completed_tasks: ['rift_boat_5'] } });
@@ -16,6 +17,20 @@ test('objectif terminé reconnu, objectif en cours non coché, inconnu signalé'
 });
 test('une quête prouvée coche celles d’avant, pas celles d’après', () => {
   const r = lire({ player_data: { visited_zones: ['Dark Thicket'] } }); assert.deepEqual(r.quetes.sort(), ['j:a-helping-hand', 'j:foraging-tutorial', 'j:into-the-woods']);
+});
+const fini = (...l) => ({ objectives: Object.fromEntries(l.map(x => [x, { status: 'COMPLETE' }])) });
+test('noms du jeu : tous les objectifs d’une quête, pas une partie', () => {
+  assert.deepEqual(lire(fini('talk_to_banker')).quetes, []); assert.deepEqual(lire(fini('talk_to_banker', 'deposit_coins')).quetes, ['j:saving-up']);
+  assert.deepEqual(lire(fini('purchase_abiphone')).quetes, [], 'un objectif au nom de la quête ne suffit pas');
+  const c = v => ['crystal_core', 'giant_mushroom', 'precursor_ruins'].slice(0, v).map((x, i) => `complete_the_${x}_${['anything', 'no_pearls', 'nothing'][i]}_no_return_race_4`); assert.deepEqual(lire(fini(...c(2))).quetes, []); assert.deepEqual(lire(fini(...c(3))).quetes, ['j:dungeon-hub-racing']);
+});
+test('SkyBlock Level : objectifs, voyages rapides, contacts, concours d’Agatha', () => {
+  const r = lire({ leveling: { completed_tasks: ['OBJECTIVE_PLACE_SMELTING_TALISMAN', 'FAST_TRAVEL_MUSEUM', 'FAST_TRAVEL_NETHER_FORTRESS', 'FAST_TRAVEL_CRYSTAL_HOLLOWS', 'ABIPHONE_kat'] }, foraging: { hina: { tasks: { completed_tasks: ['FIG_GIFTS_100', 'AGATHA_CONTEST_POINTS_1000'] } } } });
+  assert.deepEqual(r.voyages, ['MUSEUM_TRAVEL_SCROLL', 'DANGER_2_TRAVEL_SCROLL']); assert.deepEqual(r.contacts, ['a-kat']); assert.deepEqual(r.inconnus, []);
+  assert.deepEqual(r.quetes.sort(), ['c:moonglade-marsh:3:obtain-100-fig-tree-gifts', "c:moonglade-marsh:4:reach-rare-in-agatha-s-contest", 'j:smeltin-time']);
+});
+test('zones du jeu : la mine de Golemforge et les Deep Caverns', () => {
+  assert.deepEqual(lire({ player_data: { visited_zones: ['golemforge_iron_mine', 'deep_caverns_slimehold'] } }).quetes.sort(), ['c:deep-caverns:3:find-slimehold', 'c:golemforge:2:enter-the-iron-mine']);
 });
 test('faction, contacts et Kuudra', () => {
   const m = (a, b, k = { hot: 2 }) => ({ nether_island_player_data: { selected_faction: 'barbarians', mages_reputation: a, barbarians_reputation: b, kuudra_completed_tiers: k, abiphone: { active_contacts: ['kat', 'maddox', 'queen', 'tony_shop'] } } }), r = lire(m(0, 1500));

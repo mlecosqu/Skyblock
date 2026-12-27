@@ -3,6 +3,7 @@
 // ou = un seul des objets suffit, n = précision. Clé : nom de tâche (Chapters, Rift) ou « q: » + id de quête.
 if (typeof L === 'undefined') require('../assets/langue.js');
 window.LIEUX = {
+  'Smelter Sienna': [-3, 64, -188, 'Hub'],
   'Copper Mine': [-50, 71, -263, 'Golemforge'], 'Iron Mine': [-54, 79, -322, 'Golemforge'], 'Gold Mine': [43, 86, -316, 'Golemforge'], 'Golemheart Mine': [-8, 54, -293, 'Golemforge'],
   "Piglin's Den": [-43, 73, -430, 'Deep Caverns'], 'Slimehill': [-4, 46, -373, 'Deep Caverns'], 'Slimehold': [-25, 41, -416, 'Deep Caverns'], 'Diamond Reserve': [-60, 19, -478, 'Deep Caverns'],
   'Fishing Outpost': [111, 69, -30, 'Hub'], "Lotus Eater's Cave": [90, 66, -4, 'Lotus Atoll'], 'Lotus Highlands': [28, 142, -60, 'Lotus Atoll'],

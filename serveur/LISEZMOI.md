@@ -11,7 +11,7 @@ Le domaine est `skymentor.app`, acheté chez Cloudflare le 26 décembre 2026. Le
 3. **Réglages publics.** Faits dans `wrangler.toml` : `SITE`, `EXPEDITEUR` et l'adresse sous `[[routes]]`.
 4. **Serveur.** Cloudflare > Workers > créer un Worker depuis le dépôt GitHub. Nom `carnet-comptes`, dossier racine `serveur`. Aucune commande de construction, branches autres que `main` non déployées. Puis Settings > Build > Build watch paths : `serveur/*` seulement.
 5. **E-mails.** Compte Resend, ajouter le domaine, recopier chez Cloudflare les enregistrements DNS demandés, créer une clé limitée à l'envoi.
-6. **Clé Hypixel.** Sur https://developer.hypixel.net, déclarer une application pour le site. Une clé sans aucune demande 14 jours après sa création, ou pendant plus de 28 jours, est désactivée.
+6. **Clé Hypixel.** Sur https://developer.hypixel.net, « Create Application », type **Personal API Key** : Hypixel l'accepte pour un site public sans argent (lu le 27 décembre 2026). Elle peut demander une relecture. La « Development Key » expire : essais seulement. Si le site gagne un jour de l'argent, il faudra une « Production ». Clé montrée une seule fois. Une clé sans aucune demande 14 jours après sa création, ou pendant plus de 28 jours, est désactivée.
 7. **Secrets.** Worker > Settings > Variables and Secrets, type « Secret » :
    - `HYPIXEL` : la clé d'API ;
    - `RESEND` : la clé d'envoi ;
@@ -20,6 +20,6 @@ Le domaine est `skymentor.app`, acheté chez Cloudflare le 26 décembre 2026. Le
    - `AVIS` : l'adresse qui reçoit les messages des joueurs (`avis.html`). Sans elle, ils sont seulement gardés dans la base : D1 > `carnet` > Console, `SELECT * FROM avis ORDER BY id DESC;`.
 8. **Brancher le site.** Fait : `SERVEUR` (`assets/commun.js`) vaut `https://api.skymentor.app` sur `skymentor.app` seulement, vide ailleurs (aperçu, fichiers locaux). « Mon parcours » apparaît dans le menu et la partie « Comptes » de `legal.html` s'affiche. Seules les adresses de `ESSAI` peuvent s'inscrire.
 9. **Vérifier avec un vrai profil** que niveaux, objets et attributs sont bien lus.
-10. **Ouvrir.** Compléter d'abord le responsable et le contact dans `legal.html` et `fr/legal.html` (« À compléter avant l'ouverture »). Puis mettre `OUVERT = "oui"` dans `wrangler.toml`.
+10. **Ouvrir.** Dans l'ordre : adresse `contact@skymentor.app` (Cloudflare > Compute > Email Service > Email Routing, renvoi vers une boîte vérifiée), clé Hypixel « Personal », puis `OUVERT = "oui"` (`wrangler.toml`) et `INSCRIPTIONS` à `true` (`assets/commun.js`) dans le même envoi sur `main` : le serveur se met à jour tout seul. Refermer : l'inverse. Au plus 75 liens d'inscription ou de mot de passe par jour (offre gratuite de Resend : 100 e-mails), 20 pour les messages des joueurs.
 
 Fuite de données : prévenir la CNIL dans les 72 heures, sauf si elle est sans risque pour les joueurs, et déconnecter tout le monde en vidant la table `sessions`.

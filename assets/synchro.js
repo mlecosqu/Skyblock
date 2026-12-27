@@ -12,7 +12,7 @@ const Compte = (() => {
     const e = new TextEncoder(), sel = await crypto.subtle.digest('SHA-256', e.encode('carnet-skyblock|1|' + email.trim().toLowerCase())), k = await crypto.subtle.importKey('raw', e.encode(passe.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
     return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: 600000 }, k, 256))].map(x => x.toString(16).padStart(2, '0')).join('');
   }
-  const etat = () => memoire.lire('compte', null), noter = e => { if (e) memoire.ecrire('compte', e); else for (const k of ['compte', 'profil']) localStorage.removeItem('carnet.' + k); };
+  const etat = () => memoire.lire('compte', null), noter = e => { if (e) memoire.ecrire('compte', e); else for (const k of ['compte', 'profil']) localStorage.removeItem('carnet.' + k); boutonCompte(); };
   const ici = () => JSON.parse(Sauvegarde.creer(localStorage, '')).donnees, pareil = (a, b) => { const k = Object.keys(a); return k.length === Object.keys(b).length && k.every(x => a[x] === b[x]); };
   let occupe = null;
   // Rend vrai si la progression d'ici a changé : la page doit être rechargée.

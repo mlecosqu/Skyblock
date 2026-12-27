@@ -14,14 +14,20 @@ function lireMontant(s) {
 }
 // Adresse du serveur des comptes (dossier serveur/), sans barre à la fin. Vide hors de skymentor.app : pas de comptes, et la page « Mon parcours » n'est pas dans le menu.
 const SERVEUR = window.SERVEUR_ESSAI ?? (location.hostname === 'skymentor.app' ? 'https://api.skymentor.app' : '');
-// À passer à true en même temps que la variable OUVERT du serveur : les textes proposent alors de créer un compte.
-const INSCRIPTIONS = window.INSCRIPTIONS_ESSAI ?? false;
+// À garder d'accord avec la variable OUVERT du serveur (serveur/wrangler.toml, testé) : true = les textes proposent de créer un compte.
+const INSCRIPTIONS = window.INSCRIPTIONS_ESSAI ?? true;
 const memoire = {
   lire(k, d) { try { return JSON.parse(localStorage.getItem('carnet.' + k)) ?? d; } catch { return d; } },
   // Avancement affiché par l'accueil : { page: [fait, total] }, écrit par chaque page.
   resumer(l) { const r = this.lire('resume', {}), n = JSON.stringify(r); Object.assign(r, l); if (JSON.stringify(r) !== n) this.ecrire('resume', r); },
   ecrire(k, v) { try { localStorage.setItem('carnet.' + k, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
+// Bouton du compte dans l'en-tête, refait aussi à la connexion et à la sortie (synchro.js), sans recharger la page.
+function boutonCompte() {
+  const b = document.getElementById('b-compte'), ici = !!memoire.lire('compte', null); if (!b) return;
+  b.lastElementChild.textContent = ici ? L('Mon compte', 'My account') : INSCRIPTIONS ? L("S'inscrire", 'Sign up') : L('Connexion', 'Log in');
+  b.href = b.href.split('#')[0] + (INSCRIPTIONS && !ici ? '#creer' : '');
+}
 // Garde les réglages d'un formulaire d'une visite à l'autre.
 function souvenir(cle, ids, change) {
   const v = memoire.lire(cle, {});
@@ -160,7 +166,8 @@ const Prix = {
   if (SERVEUR) for (const l of [menu, pages]) l.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   // Autre langue : la même page, au même endroit (#…).
   const autre = L('en', 'fr'), ailleurs = RACINE + DOSSIERS[autre] + page;
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}"><span class="long">${L('English', 'Français')}</span><span class="court" aria-hidden="true">${L('EN', 'FR')}</span></a>${SERVEUR ? `<a id="b-compte" href="${haut}parcours.html${INSCRIPTIONS && !memoire.lire('compte', null) ? '#creer' : ''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg>${memoire.lire('compte', null) ? L('Mon compte', 'My account') : INSCRIPTIONS ? L("S'inscrire", 'Sign up') : L('Connexion', 'Log in')}</a>` : ''}<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${menu.map(([u, n, d]) => !n ? `<b class="groupe">${u}</b>` : `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}"><span class="long">${L('English', 'Français')}</span><span class="court" aria-hidden="true">${L('EN', 'FR')}</span></a>${SERVEUR ? `<a id="b-compte" href="${haut}parcours.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg><span></span></a>` : ''}<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${menu.map(([u, n, d]) => !n ? `<b class="groupe">${u}</b>` : `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
+  boutonCompte();
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = page, ici = guide ? '../guides/index.html' : pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));

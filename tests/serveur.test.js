@@ -30,6 +30,12 @@ test('anglais : e-mail, lien vers la page anglaise, et un texte anglais à chaqu
   const r = await m.appel('GET', '/moi', undefined, { cookie: 'x=y' }); assert.equal(r.j.erreur, 'Connecte-toi pour continuer.'); assert.equal(r.j.error, 'Log in to continue.');
   const code = require('node:fs').readFileSync(__dirname + '/../serveur/worker.mjs', 'utf8'); for (const l of code.split('\n')) for (const [, q] of l.matchAll(/new Refus\(\d+, (.*)/g)) assert.match(q, /^\.\.\.|^("[^"]+"|'(?:\\'|[^'])+'), ["'][A-Z]/, q);
 });
+test('plafond d’e-mails du jour : dit clairement, la connexion marche encore ; site et serveur ouverts ensemble', async () => {
+  const m = await monde(); await m.creer('a@exemple.fr'); let n = 1, r; for (let i = 0; i < 80; i++) { r = await m.appel('POST', '/lien', { email: `x${i}@exemple.fr` }, { ip: '7.7.7.' + i }); if (r.s === 200) n++; }
+  assert.equal(n, 75); assert.equal(m.mails.length, 75); assert.equal(r.s, 429); assert.match(r.j.erreur, /demain/); assert.match(r.j.error, /tomorrow/); assert.equal((await m.appel('POST', '/entrer', { email: 'a@exemple.fr', cle: CLE })).s, 200);
+  const lire = f => require('node:fs').readFileSync(__dirname + '/../' + f, 'utf8'); assert.equal(/^OUVERT = "oui"/m.test(lire('serveur/wrangler.toml')), /INSCRIPTIONS_ESSAI \?\? true/.test(lire('assets/commun.js')));
+  for (const f of ['legal.html', 'fr/legal.html']) assert.ok(/mailto:contact@skymentor\.app/.test(lire(f)) && !/À compléter|To be completed/.test(lire(f)), f);
+});
 test('aucune adresse, aucun mot de passe ni jeton en clair dans la base', async () => {
   const m = await monde(); await m.creer('secret@exemple.fr'); await m.appel('POST', '/lien', { email: 'secret@exemple.fr' });
   const tout = ['comptes', 'sessions', 'liens', 'essais'].map(t => JSON.stringify(m.DB.b.prepare('SELECT * FROM ' + t).all())).join();
@@ -85,7 +91,7 @@ test('messages des joueurs : gardés, transmis, limités, et effacés après un 
   assert.equal((await dire({ piege: 'robot' })).s, 200); assert.equal(lire().length, 1, 'robot ignoré');
   await dire({ genre: 'constructor', langue: 'x', page: 'a\nb', message: 'Première ligne\nSeconde ligne' }); assert.deepEqual([lire()[1].genre, lire()[1].langue, lire()[1].page, lire()[1].message], ['autre', 'en', 'a b', 'Première ligne\nSeconde ligne']); assert.doesNotMatch(m.mails[1].subject, /\n/);
   for (let i = 0; i < 3; i++) assert.equal((await dire()).s, 200); const r = await dire(); assert.equal(r.s, 429); assert.ok(r.j.error && r.j.erreur);
-  for (let i = 0; i < 45; i++) assert.equal((await dire({}, { ip: '9.9.9.' + i })).s, 200); assert.equal(m.mails.length, 40, 'e-mails plafonnés'); assert.equal(lire().length, 50);
+  for (let i = 0; i < 45; i++) assert.equal((await dire({}, { ip: '9.9.9.' + i })).s, 200); assert.equal(m.mails.length, 20, 'e-mails plafonnés'); assert.equal(lire().length, 50);
   m.DB.b.exec('UPDATE avis SET cree = 1 WHERE id = 1'); await m.W.scheduled(null, m.env); assert.equal(lire().length, 49);
   const s = await monde(); assert.equal((await s.appel('POST', '/avis', { message: 'Sans adresse réglée' })).s, 200); assert.equal(s.mails.length, 0);
 });

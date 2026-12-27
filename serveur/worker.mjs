@@ -96,10 +96,10 @@ async function preparer(c, e, langue) {
 // Messages des joueurs (avis.html). La table est créée ici aussi : la base existait avant elle.
 const TABLE_AVIS = 'CREATE TABLE IF NOT EXISTS avis (id INTEGER PRIMARY KEY, cree INTEGER NOT NULL, genre TEXT NOT NULL, langue TEXT NOT NULL, page TEXT NOT NULL, message TEXT NOT NULL)';
 const GENRES = { idee: 'Idée', erreur: 'Erreur', panne: 'Panne', autre: 'Autre' };
-// Au plus 40 e-mails par jour : l'offre gratuite en donne 100, à partager avec les comptes. Les messages suivants restent dans la base.
+// Au plus 20 e-mails par jour : l'offre gratuite en donne 100, dont 75 pour les comptes. Les messages suivants restent dans la base.
 async function prevenir(c, m) {
   if (!c.env.AVIS) return;
-  try { await limiter(c, 'avis-courrier', 40, JOUR); } catch (e) { if (e instanceof Refus) return; throw e; }
+  try { await limiter(c, 'avis-courrier', 20, JOUR); } catch (e) { if (e instanceof Refus) return; throw e; }
   await envoyer(c, c.env.AVIS.trim(), `SkyMentor, ${GENRES[m.genre].toLowerCase()} : ${m.message.replace(/\s+/g, ' ').slice(0, 60)}`, `${GENRES[m.genre]}, page ${m.page || 'non précisée'}, site en ${m.langue === 'fr' ? 'français' : 'anglais'}\n\n${m.message}\n\n---\nÉcrit par un visiteur anonyme : méfie-toi des liens.`);
 }
 
@@ -123,6 +123,8 @@ const ROUTES = {
   async 'POST /lien'(c) {
     const b = await corps(c), e = adresse(b.email);
     await limiter(c, 'lien-ip:' + ip(c), 10, 60 * MIN); await limiter(c, 'lien:' + e, 3, 60 * MIN);
+    // Offre gratuite d'e-mails : 100 par jour. Au-delà de 75 liens, le dire vaut mieux que promettre un message qui ne partira pas.
+    if (c.env.OUVERT === 'oui') try { await limiter(c, 'lien-jour', 75, JOUR); } catch (x) { if (x instanceof Refus) { console.error('plafond de liens atteint'); throw new Refus(429, "Le site a envoyé tous ses e-mails de la journée. Reviens demain. Si tu as déjà un compte, tu peux toujours te connecter.", 'The site has sent all its emails for today. Come back tomorrow. If you already have an account, you can still log in.'); } throw x; }
     // Après la réponse : le temps de réponse ne révèle rien non plus.
     c.ctx.waitUntil(preparer(c, e, b.langue === 'fr' ? 'fr' : 'en').catch(x => console.error(x.message)));
     return c.json({ ok: true });

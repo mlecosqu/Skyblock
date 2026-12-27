@@ -56,6 +56,11 @@ const PRESENCE = (() => {
   mettre(['The Lotus Eater'], ['après 4 Frogcoins jetés', 'after throwing 4 Frogcoins', "Il apparaît pendant 30 minutes quand un joueur jette 4 Frogcoins dans l'eau de sa grotte.", 'He appears for 30 minutes when a player throws 4 Frogcoins into the water of his cave.']);
   mettre(['Winona'], ['au hasard dans les Catacombs', 'at random in The Catacombs', 'Elle apparaît parfois dans The Catacombs, derrière un mur fissuré.', 'She sometimes appears in The Catacombs, behind a cracked wall.']);
   mettre(['Zodd'], ["dans les Catacombs, étage V et plus", 'in The Catacombs, Floor V and above', "Il se trouve dans The Catacombs, à partir de l'étage V.", 'He is in The Catacombs, on Floor V and above.']);
+  mettre(['Liz'], seul('quand Diaz est maire', 'when Diaz is mayor', ', avec son avantage Stock Exchange', ', with his Stock Exchange perk'));
+  mettre(['Drakuu'], ['pendant une éruption CATACLYSMIC', 'during a CATACLYSMIC eruption', 'Il apparaît une fois Kuudra battu. Sa boutique ne s’ouvre que pendant une éruption CATACLYSMIC du Blazing Volcano, avec la Kuudra Follower Armor complète sur toi.', 'He appears once you have defeated Kuudra. His shop only opens during a CATACLYSMIC eruption of the Blazing Volcano, while you wear full Kuudra Follower Armor.']);
+  mettre(['Joyful Viking'], ['deux minutes après sa quête', 'for two minutes after his quest', 'Sa boutique s’ouvre deux minutes, après trois actions faites sans quitter The Park : éteindre le feu avec un Magical Water Bucket, clic droit sur le Furnace avec un Raw Cod, puis 15 Splash avec le Fish Hat (150 de Mana chacun).', 'His shop opens for two minutes, after three actions done without leaving The Park: put out the fire with a Magical Water Bucket, right-click the Furnace with a Raw Cod, then use the Fish Hat Splash 15 times (150 Mana each).']);
+  mettre(['Tomioka'], ['au hasard dans les Catacombs', 'at random in The Catacombs', 'Il apparaît parfois dans The Catacombs, à tous les étages.', 'He sometimes appears in The Catacombs, on any floor.']);
+  mettre(['Trinity'], ["dans les Catacombs, étage VI et plus", 'in The Catacombs, Floor VI and above', "Dans une salle rare de The Catacombs, à partir de l'étage VI (le wiki demande confirmation).", 'In a rare room of The Catacombs, on Floor VI and above (the wiki asks for confirmation).']);
   o.jerry = ["île ouverte par moments", 'island open at times', "Jerry's Workshop n'est ouvert que pendant le Late Winter du jeu et tout le mois de décembre.", "Jerry's Workshop is only open during the game's Late Winter and all of December."];
   mettre(['Einary', 'Sherry', 'Terry', 'Frozen Alex'], o.jerry);
   return o;
@@ -89,6 +94,15 @@ const EXIGENCES = (() => {
   un('Golemsmith Gertrude', L('lui avoir montré un Gold Golem Pet Blueprint', 'having shown her a Gold Golem Pet Blueprint'), 'GOLD_GOLEM;7');
   un('Jax', L('sa première quête finie', 'his first quest completed'), '*');
   for (const [i, c, t, x] of [['REINFORCED_IRON', 4, 'I'], ['GOLD_TIPPED', 8, 'I'], ['REDSTONE_TIPPED', 13, 'I'], ['EMERALD_TIPPED', 18, 'II'], ['BOUNCY', 20, 'II', 'Slimeball VII'], ['ICY', 21, 'II', 'Ice VII'], ['ARMORSHRED', 22, 'III', 'Sand VII'], ['EXPLOSIVE', 23, 'III', 'Coal VII'], ['GLUE', 24, 'III', 'Spider Slayer 3'], ['NANSORB', 25, 'III', 'Cactus VII']]) un('Jax', [`Combat ${c}`, x, `Target Practice ${t}`].filter(Boolean).join(', '), i + '_ARROW');
+  for (const [n, ids] of [[1, 'SPRING_BOOTS BINGO_TALISMAN'], [2, 'BINGO_RING GOLDEN_DANTE_STATUE DITTO_SKULL'], [3, 'BINGO_ARTIFACT DYE_BINGO_BLUE DITTO_SKIN'], [4, 'BINGO_RELIC']]) un('Bingo', `Bingo Rank ${n}`, ids);
+  un('Shaggy', L('avoir battu Arachne pour sa quête', 'having defeated Arachne for his quest'), '*');
+  un('Einary', L('achat possible seulement en décembre', 'sold only in December'), ['WHITE', 'GREEN', 'BLUE', 'PURPLE', 'GOLD'].map(x => x + '_GIFT_TALISMAN').join(' '));
+  un('Lonely Philosopher', L('rang 5 MVP+', '5 MVP+ rank'), '*');
+  un('Ludleth', L('Garden 15, 100 visiteurs uniques servis et son offre terminée dans The Garden', 'Garden 15, 100 unique visitors served and his offer completed in The Garden'), '*');
+  un('Gemma', L('lui avoir rapporté les cinq cristaux et terminé le Crystal Nucleus', 'having brought back the five crystals and completed the Crystal Nucleus'), '*');
+  un('Windmill Operator', L('sa quête : 64 String et 64 Cobblestone', 'his quest: 64 String and 64 Cobblestone'), '*'); un('Windmill Operator', 'Farming 1', 'ROOKIE_HOE');
+  for (const [n, i] of [[1, 'SHADY_RING'], [3, 'CROOKED_ARTIFACT'], [7, 'SEAL_OF_THE_FAMILY']]) un('Lucius', L(`${n} achat${n > 1 ? 's' : ''} à la Dark Auction`, `${n} Dark Auction purchase${n > 1 ? 's' : ''}`), i);
+  un('Brynmor', 'HotM 4', 'FILET_O_FORTUNE'); un('Brynmor', 'HotM 7', 'CHILLED_PRISTINE_POTATO'); un('Brynmor', L('Mining Fiesta en cours', 'an active Mining Fiesta'), 'FIESTA_FLASK ATTRIBUTE_SHARD_FIESTA_FORTUNE;1');
   return o;
 })();
 const exigence = (pnj, id) => { const x = EXIGENCES[pnj]; return x && [x['*'], x[id]].filter(Boolean).join(', ') || ''; };

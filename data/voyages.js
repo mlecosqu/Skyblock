@@ -3,7 +3,7 @@
 // s : moyens que les recettes et boutiques importées ne donnent pas ([type, nom, précision, lien]). seul : ces moyens remplacent les données importées, dépassées.
 if (typeof L === 'undefined') require('../assets/langue.js');
 window.VOYAGES = [
-{ id: 'HUB_CASTLE_TRAVEL_SCROLL', n: 'Hub Castle', ile: 'Hub', w: 'castle', mvp: 1 },
+{ id: 'HUB_CASTLE_TRAVEL_SCROLL', n: 'Hub Castle', ile: 'Hub', w: 'castle', mvp: 1, cond: L('acheté chez Lonely Philosopher : rang 5 MVP+', 'bought from Lonely Philosopher: 5 MVP+ rank') },
 { id: 'HUB_CRYPTS_TRAVEL_SCROLL', n: 'Hub Crypts', ile: 'Hub', w: 'crypts', mvp: 1, cond: 'Zombie Slayer 4' },
 { id: 'HUB_DA_TRAVEL_SCROLL', n: 'Dark Auction', ile: 'Hub', w: 'da', mvp: 1, s: [['pnj', L('Dark Auction, chez Sirius', 'Dark Auction, from Sirius'), L("À remporter aux enchères : le plus offrant l'obtient.", 'Win it at auction: the highest bidder gets it.')]] },
 { id: 'MUSEUM_TRAVEL_SCROLL', n: 'Museum', ile: 'Hub', w: 'museum', note: L("Pour débloquer la recette, NotEnoughUpdates parle de 20 dons au musée, le wiki de son palier 5.", 'To unlock the recipe, NotEnoughUpdates says 20 museum donations, the wiki says museum milestone 5.') },

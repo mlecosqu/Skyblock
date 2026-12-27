@@ -28,9 +28,16 @@ function grilleRecette(r, id, prix) {
   return `<div class="recette">${cases}<span class="fleche" aria-hidden="true"></span>${case1(id, r.q)}<b class="badge">${prix}</b></div>`;
 }
 // Recette, condition et liste d'achats d'un objet, en HTML ; vide s'il ne se fabrique pas. « forge » : vrai ou faux s'il faut choisir entre les deux, null pour prendre ce qui existe.
+// Recettes verrouillées dont nos sources ne disent rien ou pas tout, rédigé à la main.
+const VERROUS = {
+  // Constaté en jeu par Moran le 27 décembre 2026 (« You haven't unlocked this recipe! ») ; le wiki la dit libre.
+  PROMISING_PICKAXE: () => L('Recette verrouillée au départ : un joueur a vu « You haven’t unlocked this recipe! » avec la bonne grille. Nous ne savons pas ce qui la débloque. Vérifie ton Recipe Book avant de réunir les ingrédients.', 'This recipe starts locked: a player got “You haven’t unlocked this recipe!” with the right grid. We do not know what unlocks it. Check your Recipe Book before gathering the ingredients.'),
+  // Wiki, page Promising Shovel, 27 décembre 2026.
+  PROMISING_SPADE: () => L('Recette à débloquer : finis la quête The Flint Bros, donnée par Rick au Spider’s Den.', 'Recipe to unlock: finish The Flint Bros quest, given by Rick in the Spider’s Den.'),
+};
 function ficheRecette(id, forge = null) {
   const F = window.FLIPS, l = F.recettes[id]; if (!l?.length) return '';
   const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id];
-  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${esc(req)}</b></p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
+  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${esc(req)}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
     ${r ? `<h3>${L("Liste d'achats", 'Shopping list')}</h3><p class="releve">${L("Chaque ingrédient est fabriqué si cela revient moins cher que de l'acheter.", 'Each ingredient is crafted if that is cheaper than buying it.')}</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul><p class="actions"><a class="bouton" href="flips.html#${f ? 'forge' : 'craft'}/${encodeURIComponent(id)}">${L('Voir toutes les étapes', 'See every step')}</a></p>` : `<p class="releve">${L("Un ingrédient n'a pas de prix connu : le coût total ne peut pas être calculé.", 'One ingredient has no known price, so the total cost cannot be worked out.')}</p>`}`;
 }

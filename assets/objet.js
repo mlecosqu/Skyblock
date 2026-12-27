@@ -79,19 +79,33 @@
       : h ? t(L('Annonce la moins chère', 'Cheapest auction'), plein(h[0])) + t(L('Sans amélioration', 'Without upgrades'), fini(h[1]) ? plein(h[1]) : L('Aucune', 'None')) + t(L('En vente', 'For sale'), nf.format(h[2])) : t(L('Prix', 'Price'), L('Aucune vente en ce moment', 'None for sale right now'))) + (fini(F.pnj[id]) ? t(L('Reprise par un PNJ', 'NPC buys it for'), plein(F.pnj[id])) : '') + (fini(J.pnj[id]) ? t(L('Vendu par un PNJ', 'NPC sells it for'), plein(J.pnj[id])) : '');
     $('releve').hidden = !x;
   }
+  // Recette juste sous le prix, avec le choix le moins cher. Le reste (butins, boutiques, quêtes) se charge à la demande.
+  let montree = '';
+  function fabriquer() {
+    const l = F.recettes[id], r = l && ficheRecette(id), p = Prix.p[id]?.[0] ?? H.p[id]?.[1] ?? H.p[id]?.[0], c = l && Calc.arbre(Prix.p, { ...J, recettes: F.recettes }, id, 1, { H: H.p, achat: 'direct', forge: l.every(x => x.f), choix: {} })?.cout;
+    const dit = !l ? L('Cet objet ne se fabrique pas, d’après nos recettes.', 'This item cannot be crafted, according to our recipes.') : !fini(c) || !fini(p) ? '' : c < p * .99 ? L(`Le fabriquer coûte ${plein(p - c)} de moins que l’acheter.`, `Crafting it costs ${plein(p - c)} less than buying it.`) : p < c * .99 ? L(`L’acheter coûte ${plein(c - p)} de moins que le fabriquer.`, `Buying it costs ${plein(c - p)} less than crafting it.`) : L('L’acheter ou le fabriquer revient au même prix.', 'Buying it and crafting it cost about the same.');
+    const h = `<h2>${L('Comment le fabriquer', 'How to craft it')}</h2>${dit ? `<p><b>${dit}</b></p>` : ''}${r || ''}`;
+    if (h !== montree) $('fabriquer').innerHTML = montree = h;
+  }
+  async function obtenir() {
+    if (!$('obtenir').open) return; const k = id;
+    try { await Promise.all(['data/collections.js', 'data/accessoires.js', 'data/provenances.js', 'data/obtentions.js', 'data/pnj.js', 'data/voyages.js', 'data/quetes.js', 'assets/lieux-calc.js', 'assets/moyens.js'].map(injecter)); } catch { $('o-moyens').innerHTML = `<p class="alerte">${L('Le chargement a échoué. Vérifie ta connexion, puis rouvre cette partie.', 'Loading failed. Check your connection, then reopen this section.')}</p>`; return; }
+    if (id !== k) return; Moyens.vider(); const h = Moyens.bloc(id, true); if ($('o-moyens').dataset.h !== h) { $('o-moyens').dataset.h = h; $('o-moyens').innerHTML = h; }
+  }
+  $('obtenir').addEventListener('toggle', obtenir);
 
   async function ouvrir() {
     let k = 'EMERALD'; try { k = decodeURIComponent(location.hash.slice(1)) || k; } catch { /* adresse abîmée */ }
-    id = k; caches = new Set();
+    id = k; caches = new Set(); montree = ''; $('fabriquer').innerHTML = $('o-moyens').innerHTML = $('o-moyens').dataset.h = '';
     const n = joli(id), fam = id.match(/^(.+);\d$/), tag = fam ? (/_RUNE$/.test(fam[1]) ? null : 'PET_' + fam[1]) : id;
-    document.title = L(`${n} : prix SkyBlock`, `${n}: SkyBlock price`);
+    document.title = F.recettes[id] ? L(`${n} : craft et prix SkyBlock`, `${n}: SkyBlock recipe and price`) : L(`${n} : prix SkyBlock`, `${n}: SkyBlock price`);
     $('titre').innerHTML = `${dessin(id)}<span class="r-${rang(id)}">${esc(n)}</span>`;
     $('liens').innerHTML = `${Favoris.bouton('objet/' + id, n)}<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/?search=${encodeURIComponent(n.replace(/ \(.*\)$/, ''))}">Wiki</a>${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">${L('Historique sur SkyCofl', 'History on SkyCofl')}</a>` : ''}<button type="button" id="export">${L('Exporter', 'Export')}</button><button type="button" id="partage">${L('Copier le lien', 'Copy link')}</button>`;
     $('export').onclick = () => { const a = document.createElement('a'), s = SERIES[genre()]; a.href = URL.createObjectURL(new Blob([['date', ...s.map(x => x[1])].join(L(';', ',')) + '\n' + points.map(p => [new Date(p[0]).toISOString(), ...s.map((_, i) => p[i + 1] ?? '')].join(L(';', ','))).join('\n')], { type: 'text/csv' })); a.download = id.replace(/\W+/g, '_') + '.csv'; a.click(); };
     $('partage').onclick = e => copier(e.target, location.href);
     const [, g] = await Promise.all([Histo.charger(Calc.tranche(id)), Releves.lire(id)]);
     if (id === k) gardes = g;
-    if (id === k) { noter(); rassembler(); actuel(); graphe(); }
+    if (id === k) { noter(); rassembler(); actuel(); fabriquer(); graphe(); obtenir(); }
     completer();
   }
   // Après l'affichage, pour ne pas faire attendre.
@@ -103,5 +117,5 @@
   let large = innerWidth; addEventListener('resize', () => { if (innerWidth !== large) { large = innerWidth; graphe(); } });
   if (!PERIODES[periode]) periode = 1;
   ouvrir();
-  Prix.suivre(() => { if (!points.length) return; noter(); rassembler(); actuel(); graphe(); completer(); });
+  Prix.suivre(() => { if (!points.length) return; noter(); rassembler(); actuel(); fabriquer(); obtenir(); graphe(); completer(); });
 }

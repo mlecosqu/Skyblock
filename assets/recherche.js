@@ -14,7 +14,7 @@ const Recherche = (() => {
       if (typeof Lieux === 'undefined') await injecter('assets/lieux-calc.js');
       const X = Lieux.preparer(window), demande = n => `index.html#${encodeURIComponent(n)}`;
       const fiche = (type, u, n, sous, icone) => ({ type, u, n, sous, icone, b: simple(n) });
-      tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].filter(i => !window.VOYAGES.some(v => v.id === i)).map(i => fiche('objet', lieu(i), joli(i), '', i)),
+      tous = [...[...new Set([...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])].filter(i => !window.VOYAGES.some(v => v.id === i)).map(i => fiche('objet', lieu(i), joli(i), window.FLIPS.recettes[i] ? L('Fabrication et prix', 'Recipe and price') : L('Prix et façons de l’obtenir', 'Price and ways to get it'), i)),
         ...window.VOYAGES.map(v => ({ ...fiche('objet', `collections.html#voyages/${v.id}`, `Travel Scroll to ${v.n}`, `${L('Voyage rapide', 'Fast travel')}, ${v.ile}, /warp ${v.w}`, v.id), b: simple(`${v.n} travel scroll to ${v.n} /warp ${v.w}`) })),
         ...Object.entries(window.ACCESSOIRES.noms).filter(([i]) => !window.PRIX.p[i] && !window.HDV.p[i]).map(([i, n]) => fiche('objet', `collections.html#accessoires/${i}`, n, L('Accessoire', 'Accessory'), i)),
         ...Object.values(window.PALIERS.col).flat().map(([i, n, p]) => ({ ...fiche('quete', `collections.html#objets/${encodeURIComponent(i)}`, n, `Collection, ${p.length} ${L('paliers', 'tiers')}`), b: simple(`${n} collection`) })),
@@ -27,6 +27,9 @@ const Recherche = (() => {
         ...X.l.map(p => fiche('lieu', Lieux.adresse(p.ile, p.p, p.n), p.n, `${L('Lieu', 'Place')}, ${X.nomDe.get(p.ile)}`)),
         ...Object.entries(window.PNJ).map(([n, p]) => fiche('lieu', X.idDe.has(p[3]) ? Lieux.adresse(X.idDe.get(p[3]), p.slice(0, 3), n) : demande(n), n, `${L('Personnage', 'NPC')}, ${p[3]}`)),
         ...X.betes.map(x => ({ ...fiche('lieu', x.z.length === 1 ? Lieux.adresse(x.z[0].ile, x.z[0].p, `${x.n} (${x.z[0].n})`) : demande(x.n), x.n, `${L('Créature', 'Mob')}, ${x.z.length === 1 ? x.z[0].n + ', ' : ''}${x.nomIle}`), b: simple([x.n, ...x.autres].join(' ')) }))];
+      // Fabricable mais pas en vente en ce moment : la page de l'objet montre la recette.
+      const deja = new Set(tous.filter(x => x.type === 'objet').map(x => x.b));
+      for (const i in window.FLIPS.recettes) { const n = joli(i), b = simple(n); if (!deja.has(b)) { deja.add(b); tous.push(fiche('objet', lieu(i), n, L('Fabrication', 'Recipe'), i)); } }
     } catch { tous = null; attente = null; }
   })();
   // Les lieux gardent leur nom du jeu ; seuls les mots de liaison changent.

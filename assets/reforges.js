@@ -10,13 +10,14 @@
   let etat = { g: 'plastron', id: null, r: 4, but: null, mien: null }, tout = false;
   const prix = i => { const l = [Prix.p[i]?.[0], H[i]?.[0]].filter(x => x > 0); return l.length ? Math.min(...l) : null; };
   // Pièces du joueur, avec leur reforge : la rareté monte d'un cran avec un Recombobulator.
-  const miens = (garde?.refs || []).map(e => { const o = C.objet(R, e.id); return o && { ...o, r: Math.min(6, o.r + (e.u ? 1 : 0)), x: C.reconnaitre(R, o.g, e.id, e.r), porte: e.p }; }).filter(Boolean);
+  const miens = (garde?.refs || []).map(e => { const o = C.objet(R, e.id); return o && { ...o, r: Math.min(6, o.r + (e.u ? 1 : 0)), x: C.reconnaitre(R, o.g, e.id, e.r), brut: e.r, porte: e.p }; }).filter(Boolean);
 
   const val = (k, v) => `${v > 0 ? '+' : ''}${nf1.format(v)}${POURCENT.has(k) ? L(' %', '%') : ''} ${esc(k)}`, gain = v => BUTS[etat.but] ? `+${nf1.format(v)}${L(' %', '%')}` : `+${nf1.format(v)}${POURCENT.has(etat.but) ? L(' %', '%') : ''}`;
   const exemple = k => !fini(notees[k]) && lue(k) === null;
   const base = () => Object.fromEntries(Object.keys(EXEMPLE).map(k => [k, fini(notees[k]) ? notees[k] : lue(k) ?? EXEMPLE[k]])), cata = () => fini(notees.cata) ? notees.cata : cataLu ?? 0;
   const paye = y => !y.x.i ? L(`environ ${nf.format(y.c)} coins`, `about ${nf.format(y.c)} coins`) : y.c === null ? L('prix inconnu', 'unknown price') : `${coins(y.c)} coins`;
 
+  const sansNom = m => m.brut ? `${L('reforge inconnue du site :', 'reforge unknown to the site:')} ${esc(m.brut)}` : L('sans reforge', 'no reforge');
   function pourquoi(t) {
     const b = t.base, h = t.haut, deux = t.l[1], l = [];
     if (deux) l.push(BUTS[etat.but] ? L(`${esc(h.x.n)} donne ${gain(h.v)}, contre ${gain(deux.v)} pour ${esc(deux.x.n)}, la suivante.`, `${esc(h.x.n)} gives ${gain(h.v)}, against ${gain(deux.v)} for ${esc(deux.x.n)}, the next one.`) : L(`${esc(h.x.n)} donne ${gain(h.v)} ${esc(etat.but)}, contre ${gain(deux.v)} pour ${esc(deux.x.n)}, la suivante.`, `${esc(h.x.n)} gives ${gain(h.v)} ${esc(etat.but)}, against ${gain(deux.v)} for ${esc(deux.x.n)}, the next one.`));
@@ -32,7 +33,7 @@
     const mien = etat.mien, t = C.classer(R, { ...etat, base: base(), cata: cata(), prix, actuelle: mien?.porte && BUTS[etat.but] ? mien.x : null }), VUS = 6, moi = mien?.x && t.l.find(y => y.x === mien.x), calc = !!BUTS[etat.but];
     const tuile = (n, y, s) => `<div><span>${n}</span><b>${esc(y.x.n)}</b><small>${gain(y.v)}, ${paye(y)}${s ? `. ${s}` : ''}</small></div>`;
     $('res').innerHTML = !t.haut ? `<p>${L('Aucune reforge ne sert ce but sur cet objet.', 'No reforge serves this goal on this item.')}</p>` : `<div class="tuiles">${tuile(L('La plus forte', 'The strongest'), t.haut)}${t.malin ? tuile(L('Presque aussi bien, moins cher', 'Almost as good, cheaper'), t.malin) : ''}${t.sans && t.sans !== t.haut && t.sans !== t.malin ? tuile(L('Sans pierre', 'Without a stone'), t.sans) : ''}</div>
-      ${mien ? `<p class="d-note">${mien.x ? moi === t.haut ? L(`Tu as déjà ${esc(mien.x.n)}, la plus forte pour ce but.`, `You already have ${esc(mien.x.n)}, the strongest for this goal.`) : L(`Tu as ${esc(mien.x.n)} (${moi ? gain(moi.v) : L('rien pour ce but', 'nothing for this goal')}).`, `You have ${esc(mien.x.n)} (${moi ? gain(moi.v) : 'nothing for this goal'}).`) : L('Ton profil ne montre pas de reforge connue sur cet objet.', 'Your profile shows no known reforge on this item.')}</p>` : ''}
+      ${mien ? `<p class="d-note">${mien.x ? moi === t.haut ? L(`Tu as déjà ${esc(mien.x.n)}, la plus forte pour ce but.`, `You already have ${esc(mien.x.n)}, the strongest for this goal.`) : L(`Tu as ${esc(mien.x.n)} (${moi ? gain(moi.v) : L('rien pour ce but', 'nothing for this goal')}).`, `You have ${esc(mien.x.n)} (${moi ? gain(moi.v) : 'nothing for this goal'}).`) : mien.brut ? L(`Ta reforge actuelle (${esc(mien.brut)}) n’est pas dans nos données : elle n’est pas comparée.`, `Your current reforge (${esc(mien.brut)}) is not in our data: it is not compared.`) : L('Ton profil ne montre pas de reforge sur cet objet.', 'Your profile shows no reforge on this item.')}</p>` : ''}
       <p><b>${L('Pourquoi ?', 'Why?')}</b> ${pourquoi(t)}</p>
       <ol class="mx-suite rf-l">${t.l.slice(0, tout ? 1 / 0 : VUS).map(ligne).join('')}</ol>${t.l.length > VUS && !tout ? `<p><button type="button" id="b-tout">${L(`Voir les ${t.l.length - VUS} autres`, `See the other ${t.l.length - VUS}`)}</button></p>` : ''}
       ${calc ? `<p class="d-note">${L('Gain par rapport au même objet sans reforge.', 'Gain compared to the same item without a reforge.')} ${etat.but === 'survie' ? L('Survie = Health et Defense ensemble.', 'Survival = Health and Defense together.') : ''}</p>` : ''}`;
@@ -46,7 +47,7 @@
     $('rarete').innerHTML = RAR.map((n, i) => `<option value="${i}"${i === r ? ' selected' : ''}>${n}</option>`).join('');
     $('but').innerHTML = (possibles[0] === 'degats' ? `<optgroup label="${L('Calculé avec tes stats', 'Computed with your stats')}">${possibles.slice(0, 3).map(k => `<option value="${k}"${k === etat.but ? ' selected' : ''}>${BUTS[k]}</option>`).join('')}</optgroup>` : '') + `<optgroup label="${L('Une seule stat', 'A single stat')}">${l.map(k => `<option${k === etat.but ? ' selected' : ''}>${esc(k)}</option>`).join('')}</optgroup>`;
     $('objet').value = id ? joli(id) : ''; $('objet').setAttribute('aria-invalid', 'false'); $('o-dit').textContent = '';
-    $('miens').innerHTML = miens.length ? `<p><b>${L('Tes pièces', 'Your pieces')}</b></p><div class="rf-m">${miens.map((m, i) => `<button type="button" data-mien="${i}" aria-pressed="${etat.mien === m}">${dessin(m.id)}<span>${esc(joli(m.id))}<small>${m.x ? esc(m.x.n) : L('sans reforge connue', 'no known reforge')}</small></span></button>`).join('')}</div>` : '';
+    $('miens').innerHTML = miens.length ? `<p><b>${L('Tes pièces', 'Your pieces')}</b></p><div class="rf-m">${miens.map((m, i) => `<button type="button" data-mien="${i}" aria-pressed="${etat.mien === m}">${dessin(m.id)}<span>${esc(joli(m.id))}<small>${m.x ? esc(m.x.n) : sansNom(m)}</small></span></button>`).join('')}</div>` : '';
     champs(); tout = false; calculer();
   }
   function champs() {

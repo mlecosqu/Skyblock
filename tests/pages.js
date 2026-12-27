@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   // Pages anglaises : aucun mot français visible, sauf le bouton de langue ; liens et recherche au bon endroit.
   const FRANCAIS = /[àâçèéêëîïôùû«»]|\b(les|des|une|pour|avec|dans|sur|ton|tes|est|sont|et|du|voir|prix|aucun)\b/i;
   const anglais = async (p, [nom, w, h, theme]) => {
-    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`en/${p} : introuvable ${r.url()}`); });
+    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:') && !r.url().endsWith('.woff2')) pb.push(`en/${p} : introuvable ${r.url()}`); });
     await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html')); await pg.waitForTimeout(500);
     const lire = async quoi => { const t = (await pg.evaluate(() => { const c = document.body.cloneNode(true); for (const x of c.querySelectorAll('script,style,[lang=fr]')) x.remove(); return [c.textContent, ...[...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(x => ['aria-label', 'title', 'placeholder'].map(a => x.getAttribute(a) || '').join(' '))].join('\n').replace(/Stillgore Château|Déjà Vu Alley|Chocolat à la Vapeur/g, ''); })), m = t.match(FRANCAIS); if (m) pb.push(`en/${p} ${nom} ${quoi} : reste du français « ${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')} »`); if (/NaN|undefined/.test(t)) pb.push(`en/${p} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`en/${p} ${nom} ${quoi} : déborde`); if (out && !/\d/.test(quoi)) await pg.screenshot({ path: `${out}/en-${p}-${quoi}-${nom}.png`, fullPage: true }); };
     await lire('ouverture');
@@ -148,6 +148,11 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (x === 'crit-chance') { await pg.fill('#f-n', '104,95'); await pg.press('#f-n', 'Enter'); if (!/au maximum/.test(await pg.innerText('#f-pistes'))) pb.push('stats : maximum non dit'); } await pg.click('[data-fermer]'); }
       if (!/104,95/.test(await pg.innerText('[data-s="crit-chance"]'))) pb.push('stats : valeur du jeu non gardée');
     }
+    // Recherche commune : « / » ouvre la barre de la page ou la fenêtre, et l'en-tête reste visible.
+    await pg.evaluate(() => document.activeElement.blur()); await pg.keyboard.press('/');
+    if (await pg.evaluate(() => document.activeElement?.id) !== 'cherche') pb.push(`${p} ${nom} : la touche / n'ouvre pas la recherche`);
+    if (await pg.locator('#d-cherche[open]').count()) { await pg.click('#d-cherche [data-clore]'); if (await pg.locator('#d-cherche[open]').count()) pb.push(`${p} : recherche non fermée`); }
+    await pg.evaluate(() => { document.activeElement.blur(); scrollTo(0, 600); }); if (await pg.evaluate(() => Math.round(document.querySelector('.tete').getBoundingClientRect().top)) !== 0) pb.push(`${p} ${nom} : en-tête non fixé`); await pg.evaluate(() => scrollTo(0, 0));
     // Un même identifiant deux fois (page et en-tête) : la page écrirait au mauvais endroit.
     { const d = await pg.evaluate(() => { const l = [...document.querySelectorAll('[id]')].map(e => e.id); return l.filter((x, i) => l.indexOf(x) !== i); }); if (d.length) pb.push(`${p} : identifiant en double ${d}`); }
     if (await pg.locator('#nav .groupe').count() !== 3) pb.push(`${p} : menu non rangé`);
@@ -511,7 +516,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   };
   // Guides (scripts/guides.js) : toutes les pages, dans les deux langues, sans erreur, sans débordement, icônes dessinées.
   const guides = async ([nom, w, h, theme]) => {
-    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme }), R = path.resolve(__dirname, '..'); let ou = ''; pg.on('pageerror', e => pb.push(`${ou} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`${ou} : introuvable ${r.url()}`); });
+    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme }), R = path.resolve(__dirname, '..'); let ou = ''; pg.on('pageerror', e => pb.push(`${ou} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:') && !r.url().endsWith('.woff2')) pb.push(`${ou} : introuvable ${r.url()}`); });
     for (const d of ['guides', 'fr/guides']) for (const f of require('fs').readdirSync(path.join(R, d))) {
       ou = `${d}/${f} ${nom}`; await pg.goto('file://' + path.join(R, d, f), { waitUntil: 'domcontentloaded' });
       const x = await pg.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('[data-ic]')].some(e => !e.firstChild), document.querySelectorAll('#nav [aria-current]').length, document.querySelector('.marque').href, document.getElementById('langue').href]);

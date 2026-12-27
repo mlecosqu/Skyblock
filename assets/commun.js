@@ -167,14 +167,31 @@ const Prix = {
   if (SERVEUR) for (const l of [menu, pages]) l.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   // Autre langue : la même page, au même endroit (#…).
   const autre = L('en', 'fr'), ailleurs = RACINE + DOSSIERS[autre] + page;
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}"><span class="long">${L('English', 'Français')}</span><span class="court" aria-hidden="true">${L('EN', 'FR')}</span></a>${SERVEUR ? `<a id="b-compte" href="${haut}parcours.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg><span></span></a>` : ''}<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${menu.map(([u, n, d]) => !n ? `<b class="groupe">${u}</b>` : `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}"><span class="long">${L('English', 'Français')}</span><span class="court" aria-hidden="true">${L('EN', 'FR')}</span></a>${SERVEUR ? `<a id="b-compte" href="${haut}parcours.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg><span></span></a>` : ''}<button type="button" id="b-cherche" aria-label="${L('Chercher sur le site', 'Search the site')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6zM10.5 10.5l3.7 3.7"/></svg><span>${L('Chercher', 'Search')}</span><kbd aria-hidden="true">/</kbd></button><button type="button" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${menu.map(([u, n, d]) => !n ? `<b class="groupe">${u}</b>` : `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
   boutonCompte();
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = page, ici = guide ? '../guides/index.html' : pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
   $('nav').addEventListener('click', e => { if (e.target.closest('a')) plier(false); });
   tete.addEventListener('keydown', e => { if (e.key === 'Escape' && tete.classList.contains('ouvert')) { plier(false); $('menu').focus(); } });
+  document.addEventListener('click', e => { if (tete.classList.contains('ouvert') && !e.target.closest('.tete')) plier(false); });
   addEventListener('hashchange', situer); situer();
+  // Recherche partout : la barre de la page si elle en a une, sinon la même dans une fenêtre, chargée au premier clic. Raccourci : « / ».
+  const chercher = async () => {
+    plier(false);
+    if (!$('cherche')) {
+      document.body.insertAdjacentHTML('beforeend', `<dialog id="d-cherche" aria-label="${L('Chercher sur le site', 'Search the site')}"><div class="chercher"><label for="cherche">${L('Un objet, un lieu, une quête, un joueur ou une question', 'An item, a place, a quest, a player or a question')}</label><div class="c-ligne"><input id="cherche" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${L('Hyperion, ton pseudo…', 'Hyperion, your username…')}"><button type="button" data-clore>${L('Fermer', 'Close')}</button></div><ul id="trouves" hidden></ul></div></dialog>`);
+      const d = $('d-cherche'); d.onclick = e => { if (e.target === d || e.target.closest('[data-clore], a')) d.close(); };
+    }
+    const d = $('d-cherche'); if (d && !d.open) d.showModal();
+    if (!d) $('cherche').scrollIntoView({ block: 'center' });
+    $('cherche').focus();
+    if (typeof Recherche === 'undefined') await injecter('assets/recherche.js').then(() => { if (document.activeElement === $('cherche')) { $('cherche').blur(); $('cherche').focus(); } $('cherche').dispatchEvent(new Event('input')); }, () => {});
+  };
+  $('b-cherche').onclick = chercher;
+  addEventListener('keydown', e => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, select, textarea, [contenteditable]') && !document.querySelector('dialog[open]')) { e.preventDefault(); chercher(); } });
+  // La page visée par un lien est préparée dès qu'on s'en approche (Chrome et Edge ; ignoré ailleurs).
+  if (location.protocol === 'https:' && HTMLScriptElement.supports?.('speculationrules')) { const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] }); document.head.append(r); }
   $('langue').onclick = e => { e.currentTarget.href = ailleurs + location.hash; };
   const lien = ([u, n]) => `<li><a href="${/^http/.test(u) ? u : haut + u}">${n}</a></li>`;
   document.body.insertAdjacentHTML('beforeend', `<footer class="bande pied"><div class="pied-cols">

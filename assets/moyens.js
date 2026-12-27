@@ -10,17 +10,21 @@ const Moyens = (() => {
   const ou = qui => { const p = window.PNJ?.[qui] || window.PNJ?.[`${qui} (Rift)`]; return p ? `. ${p[3]}, X ${p[0]}, Y ${p[1]}, Z ${p[2]}` : ''; };
   const ecrit = ([t, n, d, u]) => ({ t, n, d: d + (/^(Chez|From) /.test(n) ? ou(n.slice(5)) : ''), u, c: null });
   const TYPES = { 'Achat immédiat au bazar': 'bazar', "Ordre d'achat au bazar": 'ordre', 'Vendeur PNJ': 'pnj', 'Hôtel des ventes': 'hdv', Fabrication: 'craft' };
+  // Index faits une fois : sans eux, chaque objet relisait toutes les boutiques, les quêtes et les fiches.
+  const indexer = (l, cles) => { const m = new Map(); for (const x of l || []) for (const k of cles(x)) if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); return m; };
+  let index = null; const idx = () => index ||= { boutiques: indexer(F.boutiques, x => [x[0]]), voyages: indexer(window.VOYAGES, x => [x.id]), quetes: (window.QUETES?.journal || []).filter(x => x.gain) };
+  let fiches = null;
   const vider = () => { prix = new Map(); };
   function moyens(id, vus = []) {
     if (prix.has(id)) return prix.get(id);
-    const v = window.VOYAGES?.find(x => x.id === id);
+    const v = idx().voyages.get(id)?.[0];
     if (v?.seul) return v.s.map(ecrit);
     const l = Calc.comparer(Prix.p, recettes, id, 1, options()).map(([n, c]) => ({ t: TYPES[n], n, c })).filter(x => x.t !== 'ordre');
     if ((F.recettes[id] || []).some(r => r.f)) { const f = Calc.comparer(Prix.p, recettes, id, 1, { ...options(), forge: true }).find(x => x[0] === 'Fabrication'); if (f) l.push({ t: 'craft', n: 'Forge', c: f[1], forge: true }); }
     if ((F.recettes[id] || []).length && !l.some(x => x.t === 'craft')) l.push({ t: 'craft', n: F.recettes[id].every(r => r.f) ? 'Forge' : 'Fabrication', c: null, d: L("Un ingrédient n'a pas de prix connu.", 'One ingredient has no known price.'), forge: F.recettes[id].every(r => r.f) });
     const payer = c => { let s = 0; for (const [i, q] of Object.entries(c)) { const u = i === 'SKYBLOCK_COIN' ? 1 : i.startsWith('SKYBLOCK_') || vus.includes(i) || vus.length > 4 ? null : meilleur(i, [...vus, id])?.c; if (!fini(u)) return null; s += u * q; } return s; };
     const contre = c => Object.entries(c).map(([i, q]) => `${nf.format(q)} ${monnaie(i)}`).join(', ');
-    for (const [i, q, c, qui] of F.boutiques) if (i === id) { const s = payer(c); l.push({ t: 'pnj', n: `${L('Chez', 'From')} ${qui}`, c: s === null ? null : s / q, d: `${L('Contre', 'For')} ${contre(c)}${q > 1 ? L(` les ${q}`, ` for ${q}`) : ''}${ou(qui)}` }); }
+    for (const [, q, c, qui] of idx().boutiques.get(id) || []) { const s = payer(c); l.push({ t: 'pnj', n: `${L('Chez', 'From')} ${qui}`, c: s === null ? null : s / q, d: `${L('Contre', 'For')} ${contre(c)}${q > 1 ? L(` les ${q}`, ` for ${q}`) : ''}${ou(qui)}` }); }
     if (l.some(x => x.t === 'pnj' && x.n !== 'Vendeur PNJ')) for (let k = l.length; k--;) if (l[k].n === 'Vendeur PNJ') l.splice(k, 1);
     // Conditions d'accès inconnues : montré, jamais compté comme prix.
     if (C.echanges[id]) l.push({ t: 'pnj', n: L('Menu Trades du jeu', 'In-game Trades menu'), c: null, d: L(`Contre ${contre(C.echanges[id])}. Il peut falloir débloquer l'échange avant.`, `For ${contre(C.echanges[id])}. You may need to unlock the trade first.`) });
@@ -29,7 +33,7 @@ const Moyens = (() => {
     if (o?.[3]) { const [lot, q] = o[3], u = vus.includes(lot) ? null : meilleur(lot, [...vus, id])?.c; if (fini(u)) l.push({ t: 'hdv', n: L(`Ouvrir un ${joli(lot)}`, `Open an ${joli(lot)}`), c: u / q, d: L(`${plein(u)} le lot de ${q}.`, `${plein(u)} for ${q} of them.`) }); }
     if (C.butins[id] || o?.[1]) l.push({ t: 'butin', n: L('Butin', 'Drop'), c: null, b: C.butins[id], o });
     else if (o) for (const [n, d] of o[2]) l.push({ t: 'pnj', n, d, c: null });
-    const q = (window.QUETES?.journal || []).filter(x => x.gain && joli(id).length > 5 && x.gain.includes(joli(id)));
+    const nomme = joli(id), q = nomme.length > 5 ? idx().quetes.filter(x => x.gain.includes(nomme)) : [];
     for (const x of q) l.push({ t: 'quete', n: `${L('Quête :', 'Quest:')} ${x.nom}`, c: null, q: x.id });
     if (EN) for (const x of l) x.n = nomFacon(x.n);
     l.sort((a, b) => (a.c ?? Infinity) - (b.c ?? Infinity));
@@ -37,7 +41,7 @@ const Moyens = (() => {
     return l;
   }
   // Fiche rédigée à la main (data/obtentions.js), s'il y en a une.
-  const main = id => window.OBTENTIONS?.find(x => x[0].includes(id));
+  const main = id => (fiches ||= window.OBTENTIONS && indexer(window.OBTENTIONS, x => x[0]))?.get(id)?.[0];
   const ILES = { dungeon: 'The Catacombs', crimson_isle: 'Crimson Isle', combat_1: "Spider's Den", combat_3: 'The End', garden: 'The Garden', foraging_1: 'The Park', foraging_2: 'Galatea', foraging_3: 'Torrhus', winter: "Jerry's Workshop", crystal_hollows: 'Crystal Hollows', rift: 'The Rift', mineshaft: 'Glacite Mineshafts', lotus_atoll: 'Lotus Atoll', mining_3: 'Dwarven Mines', mining_2: 'Deep Caverns', fishing_1: 'Backwater Bayou', farming_1: 'The Farming Islands' };
   // « 0.075% » : « 0,075 %, soit 1 sur 1 333 ».
   function chance(c) {

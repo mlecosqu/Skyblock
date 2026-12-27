@@ -28,8 +28,13 @@
     return { ...v, part: v.part / 100, taxe: 0.0125, ordre: $('vente').value === 'ordre', score: +$('score').value };
   }
   // Donjon : à chaque run, le coffre le plus rentable. Même calcul que la page Donjons.
+  // Gardé tant que les prix et les réglages ne changent pas : taper dans la recherche ne refait pas les tirages.
+  let bilans = new Map(), pour = null;
   function gainDonjon(t) {
-    const net = x => Calc.revendre(M(), x[0], { vente: r.ordre ? 'ordre' : 'direct', taxe: 1.25 })?.net || 0, m = Coffres.bilan(window.COFFRES, t.d, r.score, x => net(x) * x[4], Infinity).m;
+    const net = x => Calc.revendre(M(), x[0], { vente: r.ordre ? 'ordre' : 'direct', taxe: 1.25 })?.net || 0, cle = `${t.d}/${r.score}/${r.ordre}`;
+    if (pour !== Prix.p) { pour = Prix.p; bilans = new Map(); }
+    if (!bilans.has(cle)) bilans.set(cle, Coffres.bilan(window.COFFRES, t.d, r.score, x => net(x) * x[4], Infinity).m);
+    const m = bilans.get(cle);
     const parHeure = rythmes[t.id] || t.h;
     return { lignes: [], sans: [], unite: m.un, typique: m.typique, parHeure, suppose: !rythmes[t.id], trop: 0, heure: m.un * parHeure, rare: 0 };
   }

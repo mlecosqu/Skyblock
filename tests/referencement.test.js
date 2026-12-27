@@ -16,3 +16,6 @@ test('icône de l’accueil : un .ico, car Google n’accepte pas le SVG dans se
   for (const [f, h] of [['index.html', ''], ['fr/index.html', '../']]) { const l = lire(f).match(/<link rel="icon"[^>]*>/g); assert.equal(l.length, 1); assert.ok(l[0].includes(`href="${h}favicon.ico"`), f); }
   const b = fs.readFileSync(path.join(R, 'favicon.ico')); assert.equal(b.readUInt16LE(2), 1); const t = Array.from({ length: b.readUInt16LE(4) }, (_, i) => [b[6 + 16 * i], b[7 + 16 * i]]); assert.ok(t.every(([x, y]) => x === y) && t.some(([x]) => x > 48));
 });
+test('polices servies par le site : aucun appel à Google', () => {
+  for (const d of ['', 'fr', 'guides', 'fr/guides']) for (const f of fs.readdirSync(path.join(R, d)).filter(f => f.endsWith('.html') && f !== '404.html')) { const s = fs.readFileSync(path.join(R, d, f), 'utf8'); assert.ok(!/fonts\.(gstatic|googleapis)/.test(s), `${d}/${f}`); for (const m of s.matchAll(/href="([^"]+\.woff2)"/g)) assert.ok(fs.existsSync(path.join(R, d, m[1])), `${d}/${f} ${m[1]}`); }
+});

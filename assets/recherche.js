@@ -3,6 +3,8 @@
 const Recherche = (() => {
   const PSEUDO = /^[A-Za-z0-9_]{2,16}$/;
   let tous = null, attente = null;
+  // Les pages de guides/ sont un dossier plus bas que les outils.
+  const haut = document.body.dataset.page.startsWith('guides/') ? '../' : '';
   const charger = () => attente ||= (async () => {
     try {
       for (const [k, u] of [['JEU', 'data/jeu.js'], ['FLIPS', 'data/flips.js'], ['PRIX', 'data/prix.js'], ['HDV', 'data/hdv.js'], ['QUETES', 'data/quetes.js'], ['CHAPITRES', 'data/chapitres.js'], ['RIFT', 'data/rift.js'], ['SLAYERS', 'data/slayers.js'], ['ECHANGES', 'data/repetables.js'], ['VOYAGES', 'data/voyages.js'], ['PALIERS', 'data/paliers.js'], ['ACCESSOIRES', 'data/accessoires.js'], ['PNJ', 'data/pnj.js'], ['FAIRY', 'data/fairy.js'], ['ZONES', 'data/zones.js'], ['ILES', 'data/iles.js'], ['LIEUX', 'data/reperes.js'], ['BETES', 'data/creatures.js']]) if (!window[k]) await injecter(u);
@@ -46,9 +48,9 @@ const Recherche = (() => {
       if (liste.hidden) { liste.innerHTML = ''; return; }
       const tri = (x, y) => proche(x, b) - proche(y, b) || x.n.length - y.n.length, trouves = (tous || []).filter(x => x.b.includes(b)).sort(tri);
       const l = [...trouves.filter(x => x.type === 'objet').slice(0, 5), ...trouves.filter(x => x.type === 'quete').slice(0, 4), ...trouves.filter(x => x.type === 'lieu').slice(0, 4)].sort((x, y) => proche(x, b) - proche(y, b));
-      const demander = `<li><a data-type="question" href="${ici ? '' : 'index.html'}#${encodeURIComponent(q)}">${QUESTION}<span>${esc(q)}<small>${L('Poser la question', 'Ask this question')}</small></span></a></li>`, phrase = question(q);
-      liste.innerHTML = (phrase ? demander : '') + l.map(x => `<li><a data-type="${x.type}" href="${x.u}">${x.icone ? dessin(x.icone) : x.type === 'lieu' ? REPERE : QUETE}<span>${esc(x.n)}${x.sous ? `<small>${esc(x.sous)}</small>` : ''}</span></a></li>`).join('')
-        + (PSEUDO.test(q) ? `<li><a class="joueur" href="${adresse(q)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6v5H5zM3 14V9h10v5"/></svg><span>${L('Joueur', 'Player')} ${esc(q)}<small>${L('Ses annonces en cours et ses profils', 'Current auctions and profiles')}</small></span></a></li>` : '')
+      const demander = `<li><a data-type="question" href="${ici ? '' : haut + 'index.html'}#${encodeURIComponent(q)}">${QUESTION}<span>${esc(q)}<small>${L('Poser la question', 'Ask this question')}</small></span></a></li>`, phrase = question(q);
+      liste.innerHTML = (phrase ? demander : '') + l.map(x => `<li><a data-type="${x.type}" href="${haut}${x.u}">${x.icone ? dessin(x.icone) : x.type === 'lieu' ? REPERE : QUETE}<span>${esc(x.n)}${x.sous ? `<small>${esc(x.sous)}</small>` : ''}</span></a></li>`).join('')
+        + (PSEUDO.test(q) ? `<li><a class="joueur" href="${haut}${adresse(q)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h6v5H5zM3 14V9h10v5"/></svg><span>${L('Joueur', 'Player')} ${esc(q)}<small>${L('Ses annonces en cours et ses profils', 'Current auctions and profiles')}</small></span></a></li>` : '')
         + (!phrase && (/\s/.test(q) || l.length) ? demander : '')
         || (tous ? `<li>${L('Aucun objet, lieu, quête ou pseudo de ce nom.', 'No item, place, quest or player with that name.')}</li>` : `<li>${L('Chargement des objets…', 'Loading items…')}</li>`);
     };

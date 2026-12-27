@@ -56,7 +56,8 @@ function ecrire(require, R, SITE) {
 <meta property="og:image" content="${SITE}assets/partage.png">
 <meta name="twitter:card" content="summary_large_image">
 ${ariane}<link rel="icon" href="${h}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="preload" href="${h}assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${h}assets/polices/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <script src="${h}assets/saison.js"></script>
 <link rel="stylesheet" href="${h}assets/style.css">
 </head>

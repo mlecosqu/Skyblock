@@ -32,7 +32,7 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
     const c = parCol.get(id), e = etat(c);
     return { nom: L(`Collection ${c.n}`, `${c.n} collection`), icone: icone(c), html: `<div class="tuiles"><div class="neutre"><span>${L('Palier atteint', 'Tier reached')}</span><b>${e.atteint} ${L('sur', 'of')} ${c.p.length}</b></div><div class="neutre"><span>${L('Encore, pour tout finir', 'Left to finish everything')}</span><b>${nf.format(e.max)}</b></div></div>
       <ol class="o-paliers">${c.p.map(([n, u, x], k) => `<li class="${k < e.atteint ? 'ok' : k === e.atteint ? 'visee' : ''}"><b>${nf.format(n)}</b><span>${u.map(y => { const o = objetDe(y); return o ? `${L('Recette :', 'Recipe:')} <a href="${lieu(o)}">${esc(y.replace(/ Recipes?$/, ''))}</a>` : esc(francais(y)); }).join('<br>') || L('Rien de plus', 'Nothing else')}<small>+${x} SkyBlock XP${k < e.atteint ? L(', atteint', ', reached') : ''}</small></span></li>`).join('')}</ol>
-      <p class="actions"><a class="bouton" href="minions.html#gains">${L('Voir les minions', 'See the minions')}</a></p>` };
+      <p class="actions"><a class="bouton" href="ressources.html#${encodeURIComponent(id)}">${L('Meilleure façon de la farmer', 'Best way to farm it')}</a><a class="bouton" href="minions.html#gains">${L('Voir les minions', 'See the minions')}</a></p>` };
   }
   let parNom = null;
   const objetDe = u => { const m = u.match(/^(.+) Recipe$/); if (!m) return null; parNom ||= new Map(Object.keys(F.recettes).map(i => [joli(i), i])); return parNom.get(m[1]) || null; };

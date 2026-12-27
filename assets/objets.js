@@ -111,7 +111,7 @@ const romain = s => [...s].reduce((a, c, i, l) => { const V = { I: 1, V: 5, X: 1
 function conditionsRecettes(ids) {
   const haut = new Map();
   for (const r of ids.flatMap(i => window.FLIPS.req[i]?.split(' & ') || [])) {
-    const [, n, t] = r.match(/^(.*?) (\d+|[IVXL]+)$/) || [0, r, 0], v = +t || romain(t);
+    const [, n, t] = r.match(/^(.*?) (\d+|[IVXL]+)$/) || [0, r, 0], v = +t || romain(t || '');
     if (!haut.has(n) || haut.get(n)[0] < v) haut.set(n, [v, r]);
   }
   return [...haut.values()].map(x => x[1]);

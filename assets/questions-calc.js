@@ -34,6 +34,16 @@ const Questions = (() => {
   const MONTER = /\b(monter|monte|level(?: up)?|leveling|xp|guide|up|vite|rapidement|fast|quickly)\b/g;
   const COMPARER = /^(.+?) (?:vs|versus|contre) (.+)$|^(?:comparer|compare|difference between|difference entre) (.+?) (?:et|and|avec|with|to|a) (.+)$|^(.+?) (?:ou|or) (.+)$/;
 
+  // « Le moyen le plus opti de farmer la glace » : tous les mots qui restent doivent nommer une ressource (nom du jeu, ou français dans data/ressources.js).
+  const FARMER = /\b(farm\w*|recolt\w*|min(er|e|ing)|gather\w*|grind\w*|collecter|ramasser|pecher|couper)\b|\b(meilleure?|best|fastest|monter|maxe?r?|level|vite|fast)\b.*\bcollections?\b|\bcollections?\b.*\b(vite|fast|rapidement|quickly)\b/;
+  const AUTOUR = new Set('farm farmer farming recolter recolte miner mine mining gather gathering grind grinder collecter ramasser pecher couper moyen facon methode methods method way ways opti optimal optimale optimise efficace efficient efficiently efficacement rapide rapidement vite fast fastest quickly quick faster meilleure bon bonne ressource resource collection monter max maxer level bcp beaucoup lot lots plus maximum afk minion minions spot'.split(' ').map(racine));
+  function ressource(s, w) {
+    if (!w.RESSOURCES || !FARMER.test(s)) return null;
+    const l = mots(s).filter(t => !AUTOUR.has(t) && (!VIDES.has(t) || !EN && t === 'or')); if (!l.length) return null;
+    let r = null; for (const [id, n] of Object.values(w.PALIERS.col).flat()) { const t = new Set(mots(n + ' ' + (EN ? '' : w.RESSOURCES[id]?.fr || ''))); if (l.every(x => t.has(x)) && (!r || t.size < r.t)) r = { id, n, t: t.size }; }
+    return r && { g: 'ressource', id: r.id, n: r.n, cle: 'ressource/' + r.id };
+  }
+
   // Liste de tous les sujets connus. w : les données du site (window dans une page).
   function preparer(w) {
     const l = [], net = n => n.replace(/^[^\x20-\x7e]+ +/, '').trim(), noms = { ...w.ACCESSOIRES.noms, ...w.JEU.noms, ...w.FLIPS.noms }, prix = i => !!(w.PRIX.p[i] || w.HDV.p[i]);
@@ -107,6 +117,7 @@ const Questions = (() => {
     if (!s) return null;
     const tout = (g, x, plus) => ({ g, s: x, but, n, autres: [], v: 1, texte: s, ...plus }), E = I.w.EVENEMENTS || [];
     const ev = E.find(e => e.a.test(s)); if (ev && (QUAND.test(s) || ev.a.exec(s)[0].length >= s.replace(/^(le|la|les|l|the) /, '').length)) return tout('evenement', { g: 'evenement', id: ev.id, n: ev.n, cle: 'evenement/' + ev.id });
+    const res = ressource(s, I.w); if (res) return tout('ressource', res);
     const direct = I.w.SUJETS.findIndex(x => x.r?.test(s)); if (direct >= 0) return tout('sujet', I.l.find(x => x.g === 'sujet' && x.id === direct));
     const sur = (t, g) => { const x = classer(t, I, null)[0]; return x && x.v >= 0.75 && g.test(x.s.g) ? x.s : null; };
     const duel = COMPARER.exec(s.replace(/^(which is better|what is better|is|quel est le mieux entre|lequel choisir|faut il) /, '').replace(/ (better|which is better|lequel est le mieux|lequel choisir|le mieux)$/, '')); if (duel) { const [x, y] = duel.slice(1).filter(Boolean).map(t => sur(t, /^objet$/)); if (x && y && x.cle !== y.cle) return tout('duel', x, { avec: y }); }

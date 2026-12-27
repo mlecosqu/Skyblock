@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Best way to farm any resource: SkyMentor</title>
+<meta name="description" content="Ice, mithril, leather, logs: for each collection resource, the fastest way to gather it by playing, with minions, or by buying.">
+<meta property="og:title" content="Best way to farm any resource: SkyMentor">
+<meta property="og:description" content="Ice, mithril, leather, logs: for each collection resource, the fastest way to gather it by playing, with minions, or by buying.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://skymentor.app/ressources.html">
+<link rel="alternate" hreflang="en" href="https://skymentor.app/ressources.html">
+<link rel="alternate" hreflang="fr" href="https://skymentor.app/fr/ressources.html">
+<link rel="alternate" hreflang="x-default" href="https://skymentor.app/ressources.html">
+<meta property="og:url" content="https://skymentor.app/ressources.html">
+<meta property="og:site_name" content="SkyMentor">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://skymentor.app/assets/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/polices/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/saison.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="ressources.html">
+<main><section class="bande" id="outil"><h1>Resources</h1>
+<p>Pick a resource: the page tells you the fastest way to gather it, and how long it takes.</p>
+<form id="f-rs"><div class="champs filtre"><label>Resource<select id="res-id"></select></label><label>Amount wanted<input id="quantite" inputmode="numeric" autocomplete="off"></label></div>
+<details id="reglages" class="mod"><summary>Your stats and minions</summary><p>With a linked account, your stats are already filled in.</p><div class="champs">
+<label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000"></label>
+<label>Mining Fortune<input id="fortune" type="number" inputmode="numeric" min="0" max="10000"></label>
+<label>Farming Fortune<input id="ferme" type="number" inputmode="numeric" min="0" max="5000"></label>
+<label>Blocks per second, at most<input id="blocs" type="number" inputmode="decimal" min="0.5" max="20" step="0.5"></label>
+<label>Time spent breaking, in %<input id="part" type="number" inputmode="numeric" min="1" max="100"></label>
+<label>Number of minions<input id="nb" type="number" inputmode="numeric" min="1" max="33"></label>
+<label>Minion tier<select id="niveau"></select></label>
+<label>Fuel<select id="carburant"></select></label></div></details>
+<p id="err" role="alert"></p></form>
+<div id="res"></div>
+<p class="releve" id="releve"></p>
+<details class="aide"><summary>How is this worked out?</summary><p>By hand: how long a block takes for its strength and your Mining Speed, times the amount per block and your Fortune. It is a maximum: the page does not know how far apart blocks are, nor how fast they come back. Blocks per second and time spent breaking are our guesses, change them in your settings.</p><p>When the wiki gives no amount for a block that drops itself (Ice, Sand, Cobblestone…), we count 1. Ore, Block and Gemstone Fortune are not counted. For mobs, we do not know your pace: the page gives the amount per kill.</p><p>Sources: <a href="https://hypixelskyblock.minecraft.wiki/w/Collections">wiki, Collections page</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Block_Strength">Block Strength</a> and the page of each resource, read on December 27, 2026. Nothing was checked in game.</p></details>
+</section></main>
+<script src="assets/langue.js"></script>
+<script src="data/jeu.js"></script>
+<script src="data/prix.js"></script>
+<script src="data/paliers.js"></script>
+<script src="data/recoltes.js"></script>
+<script src="data/bestiaire.js"></script>
+<script src="data/ressources.js"></script>
+<script src="data/icones.js"></script>
+<script src="data/fairy.js"></script>
+<script src="data/zones.js"></script>
+<script src="data/iles.js"></script>
+<script src="data/reperes.js"></script>
+<script src="data/creatures.js"></script>
+<script src="assets/calc.js"></script>
+<script src="assets/commun.js"></script>
+<script src="assets/icones.js"></script>
+<script src="assets/lieux-calc.js"></script>
+<script src="assets/minions-calc.js"></script>
+<script src="assets/ressources-calc.js"></script>
+<script src="assets/ressources-dit.js"></script>
+<script src="assets/ressources.js"></script>
+</body>
+</html>

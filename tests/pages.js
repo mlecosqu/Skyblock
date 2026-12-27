@@ -139,8 +139,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 20) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 20)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 21) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 21)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p === 'evenements') {
       await pg.waitForSelector('#dark-auction summary'); await pg.click('#dark-auction summary'); await pg.click('#dark-auction [data-suivre]');
       if (await pg.locator('#dark-auction[open] [aria-pressed=true]').count() !== 1 || await pg.locator('#ev ul:last-of-type li').first().locator('#dark-auction').count() !== 1) pb.push('evenements : suivre');
@@ -154,6 +154,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#but', 'degats'); await pg.evaluate(() => { document.getElementById('stats').open = true; }); await pg.fill('[data-s="Crit Chance"]', '100'); await pg.press('[data-s="Crit Chance"]', 'Tab'); if (!/100/.test(await pg.innerText('#res'))) pb.push('reforges : Crit Chance'); await pg.fill('[data-s="Strength"]', 'x'); await pg.press('[data-s="Strength"]', 'Tab'); if (await pg.getAttribute('[data-s="Strength"]', 'aria-invalid') !== 'true') pb.push('reforges : stat fausse acceptée');
       for (const g of await pg.$$eval('#genre option', l => l.map(o => o.value))) for (const r of ['0', '4', '6']) { await pg.selectOption('#genre', g); await pg.selectOption('#rarete', r); if (!await pg.locator('.rf-l li').count()) pb.push(`reforges : ${g} ${r} vide`); }
       await pg.fill('#objet', 'zzz'); await pg.press('#objet', 'Tab'); if (await pg.getAttribute('#objet', 'aria-invalid') !== 'true') pb.push('reforges : objet faux'); await pg.fill('#objet', 'Aspect of the End'); await pg.press('#objet', 'Tab'); await pg.selectOption('#but', 'sorts'); if (!/Warped/.test(await pg.innerText('.rf-l'))) pb.push('reforges : réservée à un objet');
+    }
+    if (p === 'ressources') {
+      const t = () => pg.innerText('#res'); if (!/Glacial Cave/.test(await t()) || !/Ice Minions/.test(await t())) pb.push('ressources : glace');
+      const n = await pg.evaluate(() => { let k = 0; for (const o of document.querySelectorAll('#res-id option')) { const x = Ressources.reponse(o.value, Ressources.reglages(), 10000); if (/undefined|NaN|Infinity|null/.test(Ressources.html(x) + x.court)) return o.value; k++; } return k; }); if (n !== 91) pb.push('ressources : ' + n);
+      for (const id of ['SLIME_BALL', 'TIMITE', 'UMBER', 'GEMSTONE_COLLECTION', 'CHILI_PEPPER']) { await pg.selectOption('#res-id', id); await pg.waitForFunction(i => location.hash === '#' + i, id); const x = await t(); if (/undefined|NaN|null/.test(x) || await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('ressources : ' + id); }
+      await pg.fill('#quantite', 'abc'); await pg.press('#quantite', 'Tab'); if (!await pg.innerText('#err')) pb.push('ressources : quantité fausse'); await pg.fill('#quantite', '50k'); await pg.press('#quantite', 'Tab'); if (await pg.innerText('#err')) pb.push('ressources : 50k');
     }
     if (p === 'bestiaire') {
       const n = () => pg.locator('.bt').count(), un = await n(); if (un !== 12) pb.push('bestiaire : liste ' + un); await pg.click('#b-tout'); if (await n() < 250) pb.push('bestiaire : voir les autres');
@@ -514,10 +520,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
           const t = await pg.innerText('#ah'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`hdv ${nom} : valeur invalide`);
         }
         const lignes = () => pg.$$eval('#res tbody tr, #res .objet', l => l.length);
+        // Budget et fusions se calculent par étapes : attendre la fin avant de compter.
+        const fini = () => pg.waitForFunction(() => !document.querySelector('#res .calcul'), null, { timeout: 15000 }).catch(() => pb.push(`flips ${i} : calcul sans fin`)); await fini();
         if (!['guides', 'maire', 'recents', 'hdv'].includes(i) && !await lignes()) {
           // Le marché peut vider une liste filtrée : sans volume minimum ni tri de fiabilité, elle doit se remplir.
           const regler = v => pg.evaluate(v => { for (const [k, x] of Object.entries(v)) { const e = document.getElementById(k); if (e) { e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); } } }, v), avant = await pg.evaluate(() => ({ vol: document.getElementById('vol')?.value, fiab: document.getElementById('fiab')?.value }));
-          await regler({ vol: '0', fiab: '' }); if (!await lignes()) pb.push(`flips ${i} : vide`); await regler(avant);
+          await regler({ vol: '0', fiab: '' }); await fini(); if (!await lignes()) pb.push(`flips ${i} : vide`); await regler(avant);
         }
         if (out) await pg.screenshot({ path: `${out}/flips-${i}-${nom}.png` });
         if (await pg.$('#res [data-k]')) {
@@ -573,6 +581,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'bestiaire', 'reforges', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'bestiaire', 'ressources', 'reforges', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Farmer une ressource : la meilleure façon : SkyMentor</title>
+<meta name="description" content="Glace, mithril, cuir, bois : pour chaque ressource de collection, la récolte la plus rapide en jouant, avec des minions, ou à l’achat.">
+<meta property="og:title" content="Farmer une ressource : la meilleure façon : SkyMentor">
+<meta property="og:description" content="Glace, mithril, cuir, bois : pour chaque ressource de collection, la récolte la plus rapide en jouant, avec des minions, ou à l’achat.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://skymentor.app/fr/ressources.html">
+<link rel="alternate" hreflang="en" href="https://skymentor.app/ressources.html">
+<link rel="alternate" hreflang="fr" href="https://skymentor.app/fr/ressources.html">
+<link rel="alternate" hreflang="x-default" href="https://skymentor.app/ressources.html">
+<meta property="og:url" content="https://skymentor.app/fr/ressources.html">
+<meta property="og:site_name" content="SkyMentor">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://skymentor.app/assets/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/polices/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/polices/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../assets/saison.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-page="ressources.html">
+<main><section class="bande" id="outil"><h1>Ressources</h1>
+<p>Choisis une ressource : la page te dit comment la récolter le plus vite, et combien de temps il te faut.</p>
+<form id="f-rs"><div class="champs filtre"><label>Ressource<select id="res-id"></select></label><label>Quantité voulue<input id="quantite" inputmode="numeric" autocomplete="off"></label></div>
+<details id="reglages" class="mod"><summary>Tes stats et tes minions</summary><p>Avec un compte relié, tes stats sont déjà remplies.</p><div class="champs">
+<label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000"></label>
+<label>Mining Fortune<input id="fortune" type="number" inputmode="numeric" min="0" max="10000"></label>
+<label>Farming Fortune<input id="ferme" type="number" inputmode="numeric" min="0" max="5000"></label>
+<label>Blocs par seconde, au plus<input id="blocs" type="number" inputmode="decimal" min="0.5" max="20" step="0.5"></label>
+<label>Temps passé à casser, en %<input id="part" type="number" inputmode="numeric" min="1" max="100"></label>
+<label>Nombre de minions<input id="nb" type="number" inputmode="numeric" min="1" max="33"></label>
+<label>Niveau des minions<select id="niveau"></select></label>
+<label>Carburant<select id="carburant"></select></label></div></details>
+<p id="err" role="alert"></p></form>
+<div id="res"></div>
+<p class="releve" id="releve"></p>
+<details class="aide"><summary>Comment c’est calculé ?</summary><p>À la main : durée d’un bloc selon sa solidité et ta Mining Speed, fois la quantité par bloc et ta Fortune. C’est un maximum : la page ne connaît ni la distance entre les blocs, ni le temps qu’ils mettent à revenir. Les blocs par seconde et le temps passé à casser sont nos suppositions, change-les dans tes réglages.</p><p>Quand le wiki ne donne pas la quantité par bloc d’un bloc qui se donne lui-même (Ice, Sand, Cobblestone…), nous comptons 1. Les Ore, Block et Gemstone Fortune ne sont pas comptées. Pour les créatures, nous ne connaissons pas ton rythme : la page donne la quantité par kill.</p><p>Sources : <a href="https://hypixelskyblock.minecraft.wiki/w/Collections">wiki, page Collections</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Block_Strength">Block Strength</a> et la page de chaque ressource, lues le 27 décembre 2026. Rien n’a été vérifié en jeu.</p></details>
+</section></main>
+<script src="../assets/langue.js"></script>
+<script src="../data/jeu.js"></script>
+<script src="../data/prix.js"></script>
+<script src="../data/paliers.js"></script>
+<script src="../data/recoltes.js"></script>
+<script src="../data/bestiaire.js"></script>
+<script src="../data/ressources.js"></script>
+<script src="../data/icones.js"></script>
+<script src="../data/fairy.js"></script>
+<script src="../data/zones.js"></script>
+<script src="../data/iles.js"></script>
+<script src="../data/reperes.js"></script>
+<script src="../data/creatures.js"></script>
+<script src="../assets/calc.js"></script>
+<script src="../assets/commun.js"></script>
+<script src="../assets/icones.js"></script>
+<script src="../assets/lieux-calc.js"></script>
+<script src="../assets/minions-calc.js"></script>
+<script src="../assets/ressources-calc.js"></script>
+<script src="../assets/ressources-dit.js"></script>
+<script src="../assets/ressources.js"></script>
+</body>
+</html>

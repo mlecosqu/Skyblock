@@ -157,6 +157,7 @@ const Prix = {
     ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'],
     ['reforges.html', 'Reforges', 'M2 5h12v3h-3l-1 2v2h2v2H4v-2h2v-2L5 8C3 8 2 7 2 5z'],
     ['bestiaire.html', 'Bestiary', 'M3 3h10v7l-2 2v2H5v-2l-2-2zM5.5 6h1.5v2H5.5zM9 6h1.5v2H9zM7 14v-2M9 14v-2'],
+    ['ressources.html', L('Ressources', 'Resources'), 'M8 2l5.5 3v6L8 14l-5.5-3V5zM2.5 5L8 8l5.5-3M8 8v6'],
     ['arbres.html', L('HotM et HotF', 'HotM and HotF'), 'M8 14V9M8 9L4 6.5M8 9l4-2.5M2.5 3h3v3h-3zM10.5 3h3v3h-3zM6.5 1.5h3v3h-3zM8 4.5V9'],
     ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'],
     ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],

@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert');
 require('../assets/langue.js'); global.window ||= global;
-for (const f of 'jeu flips prix hdv collections accessoires provenances obtentions descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique evenements sources recoltes ressources bestiaire'.split(' ')) require(`../data/${f}.js`);
+for (const f of 'jeu flips prix hdv collections accessoires provenances obtentions descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique regles evenements sources recoltes ressources bestiaire'.split(' ')) require(`../data/${f}.js`);
 const w = global.window, C = require('../assets/ressources-calc.js'), Q = require('../assets/questions-calc.js'), Lx = require('../assets/lieux-calc.js'), I = Q.preparer(w);
 const D = { R: w.RESSOURCES, J: w.JEU, REC: w.RECOLTES }, cols = Object.values(w.PALIERS.col).flat(), r = { vitesse: 1000, fortune: 100, ferme: 100, blocs: 10, part: 0.5, minion: { niveau: 11, nb: 10, carburant: null } }, NOEL = Date.UTC(2026, 11, 27), ETE = Date.UTC(2027, 6, 1);
 test('chaque ressource existe, avec des îles, des zones et des quantités valables', () => {

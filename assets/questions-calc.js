@@ -85,6 +85,7 @@ const Questions = (() => {
     for (const [n, m] of Object.entries(w.MONSTRES?.m || {})) if (m.g === 'maire') ajouter('maire', n, n, [n + ' mayor', 'maire ' + n], { malus: 0.03 }); else if (!betes.has(n)) ajouter('creature', n, n, [], { b: [], malus: 0.03 });
     w.LEXIQUE.forEach((x, k) => ajouter('terme', k, x.n, x.a, { malus: -0.02 }));
     w.SUJETS.forEach((x, k) => ajouter('sujet', k, x.n, x.a, { malus: 0.02 }));
+    (w.REGLES || []).forEach(x => ajouter('regle', x.id, x.n, x.a, { malus: 0.02 }));
     const df = new Map(), sigles = new Map(); for (const s of l) for (const t of s.t) df.set(t, (df.get(t) || 0) + 1);
     for (const s of l) { const t = simple(s.n).split(' '); if (t.length > 2 && s.g === 'objet') { const c = t.map(x => x[0]).join(''); if (!sigles.has(c)) sigles.set(c, new Set()); sigles.get(c).add(s.cle); } }
     const poids = t => Math.log(1 + l.length / (df.get(t) || 1));
@@ -126,6 +127,9 @@ const Questions = (() => {
     const sl = spot(s); if (sl) { const x = I.l.find(y => y.g === 'slayer' && y.id === sl); if (x) return { ...tout('slayer', x), but: 'ou' }; }
     const res = ressource(s, I.w); if (res) return tout('ressource', res);
     const direct = I.w.SUJETS.findIndex(x => x.r?.test(s)); if (direct >= 0) return tout('sujet', I.l.find(x => x.g === 'sujet' && x.id === direct));
+    // Un objet ou une créature nommé en entier (« Hotspot Bait ») passe avant une règle, sauf si la règle porte ce nom.
+    const regle = (I.w.REGLES || []).find(x => x.r?.test(s)), nomme = regle && I.l.find(x => /^(objet|creature|minion|enchantement)$/.test(x.g) && x.t.length > 1 && (' ' + s + ' ').includes(' ' + simple(x.n) + ' '));
+    if (regle && (!nomme || [regle.n, ...regle.a].some(n => simple(n) === simple(nomme.n)))) return tout('regle', I.l.find(x => x.g === 'regle' && x.id === regle.id));
     const sur = (t, g) => { const x = classer(t, I, null)[0]; return x && x.v >= 0.75 && g.test(x.s.g) ? x.s : null; };
     const duel = COMPARER.exec(s.replace(/^(which is better|what is better|is|quel est le mieux entre|lequel choisir|faut il) /, '').replace(/ (better|which is better|lequel est le mieux|lequel choisir|le mieux)$/, '')); if (duel) { const [x, y] = duel.slice(1).filter(Boolean).map(t => sur(t, /^objet$/)); if (x && y && x.cle !== y.cle) return tout('duel', x, { avec: y }); }
     if (/\breforges?\b/.test(s) && !/\b(stone|pierre|anvil)\b/.test(s)) { const x = sur(s.replace(/\b(re)?forges?\b|\b(best|meilleure?s?|quelles?|quels?|which|what)\b/g, ' '), /^(objet|ensemble)$/); if (x) return tout('reforge', x); }

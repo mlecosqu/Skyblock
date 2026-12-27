@@ -41,3 +41,6 @@ test('sets de foraging : pièces mélangées, comptées comme dans le menu du je
   pres(t({ helix: 1, frenzy: 13, etoiles: 5, 'b-hache': 1, 'h-sweep': 26, sloth: .86, 'a-fig': .5, 'a-canopy': .5, gifts: 3 }), 155.5); // le jeu : 156,5 avec le Mangrove Locket (+1), non compté
   const p = C.prixRestant(l, new Set(['FIG_HELMET', 'FIG_CHESTPLATE']), () => 10), s = C.suivants(l, e({ 'a-fig': .5, 'a-canopy': .5 }), 'sw', 'fig', p, o => !o.t).find(x => x.l[0] === 'a-fig'); assert.deepEqual([s.g, s.c], [8, 20]);
 });
+test('détail du total : la somme des lignes redonne le total', () => {
+  for (const d of Object.values(M)) for (const [s] of d.stats) for (const [c] of d.cibles) { const som = k => C.parts(d.lignes, max, k, c).reduce((a, x) => a + x[1], 0); pres(som(s) * (1 + som(s + 'p') / 100), C.total(d.lignes, max, s, c)); }
+});

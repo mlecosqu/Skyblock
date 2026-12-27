@@ -112,14 +112,16 @@ const Profil = (() => {
   };
   const STATS = { foraging: ['sw', 'fo'], farming: ['ff'], mining: ['ms', 'mf'], fishing: ['fs', 'sc'] }, GROUPE = p => p === 'outil' ? 'outil' : /^(casque|plastron|jambieres|bottes)$/.test(p) ? 'armure' : 'equip';
   const PIECES = () => (typeof window === 'undefined' ? global.window : window).METIERS.pieces;
+  // Pièce que le niveau du joueur lui permet de porter. Niveau non lu : on ne bloque pas.
+  const portable = (r, p) => (p?.c || []).every(([t, a, b]) => t === 'skill' ? !(r.niveaux?.[a] < b) : t === 'hotm' ? !(r.hotm != null && r.hotm < a) : t === 'garden' ? !(r.jardin?.n != null && r.jardin.n < a) : true);
   // Objets du joueur utiles à un métier, avec leur place.
   function utiles(r, metier) {
     const P = PIECES();
     return r.objets.map(e => ({ e, p: P[e.id] })).filter(({ p }) => p && (p.e === 'outil' ? metier === 'farming' ? p.c?.some(c => c[1] === 'FARMING') : metier === 'mining' ? p.s.bp : metier === 'fishing' ? p.s.fs : p.s.sw : STATS[metier].some(k => p.s[k] > 0)) || false);
   }
   // Outil : le meilleur exemplaire. Armure et équipement : nombre de places où une pièce convient.
-  function compter(r, metier, g, f) {
-    const l = utiles(r, metier).filter(({ p }) => GROUPE(p.e) === g).map(({ e, p }) => [p.e, Number(f(e)) || 0]);
+  function compter(r, metier, g, f, tout) {
+    const l = utiles(r, metier).filter(({ p }) => GROUPE(p.e) === g && (tout || portable(r, p))).map(({ e, p }) => [p.e, Number(f(e)) || 0]);
     return g === 'outil' ? Math.max(0, ...l.map(x => x[1])) : new Set(l.filter(x => x[1] > 0).map(x => x[0])).size;
   }
 
@@ -131,7 +133,7 @@ const Profil = (() => {
       const k = l[0], g = REGLES[m]?.[k], a = typeof l[5] === 'string' ? l[5] : ''; let n = null;
       if (typeof g === 'string') { const b = r.noeuds[m === 'mining' ? 'mining' : 'foraging']; n = nombre(b[g]); if (n === null && g === 'half_empty') n = nombre(b.half_full); }
       else if (typeof g === 'function') n = nombre(g(r));
-      else if (g) n = compter(r, m, g.g, g.f);
+      else if (g) { n = compter(r, m, g.g, g.f); if (n !== compter(r, m, g.g, g.f, true)) { res[`${m}/${k}`] = Math.min(l[4], Math.floor(n)); continue; } } // Une pièce trop haute pour le joueur ne compte pas : on corrige aussi l'ancienne lecture.
       else if (k === 'niveau') n = r.niveaux[m.toUpperCase()] ?? null;
       else if (a[0] === '~') { if (r.attributs) n = niveauAttribut(r.attributs[cleAttribut(l[2])] || 0, ECLATS[a.slice(1).split(':')[0]]); }
       else if (/;\d$/.test(a)) { // Les stats d'un familier montent avec son niveau : niveau 85 = 0,85. Dragons : seulement au niveau 200, leur montée n'est pas régulière.
@@ -139,8 +141,8 @@ const Profil = (() => {
       else if (l[1] === L('Familier', 'Pet') && a && !a.includes('+')) n = r.familiers.some(f => f.tenu === a) ? 1 : 0;
       else if (l[1] === L('Accessoires', 'Accessories')) n = accessoire(a) ? 1 : 0;
       else if (l[7]?.q) { // Pièces mélangées : la meilleure de chaque emplacement, puis la part de ce set.
-        const mieux = {}; for (const i of M[m].lignes.filter(y => y[7]?.q).flatMap(y => y[5].split('+'))) if (ids.has(i) && P[i] && !(P[mieux[P[i].e]]?.s.sw >= P[i].s.sw)) mieux[P[i].e] = i;
-        n = a.split('+').filter(i => mieux[P[i]?.e] === i).length / l[7].q; if (n > 0) { res[`${m}/${k}`] = n; continue; } }
+        const mieux = {}; for (const i of M[m].lignes.filter(y => y[7]?.q).flatMap(y => y[5].split('+'))) if (ids.has(i) && P[i] && portable(r, P[i]) && !(P[mieux[P[i].e]]?.s.sw >= P[i].s.sw)) mieux[P[i].e] = i;
+        n = a.split('+').filter(i => mieux[P[i]?.e] === i).length / l[7].q; if (n > 0 || a.split('+').some(i => ids.has(i))) { res[`${m}/${k}`] = n; continue; } }
       else if (a && l[4] === 1 && a.split('+').every(i => P[i])) n = a.split('+').every(i => ids.has(i)) ? 1 : 0;
       if (n > 0) res[`${m}/${k}`] = Math.min(l[4], Math.floor(n));
     }

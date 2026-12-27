@@ -6,21 +6,22 @@ const MaxerCalc = (() => {
   const visible = (l, cible) => { const o = opt(l); return (!o.c || o.c.includes(cible)) && (!o.sc || !!o.sc[cible]); };
   // Valeur d'une ligne à un niveau donné pour une clé (« sw », ou « swp » pour un pourcentage).
   const valeur = (l, niv, cle, cible) => { if (!niv || !visible(l, cible)) return 0; const o = opt(l), s = o.sc ? o.sc[cible] : l[3]; return (s[cle] || 0) * niv + (o.b?.[cle] || 0); };
+  // Part de chaque ligne : [[ligne, valeur]], sans les lignes éclipsées par une meilleure du même groupe.
   // Total d'une stat. etat(ligne) = niveau ; garder(options) = lignes à compter ; base = valeur de départ.
-  function total(lignes, etat, stat, cible, garder = () => true, base = 0) {
+  function parts(lignes, etat, cle, cible, garder = () => true) {
     const niv = new Map(lignes.map(l => [l[0], etat(l)]));
-    const somme = cle => {
-      const seuls = new Map(), melange = new Map(); let t = 0;
-      for (const l of lignes) {
-        const o = opt(l); if (!garder(o) || (o.si && !niv.get(o.si))) continue;
-        const v = valeur(l, niv.get(l[0]), cle, cible); if (!v) continue;
-        if (o.x && o.q) { const g = melange.get(o.x) || []; g.push([v / niv.get(l[0]), niv.get(l[0])]); melange.set(o.x, g); } else if (o.x) { const m = seuls.get(o.x); if (m === undefined || v > m) seuls.set(o.x, v); } else t += v;
-      }
-      // Sets sans bonus : les meilleures pièces d'abord, jusqu'à une tenue entière.
-      for (const [k, g] of melange) { let place = 1, s = 0; for (const [v, n] of g.sort((a, b) => b[0] - a[0])) { const p = Math.min(place, n); s += v * p; place -= p; } seuls.set(k, Math.max(seuls.get(k) ?? 0, s)); }
-      for (const v of seuls.values()) t += v;
-      return t;
-    };
+    const seuls = new Map(), melange = new Map(), res = [];
+    for (const l of lignes) {
+      const o = opt(l), n = niv.get(l[0]); if (!garder(o) || (o.si && !niv.get(o.si))) continue;
+      const v = valeur(l, n, cle, cible); if (!v) continue;
+      if (o.x && o.q) { const g = melange.get(o.x) || []; g.push([v / n, n, l]); melange.set(o.x, g); } else if (o.x) { const m = seuls.get(o.x); if (!m || v > m[1]) seuls.set(o.x, [l, v]); } else res.push([l, v]);
+    }
+    // Sets sans bonus : les meilleures pièces d'abord, jusqu'à une tenue entière.
+    for (const g of melange.values()) { let place = 1; for (const [v, n, l] of g.sort((a, b) => b[0] - a[0])) { const p = Math.min(place, n); if (p > 0) res.push([l, v * p]); place -= p; } }
+    return [...res, ...seuls.values()];
+  }
+  function total(lignes, etat, stat, cible, garder, base = 0) {
+    const somme = cle => parts(lignes, etat, cle, cible, garder).reduce((s, x) => s + x[1], 0);
     return (somme(stat) + base) * (1 + somme(stat + 'p') / 100);
   }
   // Ce qu'il reste à acheter pour finir la ligne : { objet: quantité }, ou null si rien ne s'achète.
@@ -46,6 +47,6 @@ const MaxerCalc = (() => {
     }
     return l.sort((a, b) => a.c / a.g - b.c / b.g);
   }
-  return { ECLATS, visible, valeur, total, achats, cout, prixRestant, suivants };
+  return { ECLATS, visible, valeur, parts, total, achats, cout, prixRestant, suivants };
 })();
 if (typeof module !== 'undefined') module.exports = MaxerCalc;

@@ -66,3 +66,9 @@ test('armure mélangée : la meilleure pièce de chaque emplacement', () => {
   const lire = l => P.maxer({ objets: l.map(id => ({ id })), niveaux: {}, noeuds: { mining: {}, foraging: {} }, attributs: null, familiers: [] }, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles);
   const x = lire(['FIG_HELMET', 'FIG_CHESTPLATE', 'CANOPY_HELMET', 'CANOPY_LEGGINGS', 'CANOPY_BOOTS']); assert.equal(x['foraging/a-fig'], .5); assert.equal(x['foraging/a-canopy'], .5); assert.equal(x['foraging/a-helix'], undefined);
 });
+test('une pièce trop haute pour le joueur ne compte pas, et corrige l’ancienne lecture', () => {
+  const HELIX = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'].map(p => 'HELIX_ARMOR_' + p), lire = n => P.maxer({ objets: [...HELIX, 'FIG_HELMET', 'FIG_CHESTPLATE', 'CANOPY_LEGGINGS', 'CANOPY_BOOTS'].map(id => ({ id, booster_tiers: id === HELIX[0] ? { sweep: 1 } : {} })), niveaux: { FORAGING: n }, noeuds: { mining: {}, foraging: {} }, attributs: null, familiers: [] }, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles);
+  const x = lire(23), y = lire(25), t = z => M.total(W.MAXER.foraging.lignes, l => z['foraging/' + l[0]] || 0, 'sw', 'fig');
+  assert.deepEqual(['a-helix', 'a-fig', 'a-canopy', 'b-armure'].map(k => x['foraging/' + k]), [0, .5, .5, 0]); assert.equal(t({ 'foraging/a-helix': 1, 'foraging/b-armure': 1, ...x }), 32);
+  assert.deepEqual(['a-helix', 'a-fig', 'b-armure'].map(k => y['foraging/' + k]), [1, 0, 1]); assert.equal(t(y), 82);
+});

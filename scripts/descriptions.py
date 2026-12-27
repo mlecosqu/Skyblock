@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT, NEU = Path(__file__).resolve().parent.parent, Path(sys.argv[1])
 nu = lambda s: re.sub(r'\s+', ' ', re.sub(r'§.|[\ue000-\uf8ff]|[☯❣☠]', '', re.sub('⸎ ?(§.)*(Soulflow)?', ' Soulflow ', s))).replace('Soulflow .', 'Soulflow.').strip()
 def lu(f):
-    s = (ROOT / 'data' / f).read_text()
-    return json.JSONDecoder().raw_decode(s, re.search(r'window\.\w+ *= *', s).end())[0]
+    # Par node : certains fichiers se déplient au chargement (scripts/compacter.js).
+    return json.loads(subprocess.check_output(['node', '-e', 'global.window={};global.L=(f,e)=>f;require(process.argv[1]);console.log(JSON.stringify(Object.values(window)[0]))', str(ROOT / 'data' / f)], text=True))
 
 connus = set(lu('jeu.js')['noms']) | set(lu('flips.js')['noms']) | set(lu('accessoires.js')['noms'])
 INCONNU = '\0'  # valeur absente des sources : la ligne est retirée

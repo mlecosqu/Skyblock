@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT, NEU = Path(__file__).resolve().parent.parent, Path(sys.argv[1])
 nu = lambda s: re.sub('§.', '', s or '').strip()
 def lu(f):
-    s = (ROOT / 'data' / f).read_text()
-    return json.JSONDecoder().raw_decode(s, re.search(r'window\.\w+ *= *', s).end())[0]
+    # Par node : certains fichiers se déplient au chargement (scripts/compacter.js).
+    return json.loads(subprocess.check_output(['node', '-e', 'global.window={};global.L=(f,e)=>f;require(process.argv[1]);console.log(JSON.stringify(Object.values(window)[0]))', str(ROOT / 'data' / f)], text=True))
 
 F = lu('flips.js')
 ECLATS = {a['internalName']: a['bazaarName'] for a in json.load(open(NEU / 'constants' / 'attribute_shards.json'))['attributes']}

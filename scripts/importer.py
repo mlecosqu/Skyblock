@@ -187,6 +187,7 @@ def ecrire(f, var, d):
 
 
 ecrire('jeu.js', 'JEU', jeu)
+subprocess.run(['node', str(ROOT / 'scripts' / 'compacter.js'), 'jeu'], check=True)
 ecrire('fairy.js', 'FAIRY', fairy)
 ecrire('pnj.js', 'PNJ', dict(sorted(pnjs.items())))
 ecrire('objets.js', 'OBJETS', dict(sorted(objets.items())))

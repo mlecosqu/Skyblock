@@ -127,4 +127,5 @@ commit = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h %cs'], cap
                                           + json.dumps(chemins, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 (ROOT / 'data' / 'marches.js').write_text('// Généré par scripts/chemins.py, ne pas modifier à la main. Source : SkyHanni-REPO ' + commit + '. -1 : pas de chemin connu.\nwindow.MARCHES='
                                           + json.dumps(marches, separators=(',', ':')) + ';\n', encoding='utf-8')
+subprocess.run(['node', str(ROOT / 'scripts' / 'tours.js')], check=True)
 print(len(chemins), 'chemins ; sans chemin :', [b[0] for b in bilan if not b[1]])

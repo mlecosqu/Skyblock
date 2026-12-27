@@ -194,6 +194,7 @@ sortie = {'source': {'commit': commit[0], 'date': commit[1]}, 'noms': {i: nom(i)
           'kat': dict(sorted(kat.items())), 'boutiques': boutiques, 'pnj': dict(sorted(pnj.items())), 'eclats': eclats, 'fusions': fusions,
           'req': req, 'rangs': rangs, 'cats': cats, 'matiere': matiere, 'carburant': carburant, 'rng': rng, 'livres': dict(sorted(livres.items()))}
 (ROOT / 'data' / 'flips.js').write_text('// Généré par scripts/flips.py, ne pas modifier à la main.\nwindow.FLIPS=' + json.dumps(sortie, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+subprocess.run(['node', str(ROOT / 'scripts' / 'compacter.js'), 'flips'], check=True)
 print({k: len(v) for k, v in sortie.items()})
 print('Conditions de fusion non reconnues :', inconnues)
 print('Objets non retrouvés (écartés) :', manquants)

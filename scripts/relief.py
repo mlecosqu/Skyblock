@@ -109,6 +109,7 @@ if __name__ == '__main__':
     commit = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h %cs'], capture_output=True, text=True).stdout.strip()
     (ROOT / 'data' / 'relief.js').write_text('// Généré par scripts/relief.py, ne pas modifier à la main. Source : SkyHanni-REPO ' + commit + '.\nwindow.RELIEF='
                                              + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+    subprocess.run(['node', str(ROOT / 'scripts' / 'compacter.js'), 'relief'], check=True)
     for k, v in d.items():
         b = base64.b64decode(v.get('y') or v['sols'])
         print(k, 'case', v['c'], v['w'], 'x', v['h'], 'hauteurs', (min(b), max(b)) if 'y' in v else (min(b[2::4]), max(b[2::4]), len(b) // 4, 'sols'), v.get('noms', ''))

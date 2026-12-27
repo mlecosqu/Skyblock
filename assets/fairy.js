@@ -11,7 +11,7 @@
   const route = (i, s) => { const c = s && CHEMINS[cle(i, s)]; return c && c[c[1] && long !== ($('miens').checked && !possede(c[0][0])) ? 1 : 0]; };
   $('ile').innerHTML = iles.map(i => `<option value="${esc(i.id)}"></option>`).join('');
   const ile = () => iles.find(i => i.id === $('ile').value) || iles[0];
-  const tour = i => ordre[i.id] ??= Calc.tourneeAPied(MARCHES[i.id], i.souls.map((_, k) => k)).l.map(x => i.souls[x.j]);
+  const tour = i => ordre[i.id] ??= (MARCHES[i.id].o || Calc.tourneeAPied(MARCHES[i.id], i.souls.map((_, k) => k)).l.map(x => x.j)).map(j => i.souls[j]); // calculé d'avance (scripts/tours.js), sauf fichier resté en mémoire du navigateur
   // Warps utilisables : tous, ou seulement ceux du joueur s'il l'a demandé.
   const utilisable = w => !$('miens').checked || possede(w), marche = (i, l) => Calc.suivreTournee(MARCHES[i.id], l.map(s => i.souls.indexOf(s)), utilisable);
   const NOTES = window.FAIRY_NOTES, LETTRES = { N: L("Pas accessible seulement en marchant, d'après le wiki", 'Cannot be reached just by walking, according to the wiki'), S: L('Demande un saut à réussir (parkour)', 'Requires a jump (parkour)'), P: L('Demande une Ender Pearl, un Grappling Hook ou un parkour', 'Requires an Ender Pearl, a Grappling Hook or a parkour'), T: L('Demande de la TNT', 'Requires TNT'), L: L('Il faut passer par la lave', 'You have to go through lava'), M: L('Entrer coûte 1 000 000 coins', 'Entering costs 1,000,000 coins'), G: L('Il faut placer trois gemmes', 'You have to place three gemstones'), A: L('Position donnée par NotEnoughUpdates et SkyHanni, mais pas par le wiki', 'Position given by NotEnoughUpdates and SkyHanni, but not by the wiki') };

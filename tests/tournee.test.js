@@ -25,3 +25,8 @@ test('indications : une par fairy soul, lettres connues, total du jeu retrouvé'
   for (const [k, [t, l = '']] of Object.entries(N)) { assert.ok(t || l === 'A', k); assert.match(l, /^[NSPTLMGA]*$/); }
   assert.equal(new Set(hors.map(x => x[0])).size, hors.length); assert.equal(cles.length + hors.length, FAIRY.annonce);
 });
+
+test('ordre des fairy souls rangé dans data/marches.js : celui du calcul', () => {
+  const { FAIRY } = lire('fairy'), { MARCHES } = lire('marches');
+  for (const i of FAIRY.iles) assert.deepEqual([...MARCHES[i.id].o], Calc.tourneeAPied(MARCHES[i.id], i.souls.map((_, k) => k)).l.map(x => x.j), `${i.id} : relancer node scripts/tours.js`);
+});

@@ -56,7 +56,8 @@
         (effets.length > (enTexte ? 1 : 0) || stats.length && phrase !== stats.join(', ') + '.' ? titre(FAMILIERS(i) ? L(`Effets, au niveau 100 en ${NOMS_RANGS[rang(i)]}`, `Effects, at level 100 in ${NOMS_RANGS[rang(i)]}`) : L('Effets et stats, texte du jeu', 'Effects and stats, in-game text')) + (stats.length ? `<p class="q-stats" lang="en">${stats.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : '') + (effets.length ? `<div lang="en">${liste(effets.slice(enTexte ? 1 : 0).map(esc))}</div>` : '') : '')
         + (cond.length && but !== 'condition' ? titre(L('Ce qu’il demande', 'What it requires')) + liste(cond.map(esc)) : '')
         + (prix && but !== 'prix' ? titre(L('Prix', 'Price')) + `<p>${esc(prix)}</p>` : '')
-        + titre(L("Comment l'obtenir", 'How to get it')) + Moyens.bloc(i), wiki: C.wiki[i] ? null : joli(i) };
+        + titre(L("Comment l'obtenir", 'How to get it')) + Moyens.bloc(i)
+        + ((x => x.length ? titre(L('Dans les mises à jour récentes', 'In recent updates')) + liste(x.slice(0, 3).map(({ p, x }) => `<a href="patchs.html#${p.v}">${esc(Patchs.nomme(p))}</a>${P} ${esc(x[2])}`)) : '')(Patchs.pour(joli(i)))), wiki: C.wiki[i] ? null : joli(i) };
     },
     enchantement(s, but) {
       const [n, max, effets, cond, sources, sur] = D.e[s.id], ids = Array.from({ length: max }, (_, k) => [k + 1, `ENCHANTMENT_${s.id}_${k + 1}`]).filter(x => Prix.p[x[1]]?.[0] > 0), haut = ids.at(-1);
@@ -132,6 +133,11 @@
     terme(s, but, n, r) { return but === 'maxer' ? maxer(window.LEXIQUE[s.id], r.texte || '') : R.definir(s); },
     definir(s) { const x = window.LEXIQUE[s.id]; return { nom: x.n, dit: x.t, h: (x.b || x.m ? liste([x.b && `${L('Au départ', 'Starting value')}${P} <b>${esc(x.b)}</b>`, x.m && `Maximum${P} <b>${esc(x.m)}</b>`].filter(Boolean)) : '') + actions([bouton('#' + encodeURIComponent(L(`Comment maxer ${x.n} ?`, `How to max ${x.n}?`)), L('Comment la maxer', 'How to max it')), x.l && bouton(...x.l), page(x.p)].filter(Boolean)) }; },
     sujet(s, but, n, r) { const x = window.SUJETS[s.id]; return { nom: x.n, dit: x.t, h: actions(x.l.map(([u, t]) => bouton(r.etage ? u.replace('#', `?etage=${r.etage}#`) : u, t))) }; },
+    patch(s, but, n, r) {
+      const p = window.PATCHS.find(x => x.v === r.version), lire = actions([bouton(p ? `patchs.html#${p.v}` : 'patchs.html', p ? L('Tout le détail', 'All the details') : L('Lire les résumés', 'Read the summaries'))]);
+      if (!p) return { nom: L(`Mise à jour ${r.version}`, `Update ${r.version}`), dit: L('Nous n’avons pas de résumé de cette version.', 'We have no summary of this version.'), h: lire };
+      return { nom: Patchs.nomme(p), dit: p.b[0], h: (p.b.length > 1 ? liste(p.b.slice(1).map(esc)) : '') + (p.f.length ? titre(L('Ce que tu peux faire', 'What you can do')) + liste(p.f.map(esc)) : '') + lire };
+    },
     fairy(s, but, n, r) {
       const i = window.FAIRY.iles.find(x => x.id === r.ile), k = n[0];
       if (!i) return { nom: 'Fairy souls', dit: L('Dis-moi aussi sur quelle île, par exemple « fairy soul 3 The Park ».', 'Tell me the island too, for example “fairy soul 3 The Park”.'), h: actions([bouton('fairy-souls.html', L('Ouvrir la carte', 'Open the map'))]) };

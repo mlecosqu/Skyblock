@@ -43,3 +43,7 @@ test('boss de slayer : chaque nom de nos butins mène à une fiche de slayer', (
   const noms = new Set(Object.values(global.window.PROVENANCES.b).flat().map(x => x[0]));
   for (const s of global.window.SLAYERS.l) assert.ok([...noms].some(n => n.startsWith(s.nom)), s.nom);
 });
+test('une version du jeu ouvre son résumé', () => {
+  for (const [q, v] of [['what changed in 0.28', '0.28'], ['patch 0.27.3', '0.27.3'], ['0.27', '0.27']]) { const x = r(q); assert.equal(x.g, 'patch', q); assert.equal(x.version, v); }
+  for (const q of ['patch notes', 'quoi de neuf', 'latest update']) assert.equal(r(q).s.n, L('Mises à jour du jeu', 'Game updates'), q);
+});

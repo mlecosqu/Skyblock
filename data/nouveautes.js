@@ -3,6 +3,7 @@
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
   { d: '2026-12-27', l: [
+    ['ajout', L('Mises à jour du jeu expliquées', 'Game updates explained'), L('Les patch notes d’Hypixel depuis août, résumés avec nos mots : l’essentiel, ce que tu peux faire et le détail, trié par métier. Un message te prévient quand une annonce n’est pas encore résumée.', 'Hypixel patch notes since August, in our own words: the key points, what you can do and the details, sorted by skill. A message tells you when an announcement is not summarized yet.'), 'patchs.html'],
     ['ajout', L('Comment farmer un objet', 'How to farm an item'), L('Cherche un objet : la réponse dit s’il se farme, quelle créature, quel boss ou quel coffre le donne, sur quelle île et avec quelle chance, puis comment l’acheter ou le fabriquer. Quand un objet ne se farme pas, elle le dit aussi.', 'Search for an item: the answer says if it can be farmed, which mob, boss or chest gives it, on which island and with what chance, then how to buy or craft it. When an item cannot be farmed, it says so too.'), 'index.html#Severed Hand'],
   ] },
   { d: '2026-12-26', l: [

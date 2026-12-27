@@ -226,3 +226,5 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 #outil .col-liste .pq-li{display:block;padding:0;border-top:0}#outil .pq-li:empty{display:none}.pq-nom{margin:8px 0 0;font-weight:700}.pq-dit{padding:10px 12px;border-left:3px solid var(--fee);background:var(--champ)}
 #outil .plan a{text-decoration:none}#outil .plan a span>b{text-decoration:underline}
 #outil .moyens li>b.chance,.moyens li>b.chance{white-space:normal;text-align:right;max-width:45%}
+.genre.neuf,.genre.plus{color:var(--vert)}.genre.moins{color:var(--fee)}.patch{border-top:2px solid var(--trait);padding-top:8px;margin-top:28px}.patch h2{margin:8px 0 0}.patch .journal b{display:block}.patch summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+@media(max-width:700px){#p-themes,#p-genres{flex-wrap:nowrap;overflow-x:auto;margin:0 0 8px}#p-themes button,#p-genres button{flex:none;white-space:nowrap}}

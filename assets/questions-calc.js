@@ -110,6 +110,7 @@ const Questions = (() => {
       if (verbe && /\bmax/.test(s)) { const r = comprendre(s.replace(/\bmax\w*/g, ' '), I); if (r) return r; }
     }
     const l = classer(q, I, but), rep = (g, plus) => ({ g, but, n, autres: l.filter(x => x.v >= 0.45).slice(0, 5).map(x => x.s), v: 1, ...plus });
+    const version = s.match(/(?:^|\D)0 (2\d)(?: (\d))?(?!\d)/); if (version) return rep('patch', { version: `0.${version[1]}${version[2] ? '.' + version[2] : ''}` });
     const ile = Object.keys(AUTRES_ILES).find(k => a.includes(racine(k)) || a.includes(k));
     if (/\b(fairy|fairies|ames? fees?)\b/.test(s) && (ile || n.length)) return rep('fairy', { ile: ile ? AUTRES_ILES[ile] : null });
     const e = /\b(?:f|m|floor|etage|master(?: mode)?)(?: |)([1-7])\b/.exec(s), top = l[0];

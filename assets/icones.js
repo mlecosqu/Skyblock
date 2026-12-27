@@ -311,10 +311,10 @@ PHOENIX=oiseau,f0802a,f8d850,d23b22;AMMONITE=ver,b88a68,f0d8b8,8a5a3c;EERIE=espr
     return fin(f + ',' + deux.join(','));
   }
   // Navigateur : une image par spec, gardée en mémoire.
-  const images = new Map(), n16 = s => T[s.split(/[,:]/)[0]] ? ' cube' : '';
+  const images = new Map(), toiles = {}, n16 = s => T[s.split(/[,:]/)[0]] ? ' cube' : '';
   function image(s) {
     let u = images.get(s);
-    if (!u) { const { n, d } = peindre(s), k = document.createElement('canvas'); k.width = k.height = n; k.getContext('2d').putImageData(new ImageData(d, n, n), 0, 0); images.set(s, u = k.toDataURL()); }
+    if (!u) { const { n, d } = peindre(s), k = toiles[n] ??= Object.assign(document.createElement('canvas'), { width: n, height: n }).getContext('2d', { willReadFrequently: true }); k.putImageData(new ImageData(d, n, n), 0, 0); images.set(s, u = k.canvas.toDataURL()); } // une seule toile, relue sans passer par la carte graphique
     return `<svg class="ic${n16(s)}" viewBox="0 0 16 16" aria-hidden="true"><image href="${u}" width="16" height="16"/></svg>`;
   }
   const objet = (i, rang, cat) => image(spec(i, window.APPARENCES, rang, cat));

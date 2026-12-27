@@ -79,12 +79,13 @@
       <div id="suite"></div>`;
     if (limite) { const l = C.suivants(a, c, plan.niv); if (l.length) $('suite').innerHTML = `<h2>${L('Et ensuite', 'What next')}</h2><ol class="mx-suite">${l.map(y => `<li>${dessin(perk(y.id))}<div><b>${esc(perk(y.id)[1])}, ${L('niveau', 'level')} ${y.n}</b><small>${esc(texte(perk(y.id), y.n))}</small></div><div class="ar-niv"><b>${coins(y.cout)}</b><small>${monnaie(perk(y.id)[5])}</small></div></li>`).join('')}</ol>`; }
     // Un palier de plus, ou un niveau de cœur de plus : deux calculs entiers, faits après l'affichage.
-    const moi = ++jeton; setTimeout(() => {
-      if (moi !== jeton || !$('suite')) return; const p = palier(), k = C.coeur(a, c), l = [], plus = n => Math.exp(n - plan.note) - 1, dire = (t, g) => l.push(`<li>${t}${L(' :', ':')} <b>${g > .0005 ? '+' + pc(g) : L('rien de plus pour ce but', 'nothing more for this goal')}</b></li>`);
-      if (p < a.paliers.length) dire(L(`Au palier ${p + 1} (${n0(a.xp[p] - a.xp[p - 1])} XP de plus)`, `At tier ${p + 1} (${n0(a.xp[p] - a.xp[p - 1])} more XP)`), plus(C.optimiser(a, conf({ palier: p + 1 })).note));
-      if (k && k < a.coeurs.jetons.length - 1) dire(`${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'} ${k + 1} (${n0(a.coeurs.couts[k][1])} ${monnaie(a.coeurs.couts[k][0])}, ${a.coeurs.dit[k].replace(/\.$/, '')})`, plus(C.optimiser(a, conf({ coeur: k + 1 })).note));
-      if (l.length && $('suite')) $('suite').insertAdjacentHTML('beforeend', `<h2>${L('Ce que t’apporterait la suite', 'What the next steps would bring')}</h2><ul class="ar-ecart">${l.join('')}</ul>`);
-    }, 60);
+    const moi = ++jeton, p = palier(), k = C.coeur(a, c), l = [], plus = n => Math.exp(n - plan.note) - 1, dire = (t, g) => l.push(`<li>${t}${L(' :', ':')} <b>${g > .0005 ? '+' + pc(g) : L('rien de plus pour ce but', 'nothing more for this goal')}</b></li>`);
+    const faire = [
+      () => { if (p < a.paliers.length) dire(L(`Au palier ${p + 1} (${n0(a.xp[p] - a.xp[p - 1])} XP de plus)`, `At tier ${p + 1} (${n0(a.xp[p] - a.xp[p - 1])} more XP)`), plus(C.optimiser(a, conf({ palier: p + 1 })).note)); },
+      () => { if (k && k < a.coeurs.jetons.length - 1) dire(`${quel === 'hotm' ? 'Core of the Mountain' : 'Center of the Forest'} ${k + 1} (${n0(a.coeurs.couts[k][1])} ${monnaie(a.coeurs.couts[k][0])}, ${a.coeurs.dit[k].replace(/\.$/, '')})`, plus(C.optimiser(a, conf({ coeur: k + 1 })).note)); },
+      () => { if (l.length) $('suite').insertAdjacentHTML('beforeend', `<h2>${L('Ce que t’apporterait la suite', 'What the next steps would bring')}</h2><ul class="ar-ecart">${l.join('')}</ul>`); },
+    ], suivant = () => { if (moi !== jeton || !$('suite')) return; faire.shift()(); if (faire.length) setTimeout(suivant); };
+    setTimeout(suivant, 60);
   }
   function calculer() { const c = conf(); plan = C.optimiser(A(), c); utiles = new Set(Object.keys(plan.niv).filter(i => C.utile(A(), c, plan.niv, i))); resultat(); }
   const refaire = () => { clearTimeout(minuteur); jeton++; minuteur = setTimeout(calculer, 250); };

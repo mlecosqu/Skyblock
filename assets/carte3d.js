@@ -173,10 +173,19 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
     }
   }
   // « passage » : points du chemin sous terre ; le terrain est alors ouvert autour, en tranchée.
-  function charger(i, passage) {
+  // Construction par petits morceaux (« yield ») : la page reste utilisable pendant que l'île se dessine.
+  let chantier = null;
+  function charger(i, passage) { chantier = null; for (const _ of batir(i, passage)); }
+  function doucement(i, cle, fin) {
+    const g = batir(i), tic = () => { if (chantier?.g !== g) return; const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < 10); if (r.done) { chantier = null; fin(); } else setTimeout(tic); };
+    chantier = { g, cle, fin }; setTimeout(tic);
+  }
+  // Termine tout de suite l'île en cours ; « muet » : sans prévenir la page.
+  function finir(muet) { const c = chantier; if (!c) return; chantier = null; while (!c.g.next().done); if (!muet) c.fin(); }
+  function* batir(i, passage) {
     const r0 = window.RELIEF[i.id], n0 = !r0.y ? 1 : r0.c >= 5 ? r0.c / 2 : r0.c, r = R = { ...r0, c: r0.c / n0, w: Math.floor(r0.w * n0), h: Math.floor(r0.h * n0) }, { c, x0, z0, w, h } = r, m = window.ILES[i.id], T = Math.max(w, h) * c, graine = [...i.id].reduce((a, k) => a * 31 + k.charCodeAt(0) | 0, 7), meme = ile === i.id;
-    ile = i.id; air = { ...JOUR, ...AIR[i.id] };
-    const { sol, cles } = Terrain.tracer(i, w, h, -x0 / c - .5, -z0 / c - .5, 1 / c), biome = k => SOLS[k] || (SOL[k] ? [SOL[k], ...Terrain.biomes[k].slice(1)] : Terrain.biomes[k]);
+    ile = null; air = { ...JOUR, ...AIR[i.id] };
+    const { sol, cles } = Terrain.tracer(i, w, h, -x0 / c - .5, -z0 / c - .5, 1 / c), biome = k => SOLS[k] || (SOL[k] ? [SOL[k], ...Terrain.biomes[k].slice(1)] : Terrain.biomes[k]); yield;
     let pos = new Float32Array(1 << 21), col = new Uint8Array(1 << 21), n = 0, v = 0;
     // Face d'un pavé : 0 dessus, 2 sud, 3 nord, 4 ouest, 5 est ; « e » éclaircit ou assombrit chaque coin.
     const quad = (q, k, f, t, e) => {
@@ -193,8 +202,10 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
       // Affine les hauteurs entre les cases du relevé.
       const lire = (a, b) => { const u = (a + .5) / n0 - .5, t = (b + .5) / n0 - .5, p = Math.floor(u), q = Math.floor(t), e = u - p, f = t - q; return (li(p, q) * (1 - e) + li(p + 1, q) * e) * (1 - f) + (li(p, q + 1) * (1 - e) + li(p + 1, q + 1) * e) * f; };
       for (let k = 0; k < w * h; k++) if (sol[k]) haut[k] = Math.round(lire(k % w, k / w | 0) - (LIQUIDES.has(cles[sol[k] - 1]) ? 1 : 0));
+      yield;
       // L'île est épaisse au centre, fine au bord.
       for (let t = 0; t < 2; t++) for (let q = 0; q < w * h; q++) { const k = t ? w * h - 1 - q : q, a = k % w, b = k / w | 0, s = t ? 1 : -1; if (!sol[k]) continue; const v = [[a + s, b], [a, b + s]].map(([e, f]) => e < 0 || f < 0 || e >= w || f >= h ? 0 : bord[f * w + e]); bord[k] = Math.min(t ? bord[k] : 999, 1 + Math.min(...v)); }
+      yield;
       // Donne à chaque case la hauteur « part » (0 à 1) des cases voisines du même groupe.
       const niveler = (ok, part) => {
         const v = new Float32Array(w * h).fill(NaN);
@@ -207,17 +218,17 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
       };
       // Les lacs sont plats ; chaque îlot a son propre dessous, pour ne pas le poser sur une colonne.
       const lac = niveler((k, d) => sol[k] === sol[d] && LACS.has(cles[sol[k] - 1]), .4); for (let k = 0; k < w * h; k++) if (lac[k] === lac[k]) haut[k] = lac[k];
-      const socle = niveler(k => sol[k], .25);
+      yield; const socle = niveler(k => sol[k], .25); yield;
       for (const p of passage || []) for (let b = Math.max(0, Math.floor((p[2] - 34 - z0) / c)); b < Math.min(h, (p[2] + 34 - z0) / c); b++) for (let a = Math.max(0, Math.floor((p[0] - 34 - x0) / c)); a < Math.min(w, (p[0] + 34 - x0) / c); a++) {
         const k = b * w + a, y = Math.floor(p[1] + Math.max(0, Math.hypot(xi(a + .5) - p[0], zi(b + .5) - p[2]) - 3.5) * 1.9); if (sol[k] && haut[k] > y) { haut[k] = y; creux[k] = Math.hypot(xi(a + .5) - p[0], zi(b + .5) - p[2]) < 2.6 ? 2 : 1; }
       }
       for (let k = 0; k < w * h; k++) if (sol[k]) { const a = (k % w / 3 | 0) * 3, b = ((k / w | 0) / 3 | 0) * 3; bas[k] = Math.min(haut[k] - 1, Math.round((socle[k] - T * (.012 + .0045 * Math.min(bord[Math.min(b, h - 1) * w + a] / n0, 26) + .05 * bruit(a / 3 / n0, b / 3 / n0, graine + 4) + .025 * hasard(a, b, graine + 9))) / 3) * 3); }
       // Dessus et murs de même matière sont fusionnés en grandes faces.
       const teintes = [], ind = new Map(), teinte = (c3, t) => { const j = c3[0] * 65536 + c3[1] * 256 + c3[2] + t * 2 ** 24; let v = ind.get(j); if (!v) { ind.set(j, v = teintes.push([c3, t])); } return v; }, plats = new Float64Array(w * h), ouverts = new Map();
-      const finir = (o, [f, ligne, y1, y2, v]) => { const [k, t] = teintes[v - 1], p = o[0] * c, q = o[1] * c, x = x0 + ligne * c, z = z0 + ligne * c; quad(f < 4 ? [x0 + p, y1, z, x0 + q, y1, z, x0 + q, y2, z, x0 + p, y2, z] : [x, y1, z0 + p, x, y1, z0 + q, x, y2, z0 + q, x, y2, z0 + p], k, f, t); };
-      const mural = (f, ligne, p, y1, y2, v) => { const j = (((ligne * 8 + f) * 1024 + y1 + 400) * 1024 + y2 + 400) * 256 + v, o = ouverts.get(j); if (o && o[1] === p) o[1] = p + 1; else { if (o) finir(o, o[2]); ouverts.set(j, [p, p + 1, [f, ligne, y1, y2, v]]); } };
+      yield; const clore = (o, [f, ligne, y1, y2, v]) => { const [k, t] = teintes[v - 1], p = o[0] * c, q = o[1] * c, x = x0 + ligne * c, z = z0 + ligne * c; quad(f < 4 ? [x0 + p, y1, z, x0 + q, y1, z, x0 + q, y2, z, x0 + p, y2, z] : [x, y1, z0 + p, x, y1, z0 + q, x, y2, z0 + q, x, y2, z0 + p], k, f, t); };
+      const mural = (f, ligne, p, y1, y2, v) => { const j = (((ligne * 8 + f) * 1024 + y1 + 400) * 1024 + y2 + 400) * 256 + v, o = ouverts.get(j); if (o && o[1] === p) o[1] = p + 1; else { if (o) clore(o, o[2]); ouverts.set(j, [p, p + 1, [f, ligne, y1, y2, v]]); } };
       for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) {
-        const k = b * w + a; if (!sol[k]) continue;
+        if (!a) yield; const k = b * w + a; if (!sol[k]) continue;
         const nom = cles[sol[k] - 1], B = biome(nom), H = haut[k], x = xi(a), z = zi(b), cote = (e, f) => e < 0 || f < 0 || e >= w || f >= h || !sol[f * w + e] ? -1 : f * w + e;
         let g = B[0][nom === 'cerisaie' ? ton(a, b) : bruit(a / 14, b / 14, graine + 2) * 2.99 | 0]; if (B[3] === 'raies') g = B[0][b % 3]; if (B[3] === 'dalles') g = B[0][a + b & 1];
         const roche = (ROCHEBIOME[nom] && i.id !== 'hub' ? ROCHEBIOME[nom] : ROCHE[i.id] || GRIS).map(rvb), k0 = creux[k] === 2 ? rvb('#a08a68') : creux[k] ? roche[0] : rvb(g), mt = creux[k] === 2 ? 15 : creux[k] ? 9 : matsol(nom), plus = (e, f) => { const o = cote(e, f); return o >= 0 && haut[o] > H + .5 ? 1 : 0; };
@@ -232,13 +243,13 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
           if (o >= 0 && bas[o] > bas[k]) mur(bas[k], Math.min(bas[o], H), t5);
         }
       }
-      for (const o of ouverts.values()) finir(o, o[2]);
+      let nf = 0; for (const o of ouverts.values()) { clore(o, o[2]); if (!(++nf & 2047)) yield; } yield;
       fusionner(plats, w, h, (a, b, l, m, v) => { const y = Math.floor(v / 256), [k, t] = teintes[v % 256 - 1], x = xi(a), z = zi(b), X = xi(a + l), Z = zi(b + m); quad([x, y, z, X, y, z, X, y, Z, x, y, Z], k, 0, t); });
     } else {
       const s = octets(r.sols), cases = new Map(), voisins = (a, b, y) => (cases.get(b * w + a) || []).some(v => Math.abs(v - y) <= 3);
       for (let k = 0; k < s.length; k += 4) { const j = s[k + 1] * w + s[k]; cases.has(j) ? cases.get(j).push(s[k + 2]) : cases.set(j, [s[k + 2]]); }
       for (let k = 0; k < s.length; k += 4) {
-        const a = s[k], b = s[k + 1], y = s[k + 2], j = b * w + a, zone = NIVEAU[r.noms[s[k + 3]].replace(/^Hidden Caverns? \((.*)\)$/, '$1')], nom = zone || (i.id === 'mining_2' ? 'basalte' : cles[sol[j] - 1] || m.terres[0][0]), B = biome(nom), x = Math.round(xi(a)), z = Math.round(zi(b)), c = Math.round(xi(a + 1)) - x, c2 = Math.round(zi(b + 1)) - z, e = 3;
+        if (!(k & 1023)) yield; const a = s[k], b = s[k + 1], y = s[k + 2], j = b * w + a, zone = NIVEAU[r.noms[s[k + 3]].replace(/^Hidden Caverns? \((.*)\)$/, '$1')], nom = zone || (i.id === 'mining_2' ? 'basalte' : cles[sol[j] - 1] || m.terres[0][0]), B = biome(nom), x = Math.round(xi(a)), z = Math.round(zi(b)), c = Math.round(xi(a + 1)) - x, c2 = Math.round(zi(b + 1)) - z, e = 3;
         if (!(haut[j] >= y)) { haut[j] = y; sommet.set(j, nom); }
         const g = rvb(B[0][B[3] === 'dalles' ? a + b & 1 : bruit(x / 14, z / 14, graine + 2) * 2.99 | 0]), f = rvb(B[1][1]), mt = matsol(nom), e2 = (e, f) => (cases.get(f * w + e) || []).some(v => v > y && v - y <= 5) ? .8 : 1, bN = e2(a, b - 1), bS = e2(a, b + 1), bO = e2(a - 1, b), bE = e2(a + 1, b);
         quad([x, y, z, x + c, y, z, x + c, y, z + c2, x, y, z + c2], g, 0, mt, [bN * bO, bN * bE, bS * bE, bS * bO]);
@@ -257,6 +268,7 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
     const autour = (x, z) => { for (let d = 1; d < 9; d++) for (let a = 0; a < 8; a++) { const y = hauteur(x + Math.cos(a * .785) * d * 3, z + Math.sin(a * .785) * d * 3); if (y !== null) return y; } return null; };
     // Colonnes de roche arrondies le long des falaises, dont certaines dépassent du bord.
     if (r.y) for (let b = 1; b < h - 1; b++) for (let a = 1; a < w - 1; a++) {
+      if (a === 1) yield;
       const k = b * w + a; if (!sol[k] || (sol[k - 1] && sol[k + 1] && sol[k - w] && sol[k + w]) || creux[k] || hasard(a, b, graine + 21) > .4 / n0) continue;
       const nom = cles[sol[k] - 1], c3 = (ROCHEBIOME[nom] && i.id !== 'hub' ? ROCHEBIOME[nom] : ROCHE[i.id] || GRIS), d = T * (.018 + .026 * hasard(a, b, graine + 22)), x = xi(a + .5), z = zi(b + .5), H = haut[k], long = T * (.03 + .1 * hasard(a, b, graine + 23)), haute = hasard(a, b, graine + 24) < .12 && !lieux.some(o => Math.hypot(o[1] - x, o[2] - z) < (GRANDS[o[0]] || 11) * (o[4] || 1) + d) && !repere.some(p => Math.hypot(p[0] - x, p[2] - z) < d + 4);
       const etage = (y, Y, q, t) => { if (Y > y) oct((x1, y1, z1, l, t1, p, q1) => { const [e1, e2, e3, e4, e5, e6] = [x + x1 - l / 2, y1, z + z1 - p / 2, x + x1 + l / 2, y1 + t1, z + z1 + p / 2].map(Math.round); if (e4 > e1 && e5 > e2 && e6 > e3) pave(e1, e2, e3, e4, e5, e6, q1, 9); }, 0, y, 0, d * q, Y - y, rvb(c3[t])); };
@@ -266,21 +278,22 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
     // The End : l'île est enfermée dans une coque d'éclats noirs, abaissée ici pour voir l'intérieur.
     if (i.id === 'combat_3') for (let k = 0; k < 46; k++) { const a = k * Math.PI / 23, q = .53 + .07 * hasard(k, 3, graine); poser('eclat', x0 + w * c * (.5 + Math.cos(a) * q), z0 + h * c * (.5 + Math.sin(a) * q), .8 + .7 * hasard(k, 4, graine), 0, -40 - 26 * hasard(k, 5, graine)); }
     for (let b = 0; b * esp < h * c; b++) for (let a = 0; a * esp < w * c; a++) {
+      if (!(a & 7)) yield;
       const x = x0 + (a + .1 + .8 * hasard(a, b, graine + 3)) * esp, z = z0 + (b + .1 + .8 * hasard(a, b, graine + 4)) * esp, k = ((z - z0) / c | 0) * w + ((x - x0) / c | 0), nom = r.y ? cles[sol[k] - 1] : sommet.get(k), dc = DECOR[nom];
       if (!dc || hauteur(x, z) === null || repere.some(p => Math.hypot(p[0] - x, p[2] - z) < 6 * u1) || lieux.some(o => Math.hypot(o[1] - x, o[2] - z) < (GRANDS[o[0]] || 11) * (o[4] || 1))) continue;
       let v = hasard(a, b, graine + 6) * 100 / (esp * esp); for (const s in dc) { const f = dc[s] / (u1 * u1); if (v < f) { poser(s, x, z, u1 * (.75 + .5 * hasard(a, b, graine + 7)), hasard(a, b, graine + 8) * 4 | 0); break; } v -= f; }
     }
-    for (const [s, x, z, t, e, y] of lieux) poser(s, x, z, e, t, y);
+    for (const [s, x, z, t, e, y] of lieux) { yield; poser(s, x, z, e, t, y); }
     // Torches le long d'un passage ouvert.
     (passage || []).forEach((p, k) => { if (k % 5 === 2) { const x = p[0] + 2.6 * (k % 2 ? 1 : -1), z = p[2] + 2.6 * (k % 4 < 2 ? 1 : -1), y = Math.max(p[1], hauteur(x, z) ?? p[1]); pave(x - .15, y, z - .15, x + .15, y + 1.5, z + .15, [110, 78, 48], 4); pave(x - .3, y + 1.5, z - .3, x + .3, y + 2.1, z + .3, [255, 170, 60], 5); } });
     // La fairy soul elle-même : un petit bloc rose à ailes blanches.
     for (const [x, y, z] of i.souls) { pave(x - .1, y, z - .1, x + 1.1, y + 1.2, z + 1.1, [255, 90, 170], 10); for (const s of [-1.1, 1.4]) pave(x + s, y + .5, z + .4, x + s + .7, y + 1.6, z + .6, [255, 225, 240], 10); }
-    const bornes0 = [...haut].find(v => v === v);
+    yield; const bornes0 = haut.find(v => v === v);
     if (m.ciel[2] !== 'nuages' && m.ciel[2] !== 'neige') { /* pas de nuages sous terre */ } else for (let k = 0; k < 16; k++) { const a = k * 2.4, d = T * (.62 + .3 * hasard(k, 1, graine)), l = T * (.05 + .06 * hasard(k, 2, graine)), x = x0 + w * c / 2 + Math.cos(a) * d, z = z0 + h * c / 2 + Math.sin(a) * d, y = (bornes0 ?? 70) - T * (.12 + .16 * hasard(k, 3, graine)); pave(x, y, z, x + l * 2, y + l * .28, z + l, [250, 253, 255], 8); pave(x + l * .4, y + l * .28, z + l * .15, x + l * 1.4, y + l * .5, z + l * .8, [255, 255, 255], 8); }
     if (vao) gl.deleteVertexArray(vao); vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     for (const t of tampons.splice(0)) gl.deleteBuffer(t);
     [[pos.subarray(0, n), gl.FLOAT, false, 3], [col.subarray(0, v), gl.UNSIGNED_BYTE, true, 4]].forEach(([d, t, g, l], j) => { const o = gl.createBuffer(); tampons.push(o); gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(j); gl.vertexAttribPointer(j, l, t, g, 0, 0); });
-    nb = n / 3; coupe = 1e4; creuse = !!passage; coins(i); ombrer(); if (!meme) { cam.yaw = .5; cam.pitch = .8; cadrer(); }
+    nb = n / 3; coupe = 1e4; creuse = !!passage; yield; ile = i.id; coins(i); ombrer(); if (!meme) yield; if (!meme) { cam.yaw = .5; cam.pitch = .8; cadrer(); }
   }
   const tampons = []; let bornes = [], niveaux = [];
   // Hauteur du sol à cet endroit, ou null hors de l'île.
@@ -354,6 +367,6 @@ void main(){vec2 u=n*.5+.5;vec4 c=texture(img,u);vec3 d=normalize(X*n.x*z.z+Y*n.
   const approcher = k => { cam.dist = borne(cam.dist * k, Math.min(24, loin * .08), loin * 1.4); };
   function glisser(dx, dy) { const e = 2 * cam.dist * Math.tan(FOV / 2) / vh, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), f = dy * e / Math.max(.35, Math.sin(cam.pitch)); cam.t[0] -= dx * e * c + f * s; cam.t[2] -= -dx * e * s + f * c; for (const j of [0, 2]) { const v = bornes.map(p => p[j]); cam.t[j] = borne(cam.t[j], Math.min(...v), Math.max(...v)); } }
   const viser = p => { if (cam.dist < loin * .8) cam.t = p.slice(0, 3); }, placer = v => Object.assign(cam, v, { t: [...v.t] });
-  return { nord: () => { cam.yaw = 0; cam.pitch = .8; cadrer(); }, etages: () => niveaux, ouvrir, charger, dessiner, projeter, hauteur, cadrer, tourner, approcher, glisser, viser, placer, photo, creuse: () => creuse, isoler: s => { seule = s && s.slice(0, 3); }, couper: y => { coupe = y; }, grotte: () => !R.y, etat: () => ({ ...cam, loin, triangles: nb / 3 }), verifier: () => [...Object.values(DECOR).flatMap(d => Object.keys(d)), ...Object.values(window.LIEUX).flatMap(l => l.map(o => o[0]))].filter(k => !D[k]) };
+  return { nord: () => { cam.yaw = 0; cam.pitch = .8; cadrer(); }, etages: () => niveaux, ouvrir, charger, doucement, finir, enCours: () => chantier && chantier.cle, dessiner, projeter, hauteur, cadrer, tourner, approcher, glisser, viser, placer, photo, creuse: () => creuse, isoler: s => { seule = s && s.slice(0, 3); }, couper: y => { coupe = y; }, grotte: () => !R.y, etat: () => ({ ...cam, loin, triangles: nb / 3 }), verifier: () => [...Object.values(DECOR).flatMap(d => Object.keys(d)), ...Object.values(window.LIEUX).flatMap(l => l.map(o => o[0]))].filter(k => !D[k]) };
 })();
 if (typeof module !== 'undefined') module.exports = Carte3D;

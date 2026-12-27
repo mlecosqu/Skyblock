@@ -70,7 +70,7 @@
     l = l.filter(x => (!q || sansAccent(titre(x.d) + ' ' + (x.d.set || []).map(joli).join(' ')).includes(q)) && (!$('c-cache').checked || !donne(x.d.id)) && (!moyen || acces(x.d).includes(moyen) || (moyen === 'autre' && acces(x.d).every(t => t === 'quete' || t === 'autre'))));
     const v = { prix: x => x.k.c ?? Infinity, ratio: x => x.d.xp && fini(x.k.c) ? x.k.c / x.d.xp : Infinity, xp: x => -x.d.xp, nom: () => 0 }[tri];
     l.sort((a, b) => { const x = v(a), y = v(b); return (donne(a.d.id) - donne(b.d.id)) || (x < y ? -1 : x > y ? 1 : 0) || titre(a.d).localeCompare(titre(b.d)); });
-    return l.map(ligneMusee);
+    return l.map(x => () => ligneMusee(x)); // dessinée seulement si elle est affichée
   }
 
   // Ce que chaque don rapporte : son XP, et celui des dons moins avancés qu'il remplace.
@@ -128,7 +128,7 @@
     const doute = { voyages: L('Une case vide ne veut pas dire que ce warp te manque. Regarde ton menu Fast Travel en jeu avant d’acheter : Hypixel ne nous donne pas tout, surtout pour les parchemins MVP+.', 'An empty box does not mean you lack this warp. Check your Fast Travel menu in game before you buy: Hypixel does not give us everything, especially for MVP+ scrolls.'), poissons: L('Le site ne peut pas lire tes poissons dans ton profil. Vérifie auprès de Coral avant d’acheter.', 'The site cannot read your fish from your profile. Check with Coral before you buy.') }[onglet];
     $('c-prudence').hidden = !doute; $('c-prudence').textContent = doute || '';
     $('c-panier').innerHTML = ['musee', 'accessoires'].includes(onglet) ? plus.panier(onglet, donsAPrendre) : '';
-    $('c-liste').innerHTML = l.slice(0, visibles).join('') || `<li class="vide">${L('Rien ne correspond à ces filtres.', 'Nothing matches these filters.')}</li>`;
+    $('c-liste').innerHTML = l.slice(0, visibles).map(x => typeof x === 'function' ? x() : x).join('') || `<li class="vide">${L('Rien ne correspond à ces filtres.', 'Nothing matches these filters.')}</li>`;
     $('c-plus').hidden = l.length <= visibles; $('c-plus').textContent = L(`Afficher ${Math.min(PAS, l.length - visibles)} de plus (${l.length - visibles} restants)`, `Show ${Math.min(PAS, l.length - visibles)} more (${l.length - visibles} left)`);
   }
 
@@ -177,8 +177,9 @@
   $('c-cat').innerHTML = `<option value="">${L('Toutes, sauf objets spéciaux', 'All, except special items')}</option>` + Object.entries(CATS).map(([k, n]) => `<option value="${k}">${n} (${C.musee[k].length})</option>`).join('');
   souvenir('collections.vue', ['c-cat', 'c-moyen', 'c-tri', 'c-cache', 'o-cat', 'o-tri', 'a-tri', 'c-budget'], () => { visibles = PAS; rendu(); });
   addEventListener('hashchange', ouvrir);
-  const relire = () => { Moyens.vider(); plus.vider(); rendu(); if (ouvert) detail(); };
+  let pret = false; // un seul premier affichage, sur le bon onglet
+  const relire = () => { if (!pret) return; Moyens.vider(); plus.vider(); rendu(); if (ouvert) detail(); };
   Prix.suivre(relire);
   enLigne('hdv.js').then(h => { if (h?.p && h.t > window.HDV.t) { window.HDV = h; relire(); } });
-  ouvrir();
+  pret = true; ouvrir();
 }

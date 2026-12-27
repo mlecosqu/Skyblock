@@ -4,18 +4,21 @@
 {
   const qualite = (base, splus) => splus ? Math.floor(base * 1.05 + 1e-9) : base;
   // Tous les contenus possibles : [probabilité, indices des objets, nombre d'essences à l'unité tirées en cours de route].
+  // Un contenu est un nombre : un bit par objet (les 30 premiers dans m, la suite dans h), puis l'essence. Bien plus rapide que des listes, même résultat.
   function tirages(l, q0) {
     const obj = l.map((x, i) => [x, i]).filter(([x]) => x[3] > 0 && x[2] > 0), rep = obj.find(([x]) => /^ESSENCE_/.test(x[0]) && x[4] === 1), seuls = obj.filter(o => o !== rep), fin = [];
-    let niveau = new Map([['', { p: 1, ids: [], e: 0, q: q0 }]]);
+    const N = seuls.length, prix = seuls.map(([x]) => x[2]), poids = seuls.map(([x]) => x[3]), prixE = rep ? rep[0][2] : 0, poidsE = rep ? rep[0][3] : 0, ids = s => seuls.filter((_, j) => pris(s, j)).map(o => o[1]), pris = (s, j) => j < 30 ? s.m >> j & 1 : s.h >> j - 30 & 1;
+    if (N > 43) throw new Error('Coffre trop grand');
+    let niveau = new Map([[0, { p: 1, m: 0, h: 0, e: 0, q: q0 }]]);
     while (niveau.size) {
-      const suite = new Map(), ajouter = (k, x) => { const y = suite.get(k); if (y) y.p += x.p; else suite.set(k, x); };
+      const suite = new Map(), ajouter = (p, m, h, e, q) => { const k = (h * 2 ** 30 + m) * 1024 + e, y = suite.get(k); if (y) y.p += p; else suite.set(k, { p, m, h, e, q }); };
       for (const s of niveau.values()) {
-        const dispo = seuls.filter(([x, i]) => x[2] <= s.q && !s.ids.includes(i));
+        const r = rep && prixE <= s.q ? poidsE : 0; let total = r, libre = false;
+        for (let j = 0; j < N; j++) if (prix[j] <= s.q && !pris(s, j)) { total += poids[j]; libre = true; }
         // Plus rien d'autre à payer : le reste de qualité part en essence.
-        if (!dispo.length) { fin.push([s.p, s.ids, s.e + (rep ? Math.floor(s.q / rep[0][2]) : 0)]); continue; }
-        const r = rep && rep[0][2] <= s.q ? rep[0][3] : 0, total = dispo.reduce((a, [x]) => a + x[3], r);
-        for (const [x, i] of dispo) { const ids = [...s.ids, i].sort((a, b) => a - b); ajouter(ids + '/' + s.e, { p: s.p * x[3] / total, ids, e: s.e, q: s.q - x[2] }); }
-        if (r) ajouter(s.ids + '/' + (s.e + 1), { p: s.p * r / total, ids: s.ids, e: s.e + 1, q: s.q - rep[0][2] });
+        if (!libre) { fin.push([s.p, ids(s), s.e + (rep ? Math.floor(s.q / prixE) : 0)]); continue; }
+        for (let j = 0; j < N; j++) if (prix[j] <= s.q && !pris(s, j)) ajouter(s.p * poids[j] / total, j < 30 ? s.m | 1 << j : s.m, j < 30 ? s.h : s.h | 1 << j - 30, s.e, s.q - prix[j]);
+        if (r) ajouter(s.p * r / total, s.m, s.h, s.e + 1, s.q - prixE);
       }
       niveau = suite;
     }

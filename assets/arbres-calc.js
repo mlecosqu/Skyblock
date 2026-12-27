@@ -54,33 +54,40 @@ const ArbresCalc = (() => {
   }
   const relie = (C, pris) => { if (!pris.has(C[0].id)) return !pris.size; const vus = new Set([0]), f = [0]; while (f.length) for (const j of C[f.pop()].v) if (!vus.has(j) && pris.has(C[j].id)) { vus.add(j); f.push(j); } return vus.size === [...pris].filter(i => C.some(n => n.id === i)).length; };
   // Meilleur ensemble relié d'au plus T tokens pour des valeurs données : exact, ligne par ligne. valeurs[i] = null : perk interdit.
+  // Un état est un nombre : le groupe de chaque colonne (3 bits, 0 = vide), puis les tokens dépensés.
+  const COL = 7, groupe = (k, j) => k >> 3 * j & 7;
   function ensemble(C, valeurs, T) {
-    let etats = new Map([['0000000|0', { v: 0, l: null }]]), meilleur = null, y = 1; const bloc = (n, a) => ({ n, a });
-    const X = l => new Set(l.map(n => n.x)), lignes = {}; for (const n of C) (lignes[n.y] ||= []).push(n);
+    let etats = new Map([[0, { v: 0, l: null }]]), meilleur = null, y = 1; const lignes = {}; for (const n of C) lignes[n.y] = (lignes[n.y] || 0) | 1 << n.x;
+    const f = new Uint8Array(COL), lire = k => { for (let j = 0; j < COL; j++) f[j] = groupe(k, j); };
     for (let i = 0; i < C.length; i++) {
-      const n = C[i], suiv = new Map(), v = valeurs[i], x = n.x;
+      const n = C[i], suiv = new Map(), v = valeurs[i], x = n.x, prix = n.p ? 1 : 0;
       if (n.y !== y) {
         // Colonnes sans case sur la nouvelle ligne : le perk du dessous n'a plus de voisin à venir.
-        const la = X(lignes[n.y]), av = new Map(); y = n.y;
-        for (const [k, e] of etats) { const [f, t] = k.split('|'), g = [...f].map((c, j) => la.has(j) ? c : '0'); if ([...f].some(c => c !== '0' && !g.includes(c))) continue; const k2 = g.join('') + '|' + t, w = av.get(k2); if (!w || e.v > w.v) av.set(k2, e); }
+        const la = lignes[n.y], av = new Map(); y = n.y;
+        for (const [k, e] of etats) {
+          let avant = 0, reste = 0, k2 = k; for (let j = 0; j < COL; j++) { const c = groupe(k, j); if (!c) continue; avant |= 1 << c; if (la >> j & 1) reste |= 1 << c; else k2 &= ~(7 << 3 * j); }
+          if (avant !== reste) continue; const w = av.get(k2); if (!w || e.v > w.v) av.set(k2, e);
+        }
         etats = av;
       }
+      const aGauche = x && lignes[n.y] >> x - 1 & 1;
       for (const [k, e] of etats) {
-        const [f, t0] = k.split('|'), t = +t0;
+        lire(k); const t = k >> 3 * COL, bas = f[x]; let relie = !bas; for (let j = 0; j < COL && !relie; j++) relie = j !== x && f[j] === bas;
         // Sans cette case : son groupe doit rester visible ailleurs, sinon il serait coupé du reste.
-        if (i && (f[x] === '0' || [...f].some((c, j) => j !== x && c === f[x]))) poser(suiv, f.slice(0, x) + '0' + f.slice(x + 1), t, e.v, e.l);
-        const prix = n.p ? 1 : 0; if (v === null || t + prix > T) continue;
-        const gauche = x && lignes[n.y].some(m => m.x === x - 1) ? f[x - 1] : '0', bas = f[x]; let g = [...f], c = '9';
-        if (gauche !== '0') g = g.map(z => z === gauche ? c : z); if (bas !== '0') g = g.map(z => z === bas ? c : z); g[x] = c;
-        poser(suiv, g.join(''), t + prix, e.v + v, bloc(i, e.l));
+        if (i && relie) { f[x] = 0; poser(suiv, f, t, e.v, e.l); f[x] = bas; }
+        if (v === null || t + prix > T) continue;
+        const gauche = aGauche ? f[x - 1] : 0; for (let j = 0; j < COL; j++) if (f[j] && (f[j] === gauche || f[j] === bas)) f[j] = 7; f[x] = 7;
+        poser(suiv, f, t + prix, e.v + v, { n: i, a: e.l });
       }
       etats = suiv;
-      for (const [k, e] of etats) { const f = k.split('|')[0], g = new Set(f.replace(/0/g, '')); if (g.size === 1 && (!meilleur || e.v > meilleur.v + 1e-12)) meilleur = e; }
+      for (const [k, e] of etats) { if (meilleur && e.v <= meilleur.v + 1e-12) continue; let g = 0; for (let j = 0; j < COL; j++) g |= 1 << groupe(k, j); g &= ~1; if (g && !(g & g - 1)) meilleur = e; }
     }
     const pris = new Set(); for (let l = meilleur?.l; l; l = l.a) pris.add(C[l.n].id); return pris;
   }
+  // Renumérote les groupes de gauche à droite, pour que deux états équivalents soient le même nombre.
+  const neuf = new Uint8Array(8);
   function poser(m, f, t, v, l) {
-    const n = {}; let k = 0, r = ''; for (const c of f) r += c === '0' ? '0' : (n[c] ||= String(++k)); r += '|' + t; const w = m.get(r); if (!w || v > w.v) m.set(r, { v, l });
+    neuf.fill(0); let k = 0, r = t << 3 * COL; for (let j = 0; j < COL; j++) if (f[j]) r |= (neuf[f[j]] ||= ++k) << 3 * j; const w = m.get(r); if (!w || v > w.v) m.set(r, { v, l });
   }
 
   // c : { palier, coeur, but, budget { monnaie: poudre en tout ou null }, base { réglages }, options, garder { id: niveau }, eviter [ids] }.

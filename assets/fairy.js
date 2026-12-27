@@ -39,6 +39,8 @@
   const co = s => `X ${s[0]}, Y ${s[1]}, Z ${s[2]}`;
   function rendu() {
     const i = ile(), t = tour(i), cache = $('cache').checked;
+    // Une fiche a besoin de l'île entière (grottes, hauteurs) : on la termine avant.
+    if (relief && (choix || repere) && chargee.split('|')[0] !== i.id) { if (Carte3D.enCours() === i.id) Carte3D.finir(true); else Carte3D.charger(i); chargee = i.id; }
     iles.forEach((x, k) => { $('ile').options[k].textContent = `${x.nom} (${nb(x)}/${x.souls.length})`; });
     $('c-ile').textContent = `${nb(i)}/${t.length}`; $('c-tot').textContent = `${trouve()}/${total}`; memoire.resumer({ fairy: [trouve(), total] });
     const s = t.find(x => cle(i, x) === choix) || t.find(x => !trouvees.has(cle(i, x)));
@@ -169,7 +171,16 @@
     dernier = [i, t, s, cache]; if (!W) return;
     const { e, ox, oy } = vue(i, W, H, petit ? 14 : 26, petit ? 18 : 30), k0 = [i.id, W, H].join(), grotte = relief && $('coupe').checked;
     if (relief) {
-      const tr = choix && s && $('ouvrir').checked && !RELIEF[i.id].sols ? passage(i, s) : null, k = tr ? `${i.id}|${choix}|${route(i, s)[0]}` : i.id; if (chargee !== k) { Carte3D.charger(i, tr); chargee = k; }
+      const tr = choix && s && $('ouvrir').checked && !RELIEF[i.id].sols ? passage(i, s) : null, k = tr ? `${i.id}|${choix}|${route(i, s)[0]}` : i.id; 
+      if (chargee !== k) {
+        // Changement d'île : elle se construit par morceaux, sans figer la page. Une fiche ou un lieu demandé l'attend.
+        if (!choix && !repere && chargee.split('|')[0] !== i.id) {
+          if (Carte3D.enCours() !== k) { $('trois').style.visibility = 'hidden'; $('l-coupe').hidden = $('etages').hidden = true; Carte3D.doucement(i, k, () => { chargee = k; if (relief) dessiner(...dernier); }); }
+          svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = `<text class="zone" x="${W / 2}" y="${H / 2}" text-anchor="middle">${L('La carte se dessine…', 'Drawing the map…')}</text>`; return;
+        }
+        if (Carte3D.enCours() === k) Carte3D.finir(true); else Carte3D.charger(i, tr); chargee = k;
+      }
+      $('trois').style.visibility = '';
       const l = Carte3D.etages(); $('etages').hidden = !l.length; $('etages').innerHTML = L('Étages, de haut en bas : ', 'Levels, from top to bottom: ') + l.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''); $('l-coupe').hidden = !Carte3D.grotte(); Carte3D.couper(Carte3D.grotte() && grotte && s ? s[1] + 4 : 1e4); Carte3D.isoler(choix ? s : null); Carte3D.dessiner(mouvement && lent > 45);
     } else $('l-coupe').hidden = $('etages').hidden = true;
     // Place un point du jeu à l'écran ; hors du champ, il est ignoré.
@@ -254,12 +265,12 @@
   addEventListener('pointermove', e => { if (!prise) return; const x = e.clientX - prise[0], y = e.clientY - prise[1]; if (Math.hypot(x, y) > 5) glisse = true; $('defile').scrollTo(prise[2] - x, prise[3] - y); });
   addEventListener('pointerup', () => { prise = null; });
   $('iles').innerHTML = iles.map(i => `<button type="button" data-i="${esc(i.id)}"><canvas aria-hidden="true"></canvas><b>${esc(i.nom)}</b><span></span></button>`).join('');
-  // Les vignettes sont peintes une par une, après la grande carte.
+  // Les vignettes sont peintes une par une, quand elles approchent de l'écran.
   const vignettes = [...document.querySelectorAll('#iles button')];
-  function peindreVignettes(n = 0) {
-    if (n >= iles.length) return;
-    const { e, ox, oy } = vue(iles[n], 160, 112, 6, 6); Terrain.peindre(vignettes[n].firstChild, iles[n], 160, 112, ox, oy, e);
-    setTimeout(peindreVignettes, 0, n + 1);
+  const peindreVignette = n => { const { e, ox, oy } = vue(iles[n], 160, 112, 6, 6); Terrain.peindre(vignettes[n].firstChild, iles[n], 160, 112, ox, oy, e); };
+  function peindreVignettes() {
+    const file = [], o = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { o.unobserve(x.target); if (file.push(vignettes.indexOf(x.target)) === 1) setTimeout(suite); } }, { rootMargin: '300px' }), suite = () => { peindreVignette(file[0]); file.shift(); if (file.length) setTimeout(suite); };
+    vignettes.forEach(b => o.observe(b));
   }
   $('iles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (!relief) zoomer(1); $('ile').value = b.dataset.i; $('ile').dispatchEvent(new Event('input', { bubbles: true })); $('haut').scrollIntoView(); });
   const viser = e => { if (glisse && e.type === 'click') return; const k = e.target.closest?.('[data-s]')?.dataset.s, w = e.target.closest?.('[data-w]')?.dataset.w; if (k) choisir(k); else if (w) ouvrirWarp(w, true); };

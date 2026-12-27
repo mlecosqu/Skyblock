@@ -24,7 +24,7 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
     const part = x => x.e.suivant ? x.e.manque / x.e.suivant[0] : 2;
     if (tri === 'proche') vus.sort((a, b) => part(a) - part(b) || a.e.manque - b.e.manque);
     if (tri === 'nom') vus.sort((a, b) => a.c.n.localeCompare(b.c.n));
-    return vus.map(({ c, e, k }) => {
+    return vus.map(({ c, e, k }) => () => {
       const s = e.suivant, vise = k >= 0 && c.p[k], u = vise ? vise[1].find(x => sansAccent(x).includes(q)) : s?.[1].map(francais).join(', ');
       return `<li class="recolte${s ? '' : ' ok'}"><a href="${adresse(c.id)}">${icone(c)}<span><b>${esc(c.n)}</b><small>${CAT[c.cat]} · ${L('palier', 'tier')} ${e.atteint} ${L('sur', 'of')} ${c.p.length}</small></span></a>
         <label class="o-n"><span class="invisible">${esc(c.n)}${L(' : quantité récoltée', ': amount gathered')}</span><input data-o="${esc(c.id)}" inputmode="decimal" autocomplete="off" placeholder="${L('Récolté', 'Gathered')}" value="${quantites[c.id] ? nf.format(quantites[c.id]) : ''}"></label>
@@ -82,7 +82,7 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
     const l = fam.map((f, i) => ({ f, i, de: e[i], m: pas[i] })).filter(x => (!q || sansAccent(noms[x.i] + ' ' + x.f.map(y => joli(y.id)).join(' ')).includes(q)) && (!$('c-cache').checked || x.de < x.f.length - 1));
     const v = x => x.de === x.f.length - 1 ? Infinity : !x.m ? 1e300 : tri === 'prix' ? x.m.c : x.m.c / x.m.g;
     l.sort((a, b) => tri === 'nom' ? noms[a.i].localeCompare(noms[b.i]) : tri === 'points' ? (b.m?.g || 0) - (a.m?.g || 0) || v(a) - v(b) : v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : noms[a.i].localeCompare(noms[b.i]));
-    return l.map(({ f, i, de, m }) => {
+    return l.map(({ f, i, de, m }) => () => {
       const vise = m ? f[m.k].id : f[Math.min(de + 1, f.length - 1)].id, fini1 = de === f.length - 1, montre = fini1 ? f[de].id : vise, c = condition(montre);
       return `<li class="acc${fini1 ? ' ok' : ''}"><a href="${adresse(montre)}">${dessin(montre)}<span><b class="r-${rang(montre)}">${esc(joli(montre))}</b><small>${fini1 ? L('Meilleure version', 'Best version') : m ? [passer(i, m.de, m.k).n, c].filter(Boolean).map(esc).join(' · ') : esc([dire(vise), c].filter(Boolean).join(' · ') || L('Moyen inconnu', 'Unknown method'))}</small></span></a>
         <span class="col-prix"><b>${fini1 ? L('Fait', 'Done') : m ? plein(m.c) : L('Sans prix', 'No price')}</b><small>${fini1 ? `${f[de].mp || 0} points` : m ? `+${m.g} points, ${coins(m.c / m.g)} ${L('par point', 'per point')}` : f[de + 1].mp ? `+${Math.max(0, f[de + 1].mp - (de < 0 ? 0 : f[de].mp || 0))} points` : L('Points inconnus', 'Unknown points')}</small></span>

@@ -37,6 +37,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await aller(''); await lire('favoris');
     }
     if (p === 'argent') {
+      await pg.waitForSelector('#res [data-t]');
       await pg.evaluate(() => { let b; while (b = document.querySelector('[data-plus]')) b.click(); }); const n = await pg.locator('#res [data-t]').count(); if (n < 190) pb.push('en/argent : tâches manquantes');
       // Toutes les fiches, lues d'un coup, puis une fiche remplie avec ses erreurs.
       const t = await pg.evaluate(() => { let t = ''; for (const i of [...document.querySelectorAll('#res [data-t]')].map(b => b.dataset.t)) { document.querySelector(`[data-t="${i}"]`).click(); const c = document.getElementById('f-corps'); t += `\n${i} : ${c.textContent}`; document.getElementById('fiche').close(); } return t; }), m = t.match(FRANCAIS); if (m) pb.push('en/argent fiche : ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); if (/NaN|undefined/.test(t)) pb.push('en/argent fiche : valeur invalide');
@@ -306,6 +307,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (await pg.evaluate(() => localStorage.getItem('carnet.essai') || !localStorage.getItem('autre'))) pb.push('legal : mauvais effacement');
     }
     if (p === 'argent') {
+      await pg.waitForSelector('#res [data-t]');
       if (await pg.locator('#res [data-t]').count() > 45) pb.push('argent : liste non raccourcie'); await pg.evaluate(() => { let b; while (b = document.querySelector('[data-plus]')) b.click(); }); if (await pg.locator('#res [data-t]').count() < 190) pb.push('argent : tâches manquantes');
       await pg.click('[data-t="zombie-5"]'); await pg.fill('#rythme', '7'); await pg.press('#rythme', 'Enter');
       if (out) await pg.screenshot({ path: `${out}/argent-fiche-${nom}.png` });
@@ -350,8 +352,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#speed', ''); await pg.click('#tous'); await pg.selectOption('#ile', 'hub'); await pg.click('#v3');
       // Relief 3D : bouton par défaut, îles non vides, rotation, choix par clic, puis retour au plan.
       if (await pg.getAttribute('#v3', 'aria-pressed') !== 'true') pb.push('fairy : relief absent');
-      for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) { await pg.selectOption('#ile', i); if (await pg.evaluate(() => Carte3D.etat().triangles) < 5000) pb.push('fairy : relief vide ' + i); }
-      await pg.selectOption('#ile', 'mining_2'); await pg.click('#nord'); if (await pg.evaluate(() => Carte3D.etat().yaw) !== 0) pb.push('fairy : nord cassé');
+      for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) { await pg.selectOption('#ile', i); if (await pg.evaluate(() => { Carte3D.finir(); return Carte3D.etat().triangles; }) < 5000) pb.push('fairy : relief vide ' + i); }
+      await pg.selectOption('#ile', 'mining_2'); await pg.evaluate(() => Carte3D.finir()); await pg.click('#nord'); if (await pg.evaluate(() => Carte3D.etat().yaw) !== 0) pb.push('fairy : nord cassé');
       const autre = pg.locator('.soul:not(.active)').last(), id = await autre.getAttribute('data-s'); await autre.click(); if (await pg.getAttribute('.soul.active', 'data-s') !== id) pb.push('fairy : choix en relief cassé');
       const xyz = (await pg.textContent('.bulle')).replace(/[^\d-]+/g, ' ').trim(); if (id !== 'mining_2:' + xyz.split(' ').join(',')) pb.push('fairy : coordonnées sur la carte ' + xyz);
       if (await pg.locator('.soul').count() !== 1 || await pg.locator('.portail').count()) pb.push('fairy : autres points encore visibles');

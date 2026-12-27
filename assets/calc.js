@@ -322,7 +322,9 @@ const Calc = (() => {
   }
 
   // Fusion : pour chaque éclat obtenu, toutes les paires qui le donnent. E = éclats, R = recettes [résultat, condition, condition, aussi par numéro].
-  function preparerFusions(E, R) {
+  // Long sur téléphone : la page peut avancer éclat par éclat avec « etapesFusions », le résultat est le même.
+  function preparerFusions(E, R) { const g = etapesFusions(E, R); for (;;) { const x = g.next(); if (x.done) return x.value; } }
+  function* etapesFusions(E, R) {
     const rang = e => 'CUREL'.indexOf(e.id[0]) * 1000 + +e.id.slice(1).split('-')[0], num = new Map(E.map((e, i) => [e.n, i])), RAR = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
     const vrai = (e, m) => {
       if (m === '*') return true;
@@ -335,19 +337,22 @@ const Calc = (() => {
       return v.endsWith('+') ? r >= k : r === k;
     };
     const ok = (e, [op, ...l]) => op === '|' ? l.some(m => vrai(e, m)) : l.every(m => vrai(e, m));
-    const regles = R.filter(r => num.has(r[0])).map(([n, a, b, g]) => ({ i: num.get(n), g, a: E.map(e => ok(e, a)), b: E.map(e => ok(e, b)) }))
+    // Une même condition sert à beaucoup de règles : lue une seule fois.
+    const lues = new Map(), lire = c => { const k = c.join(); if (!lues.has(k)) lues.set(k, E.map(e => ok(e, c))); return lues.get(k); };
+    const regles = R.filter(r => num.has(r[0])).map(([n, a, b, g]) => ({ i: num.get(n), g, a: lire(a), b: lire(b) }))
       .sort((x, y) => x.g - y.g || rang(E[y.i]) - rang(E[x.i]));
     const out = E.map(() => []), cam = num.get('Chameleon');
-    for (let i = 0; i < E.length; i++) for (let j = i; j < E.length; j++) {
+    const rangs = E.map(rang);
+    for (let i = 0; i < E.length; i++) { yield; const miennes = regles.filter(r => r.a[i] || r.b[i]); for (let j = i; j < E.length; j++) {
       const pris = [], ajouter = (k, q) => { if (k !== undefined && k !== i && k !== j && !pris.includes(k) && pris.length < 3) { pris.push(k); out[k].push([i, j, q]); } };
       if (i === cam || j === cam) { if (i !== j) for (const n of E[i === cam ? j : i].x) ajouter(num.get(n), 1); continue; }
-      for (const r of regles) if (pris.length < 3 && ((r.a[i] && r.b[j]) || (r.a[j] && r.b[i]))) ajouter(r.i, 2);
+      for (const r of miennes) if (pris.length === 3) break; else if ((r.a[i] && r.b[j]) || (r.a[j] && r.b[i])) ajouter(r.i, 2);
       const a = E[i], b = E[j];
-      let s = a.c !== b.c ? [a.s, b.s] : a.id[0] === b.id[0] ? (a.s === b.s ? [a.s] : []) : [rang(a) > rang(b) ? a.s : b.s];
+      let s = a.c !== b.c ? [a.s, b.s] : a.id[0] === b.id[0] ? (a.s === b.s ? [a.s] : []) : [rangs[i] > rangs[j] ? a.s : b.s];
       s = [...new Set(s.filter(Boolean).map(n => num.get(n)))].filter(k => k !== undefined && k !== i && k !== j && !pris.includes(k));
       // Les sources ne s'accordent pas sur l'ordre des résultats : sans place pour tous, on n'en promet aucun.
       if (s.length <= 3 - pris.length) for (const k of s) ajouter(k, 1);
-    }
+    } }
     return { E, out };
   }
   function flipsFusion(P, { E, out }, o) {
@@ -608,6 +613,6 @@ const Calc = (() => {
     return tiers.map(([c, combat, x], i) => { const n = Math.max(0, Math.ceil(reste / (x * (1 + bonus)) - 1e-9)), prix = Math.round(c * cout); return { t: i + 1, n, prix, total: n * prix, combat: n * combat }; });
   }
 
-  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
+  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, etapesFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

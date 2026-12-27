@@ -298,8 +298,8 @@ button,.bouton,.raccourcis a,.collections a,.methode,.objet{transition:border-co
 tbody tr:hover td{background:color-mix(in srgb,var(--champ) 70%,transparent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Tant que le script n'a pas rempli le haut de l'outil, la suite attend : rien ne bouge sous le doigt. */
-#parties:not(:has([aria-pressed]))~*,#cats:empty~*,#onglets:empty~*,:is([data-page="argent.html"],[data-page="collections.html"],[data-page="minions.html"],[data-page="donjons.html"]) #releve:empty~*,[data-page="quetes.html"] main:has(#res:empty) :is(#p-quetes,.pale),[data-page="minions.html"] main:has(#res:empty) #p-cout,[data-page="argent.html"] main:has(#res:empty) .releve~*,[data-page="collections.html"] main:has(#c-liste:empty) #onglets~*,[data-page="donjons.html"] #classes:empty~*{display:none!important}
-#releve:empty{min-height:1.55em}[data-page="fairy-souls.html"] #suiv:empty{min-height:165px}
+#parties:not(:has([aria-pressed]))~*,#cats:empty~*,#onglets:empty~*,:is([data-page="argent.html"],[data-page="collections.html"],[data-page="minions.html"],[data-page="donjons.html"]) #releve:empty~*,[data-page="quetes.html"] main:has(#res:empty) :is(#p-quetes,.pale),[data-page="minions.html"] main:has(#res:empty) #p-cout,[data-page="argent.html"] main:has(#res:empty) .releve~*,[data-page="collections.html"] main:has(#c-liste:empty) #onglets~*,[data-page="donjons.html"] #classes:empty~*,[data-page="niveau.html"] :is(#tete,#achats):empty~*,[data-page="objet.html"] #fabriquer:empty~*,[data-page="reforges.html"] main:has(#res:empty) :is(#f-rf,.aide){display:none!important}
+#releve:empty{min-height:1.55em}.calcul{min-height:100vh}[data-page="fairy-souls.html"] #suiv:empty{min-height:165px}
 .methode{background:var(--champ)}.champs.filtre{align-items:end}
 @media(min-width:1100px) and (max-height:1040px){.tete{gap:6px;padding-bottom:6px}#nav a{min-height:28px}#nav .groupe{padding-top:7px}#langue{padding:6px 10px}}
 /* Méthodes de flip sur téléphone : une ligne par méthode, toute la carte se touche. */

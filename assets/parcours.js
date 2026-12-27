@@ -1,16 +1,24 @@
 // Page « Mon parcours » : compte, lecture du profil Hypixel et prochains changements conseillés.
 (async () => {
-  const vue = $('vue'), M = window.MAXER, C = MaxerCalc, METIERS = { foraging: 'Foraging', farming: 'Farming', mining: 'Mining', fishing: 'Fishing' };
+  const vue = $('vue'), METIERS = { foraging: 'Foraging', farming: 'Farming', mining: 'Mining', fishing: 'Fishing' };
   const dire = (t = '', mal) => { $('dire').textContent = t; $('dire').className = mal ? 'alerte' : ''; }, minutes = s => s > 90 ? `${Math.ceil(s / 60)} minutes` : `${Math.max(1, Math.ceil(s))} ${L('secondes', 'seconds')}`;
   const champMail = v => `<label>${L('Adresse e-mail', 'Email address')}<input id="mail" type="email" autocomplete="username" required maxlength="254" value="${esc(v || '')}"></label>`;
   const champPasse = (n, l = L('Mot de passe', 'Password')) => `<label>${l}<span class="p-passe"><input id="passe" type="password" autocomplete="${n ? 'new' : 'current'}-password" required ${n ? 'minlength="10"' : ''} maxlength="200"><button type="button" data-voir aria-pressed="false">${L('Voir', 'Show')}</button></span></label>`;
   // Ce que Hypixel n'a pas donné est noté en français dans le profil gardé ; traduit seulement à l'affichage.
   const MANQUE = { 'niveaux de métier': 'Skill levels', 'Heart of the Mountain et Heart of the Forest': 'Heart of the Mountain and Heart of the Forest', attributs: 'attributes', familiers: 'pets', inventaire: 'inventory', armure: 'armor', équipement: 'equipment', 'coffre personnel': 'personal vault', 'garde-robe': 'wardrobe', accessoires: 'accessories', 'sac de pêche': 'fishing bag', 'sac à dos': 'backpack', tenues: 'loadouts', 'trousse à outils': 'toolkit', "sac d'accessoires": 'accessory bag', 'minions fabriqués': 'crafted minions', musée: 'museum' };
+  // Les données et les calculs pèsent dix fois la page : chargés seulement une fois connecté. L'ordre compte.
+  const OUTILS = ['data/jeu.js', 'data/prix.js', 'data/flips.js', 'data/hdv.js', 'data/collections.js', 'data/collections-textes.js', 'data/pnj.js', 'data/quetes.js', 'data/voyages.js', 'data/chapitres.js', 'data/rift.js', 'data/repetables.js', 'data/paliers.js', 'data/metiers.js', 'data/arbres.js', 'data/maxer.js', 'data/donjons.js', 'data/accessoires.js', 'data/slayers.js', 'data/bestiaire.js', 'data/stats.js', 'data/mes-stats.js', 'data/minions.js', 'data/icones.js', 'assets/calc.js', 'assets/objets.js', 'assets/moyens.js', 'assets/hdv.js', 'assets/maxer-calc.js', 'assets/minions-calc.js', 'assets/profil.js', 'assets/bestiaire-calc.js', 'assets/mes-stats-calc.js', 'assets/quetes-profil.js', 'assets/collections-calc.js', 'assets/niveau-calc.js', 'assets/plan-calc.js', 'assets/plan.js'];
+  let M, C, prets = null;
+  const outils = () => prets ||= Promise.all(OUTILS.map(injecter)).then(() => {
+    M = window.MAXER; C = MaxerCalc; Prix.p ??= window.PRIX.p; Prix.t ??= window.PRIX.t;
+    Prix.suivre(() => { $('releve').hidden = !(moi?.uuid && garde); Moyens.vider(); if (moi?.uuid && garde && $('reglages') && !vue.contains(document.activeElement)) { const o = $('reglages').open; tableau(); $('reglages').open = o; } });
+  }, () => { prets = null; throw new Error(L('Le chargement a échoué. Vérifie ta connexion, puis recharge la page.', 'Loading failed. Check your connection, then reload the page.')); });
   // À augmenter quand la lecture du profil change : les profils déjà gardés sont alors relus à l'ouverture.
   const LECTURE = 2;
   let moi = null, garde = memoire.lire('profil', null), choix = [], brut = null, lecture = null;
 
   if (!SERVEUR) { vue.innerHTML = `<p>${L('Bientôt, tu pourras créer un compte, associer ton pseudo Minecraft et voir ici quoi changer dans ton stuff. Les comptes ne sont pas encore ouverts.', 'Soon, you will be able to create an account, link your Minecraft username and see here what to change in your gear. Accounts are not open yet.')}</p><p>${L('En attendant, coche ce que tu as dans', 'Until then, check what you have in')} <a href="metiers.html#foraging/maxer">${L('Tout maxer', 'Max everything')}</a>${L(' : la page trouve déjà ton prochain achat utile.', ': the page already finds your next useful purchase.')}</p>`; return; }
+  if (memoire.lire('compte', null)) outils().catch(() => {});
   await injecter('assets/synchro.js');
 
   // Lance une action une seule fois à la fois, et dit ce qui ne va pas.
@@ -54,7 +62,7 @@
     if (!Compte.etat()) Compte.noter({ v: 0, b: {} });
     if (garde && garde.uuid !== moi.uuid) garde = null;
     if (!moi.uuid) { pseudo(); return; }
-    tableau();
+    await outils(); tableau();
     // Profil jamais lu ici, ou lu il y a plus de six heures : relu sans attendre un clic. Un refus (lecture récente sur un autre appareil) ne gêne pas.
     if (!garde || garde.r.quetes?.voyages === undefined || !memoire.lire('corrections', []).includes('torrhus') || garde.v !== LECTURE || Date.now() - garde.t > 216e5) try { await lireProfil(); } catch (e) { if (e.statut === 429 && garde) dire(); else throw e; }
   }
@@ -64,7 +72,7 @@
     formulaire('f-pseudo', async () => {
       let x, code; try { const j = await (await fetch('https://playerdb.co/api/player/minecraft/' + encodeURIComponent($('pseudo').value), { signal: AbortSignal.timeout(15000) })).json(); x = j.data?.player; code = j.code; } catch { throw new Error(L('Le service qui identifie les joueurs ne répond pas. Réessaie dans un moment.', 'The service that identifies players is not responding. Try again in a moment.')); }
       if (!x || !/^[0-9a-f]{32}$/.test(x.raw_id)) throw new Error(/invalid_username|not_found/.test(code) ? L("Aucun compte Minecraft ne porte ce pseudo. Vérifie l'orthographe.", 'No Minecraft account has this username. Check the spelling.') : L('Le service qui identifie les joueurs ne répond pas. Réessaie dans un moment.', 'The service that identifies players is not responding. Try again in a moment.'));
-      await Compte.appel('POST', '/minecraft', { uuid: x.raw_id, pseudo: x.username }); moi.uuid = x.raw_id; moi.pseudo = x.username; garde = null; tableau(); await lireProfil();
+      await Compte.appel('POST', '/minecraft', { uuid: x.raw_id, pseudo: x.username }); moi.uuid = x.raw_id; moi.pseudo = x.username; garde = null; await outils(); tableau(); await lireProfil();
     });
     brancherReglages();
   }
@@ -177,5 +185,4 @@
     if (j) { history.replaceState(null, '', location.pathname); try { nouveauPasse(j, (await Compte.appel('POST', '/lien/voir', { jeton: j })).nouveau); return; } catch (e) { await charger(); throw e; } }
     await charger(); const t = sessionStorage.getItem('parcours'); if (t) { sessionStorage.removeItem('parcours'); dire(t); }
   });
-  Prix.suivre(() => { $('releve').hidden = !(moi?.uuid && garde); Moyens.vider(); if (moi?.uuid && garde && !vue.contains(document.activeElement)) { const o = $('reglages')?.open; tableau(); $('reglages').open = o; } });
 })();

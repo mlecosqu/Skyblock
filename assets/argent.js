@@ -129,6 +129,7 @@
   // Les tirages des coffres sont longs à calculer : faits un par un avant le premier affichage, sans figer la page.
   {
     const score = +$('score').value, file = T.filter(t => t.d).flatMap(t => Coffres.proposes(window.COFFRES, t.d, score).map(c => () => Coffres.contenu(c, score >= 300)));
+    file.push(...T.filter(t => t.d).map(t => () => { r = reglages(); if (r) gainDonjon(t); }));
     const suite = () => { const t = performance.now(); while (file.length && performance.now() - t < 10) file.shift()(); setTimeout(file.length ? suite : () => Prix.suivre(rendu)); }; setTimeout(suite);
   }
 }

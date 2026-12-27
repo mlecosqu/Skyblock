@@ -7,9 +7,9 @@ const duree = s => s >= 172800 ? nf1.format(s / 86400) + L(' j', ' d') : s >= 36
 const pct = x => nf1.format(x * 100) + L(' %', '%'), quand = t => new Date(t).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 // Rareté (couleur du nom) et icône de chaque objet.
-const eclater = d => Object.fromEntries(Object.entries(d).flatMap(([k, l]) => l.split(',').map(i => [i, k])));
+const eclater = (d, o = {}) => { for (const k in d) for (const i of d[k].split(',')) o[i] = k; return o; };
 const RANGS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'], NOMS_RANGS = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary', MYTHIC: 'Mythic', DIVINE: 'Divine' };
-const rangs = { ...eclater(window.COLLECTIONS?.rangs || {}), ...eclater(window.FLIPS.rangs) }, cats = eclater(window.FLIPS.cats);
+const rangs = eclater(window.FLIPS.rangs, eclater(window.COLLECTIONS?.rangs || {})), cats = eclater(window.FLIPS.cats);
 for (const e of window.FLIPS.eclats) { rangs[e.b] = RANGS['CUREL'.indexOf(e.id[0])]; cats[e.b] = 'gemme'; }
 const rang = i => /;\d$/.test(i) && !/_RUNE;/.test(i) ? RANGS[+i.at(-1)] || 'COMMON' : rangs[i] || 'COMMON';
 // Montant en toutes lettres sur les cartes : 2 000 000 coins.

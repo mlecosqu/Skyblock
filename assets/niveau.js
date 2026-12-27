@@ -59,5 +59,9 @@
   $('budget').value = memoire.lire('niveau-budget', '');
   $('form').onsubmit = e => e.preventDefault();
   $('form').onchange = () => { memoire.ecrire('niveau-budget', $('budget').value.trim()); tout = false; acheter(); };
-  Prix.suivre(() => { if (!$('achats').contains(document.activeElement) || !$('achats').innerHTML) acheter(); });
+  // Avant le premier affichage, le plus long est préparé par petits morceaux : la page ne se fige pas.
+  const file = [preparer, ...Object.entries(window.COLLECTIONS.musee).filter(([c]) => c !== 'special').flatMap(([, x]) => x).flatMap(id => (window.COLLECTIONS.sets[id] || [id]).map(i => () => Moyens.meilleur(i)))];
+  const suite = () => { const t = performance.now(); while (file.length && performance.now() - t < 12) file.shift()(); if (file.length) return setTimeout(suite);
+    Prix.suivre(() => { if (!$('achats').contains(document.activeElement) || !$('achats').innerHTML) acheter(); }); };
+  setTimeout(suite);
 })();

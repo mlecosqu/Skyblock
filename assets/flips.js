@@ -13,6 +13,14 @@
     pnj: o => Calc.flipsPnj(marche(), F.boutiques, o), inverse: o => Calc.flipsPnjInverse(marche(), F.pnj, o), livres: o => Calc.flipsLivres(Prix.p, F.livres, o),
     fusion: o => Calc.flipsFusion(Prix.p, fusions ||= Calc.preparerFusions(F.eclats, F.fusions), o), amelioration: o => Calc.flipsAmelioration(marche(), H.a, F.livres, o),
   };
+  // Prépare les fusions sans figer la page, puis redessine. Vrai quand elles sont prêtes.
+  let etapes = null;
+  function fusionsPretes() {
+    if (fusions || etapes) return !!fusions;
+    etapes = Calc.etapesFusions(F.eclats, F.fusions);
+    const suite = () => { const t = performance.now(); let x; do x = etapes.next(); while (!x.done && performance.now() - t < 12); if (x.done) { fusions ||= x.value; etapes = null; rendu(); } else setTimeout(suite); };
+    setTimeout(suite); return false;
+  }
   const PLAFOND = { bazar: L('Gain possible/h', 'Possible profit/h'), craft: L('Gain possible/h', 'Possible profit/h'), livres: L('Gain possible/h', 'Possible profit/h'), fusion: L('Gain possible/h', 'Possible profit/h'), avance: L('Gain estimé/h', 'Estimated profit/h'), forge: L('Gain possible/h', 'Possible profit/h'), pnj: L('Gain possible/jour', 'Possible profit/day'), inverse: L('Gain possible/jour', 'Possible profit/day') };
   const COUT = { bazar: L("Ordre d'achat", 'Buy order'), avance: L("Ordre d'achat", 'Buy order'), recents: L('Payé', 'Paid'), kat: L('Coût total', 'Total cost'), amelioration: L('Coût total', 'Total cost'), pnj: L("Prix d'achat", 'Buy price'), inverse: L("Prix d'achat", 'Buy price') };
   const VENTE = { inverse: L('Prix PNJ', 'NPC price'), recents: L('Moins chère en vente', 'Cheapest listing') };
@@ -180,13 +188,19 @@
   const PARMI = ['bazar', 'craft', 'forge', 'kat', 'pnj', 'inverse', 'livres', 'fusion'], titreDe = m => METHODES.find(x => x.id === m).t;
   $('parmi').insertAdjacentHTML('beforeend', PARMI.map(m => `<label class="coche"><input type="checkbox" data-parmi="${m}"${memoire.lire('flips.sans', []).includes(m) ? '' : ' checked'}>${titreDe(m)}</label>`).join(''));
   $('parmi').addEventListener('change', () => { memoire.ecrire('flips.sans', [...document.querySelectorAll('[data-parmi]:not(:checked)')].map(x => x.dataset.parmi)); change(); });
+  let faites = {}, etape;
   function selonBudget() {
     const vide = !val('budget').trim(), budget = vide ? 1e7 : lireMontant(val('budget'));
     if (!budget) { $('err').textContent = L('Budget illisible. Exemples : 500k, 10M, 1,5M.', "Can't read the budget. Examples: 500k, 10M, 1.5M."); return ''; }
     const l = [...document.querySelectorAll('[data-parmi]:checked')].map(x => x.dataset.parmi), base = options();
     if (!l.length) return L('<p>Coche au moins une méthode.</p>', '<p>Check at least one method.</p>');
     const o = { ...base, budget, heures: +val('horizon'), part: base.part / 100 };
-    const r = FlipsCalc.classer(Object.fromEntries(l.map(m => [m, CALCUL[m](base)])), o, contexte()), p = r.plan;
+    // Une méthode à la fois, pour ne pas figer la page ; le budget et la durée ne changent pas ces listes.
+    const cle = JSON.stringify(base); if (faites.p !== Prix.p || faites.h !== H || faites.cle !== cle) faites = { p: Prix.p, h: H, cle, l: {} };
+    const m0 = l.find(m => !faites.l[m]);
+    if (m0 === 'fusion' && !fusionsPretes()) return null;
+    if (m0) { clearTimeout(etape); etape = setTimeout(() => { if (actif?.id !== 'budget') return; if (faites.p === Prix.p && faites.h === H) faites.l[m0] = CALCUL[m0](base); rendu(); }); return null; }
+    const r = FlipsCalc.classer(Object.fromEntries(l.map(m => [m, faites.l[m]])), o, contexte()), p = r.plan;
     if (!r.l.length) return L('<p>Aucun flip assez sûr avec ces réglages. Augmente le budget ou la durée, ou coche plus de méthodes.</p>', '<p>No flip is safe enough with these settings. Raise the budget or the time, or check more methods.</p>');
     $('plus').hidden = r.l.length <= vus;
     const temps = h => h < 0.02 ? L('Tout de suite', 'Right away') : L('Environ ', 'About ') + duree(h * 3600), unites = x => `${nf.format(x.n)} ${L(x.n > 1 ? 'exemplaires' : 'exemplaire', x.n > 1 ? 'items' : 'item')}`;
@@ -223,12 +237,16 @@
     $('hdv').textContent = L(`Hôtel des ventes : ${direct ? 'lu en direct' : 'relevé enregistré'} le ${quand(H.t)}, il y a ${duree(age)}.`, `Auction House: ${direct ? 'read live' : 'saved record from'} ${quand(H.t)}, ${duree(age)} ago.`);
     $('hdv').className = age > 900 && actif?.id === 'recents' ? 'alerte' : '';
   }
+  // Méthode dont le résultat est à l'écran : pendant un nouveau calcul, l'ancien reste affiché.
+  let methode = null; const CALCULE = `<p class="calcul">${L('Calcul en cours…', 'Working it out…')}</p>`;
   function rendu() {
-    if (!actif) return favoris();
+    if (!actif) { methode = null; return favoris(); }
     $('plus').hidden = true; $('err').textContent = ''; etatHdv();
     const m = actif;
     if (LIBRES[m.id] && !$('f-filtres').open) $('f-filtres').open = true;
-    if (LIBRES[m.id]) { $('res').innerHTML = LIBRES[m.id](); return; }
+    if (LIBRES[m.id]) { const h = LIBRES[m.id](); if (h !== null) $('res').innerHTML = h; else if (methode !== m.id) $('res').innerHTML = CALCULE; methode = m.id; return; }
+    methode = m.id;
+    if (m.id === 'fusion' && !fusionsPretes()) { $('res').innerHTML = CALCULE; return; }
     const l = liste(m);
     if (!l) return;
     $('plus').hidden = l.length <= vus;

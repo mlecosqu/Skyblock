@@ -25,6 +25,8 @@ const QuetesProfil = (() => {
   };
   // Tâches de chapitre prouvées par un objectif ou par une zone visitée (« z: »).
   const CHAPITRE = { 'Enter the Copper Mine': 'z:golemforge_copper_mine', 'Enter the Iron Mine': 'z:golemforge_iron_mine', 'Enter the Gold Mine': 'z:golemforge_gold_mine', 'Find the Enchanted Cult': 'z:deep_caverns_enchanted_cultgrounds', "Complete Elder Paige's Request": 'elder_paige_enchanted_cult', 'Enter the Redstone Caverns': 'talk_to_redstone_miner', 'Talk to the Redstone Miner': 'talk_to_redstone_miner', "Find the Piglin's Den": 'z:deep_caverns_piglins_den', 'Hold a Personal Mining Compactor 4000': 'craft_personal_mining_compactor', 'Enter Slimehill': 'reach_slimehill', 'Find Slimehold': 'z:deep_caverns_slimehold', 'Enter the Diamond Reserve': 'reach_diamond_reserve', 'Learn About Junk': 'talk_to_junker', 'Apply a Rod Part': 'apply_rod_part', 'Learn About Hotspots': 'talk_to_hattie_2' };
+  // Zone qui ne s'ouvre qu'en finissant un chapitre (wiki, pages Iron Mine et Gold Mine, 27 décembre 2026) : ce chapitre et ceux d'avant sont finis. Pas les Deep Caverns ni les Dwarven Mines : on pouvait y aller avant les Chapters.
+  const PORTES = { golemforge_iron_mine: ['golemforge', 1], golemforge_gold_mine: ['golemforge', 2] };
   // Voyages rapides : tâche « FAST_TRAVEL_… » de SkyBlock Level, parchemin. Les autres se reconnaissent à leur identifiant.
   const VOYAGE = { WIZARD_TOWER: 'HUB_WIZARD_TOWER', BARN: 'FARMING_1', MUSHROOM: 'FARMING_2', TRAPPERS_DEN: 'TRAPPER_DEN', PARK: 'FORAGING_1', SPIDER_DEN: 'DANGER_1', NETHER_FORTRESS: 'DANGER_2', END: 'DANGER_3', GOLD: 'MINING_1', DEEP: 'MINING_2', DWARVEN_MINES: 'MINING_3', DWARVEN_FORGE: 'FORGE' };
   // Guide du Rift : identifiant du jeu, puis zone et nom chez nous quand le nom ne suffit pas (deux bateaux du même nom, orthographes différentes).
@@ -72,6 +74,7 @@ const QuetesProfil = (() => {
     for (const t of x.hina) if (HINA[t]) parNom(HINA[t]); else if (/^(FIG|MANGROVE|HELIX)_GIFTS_\d+$/.test(t)) { const [e, , n] = t.split('_'); parNom(`Obtain ${n} ${e[0]}${e.slice(1).toLowerCase()} Tree Gifts`); } else if (noms.get(norme(t))) q.add(noms.get(norme(t))); else inconnus.push('hina:' + t);
 
     // 2. Zones, faction, contacts : une récompense de quête déjà reçue prouve la quête, et celles d'avant.
+    for (const [z, [c, n]] of Object.entries(PORTES)) if (visites.has(z)) D.CHAPITRES.find(y => y.id === c).ch.slice(0, n).forEach((h, i) => h.t.forEach(t => q.add(`c:${c}:${i + 1}:${slug(t[0])}`)));
     const vues = new Set(x.zones.map(norme));
     for (const [z, id] of Object.entries(ACCES)) if (vues.has(z)) j(id);
     const f = /^mage/i.test(x.faction || '') ? 'Mage' : /^barb/i.test(x.faction || '') ? 'Barbarian' : null; if (f) j('select-a-faction');

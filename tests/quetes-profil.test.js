@@ -30,7 +30,7 @@ test('SkyBlock Level : objectifs, voyages rapides, contacts, concours d’Agatha
   assert.deepEqual(r.quetes.sort(), ['c:moonglade-marsh:3:obtain-100-fig-tree-gifts', "c:moonglade-marsh:4:reach-rare-in-agatha-s-contest", 'j:smeltin-time']);
 });
 test('zones du jeu : la mine de Golemforge et les Deep Caverns', () => {
-  assert.deepEqual(lire({ player_data: { visited_zones: ['golemforge_iron_mine', 'deep_caverns_slimehold'] } }).quetes.sort(), ['c:deep-caverns:3:find-slimehold', 'c:golemforge:2:enter-the-iron-mine']);
+  assert.deepEqual(lire({ player_data: { visited_zones: ['golemforge_copper_mine', 'deep_caverns_slimehold'] } }).quetes.sort(), ['c:deep-caverns:3:find-slimehold', 'c:golemforge:1:enter-the-copper-mine']);
 });
 test('faction, contacts et Kuudra', () => {
   const m = (a, b, k = { hot: 2 }) => ({ nether_island_player_data: { selected_faction: 'barbarians', mages_reputation: a, barbarians_reputation: b, kuudra_completed_tiers: k, abiphone: { active_contacts: ['kat', 'maddox', 'queen', 'tony_shop'] } } }), r = lire(m(0, 1500));
@@ -52,4 +52,10 @@ test('la liste copiée ne contient ni pseudo ni identifiant', () => { const t = 
 test('toute clé cochée existe sur la page', () => {
   const m = { objectives: Object.fromEntries(window.QUETES.journal.map(q => [Q.norme(q.nom).replace(/ /g, '_'), { status: 'COMPLETE' }])), leveling: { completed_tasks: Object.keys(Q.RIFT) }, foraging: { hina: { tasks: { completed_tasks: Object.keys(Q.HINA) } }, tree_gifts: { FIG: 1e6, MANGROVE: 1e6, HELIX: 1e6 } } };
   for (const k of lire(m, { hotf: 10 }).quetes) assert.ok(cles.has(k), k);
+});
+
+test('Iron Mine et Gold Mine : les chapitres qui les ouvrent sont finis, pas les suivants', () => {
+  const de = zones => lire({ player_data: { visited_zones: zones } }).quetes, n = (l, c) => l.filter(k => k.startsWith(`c:golemforge:${c}:`)).length, t = window.CHAPITRES.find(c => c.id === 'golemforge').ch.map(h => h.t.length);
+  const fer = de(['golemforge_iron_mine']); assert.equal(n(fer, 1), t[0]); assert.equal(n(fer, 2), 1);
+  const or = de(['golemforge_gold_mine', 'deep_caverns', 'dwarven_village']); assert.deepEqual([n(or, 1), n(or, 2), n(or, 3)], [t[0], t[1], 1]); assert.ok(!or.some(k => k.startsWith('c:deep-caverns')));
 });

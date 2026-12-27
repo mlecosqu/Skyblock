@@ -370,7 +370,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
         if (/NaN|undefined|null/.test(await pg.innerText('main'))) pb.push('quêtes ' + d);
         if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('quêtes ' + d + ' déborde');
       }
-      await pg.fill('#q', 'better pickaxe');
+      // Chapitres finis en un clic, avec ceux d'avant, puis annulés.
+      await pg.selectOption('#dom', 'minage'); const c0 = (await total())[0]; await pg.click('[data-fini="deep-caverns-4"]'); const c1 = (await total())[0];
+      if (c1 - c0 !== await pg.locator('[id^="deep-caverns-"] [data-k]').count()) pb.push('quêtes : chapitres en un clic, ' + (c1 - c0));
+      if (out) await pg.screenshot({ path: `${out}/chapitres-${nom}.png`, fullPage: true });
+      await pg.click('[data-annuler]'); if ((await total())[0] !== c0) pb.push('quêtes : annulation des chapitres');
+      await pg.selectOption('#dom', 'debuts'); await pg.fill('#q', 'better pickaxe');
       const pioche = await pg.innerText('#res');
       for (const x of ['Thomas Pickson Jr.', 'X -4, Y 68, Z -265', '25 coins']) if (!pioche.includes(x)) pb.push('Better Pickaxe : ' + x);
       if (!/fairy-souls\.html#mining_1\/@/.test(await pg.getAttribute('#res a.xyz', 'href'))) pb.push('quêtes : coordonnées sans lien vers la carte');

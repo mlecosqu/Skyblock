@@ -4,7 +4,7 @@
   // Tout est ramené à une liste de groupes ; k est la clé de progression.
   const journal = Q.journal.map(q => ({ ...q, k: 'j:' + q.id }));
   const groupes = [
-    ...window.CHAPITRES.flatMap(c => c.ch.map((x, n) => ({ id: `${c.id}-${n + 1}`, d: c.d, titre: c.nom, sous: n ? '' : c.but, guide: c.guide, nom: `${c.nom}, ${L('chapitre', 'chapter')} ${n + 1}`, gain: x.gain, t: x.t.map(([nom, aide]) => ({ nom, aide, k: `c:${c.id}:${n + 1}:${slug(nom)}` })) }))),
+    ...window.CHAPITRES.flatMap(c => c.ch.map((x, n) => ({ id: `${c.id}-${n + 1}`, ile: c.id, n: n + 1, d: c.d, titre: c.nom, sous: n ? '' : c.but, guide: c.guide, nom: `${c.nom}, ${L('chapitre', 'chapter')} ${n + 1}`, gain: x.gain, t: x.t.map(([nom, aide]) => ({ nom, aide, k: `c:${c.id}:${n + 1}:${slug(nom)}` })) }))),
     ...window.RIFT.map(z => ({ id: 'rift-' + z.id, d: 'rift', titre: L('Guide du Rift', 'Rift Guide'), nom: z.nom, t: z.t.map(([nom, aide, pnj, tc]) => ({ nom, aide: aide + (tc ? L(' Mène à un timecharm.', ' Leads to a timecharm.') : ''), pnj, k: `r:${z.id}:${slug(nom)}` })) })),
   ];
   const fait = new Set(memoire.lire('quetes', [])), ouverts = new Set();
@@ -71,6 +71,13 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
   function groupe(g, t, ouvrir) {
     return `<details class="chap" id="${g.id}" data-o="${g.id}"${ouvrir || ouverts.has(g.id) ? ' open' : ''}><summary>${esc(g.nom)}<small>${g.t.filter(x => fait.has(x.k)).length}/${g.t.length} ${L('faits', 'done')}${g.gain ? `. ${L('Récompense :', 'Reward:')} ${esc(g.gain)}` : ''}</small></summary><ul class="taches">${t.map(x => `<li><label><input type="checkbox" data-k="${esc(x.k)}"${fait.has(x.k) ? ' checked' : ''}><span class="${fait.has(x.k) ? 'fait' : ''}">${esc(x.nom)}</span></label><div class="corps"><p>${esc(x.aide)}</p>${fait.has(x.k) ? '' : reperes(R[x.nom], x.pnj ? [x.pnj] : [])}</div></li>`).join('')}</ul></details>`;
   }
+  // Chapitres déjà finis : un clic coche ce chapitre et ceux d'avant, car le jeu les demande dans l'ordre (wiki, page Chapters). Annulable.
+  let dernier = null; // { ile, n, cles } : cases ajoutées par le dernier clic
+  const annuler = () => `<p class="finis" role="status">${dernier.n > 1 ? L(`Chapitres 1 à ${dernier.n} cochés.`, `Chapters 1 to ${dernier.n} checked.`) : L('Chapitre 1 coché.', 'Chapter 1 checked.')} <button type="button" data-annuler>${L('Annuler', 'Undo')}</button></p>`;
+  function finis(ile) {
+    const l = groupes.filter(g => g.ile === ile && g.t.some(t => !fait.has(t.k)));
+    return (dernier?.ile === ile ? annuler() : '') + (l.length ? `<div class="finis" role="group" aria-label="${L('Chapitres déjà finis', 'Chapters already done')}"><span>${L('Déjà fini jusqu’au chapitre', 'Already done up to chapter')}</span>${l.map(g => `<button type="button" data-fini="${g.id}" aria-label="${L(`Cocher jusqu’au chapitre ${g.n}`, `Check up to chapter ${g.n}`)}">${g.n}</button>`).join('')}</div>` : '');
+  }
   let visee = null;
   const ligne = k => document.querySelector(`#res [data-k="${CSS.escape(k)}"]`)?.closest('li');
   function rendu() {
@@ -83,22 +90,29 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
     const cherche = x => sansAccent(JSON.stringify(x)).includes(q);
     const jl = (q ? journal.filter(x => cherche([x.nom, x.ou, x.pnj, x.etapes, x.gain, Object.keys(x.items || {}).map(i => J.noms[i])])) : jd).filter(x => montre(x.k));
     const parties = jl.filter(x => x.retiree), vives = jl.filter(x => !x.retiree), vieilles = q ? parties : journal.filter(x => x.d === d && x.retiree);
-    let h = vives.length ? `<h2>${!q && d === 'factions' ? L('Histoire de la Crimson Isle', 'Crimson Isle story') : L('Journal de quêtes', 'Quest log')}</h2>${vives.map(quete).join('')}` : '', titre = '';
+    let h = vives.length ? `<h2>${!q && d === 'factions' ? L('Histoire de la Crimson Isle', 'Crimson Isle story') : L('Journal de quêtes', 'Quest log')}</h2>${vives.map(quete).join('')}` : '', titre = '', dit = false;
     for (const g of groupes) {
       if (!q && g.d !== d) continue;
       const t = g.t.filter(x => montre(x.k) && (!q || cherche([x.nom, x.aide, x.pnj, g.nom, R[x.nom]?.l, (R[x.nom]?.i || []).map(nomObj)])));
       if (!t.length) continue;
-      if (g.titre !== titre) { titre = g.titre; h += `<h2>${g.d === 'rift' ? '' : L('Chapters : ', 'Chapters: ')}${esc(titre)}</h2>${g.sous ? `<p>${esc(g.sous)}</p>${lieux([g.guide], L('Ton guide', 'Your guide'))}` : ''}`; }
+      if (g.titre !== titre) { titre = g.titre; h += `<h2>${g.d === 'rift' ? '' : L('Chapters : ', 'Chapters: ')}${esc(titre)}</h2>${g.sous ? `<p>${esc(g.sous)}</p>${lieux([g.guide], L('Ton guide', 'Your guide'))}` : ''}${g.ile && !q ? finis(g.ile) : ''}`; if (g.ile === dernier?.ile && !q) dit = true; }
       h += groupe(g, t, !!q || g === gs);
     }
     if (vieilles.length) h += `<details class="chap" data-o="retirees"${q || ouverts.has('retirees') ? ' open' : ''}><summary>${L('Quêtes retirées du jeu', 'Quests removed from the game')}<small>${L('Elles ne comptent plus dans ta progression', 'They no longer count toward your progress')}</small></summary>${vieilles.map(quete).join('')}</details>`;
+    if (dernier && !dit) h = annuler() + h; // île entièrement finie et masquée
     $('res').innerHTML = h || (q ? `<p>${L('Rien ne correspond à cette recherche.', 'Nothing matches this search.')}</p>` : `<p>${L('Tout est fait ici.', 'Everything is done here.')}</p>`);
     if (visee) ligne(visee)?.classList.add('visee');
   }
   $('res').addEventListener('change', e => {
     const k = e.target.dataset.k; if (!k) return;
-    e.target.checked ? fait.add(k) : fait.delete(k); memoire.ecrire('quetes', [...fait]);
+    e.target.checked ? fait.add(k) : fait.delete(k); dernier = null; memoire.ecrire('quetes', [...fait]);
     rendu(); document.querySelector(`#res [data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+  });
+  $('res').addEventListener('click', e => {
+    const b = e.target.closest('[data-fini]');
+    if (b) { const v = groupes.find(g => g.id === b.dataset.fini), cles = groupes.filter(g => g.ile === v.ile && g.n <= v.n).flatMap(g => g.t.map(t => t.k)).filter(k => !fait.has(k)); dernier = { ile: v.ile, n: v.n, cles }; cles.forEach(k => fait.add(k)); }
+    else if (e.target.closest('[data-annuler]')) { dernier.cles.forEach(k => fait.delete(k)); dernier = null; } else return;
+    memoire.ecrire('quetes', [...fait]); rendu(); $('res').querySelector('[data-annuler], [data-fini]')?.focus({ preventScroll: true });
   });
   $('res').addEventListener('toggle', e => { const o = e.target.dataset?.o; if (o) ouverts[e.target.open ? 'add' : 'delete'](o); }, true);
   // Un lien comme quetes.html#rift-wyld-woods/2 vise une tâche précise, surlignée ; quetes.html#into-the-woods ouvre directement la quête.
@@ -118,7 +132,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
   $('source').innerHTML = `${L("Étapes et récompenses résumées d'après le", 'Steps and rewards summarized from the')} <a href="${Q.wiki}Quests">Hypixel SkyBlock Wiki</a> (pages <a href="${Q.wiki}Quests">Quests</a>, <a href="${Q.wiki}Chapters">Chapters</a> ${L('et', 'and')} <a href="${Q.wiki}Rift_Guide">Rift Guide</a>), ${L('consulté le', 'read on')} ${EN ? new Date(Q.consulte + 'T12:00').toLocaleDateString('en-US', { dateStyle: 'long' }) : Q.consulte.split('-').reverse().join('/')}. ${L("Les coordonnées, vendeurs et recettes viennent de NotEnoughUpdates-REPO et du wiki. Aucune étape n'a encore été vérifiée en jeu.", 'Coordinates, sellers and recipes come from NotEnoughUpdates-REPO and the wiki. No step has been checked in game yet.')}`;
   // D'où viennent les cases : le profil lu dans Mon parcours, ou l'invitation à le lire.
   if (SERVEUR) { const g = memoire.lire('profil', null), n = g?.r?.quetes, lien = t => `<a href="parcours.html">${t}</a>`; $('du-profil').innerHTML = n ? `${L(`${nf.format(n.n)} cases reconnues dans ton profil, lu le`, `${nf.format(n.n)} boxes recognized in your profile, read on`)} ${new Date(g.t).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' })}. ${L("Hypixel ne donne pas tout : coche le reste à la main.", 'Hypixel does not give everything: check the rest by hand.')} ${lien(L('Actualiser', 'Refresh'))}` : `${lien(L('Lis ton profil', 'Read your profile'))} ${L('pour cocher les quêtes déjà faites.', 'to check the quests you have done.')}`; $('du-profil').hidden = false; }
-  souvenir('quetes.vue', ['dom', 'camp', 'cache'], rendu);
+  souvenir('quetes.vue', ['dom', 'camp', 'cache'], () => { dernier = null; rendu(); });
   $('q').addEventListener('input', rendu);
   Prix.suivre(() => { rendu(); dispatchEvent(new Event('prix')); }, false);
   window.Guide = { ou, lieux, coute, nomObj, quantites, sources };

@@ -60,7 +60,7 @@ const Profil = (() => {
     // Noms vérifiés dans @zikeji/hypixel 4.2.0 (décembre 2026). Absents ou d'une autre forme : ignorés, la page le dit.
     const chiffres = o => Object.fromEntries(Object.entries(objet(o)).filter(([, v]) => nombre(v) > 0));
     r.pouvoir = typeof m.accessory_bag_storage?.selected_power === 'string' ? m.accessory_bag_storage.selected_power : null; r.reglage = chiffres(m.accessory_bag_storage?.tuning?.slot_0); r.essence = chiffres(m.player_data?.perks);
-    r.bestiaire = nombre(m.bestiary?.milestone?.last_claimed_milestone); r.scoreFamiliers = nombre(m.leveling?.highest_pet_score); r.cookie = m.profile?.cookie_buff_active === true;
+    r.kills = m.bestiary?.kills ? chiffres(m.bestiary.kills) : null; r.bestiaire = nombre(m.bestiary?.milestone?.last_claimed_milestone); r.scoreFamiliers = nombre(m.leveling?.highest_pet_score); r.cookie = m.profile?.cookie_buff_active === true;
     r.gateaux = (Array.isArray(m.player_data?.temp_stat_buffs) ? m.player_data.temp_stat_buffs : []).filter(x => /^cake_/.test(x?.key) && nombre(x.amount) > 0 && x.expire_at > Date.now()).map(x => [String(x.key).slice(5).replace(/^walk_/, '').replace('pet_luck', 'pet_growth').split('_').map(y => y[0]?.toUpperCase() + y.slice(1)).join(' '), x.amount]);
     r.collection = m.collection ? { ...m.collection } : null; if (!r.collection) manque.push('collections');
     // Minions : ceux de toute la coopérative comptent pour les emplacements.

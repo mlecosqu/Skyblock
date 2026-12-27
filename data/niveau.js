@@ -18,7 +18,7 @@ window.NIVEAU = {
     ['classes', 'donjons', L('Niveaux de classe', 'Class levels'), 1000, L('+4 par niveau, dans chacune des cinq classes.', '+4 per level, in each of the five classes.'), 'donjons.html'],
     ['maitre', 'donjons', L('Première victoire en Master Mode', 'First Master Mode clears'), 350, L('+50 par étage.', '+50 per floor.'), 'donjons.html#etages'],
     ['etages', 'donjons', L('Première victoire par étage', 'First floor clears'), 190, L('+20 jusqu’au Floor IV, +30 ensuite.', '+20 up to Floor IV, +30 after that.'), 'donjons.html#etages'],
-    ['bestiaire', 'combat', 'Bestiary', 5635, L('+1 par palier, et +10 tous les 10 Milestones.', '+1 per tier, and +10 every 10 Milestones.')],
+    ['bestiaire', 'combat', 'Bestiary', 5635, L('+1 par palier, et +10 tous les 10 Milestones.', '+1 per tier, and +10 every 10 Milestones.'), 'bestiaire.html'],
     ['slayers', 'combat', L('Niveaux de slayer', 'Slayer levels'), 3825, L('De +15 (niveau 1) à +150 (niveaux 8 et 9).', 'From +15 (level 1) to +150 (levels 8 and 9).'), 'quetes.html#slayers'],
     ['boss', 'combat', L('Premières victoires de slayer', 'First slayer kills'), 1200, L('+25, +25, +50, +50 puis +75 selon le niveau du boss.', '+25, +25, +50, +50 then +75 depending on the boss tier.'), 'quetes.html#slayers'],
     ['collboss', 'combat', L('Collections de boss', 'Boss collections'), 1015, L('Selon le boss.', 'Depends on the boss.')],

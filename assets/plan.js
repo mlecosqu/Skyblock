@@ -79,11 +79,17 @@ window.PlanVue = (() => {
       a: coches < r.ames ? L(`Ton profil donne leur nombre, pas lesquelles. Tu en as coché ${coches} sur la carte : coche les autres pour ne pas refaire le trajet.`, `Your profile gives how many, not which ones. You checked ${coches} on the map: check the others so you do not make the trip twice.`) : '', lien: 'fairy-souls.html', l: L('Ouvrir la carte', 'Open the map') }];
   }
 
+  // Un palier du Bestiary : parmi les moins longs hors évènement, donjon et Kuudra, le plus avancé.
+  function bestiaire(r) {
+    if (!r.kills) return []; const B = window.BESTIAIRE, C = BestiaireCalc, x = C.proches(C.bilan(B, r.kills).l.filter(y => y.n > 0 && !C.enEvenement(B, y.f) && !C.enGroupe(B, y.f)))[0]; if (!x) return [];
+    return [{ k: 'bestiaire:' + x.id, d: 'bestiaire', g: 'jeu', part: x.n / x.but, i: 'IRON_SWORD', n: L(`Bestiary : ${esc(x.f[0])}`, `Bestiary: ${esc(x.f[0])}`), t: L(`Encore ${nf.format(x.manque)} ${s(x.manque, 'kill')}, +1 SkyBlock XP.`, `${nf.format(x.manque)} more ${s(x.manque, '', 'kill')}, +1 SkyBlock XP.`), p: L('Parmi les créatures que tu as déjà combattues, c’est le palier le plus rapide à finir d’après le barème du jeu.', 'Among the mobs you already fought, this is the quickest tier to finish on the game’s own scale.') + (x.f[2][0] === 'c' || B.z[x.f[1]][0] === 'garden' ? '' : ` ${L('Il ajoute aussi 3 de Strength et de Magic Find contre elle.', 'It also adds 3 Strength and Magic Find against it.')}`), lien: 'bestiaire.html#' + x.id, l: L('Voir où aller', 'See where to go') }];
+  }
+
   const caches = () => { const t = Date.now(); return Object.fromEntries(Object.entries(memoire.lire('plan', {})).filter(([, v]) => v > t)); };
   function html(garde, budget, l) {
     rafraichir();
     const r = garde.r, faits = memoire.lire('collections', []), part = budget * Plan.PART, plusTard = [];
-    const c = [...acces(r), ...musee(garde, faits), ...accessoires(garde, faits, part, plusTard), ...minions(garde, part, plusTard), ...metiers(l, part, plusTard), ...slayers(r), ...collections(), ...chapitres(), ...ames(r)], p = Plan.composer(c, caches());
+    const c = [...acces(r), ...musee(garde, faits), ...accessoires(garde, faits, part, plusTard), ...minions(garde, part, plusTard), ...metiers(l, part, plusTard), ...slayers(r), ...collections(), ...chapitres(), ...ames(r), ...bestiaire(r)], p = Plan.composer(c, caches());
     const carte = x => `<li><i class="pl-i">${dessin(x.i)}</i><div><h3>${x.n}</h3><p class="pl-t"><b>${x.t}</b></p><p><b>${L('Pourquoi ?', 'Why?')}</b> ${x.p}</p>${x.x || x.a ? `<details><summary>${L('Détail', 'Details')}</summary>${x.x || ''}${x.a ? `<p class="d-note">${x.a}</p>` : ''}</details>` : ''}<p class="actions"><a class="bouton" href="${x.lien}">${x.l}</a><button type="button" class="petit" data-plan="${esc(x.k)}">${L('Pas maintenant', 'Not now')}</button></p></div><b class="pl-c">${x.g === 'achat' ? `${coins(x.c)} coins` : x.g === 'trajet' ? L('Gratuit', 'Free') : L('En jouant', 'By playing')}</b></li>`;
     plusTard.sort((a, b) => a[1] - b[1]);
     return `<h2 id="plan-t" tabindex="-1">${L('Tes prochaines actions', 'Your next actions')}</h2>${p.l.length ? `<ol class="plan">${p.l.map(carte).join('')}</ol>` : `<p>${L('Rien à proposer pour le moment.', 'Nothing to suggest right now.')}</p>`}
@@ -93,7 +99,7 @@ window.PlanVue = (() => {
         <li>${L(`Un achat ne prend jamais plus du quart de ton budget, soit ${coins(part)}. C'est notre choix : change le budget plus bas.`, `A purchase never takes more than a quarter of your budget, which is ${coins(part)}. That is our choice: change the budget below.`)}</li>
         ${plusTard.length ? `<li>${L('Trop cher pour cette limite :', 'Too expensive for this limit:')} ${plusTard.slice(0, 4).map(([n, v]) => `${esc(n)} (${coins(v)})`).join(', ')}.</li>` : ''}
         ${p.reste.length ? `<li>${L('Aussi possible :', 'Also possible:')} ${p.reste.map(x => `<a href="${x.lien}">${x.n}</a>`).join(', ')}.</li>` : ''}
-        <li>${L("Pas encore compté : le stuff de donjon, les familiers, les arbres HotM et HotF, le Bestiary et le temps que prend chaque action.", 'Not counted yet: dungeon gear, pets, the HotM and HotF trees, the Bestiary and the time each action takes.')}</li>
+        <li>${L("Pas encore compté : le stuff de donjon, les familiers, les arbres HotM et HotF et le temps que prend chaque action.", 'Not counted yet: dungeon gear, pets, the HotM and HotF trees and the time each action takes.')}</li>
         <li>${L(`« Pas maintenant » met une action de côté ${Plan.JOURS} jours.`, `“Not now” sets an action aside for ${Plan.JOURS} days.`)}</li></ul></details>`;
   }
   // k vide : tout remontrer.

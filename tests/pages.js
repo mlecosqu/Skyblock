@@ -139,8 +139,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 19) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 19)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 20) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 20)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p === 'evenements') {
       await pg.waitForSelector('#dark-auction summary'); await pg.click('#dark-auction summary'); await pg.click('#dark-auction [data-suivre]');
       if (await pg.locator('#dark-auction[open] [aria-pressed=true]').count() !== 1 || await pg.locator('#ev ul:last-of-type li').first().locator('#dark-auction').count() !== 1) pb.push('evenements : suivre');
@@ -154,6 +154,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#but', 'degats'); await pg.evaluate(() => { document.getElementById('stats').open = true; }); await pg.fill('[data-s="Crit Chance"]', '100'); await pg.press('[data-s="Crit Chance"]', 'Tab'); if (!/100/.test(await pg.innerText('#res'))) pb.push('reforges : Crit Chance'); await pg.fill('[data-s="Strength"]', 'x'); await pg.press('[data-s="Strength"]', 'Tab'); if (await pg.getAttribute('[data-s="Strength"]', 'aria-invalid') !== 'true') pb.push('reforges : stat fausse acceptée');
       for (const g of await pg.$$eval('#genre option', l => l.map(o => o.value))) for (const r of ['0', '4', '6']) { await pg.selectOption('#genre', g); await pg.selectOption('#rarete', r); if (!await pg.locator('.rf-l li').count()) pb.push(`reforges : ${g} ${r} vide`); }
       await pg.fill('#objet', 'zzz'); await pg.press('#objet', 'Tab'); if (await pg.getAttribute('#objet', 'aria-invalid') !== 'true') pb.push('reforges : objet faux'); await pg.fill('#objet', 'Aspect of the End'); await pg.press('#objet', 'Tab'); await pg.selectOption('#but', 'sorts'); if (!/Warped/.test(await pg.innerText('.rf-l'))) pb.push('reforges : réservée à un objet');
+    }
+    if (p === 'bestiaire') {
+      const n = () => pg.locator('.bt').count(), un = await n(); if (un !== 12) pb.push('bestiaire : liste ' + un); await pg.click('#b-tout'); if (await n() < 250) pb.push('bestiaire : voir les autres');
+      const total = await pg.evaluate(() => BESTIAIRE.z.length); let vus = 0; for (let i = 0; i < total; i++) { await pg.selectOption('#zone', String(i)); if (await pg.$('#b-tout')) await pg.click('#b-tout'); vus += await n(); } if (vus !== 360) pb.push('bestiaire : zones ' + vus);
+      await pg.goto(pg.url().split('#')[0] + '#Zealot'); await pg.waitForSelector('.bt[open] .bt-p'); if (!/Dragon's Nest/.test(await pg.innerText('.bt[open]')) || await pg.evaluate(() => scrollX || document.documentElement.scrollWidth > innerWidth)) pb.push('bestiaire : adresse');
+      await pg.fill('.bt[open] input', 'x'); await pg.press('.bt[open] input', 'Tab'); if (await pg.getAttribute('.bt[open] input', 'aria-invalid') !== 'true') pb.push('bestiaire : kills faux'); await pg.fill('.bt[open] input', '120'); await pg.press('.bt[open] input', 'Tab'); if (!/XII/.test(await pg.innerText('.bt[open] summary')) || !await pg.locator('#tete .tuiles').count()) pb.push('bestiaire : kills notés');
     }
     if (p === 'niveau') {
       await pg.waitForSelector('.mx-suite li', { timeout: 15000 }); if (await pg.locator('.nv-g').count() !== 8 || await pg.locator('.nv-s li').count() !== await pg.evaluate(() => NIVEAU.l.length)) pb.push('niveau : sources');
@@ -567,6 +573,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'reforges', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'bestiaire', 'reforges', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

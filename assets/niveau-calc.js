@@ -43,7 +43,7 @@ const Niveau = (() => {
     if (Object.keys(r.niveaux || {}).length) poser('skills', somme(Object.entries(r.niveaux).filter(([k]) => !/SOCIAL|RUNECRAFTING/.test(k)).map(([, n]) => SKILL(n))));
     poser('accessoires', r.ap); if (r.scoreFamiliers != null) poser('familiers', r.scoreFamiliers * 3); if (r.ames != null) poser('ames', Math.floor(r.ames / 5) * 10);
     if (r.cata != null) poser('cata', CATA(r.cata)); if (Object.keys(r.classes || {}).length) poser('classes', 4 * somme(Object.values(r.classes).map(n => Math.min(50, n))));
-    if (r.bestiaire != null) poser('bestiaire', r.bestiaire * 10 + Math.floor(r.bestiaire / 10) * 10, true);
+    if (r.paliersB != null) poser('bestiaire', r.paliersB + Math.floor(r.paliersB / 100) * 10); else if (r.bestiaire != null) poser('bestiaire', r.bestiaire * 10 + Math.floor(r.bestiaire / 10) * 10, true);
     if (r.hotm != null) poser('hotm', HOTM(r.hotm)); if (r.hotf != null) poser('hotf', HOTM(Math.min(8, r.hotf)));
     if (r.jardin?.n != null) poser('garden', 10 * Math.max(0, r.jardin.n - 1)); if (r.jardin?.parcelles != null) poser('parcelles', 5 * r.jardin.parcelles);
     if (r.quetes?.contacts != null) poser('contacts', 10 * r.quetes.contacts);

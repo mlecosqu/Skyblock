@@ -18,16 +18,7 @@
   const VENTE = { inverse: L('Prix PNJ', 'NPC price'), recents: L('Moins chère en vente', 'Cheapest listing') };
 
   const OU = { bazar: L('Bazar', 'Bazaar'), pnj: L('PNJ', 'NPC'), hdv: L('Hôtel des ventes', 'Auction House'), coins: '' };
-  // Conditions de l'objet et de ses étapes : pour une même collection ou un même slayer, seul le plus haut niveau est gardé.
-  const ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
-  const conditions = f => {
-    const haut = new Map();
-    for (const r of [f.id, ...(f.etages || []).map(e => e[0])].flatMap(i => F.req[i]?.split(' & ') || [])) {
-      const [, n, t] = r.match(/^(.*?) (\d+|[IVX]+)$/) || [0, r, 0], v = +t || ROMAINS.indexOf(t) + 1;
-      if (!haut.has(n) || haut.get(n)[0] < v) haut.set(n, [v, r]);
-    }
-    return [...haut.values()].map(x => x[1]);
-  };
+  const conditions = f => conditionsRecettes([f.id, ...(f.etages || []).map(e => e[0])]);
   let affiches = [], caches = 0;
   // Fiabilité : ce que disent le bazar, les ventes conclues et le relevé d'il y a environ un jour.
   const veille = () => { const e = r => Math.abs(Prix.t - r.t - 864e5); return reference().sort((a, b) => e(a) - e(b))[0]; };
@@ -102,7 +93,7 @@
     const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id], fois = parLots(m, f) ? Math.ceil(ouvert.n / lot) : 1, total = fois * lot;
     // Achat immédiat : le carnet est parcouru pour toute la quantité.
     const liste = f.ing?.filter(i => i.q).map(i => { const b = i.via === 'bazar' && fini(Prix.p[i.id][0]) && val('achat') === 'direct' && Calc.acheter(Prix.p, i.id, i.q * fois, 'direct'); return { id: i.id, n: i.q * fois, c: b ? b.cout : i.pu * i.q * fois, via: i.via, mince: b && !b.profond }; }), mise = liste?.reduce((s, i) => s + i.c, 0), gagne = liste && net * total - mise;
-    return `${f.pnj ? `<p>${L('À acheter chez', 'Buy from')} <b>${esc(f.pnj)}</b>.</p>${presence(f.pnj) ? `<p class="alerte">${esc(presence(f.pnj).dit)}</p>` : ''}` : ''}
+    return `${f.pnj ? `<p>${L('À acheter chez', 'Buy from')} <b>${esc(f.pnj)}</b>.</p>${presence(f.pnj) ? `<p class="alerte">${esc(presence(f.pnj).dit)}</p>` : ''}${exigence(f.pnj, f.id) ? `<p class="alerte">${L('Demande :', 'Requires:')} ${esc(exigence(f.pnj, f.id))}</p>` : ''}` : ''}
       <div class="tuiles"><div><span>${COUT[m] || L('Coût', 'Cost')}</span><b>${plein(f.cout)}</b></div><div><span>${L('Gain potentiel, après taxes', 'Possible profit, after taxes')}</span><b>${plein(f.gain)}</b></div></div>
       ${liste ? `<h3>${L("Liste d'achats", 'Shopping list')}${total > 1 ? L(` pour ${nf.format(total)} exemplaires`, ` for ${nf.format(total)} items`) : ''}</h3><ul class="articles">${liste.map(i => article(i, 0)).join('')}</ul>${total > 1 ? dl([[L('Coût total', 'Total cost'), plein(mise)], [L('Gain total', 'Total profit'), plein(gagne), gagne > 0 ? 'gain' : 'baisse']]) : ''}` : ''}
       ${f.etapes ? `<h3>${L('À faire', 'To do')}</h3>${dl([[L("Acheter l'objet nu", 'Buy the clean item'), plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}

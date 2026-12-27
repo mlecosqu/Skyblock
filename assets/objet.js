@@ -76,7 +76,7 @@
     const x = Prix.p[id], h = H.p[id], t = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
     const jour = v => nf.format(v / 7) + L(' par jour', ' per day');
     $('actuel').innerHTML = (x ? t(L('Achat immédiat', 'Instant buy'), fini(x[0]) ? plein(x[0]) : L('Aucune offre', 'No offers')) + t(L('Vente immédiate', 'Instant sell'), fini(x[1]) ? plein(x[1]) : L('Aucun ordre', 'No orders')) + t(L('Achetés immédiatement', 'Bought instantly'), jour(x[2])) + t(L('Vendus immédiatement', 'Sold instantly'), jour(x[3]))
-      : h ? t(L('Annonce la moins chère', 'Cheapest auction'), plein(h[0])) + t(L('Sans amélioration', 'Without upgrades'), fini(h[1]) ? plein(h[1]) : L('Aucune', 'None')) + t(L('En vente', 'For sale'), nf.format(h[2])) : t(L('Prix', 'Price'), L('Aucune vente en ce moment', 'None for sale right now'))) + (fini(F.pnj[id]) ? t(L('Reprise par un PNJ', 'NPC buys it for'), plein(F.pnj[id])) : '') + (fini(J.pnj[id]) ? t(L('Vendu par un PNJ', 'NPC sells it for'), plein(J.pnj[id])) : '');
+      : h ? t(L('Annonce la moins chère', 'Cheapest auction'), plein(h[0])) + t(L('Sans amélioration', 'Without upgrades'), fini(h[1]) ? plein(h[1]) : L('Aucune', 'None')) + t(L('En vente', 'For sale'), nf.format(h[2])) : t(L('Prix', 'Price'), L('Aucune vente en ce moment', 'None for sale right now'))) + (fini(F.pnj[id]) ? t(L('Reprise par un PNJ', 'NPC buys it for'), plein(F.pnj[id])) : '') + (fini(J.pnj[id]) ? t(L('Vendu par un PNJ', 'NPC sells it for'), plein(J.pnj[id])) : '') + (window.USAGES?.[id] ? t(L('Pour l’utiliser', 'To use it'), esc(window.USAGES[id])) : '');
     $('releve').hidden = !x;
   }
   // Recette juste sous le prix, avec le choix le moins cher. Le reste (butins, boutiques, quêtes) se charge à la demande.
@@ -106,7 +106,7 @@
     const [, g] = await Promise.all([Histo.charger(Calc.tranche(id)), Releves.lire(id)]);
     if (id === k) gardes = g;
     if (id === k) { noter(); rassembler(); actuel(); fabriquer(); graphe(); obtenir(); }
-    completer();
+    completer(); injecter('data/usages.js').then(actuel, () => {});
   }
   // Après l'affichage, pour ne pas faire attendre.
   async function completer() { const k = id; if (k && await Histo.actualiser(Calc.tranche(k)) && id && Calc.tranche(id) === Calc.tranche(k)) { rassembler(); graphe(); } }

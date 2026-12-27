@@ -61,9 +61,50 @@ const PRESENCE = (() => {
   return o;
 })();
 const presence = nom => { const n = nom.replace(/ \(Rift\)$/, ''), x = n !== nom ? null : PRESENCE[n] || (window.PNJ?.[n]?.[3] === "Jerry's Workshop" ? PRESENCE.jerry : null); return x && { bref: EN ? x[1] : x[0], dit: EN ? x[3] : x[2] }; };
+// Conditions d'achat chez un PNJ : { PNJ: { objet: condition } }, '*' = toute la boutique. NEU n'en donne aucune : lues sur le wiki, page de chaque PNJ, le 27 décembre 2026.
+const EXIGENCES = (() => {
+  const o = {}, un = (pnj, c, ids) => { for (const i of ids.split(' ')) (o[pnj] ||= {})[i] = c; }, etage = n => L(`The Catacombs, étage ${n} terminé`, `The Catacombs, Floor ${n} completed`);
+  for (const [n, ids] of [[2, 'BANDAGED_MITHRIL_PICKAXE MITHRIL_PICKAXE'], [3, 'REFINED_MITHRIL_PICKAXE TITANIUM_PICKAXE'], [4, 'REFINED_TITANIUM_PICKAXE']]) un('Bubu', `HotM ${n}`, ids);
+  for (const [n, ids] of [['I', 'POTION_DUNGEON;2'], ['II', 'POTION_DUNGEON;3'], ['III', 'POTION_DUNGEON;4 HYPER_CLEAVER SUPER_UNDEAD_BOW SHADOW_GOGGLES MENDER_FEDORA METAL_CHESTPLATE DUNGEONBREAKER'], ['IV', 'POTION_DUNGEON;5'], ['V', 'POTION_DUNGEON;6'], ['VI', 'POTION_DUNGEON;7 GIANT_CLEAVER DEATH_BOW WITHER_GOGGLES MENDER_CROWN STEEL_CHESTPLATE']]) un('Ophelia', etage(n), ids);
+  for (const [i, c] of Object.entries({ BONZO: 'Bonzo III', SCARF: 'Scarf III', PROFESSOR: 'The Professor III', THORN: 'Thorn II', LIVID: 'Livid II', SADAN: 'Sadan II', NECRON: 'Necron II' })) un('Ophelia', L(`collection ${c}`, `${c} Collection`), `GOLD_${i}_HEAD`);
+  un('Farm Merchant', 'Farming 1', 'ROOKIE_HOE ROOKIE_FARMING_AXE'); un('Weaponsmith', 'Combat 4', 'ARTISANAL_SHORTBOW'); un('Junker Joel', 'Fishing 25', 'TREASURE_HOOK'); un('Sherry', 'Fishing 5', 'FESTIVE_SINKER');
+  un('Rusty', L('avoir déjà débloqué cet objet', 'having unlocked this item before'), '*'); un('Spider Tamer', L('avoir tué Arachne', 'having killed Arachne'), '*'); un('Elizabeth', 'SkyBlock Level 3', '*');
+  for (const [p, f, m] of [['Mage Emissary', 'Mage', 'MYCELIUM'], ['Barbarian Emissary', 'Barbarian', 'RED_SAND']]) {
+    un(p, L(`être de la faction ${f}`, `being in the ${f} Faction`), '*');
+    for (const [k, n] of [['HOT', 1000], ['BURNING', 3000], ['FIERY', 7000], ['INFERNAL', 12000]]) un(p, `${nf.format(n)} ${f} Reputation`, `KUUDRA_${k}_TIER_KEY`);
+    un(f === 'Mage' ? 'Hilda' : 'Marthos', `${nf.format(12000)} ${f} Reputation`, m + '_GENERATOR_12'); un(f === 'Mage' ? 'Ulyn' : 'An', L(`être de la faction ${f}`, `being in the ${f} Faction`), '*');
+  }
+  for (const [n, ids] of [[1, 'PARKOUR_CONTROLLER PARKOUR_POINT PARKOUR_TIMES'], [2, 'SOCIAL_DISPLAY'], [3, 'EGG_HUNT'], [5, 'ISLAND_NPC'], [6, 'TIC_TAC_TOE'], [7, 'CONNECT_FOUR'], [8, 'ROCK_PAPER_SHEARS'], [10, 'SHOWCASE_BLOCK']]) un('Amelia', `Social ${n}`, ids);
+  for (const [n, ids] of [['Novice', 'APPLICANT_STATEMENT BRONZE_TROPHY_FROG_SACK'], ['Adept', 'SILVER_TROPHY_FROG_SACK STUDENT_STUDIES'], ['Expert', 'MASTER_THESIS'], ['Master', 'PHD_GRIMOIRE RIBBIT_THE_FISH']]) un('Researcher Ribery', `${n} Frog Collector`, ids);
+  for (const [n, i] of [['Sheep', 'SHEEP_AXE'], ['Mooshroom', 'MUSHROOM_COW_AXE'], ['Cow', 'COW_AXE'], ['Pig', 'PIG_AXE'], ['Rabbit', 'RABBIT_AXE'], ['Chicken', 'CHICKEN_AXE'], ['Oasis Sheep', 'HARDENED_WOOD'], ['Oasis Rabbit', 'LUCKY_DICE']]) un('Jake', L(`lui avoir apporté : ${n}`, `having brought him: ${n}`), i);
+  for (const [n, i] of [['Sea Walker', 'DOLPHIN;0'], ['Sea Archer', 'SMALL_DOLPHIN_CHARM'], ['Sea Leech', 'MEDIUM_DOLPHIN_CHARM'], ['Outpost Protector', 'LARGE_DOLPHIN_CHARM'], ['Hub Guardian', 'GIANT_DOLPHIN_CHARM'], ['Water Hydra', 'MASSIVE_DOLPHIN_CHARM']]) un('Angler Marvin', L(`avoir pêché : ${n}`, `having caught: ${n}`), i);
+  const set = (n, l = 'HELMET CHESTPLATE LEGGINGS BOOTS') => l.split(' ').map(x => `${n}_${x}`).join(' ');
+  for (const [n, ids] of [[3, set('ROSETTA')], [5, `${set('SQUIRE')} SQUIRE_SWORD ${set('CELESTE')} CELESTE_WAND`], [9, `${set('MERCENARY')} MERCENARY_AXE ${set('STARLIGHT')} STARLIGHT_WAND`]]) un('Rosetta', `Combat ${n}`, ids);
+  for (const [n, m, ids] of [['Novice', 'BRONZE', ' BRONZE_TROPHY_FISHING_SACK'], ['Adept', 'SILVER', ' SILVER_TROPHY_FISHING_SACK'], ['Expert', 'GOLD', ''], ['Master', 'DIAMOND', '']]) un('Odger', `${n} Trophy Fisher`, `ODGERS_${m}_TOOTH ${set(m + '_HUNTER')}${ids}`);
+  un('Anita', 'Farming 2', 'HOE_OF_GREAT_TILLING'); un('Anita', 'Farming 5', 'HOE_OF_GREATER_TILLING'); un('Anita', 'Farming 10', 'HOE_OF_GREATEST_TILLING'); un('Anita', L('quête Gearing Up finie', 'Gearing Up quest completed'), 'MECHAMIND_GARDEN_CHIP OVERDRIVE_GARDEN_CHIP');
+  un('Pesthunter Phillip', 'Garden 5', '*');
+  for (const [n, a, b] of [['I', 'FROG;0 MOONGLADE_JEWEL MOONGLADE_TALISMAN', 'SLOTH;0 TORRHUS_TALISMAN EXTREMELY_MILD_ADHESIVE'], ['II', 'SMALL_FROG_TREAT ATTRIBUTE_SHARD_FIG_SHARPENING;1', 'SMALL_SLOTH_CLAW ATTRIBUTE_SHARD_FOREST_FELLING;1'], ['III', 'MEDIUM_FROG_TREAT FOREST_PLEDGE;3 MOONGLADE_RING', 'MEDIUM_SLOTH_CLAW PETALFALL;1 TORRHUS_RING RUBBER_SNORKEL'], ['IV', 'LARGE_FROG_TREAT FIGHTING_BOOSTER ATTRIBUTE_SHARD_MANGROVE_SHARPENING;1', 'LARGE_SLOTH_CLAW WINDING_IVY ATTRIBUTE_SHARD_HELIX_SHARPENING;1'], ['V', 'GIANT_FROG_TREAT MOONGLADE_ARTIFACT SHINIEST', 'GIANT_SLOTH_CLAW TORRHUS_ARTIFACT VIAL_OF_SPRING_WATER']]) { un('Agatha', `Agatha Milestone ${n}`, a); un('Miria', `Miria Milestone ${n}`, b); }
+  un('Bartender', L("boutique ouverte après sa quête : tuer 10 zombies, puis aller au Spider's Den", "shop opens after his quest: kill 10 zombies, then travel to the Spider's Den"), '*');
+  for (const [s, m, x] of [['Zombie', 'REVENANT', 'ZOMBIE_BRAIN'], ['Spider', 'TARANTULA', 'SPIDER_EGG'], ['Wolf', 'SVEN', 'WOLF_FUR'], ['Enderman', '', 'END_PORTAL_FUMES'], ['Blaze', '', 'GABAGOEY']]) { un('Bartender', `${s} Slayer 8`, x + '_MIXIN'); if (m) un('Bartender', `${s} Slayer 9`, `GENERATOR_UPGRADE_STONE_${m}_12`); }
+  un('Golemsmith Gertrude', L('lui avoir montré un Gold Golem Pet Blueprint', 'having shown her a Gold Golem Pet Blueprint'), 'GOLD_GOLEM;7');
+  un('Jax', L('sa première quête finie', 'his first quest completed'), '*');
+  for (const [i, c, t, x] of [['REINFORCED_IRON', 4, 'I'], ['GOLD_TIPPED', 8, 'I'], ['REDSTONE_TIPPED', 13, 'I'], ['EMERALD_TIPPED', 18, 'II'], ['BOUNCY', 20, 'II', 'Slimeball VII'], ['ICY', 21, 'II', 'Ice VII'], ['ARMORSHRED', 22, 'III', 'Sand VII'], ['EXPLOSIVE', 23, 'III', 'Coal VII'], ['GLUE', 24, 'III', 'Spider Slayer 3'], ['NANSORB', 25, 'III', 'Cactus VII']]) un('Jax', [`Combat ${c}`, x, `Target Practice ${t}`].filter(Boolean).join(', '), i + '_ARROW');
+  return o;
+})();
+const exigence = (pnj, id) => { const x = EXIGENCES[pnj]; return x && [x['*'], x[id]].filter(Boolean).join(', ') || ''; };
+// Conditions de recettes : pour une même collection ou un même slayer, seul le plus haut niveau est gardé.
+const NIVEAUX_ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+function conditionsRecettes(ids) {
+  const haut = new Map();
+  for (const r of ids.flatMap(i => window.FLIPS.req[i]?.split(' & ') || [])) {
+    const [, n, t] = r.match(/^(.*?) (\d+|[IVX]+)$/) || [0, r, 0], v = +t || NIVEAUX_ROMAINS.indexOf(t) + 1;
+    if (!haut.has(n) || haut.get(n)[0] < v) haut.set(n, [v, r]);
+  }
+  return [...haut.values()].map(x => x[1]);
+}
 function ficheRecette(id, forge = null) {
   const F = window.FLIPS, l = F.recettes[id]; if (!l?.length) return '';
-  const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id];
-  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${esc(req)}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
+  const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id], miennes = conditionsRecettes([id]), etapes = conditionsRecettes([id, ...(r?.etages || []).map(e => e[0])]).filter(x => !miennes.includes(x));
+  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${esc(req)}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : req ? '' : `<p class="releve">${L('Aucune condition dans nos sources. Si le jeu dit que la recette n’est pas débloquée, regarde ton Recipe Book.', 'No requirement in our sources. If the game says the recipe is not unlocked, check your Recipe Book.')}</p>`}${etapes.length ? `<p>${L('Pour fabriquer les ingrédients :', 'To craft the ingredients:')} <b>${etapes.map(esc).join(', ')}</b></p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
     ${r ? `<h3>${L("Liste d'achats", 'Shopping list')}</h3><p class="releve">${L("Chaque ingrédient est fabriqué si cela revient moins cher que de l'acheter.", 'Each ingredient is crafted if that is cheaper than buying it.')}</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul><p class="actions"><a class="bouton" href="flips.html#${f ? 'forge' : 'craft'}/${encodeURIComponent(id)}">${L('Voir toutes les étapes', 'See every step')}</a></p>` : `<p class="releve">${L("Un ingrédient n'a pas de prix connu : le coût total ne peut pas être calculé.", 'One ingredient has no known price, so the total cost cannot be worked out.')}</p>`}`;
 }

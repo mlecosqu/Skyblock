@@ -24,7 +24,7 @@ const Moyens = (() => {
     if ((F.recettes[id] || []).length && !l.some(x => x.t === 'craft')) l.push({ t: 'craft', n: F.recettes[id].every(r => r.f) ? 'Forge' : 'Fabrication', c: null, d: L("Un ingrédient n'a pas de prix connu.", 'One ingredient has no known price.'), forge: F.recettes[id].every(r => r.f) });
     const payer = c => { let s = 0; for (const [i, q] of Object.entries(c)) { const u = i === 'SKYBLOCK_COIN' ? 1 : i.startsWith('SKYBLOCK_') || vus.includes(i) || vus.length > 4 ? null : meilleur(i, [...vus, id])?.c; if (!fini(u)) return null; s += u * q; } return s; };
     const contre = c => Object.entries(c).map(([i, q]) => `${nf.format(q)} ${monnaie(i)}`).join(', ');
-    for (const [, q, c, qui] of idx().boutiques.get(id) || []) { const s = payer(c), y = presence(qui); l.push({ t: 'pnj', n: `${L('Chez', 'From')} ${qui}${y ? ` (${y.bref})` : ''}`, c: s === null ? null : s / q, d: `${L('Contre', 'For')} ${contre(c)}${q > 1 ? L(` les ${q}`, ` for ${q}`) : ''}${ou(qui)}${y ? `. ${y.dit}` : ''}` }); }
+    for (const [, q, c, qui] of idx().boutiques.get(id) || []) { const s = payer(c), y = presence(qui), z = exigence(qui, id); l.push({ t: 'pnj', n: `${L('Chez', 'From')} ${qui}${y ? ` (${y.bref})` : ''}`, c: s === null ? null : s / q, d: `${L('Contre', 'For')} ${contre(c)}${q > 1 ? L(` les ${q}`, ` for ${q}`) : ''}${ou(qui)}${z ? `. ${L('Demande :', 'Requires:')} ${z}` : ''}${y ? `. ${y.dit}` : ''}` }); }
     if (l.some(x => x.t === 'pnj' && x.n !== 'Vendeur PNJ')) for (let k = l.length; k--;) if (l[k].n === 'Vendeur PNJ') l.splice(k, 1);
     // Conditions d'accès inconnues : montré, jamais compté comme prix.
     if (C.echanges[id]) l.push({ t: 'pnj', n: L('Menu Trades du jeu', 'In-game Trades menu'), c: null, d: L(`Contre ${contre(C.echanges[id])}. Il peut falloir débloquer l'échange avant.`, `For ${contre(C.echanges[id])}. You may need to unlock the trade first.`) });
@@ -35,6 +35,8 @@ const Moyens = (() => {
     else if (o) for (const [n, d] of o[2]) l.push({ t: 'pnj', n, d, c: null });
     const nomme = joli(id), q = nomme.length > 5 ? idx().quetes.filter(x => x.gain.includes(nomme)) : [];
     for (const x of q) l.push({ t: 'quete', n: `${L('Quête :', 'Quest:')} ${x.nom}`, c: null, q: x.id });
+    // Une fabrication verrouillée n'est pas « le moins cher » pour tout le monde : sa condition est rappelée.
+    if (F.req[id] || VERROUS[id]) for (const x of l) if (x.t === 'craft') x.d = [F.req[id] ? `${L('Demande :', 'Requires:')} ${F.req[id]}` : L('Recette à débloquer.', 'Recipe to unlock.'), x.d].filter(Boolean).join('. ');
     if (EN) for (const x of l) x.n = nomFacon(x.n);
     l.sort((a, b) => (a.c ?? Infinity) - (b.c ?? Infinity));
     if (!vus.length) prix.set(id, l);
@@ -48,13 +50,34 @@ const Moyens = (() => {
     const p = /^[\d.]+%$/.test(c || '') ? parseFloat(c) : null; if (!c) return L('chance inconnue', 'unknown chance');
     return (EN ? c : c.replace(/%/g, ' %').replace(/ per hit/i, ' par coup').replace(' per ', ' par ').replace(' on kill', ' à la mort').replace(/(\d)\.(\d)/g, '$1,$2')) + (p > 0 && p < 50 ? L(`, soit 1 sur ${nf.format(Math.round(100 / p))}`, `, or 1 in ${nf.format(Math.round(100 / p))}`) : '');
   }
+  // Conditions d'apparition d'une créature ou d'un butin : codes de data/provenances.js, écrits par scripts/obtenir.py.
+  const EVENEMENTS = { 'Spooky Festival': 'le Spooky Festival', 'Fishing Festival': 'un Fishing Festival', 'Year of the Pig': 'le Year of the Pig' };
+  const CODES = {
+    F: n => `Fishing ${n}`, E: n => L(`pendant ${EVENEMENTS[n]}`, `during ${n === 'Year of the Pig' ? 'the' : 'a'} ${n}`), N: () => L('la nuit', 'at night'), D: () => L('le jour', 'by day'), O: () => L('pendant un orage', 'during a thunderstorm'),
+    S: s => s === 'pe' ? L('au printemps ou en été', 'in spring or summer') : L('en automne ou en hiver', 'in autumn or winter'), J: () => L('quand Jerry est maire', 'when Jerry is mayor'), B: n => L(`avec du ${n}`, `with ${n}`), C: n => L(`près d’un ${n}`, `near a ${n}`),
+    V: () => L('dans la lave', 'in lava'), L: n => L(`lieu : ${n}`, `place: ${n}`), H: n => L(`en frottant du Honeycomb sur un arbre ${n}`, `by lathering Honeycomb on ${n} Trees`), G: n => L(`dans les Tree Gifts des arbres ${n}`, `in ${n} Tree Gifts`),
+    R: n => L(`en récoltant des ${n} au Greenhouse`, `by harvesting ${n} in the Greenhouse`), A: n => L(`attiré par : ${n}`, `attracted to ${n}`), Q: (n, t) => L(`pendant une quête ${n}, tier ${t.replace('+', ' ou plus')}`, `during a ${n} quest, tier ${t.replace('+', ' or higher')}`),
+    P: n => L(`avec des Hunting Traps : ${n}`, `with Hunting Traps: ${n}`), T: n => L(`à attraper avec : ${n}`, `catch it with: ${n}`), H2: n => L(`en charmant : ${n}`, `by charming: ${n}`), U: () => L('par fusion', 'by fusion'), K: () => L('dans Kuudra', 'in Kuudra'),
+    Z: n => L(`en tuant ${n} avec des Salts`, `by killing ${n} while using Salts`), Y: n => L(`il faut l’attribut ${n}`, `needs the ${n} attribute`),
+    X: n => ({
+      chickzilla: L('7 000 de réputation Mage et la quête d’Igrupan finie ; une seule fois par profil', '7,000 Mage Reputation and Igrupan’s quest done; only once per profile'), cavalier: L('à invoquer la nuit avec une Horseman’s Candle, au Graveyard ou dans la Wilderness', 'summoned at night with a Horseman’s Candle, in the Graveyard or the Wilderness'),
+      zealot: L('apparaît parfois quand tu tues un Zealot', 'sometimes appears when you kill a Zealot'), ghast: L('0,02 % de chance quand un joueur casse du Mithril aux Dwarven Mines', '0.02% chance when any player breaks Mithril in the Dwarven Mines'), thyst: L('en minant de l’Amethyst dans les Crystal Hollows', 'by mining Amethyst in the Crystal Hollows'),
+      gobelin: L('3,33 % de chance de remplacer un Golden Goblin', '3.33% chance to replace a Golden Goblin'), pinata: L('pendant le Spooky Festival, ou avec un Bat Firework', 'during the Spooky Festival, or with a Bat Firework'), miel: L('en fouillant un Honeyhive', 'by reaching into Honeyhives'),
+    })[n],
+  };
+  // k : place dans PROVENANCES.k. Les codes répétés sont réunis : « lieu : Jungle, Mithril Deposits ».
+  function condition(k) {
+    const l = window.PROVENANCES?.k?.[k]; if (!l) return '';
+    const par = new Map(); for (const [c, ...a] of l) if (['L', 'P', 'T', 'H2', 'H', 'A'].includes(c) && par.has(c)) par.get(c)[0] += ', ' + a[0]; else par.set(par.has(c) ? c + par.size : c, a);
+    return [...par].map(([c, a]) => CODES[c.replace(/^(.[2]?)\d*$/, '$1')]?.(...a)).filter(Boolean).join(' ; ').replace(/ ; /g, L(' ; ', '; '));
+  }
   // Se farme-t-il ? 'oui', 'non' (le wiki ne donne qu'un achat), 'craft', 'boutique' ou null si nos sources n'en disent rien.
   function farme(id) { const l = moyens(id), o = main(id); return l.some(x => x.t === 'butin') ? 'oui' : o ? 'non' : l.some(x => x.t === 'craft') ? 'craft' : l.some(x => x.t === 'pnj') ? 'boutique' : l.some(x => x.t === 'quete') ? 'quete' : null; }
   // Partie « En le farmant » d'une fiche.
   function farm(id, dessus) {
     const f = farme(id), b = C.butins[id] || [], o = main(id), t = `<h3>${L('En le farmant', 'By farming it')}</h3>`;
     if (f !== 'oui') return t + `<p>${{ non: L('Il ne se farme pas : nos sources ne donnent que les moyens ci-dessous.', 'It cannot be farmed: our sources only list the ways below.'), craft: L('Aucune créature connue ne le donne : il se fabrique. Farme ses ingrédients, dans la recette ', 'No known mob drops it: you craft it. Farm its ingredients, in the recipe ') + (dessus ? L('ci-dessus.', 'above.') : L('ci-dessous.', 'below.')), boutique: L('Aucune créature connue ne le donne : il s’obtient par échange ou en boutique.', 'No known mob drops it: you get it from a trade or a shop.'), quete: L('Aucune créature connue ne le donne : il vient d’une quête.', 'No known mob drops it: it comes from a quest.') }[f] || L('Nos sources ne disent pas s’il se farme.', 'Our sources do not say if it can be farmed.')}</p>`;
-    const une = ([n, c, ile, coffre]) => { const s = n.replace(/ \(.*$/, ''); return `<li><div><b><a href="index.html#${encodeURIComponent(s)}">${esc(n)}</a></b><small>${[coffre && L(`coffre ${coffre}, à ouvrir en fin de run`, `${coffre} chest, opened at the end of a run`), ILES[ile]].filter(Boolean).join(', ')}</small></div><b class="chance">${esc(chance(c))}</b></li>`; };
+    const une = ([n, c, ile, coffre, k]) => { const s = n.replace(/ \(.*$/, ''); return `<li><div><b><a href="index.html#${encodeURIComponent(s)}">${esc(n)}</a></b><small>${[coffre && L(`coffre ${coffre}, à ouvrir en fin de run`, `${coffre} chest, opened at the end of a run`), ILES[ile]].filter(Boolean).join(', ')}</small>${condition(k) ? `<small class="condition">${L('Condition :', 'Condition:')} ${esc(condition(k))}</small>` : ''}</div><b class="chance">${esc(chance(c))}</b></li>`; };
     return t + (o ? `<ul class="moyens">${o[2].map(([n, d]) => `<li><div><b>${esc(n)}</b><small>${esc(d)}</small></div></li>`).join('')}</ul>` : '')
       + (b.length ? `<ul class="moyens">${b.slice(0, 6).map(une).join('')}</ul>${b.length > 6 ? `<details><summary>${b.length === 7 ? L('Voir la dernière', 'See the last one') : L(`Voir les ${b.length - 6} autres`, `See the ${b.length - 6} others`)}</summary><ul class="moyens">${b.slice(6).map(une).join('')}</ul></details>` : ''}<p class="releve">${L('Chances de base, de la meilleure à la plus faible.', 'Base chances, from best to worst.')}</p>` : '');
   }
@@ -95,5 +118,5 @@ const Moyens = (() => {
   const francais = u => EN ? u.replace(/[\ue000-\uf8ff]/g, '') : u.replace(/^(.+) Recipes?$/, 'Recette : $1').replace(/^(.+) Trade$/, 'Échange : $1').replace(/^(.+) Exp Discount \(-25%\)$/, 'Enchantement $1 : 25 % d\'XP en moins à payer')
     .replace(/^\+([\d,]+) (\w+) Experience$/, (_, n, m) => `+${milliers(n)} XP de ${m}`).replace(/^\+(\d+) (.+) Slots$/, '+$1 emplacements : $2').replace(/^\+(\d+) (\w+) Level Cap$/, 'Niveau maximum de $2 +$1')
     .replace(/^Access to the Personal Bank \(and \/bank with Cookie Buff\)$/, 'Banque personnelle (et /bank avec un Booster Cookie)').replace(/[\ue000-\uf8ff]/g, '');
-  return { passeur, francais, moyens, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
+  return { condition, passeur, francais, moyens, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
 })();

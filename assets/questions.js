@@ -44,8 +44,12 @@
         prix: prix || (m ? L(`Pas en vente en ce moment. Au moins cher${P} ${plein(m.c)}, ${m.n}.`, `Not for sale right now. Cheapest way: ${plein(m.c)}, ${m.n}.`) : L('Prix inconnu : ni le bazar ni l’hôtel des ventes ne le donnent en ce moment.', 'Unknown price: neither the Bazaar nor the Auction House gives one right now.')),
         condition: cond.length ? `${L('Il faut', 'You need')}${P} ${cond.join(', ')}.` : L('Nos données ne donnent aucune condition pour cet objet.', 'Our data lists no requirement for this item.'),
         effet: effets[0] || (stats.length ? stats.join(', ') + '.' : L('Le texte du jeu ne décrit aucun effet : c’est souvent un ingrédient ou une décoration.', 'The in-game text describes no effect: it is often an ingredient or a decoration.')),
-        obtenir: m ? `${L('Le moins cher', 'Cheapest way')}${P} ${m.n}, ${plein(m.c)}.` : l.length ? `${[...new Set(l.map(x => x.n))].slice(0, 3).join(', ')}.` : L('Nos sources ne disent pas comment l’obtenir.', 'Our sources do not say how to get it.'),
+        obtenir: m ? `${L('Le moins cher', 'Cheapest way')}${P} ${m.n}, ${plein(m.c)}.` : l.some(x => x.t !== 'butin') ? `${[...new Set(l.filter(x => x.t !== 'butin').map(x => x.n))].slice(0, 3).join(', ')}.` : L('Nos sources ne disent pas comment l’obtenir.', 'Our sources do not say how to get it.'),
       };
+      if (!m && l.length && l.every(x => x.t === 'butin')) dit.obtenir = '';
+      // Se farme-t-il ? Dit tout de suite, avec la meilleure source.
+      const farme = Moyens.farme(i), haut = C.butins[i]?.[0], aLaMain = window.OBTENTIONS.find(x => x[0].includes(i));
+      if (farme === 'oui') dit.obtenir += ` ${L('En le farmant', 'By farming it')}${P} ${haut ? `${haut[0]}${haut[1] ? ` (${Moyens.chance(haut[1])})` : ''}` : aLaMain[2][0][0]}.`; else if (farme === 'non') dit.obtenir += L(' Il ne se farme pas.', ' It cannot be farmed.');
       dit.ou = dit.obtenir;
       const phrase = dit[but] || dit[effets.length ? 'effet' : 'obtenir'], enTexte = !dit[but] && effets.length || but === 'effet' && effets.length;
       return { icone: dessin(i), rang: rang(i), nom: FAMILIERS(i) ? s.n : joli(i), dit: phrase, jeu: enTexte, h:
@@ -114,6 +118,12 @@
     },
     creature(s) {
       const x = s.ou?.[0], p = x?.z[0], butins = s.b.length ? titre(L('Butins connus', 'Known drops')) + objets(s.b.slice(0, 40).map(([i, c]) => [i, c ? chance(c) : ''])) + `<p class="releve">${L("Butins des objets suivis par le site seulement : la liste peut être incomplète.", 'Only drops of items this site follows: the list may be incomplete.')}</p>` : '';
+      if (!x) {
+        // Boss de slayer, sinon l'île d'après data/provenances.js.
+        const boss = window.SLAYERS.l.find(y => s.n.startsWith(y.nom)), ile = Moyens.ILES[Object.values(window.PROVENANCES.b).flat().find(y => y[0] === s.n && y[2])?.[2]];
+        if (boss) return { nom: s.n, dit: boss.motes ? L(`Boss de slayer (${boss.type}). Il se lance dans le Rift.`, `Slayer boss (${boss.type}). It starts in the Rift.`) : L(`Boss de slayer (${boss.type}) : il se fait apparaître par une quête de Maddox.`, `Slayer boss (${boss.type}): a quest from Maddox makes it spawn.`), h: actions([bouton('quetes.html#slayers/' + boss.id, L('Coût et conseils', 'Cost and tips'))]) + butins, wiki: boss.nom };
+        if (ile) return { nom: s.n, dit: `${ile}. ${L("Nos sources ne donnent pas l'endroit précis.", 'Our sources do not give the exact spot.')}`, h: butins, wiki: s.n.replace(/ \(.*$/, '') };
+      }
       if (!x) return { nom: s.n, dit: L('Nos sources ne disent pas où la trouver.', 'Our sources do not say where to find it.'), h: butins, wiki: s.n.replace(/ [IVX]+$/, '') };
       const inconnu = !x.z.length && !x.note, sansCarte = !x.ile;
       return { nom: s.n, dit: `${x.nomIle}${x.z.length ? P + ' ' + x.z.map(z => z.n).join(', ') : ''}.${x.note ? ' ' + x.note : ''}`, h: (p ? (x.z.length > 1 ? liste(x.z.map(z => `<b>${esc(z.n)}</b>${P} ${pos(z.p)} <a href="${esc(Lieux.adresse(z.ile, z.p, z.n))}">${L('Voir sur la carte', 'See on the map')}</a>`)) : `<p><b>${esc(p.n)}</b>${P} ${pos(p.p)}.${p.note ? ` ${esc(p.note)}.` : ''}</p>` + precision(p) + actions([carte(p.ile, p.p, p.n)])) + warps(p.ile, p.p) : '')

@@ -2,6 +2,9 @@
 // À compléter à chaque mise en ligne qui change quelque chose pour un joueur, avec des mots de joueur. Pas de travail interne.
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
+  { d: '2026-12-27', l: [
+    ['ajout', L('Comment farmer un objet', 'How to farm an item'), L('Cherche un objet : la réponse dit s’il se farme, quelle créature, quel boss ou quel coffre le donne, sur quelle île et avec quelle chance, puis comment l’acheter ou le fabriquer. Quand un objet ne se farme pas, elle le dit aussi.', 'Search for an item: the answer says if it can be farmed, which mob, boss or chest gives it, on which island and with what chance, then how to buy or craft it. When an item cannot be farmed, it says so too.'), 'index.html#Severed Hand'],
+  ] },
   { d: '2026-12-26', l: [
     ['ajout', L('Pourquoi ce choix ?', 'Why this pick?'), L('Sous chaque pièce conseillée, « Pourquoi ? » dit ce qu’elle t’apporte et pourquoi pas une autre : trop chère, bloquée par une condition ou sans prix connu. Les arbres, les flips, les minions et les accessoires expliquent aussi leurs choix.', 'Under every suggested piece, “Why?” tells you what it gives you and why not another one: too expensive, locked by a requirement or with no known price. Trees, flips, minions and accessories explain their picks too.'), 'donjons.html'],
     ['ajout', L('Arbres HotM et HotF', 'HotM and HotF trees'), L('Choisis ton but, par exemple gemmes, poudre ou Sweep. La page trouve les meilleurs perks du Heart of the Mountain et du Heart of the Forest pour ton palier et ta poudre, dans quel ordre les prendre, et ce qu’il faut changer dans ton arbre.', 'Pick a goal, for example gemstones, powder or Sweep. The page finds the best Heart of the Mountain and Heart of the Forest perks for your tier and powder, the order to take them in, and what to change in your tree.'), 'arbres.html'],

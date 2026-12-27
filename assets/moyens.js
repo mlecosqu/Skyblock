@@ -25,7 +25,10 @@ const Moyens = (() => {
     // Conditions d'accès inconnues : montré, jamais compté comme prix.
     if (C.echanges[id]) l.push({ t: 'pnj', n: L('Menu Trades du jeu', 'In-game Trades menu'), c: null, d: L(`Contre ${contre(C.echanges[id])}. Il peut falloir débloquer l'échange avant.`, `For ${contre(C.echanges[id])}. You may need to unlock the trade first.`) });
     for (const x of v?.s || []) if (x[0] !== 'butin' || !C.butins[id]) l.push(ecrit(x));
-    if (C.butins[id]) l.push({ t: 'butin', n: L('Butin', 'Drop'), c: null, b: C.butins[id] });
+    const o = main(id);
+    if (o?.[3]) { const [lot, q] = o[3], u = vus.includes(lot) ? null : meilleur(lot, [...vus, id])?.c; if (fini(u)) l.push({ t: 'hdv', n: L(`Ouvrir un ${joli(lot)}`, `Open an ${joli(lot)}`), c: u / q, d: L(`${plein(u)} le lot de ${q}.`, `${plein(u)} for ${q} of them.`) }); }
+    if (C.butins[id] || o?.[1]) l.push({ t: 'butin', n: L('Butin', 'Drop'), c: null, b: C.butins[id], o });
+    else if (o) for (const [n, d] of o[2]) l.push({ t: 'pnj', n, d, c: null });
     const q = (window.QUETES?.journal || []).filter(x => x.gain && joli(id).length > 5 && x.gain.includes(joli(id)));
     for (const x of q) l.push({ t: 'quete', n: `${L('Quête :', 'Quest:')} ${x.nom}`, c: null, q: x.id });
     if (EN) for (const x of l) x.n = nomFacon(x.n);
@@ -33,11 +36,29 @@ const Moyens = (() => {
     if (!vus.length) prix.set(id, l);
     return l;
   }
+  // Fiche rédigée à la main (data/obtentions.js), s'il y en a une.
+  const main = id => window.OBTENTIONS?.find(x => x[0].includes(id));
+  const ILES = { dungeon: 'The Catacombs', crimson_isle: 'Crimson Isle', combat_1: "Spider's Den", combat_3: 'The End', garden: 'The Garden', foraging_1: 'The Park', foraging_2: 'Galatea', foraging_3: 'Torrhus', winter: "Jerry's Workshop", crystal_hollows: 'Crystal Hollows', rift: 'The Rift', mineshaft: 'Glacite Mineshafts', lotus_atoll: 'Lotus Atoll', mining_3: 'Dwarven Mines', mining_2: 'Deep Caverns', fishing_1: 'Backwater Bayou', farming_1: 'The Farming Islands' };
+  // « 0.075% » : « 0,075 %, soit 1 sur 1 333 ».
+  function chance(c) {
+    const p = /^[\d.]+%$/.test(c || '') ? parseFloat(c) : null; if (!c) return L('chance inconnue', 'unknown chance');
+    return (EN ? c : c.replace(/%/g, ' %').replace(/ per hit/i, ' par coup').replace(' per ', ' par ').replace(' on kill', ' à la mort').replace(/(\d)\.(\d)/g, '$1,$2')) + (p > 0 && p < 50 ? L(`, soit 1 sur ${nf.format(Math.round(100 / p))}`, `, or 1 in ${nf.format(Math.round(100 / p))}`) : '');
+  }
+  // Se farme-t-il ? 'oui', 'non' (le wiki ne donne qu'un achat), 'craft', 'boutique' ou null si nos sources n'en disent rien.
+  function farme(id) { const l = moyens(id), o = main(id); return l.some(x => x.t === 'butin') ? 'oui' : o ? 'non' : l.some(x => x.t === 'craft') ? 'craft' : l.some(x => x.t === 'pnj') ? 'boutique' : l.some(x => x.t === 'quete') ? 'quete' : null; }
+  // Partie « En le farmant » d'une fiche.
+  function farm(id) {
+    const f = farme(id), b = C.butins[id] || [], o = main(id), t = `<h3>${L('En le farmant', 'By farming it')}</h3>`;
+    if (f !== 'oui') return t + `<p>${{ non: L('Il ne se farme pas : nos sources ne donnent que les moyens ci-dessous.', 'It cannot be farmed: our sources only list the ways below.'), craft: L('Aucune créature connue ne le donne : il se fabrique. Farme ses ingrédients, dans la recette ci-dessous.', 'No known mob drops it: you craft it. Farm its ingredients, in the recipe below.'), boutique: L('Aucune créature connue ne le donne : il s’obtient par échange ou en boutique.', 'No known mob drops it: you get it from a trade or a shop.'), quete: L('Aucune créature connue ne le donne : il vient d’une quête.', 'No known mob drops it: it comes from a quest.') }[f] || L('Nos sources ne disent pas s’il se farme.', 'Our sources do not say if it can be farmed.')}</p>`;
+    const une = ([n, c, ile, coffre]) => { const s = n.replace(/ \(.*$/, ''); return `<li><div><b><a href="index.html#${encodeURIComponent(s)}">${esc(n)}</a></b><small>${[coffre && L(`coffre ${coffre}, à ouvrir en fin de run`, `${coffre} chest, opened at the end of a run`), ILES[ile]].filter(Boolean).join(', ')}</small></div><b class="chance">${esc(chance(c))}</b></li>`; };
+    return t + (o ? `<ul class="moyens">${o[2].map(([n, d]) => `<li><div><b>${esc(n)}</b><small>${esc(d)}</small></div></li>`).join('')}</ul>` : '')
+      + (b.length ? `<ul class="moyens">${b.slice(0, 6).map(une).join('')}</ul>${b.length > 6 ? `<details><summary>${b.length === 7 ? L('Voir la dernière', 'See the last one') : L(`Voir les ${b.length - 6} autres`, `See the ${b.length - 6} others`)}</summary><ul class="moyens">${b.slice(6).map(une).join('')}</ul></details>` : ''}<p class="releve">${L('Chances de base, de la meilleure à la plus faible.', 'Base chances, from best to worst.')}</p>` : '');
+  }
   const meilleur = (id, vus) => moyens(id, vus).find(x => fini(x.c)) || null;
   // Façons de l'obtenir, recette et liste d'achats, en HTML : Collections et Questions.
   function bloc(id) {
-    const l = moyens(id), m = meilleur(id);
-    let h = l.length ? `<ul class="moyens">${l.map(x => `<li${x === m ? ' class="top"' : ''}><div><b>${x.q || x.u ? `<a href="${x.u || 'quetes.html#' + x.q}">${esc(x.n)}</a>` : esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}${x.b ? `<small>${x.b.slice(0, 8).map(([n, c]) => esc(n) + (c ? `${L(' :', ':')} ${esc(EN ? c.replace(' %', '%') : c)}` : '')).join('<br>')}${x.b.length > 8 ? `<br>${L('et', 'and')} ${x.b.length - 8} ${L('autres', 'more')}` : ''}</small>` : ''}</div>${fini(x.c) ? `<b>${plein(x.c)}</b>` : ''}</li>`).join('')}</ul>` : `<p>${L("Nos sources ne disent pas comment l'obtenir", 'Our sources do not say how to get it')}${C.wiki[id] ? L(' : regarde sa page sur le wiki', ': see its wiki page') : ''}.</p>`;
+    const tous = moyens(id), l = tous.filter(x => x.t !== 'butin'), m = meilleur(id);
+    let h = farm(id) + (l.length ? `<h3>${l.some(x => fini(x.c)) ? L('En l’achetant ou en le fabriquant', 'By buying or crafting it') : L('Autres moyens', 'Other ways')}</h3>` : '') + (l.length ? `<ul class="moyens">${l.map(x => `<li${x === m ? ' class="top"' : ''}><div><b>${x.q || x.u ? `<a href="${x.u || 'quetes.html#' + x.q}">${esc(x.n)}</a>` : esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</div>${fini(x.c) ? `<b>${plein(x.c)}</b>` : ''}</li>`).join('')}</ul>` : tous.length ? '' : `<p>${L("Nos sources ne disent pas comment l'obtenir", 'Our sources do not say how to get it')}${C.wiki[id] ? L(' : regarde sa page sur le wiki', ': see its wiki page') : ''}.</p>`);
     const craft = l.find(x => x.t === 'craft');
     if (craft) {
       const r = Calc.arbre(Prix.p, recettes, id, 1, { ...options(), forge: !!craft.forge, choix: {} }), base = r?.d.r || F.recettes[id][0], req = F.req[id];
@@ -46,5 +67,5 @@ const Moyens = (() => {
     }
     return h + `<p class="actions">${Prix.p[id] || window.HDV.p[id] ? `<a class="bouton" href="${lieu(id)}">${L('Évolution du prix', 'Price history')}</a>` : ''}${C.wiki[id] ? `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/w/${esc(C.wiki[id])}">${L('Page du wiki', 'Wiki page')}</a>` : ''}</p>`;
   }
-  return { moyens, meilleur, bloc, vider, options, recettes, capital, NOM_MOYEN };
+  return { moyens, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
 })();

@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
 const R = path.join(__dirname, '..');
 require('../assets/langue.js'); global.window ||= global;
-for (const f of 'jeu flips accessoires prix hdv collections descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique'.split(' ')) require(`${R}/data/${f}.js`);
+for (const f of 'jeu flips prix hdv collections accessoires provenances obtentions descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique'.split(' ')) require(`${R}/data/${f}.js`);
 for (const k of Object.keys(global.window)) if (/^[A-Z_]+$/.test(k)) global[k] ??= global.window[k];
 const Q = require('../assets/questions-calc.js'), I = Q.preparer(global.window), r = q => Q.comprendre(q, I);
 // [question, type attendu, nom attendu, intention]
@@ -34,3 +34,12 @@ test('lexique et sujets : textes complets, pages du site existantes', () => {
   for (const x of global.window.SUJETS) { assert.ok(x.n && x.t && x.a.length, x.n); for (const [u, t] of x.l) { assert.ok(t); assert.ok(fs.existsSync(path.join(R, u.split('#')[0])), u); } }
 });
 test('descriptions : le texte du jeu est propre', () => { for (const [i, [a, b]] of Object.entries(global.window.DESCRIPTIONS.d)) for (const x of [...a, ...b]) assert.ok(x && !/§|[\ue000-\uf8ff]|\{\w+\}/.test(x), i + ' ' + x); assert.deepEqual(global.window.DESCRIPTIONS.d.SOULFLOW_PILE[1], ['Enderman Slayer 2']); });
+test('obtentions rédigées à la main : identifiants connus, sans doublon, textes complets', () => {
+  const w = global.window, ok = i => w.PRIX.p[i] || w.JEU.noms[i] || w.FLIPS.noms[i] || w.DESCRIPTIONS.d[i] || w.ACCESSOIRES.noms[i], vus = new Set();
+  for (const [ids, f, l, lot] of w.OBTENTIONS) { assert.ok(ids.some(ok) || /^HOT_/.test(ids[0]), ids[0]); if (!/^HOT_/.test(ids[0])) for (const i of ids) assert.ok(ok(i), i); for (const i of ids) { assert.ok(!vus.has(i), i); vus.add(i); } assert.ok(f === 0 || f === 1); assert.ok(l.length && l.flat().every(x => x && !/undefined|NaN/.test(x)), ids[0]); if (lot) assert.ok(ok(lot[0])); }
+  assert.equal(w.COLLECTIONS.butins.SEVERED_HAND[0][1], '0.075%'); assert.ok(Object.keys(w.PROVENANCES.b).length > 1000);
+});
+test('boss de slayer : chaque nom de nos butins mène à une fiche de slayer', () => {
+  const noms = new Set(Object.values(global.window.PROVENANCES.b).flat().map(x => x[0]));
+  for (const s of global.window.SLAYERS.l) assert.ok([...noms].some(n => n.startsWith(s.nom)), s.nom);
+});

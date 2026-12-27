@@ -138,6 +138,9 @@ const Profil = (() => {
         const [t, q] = a.split(';'), mieux = Math.max(0, ...r.familiers.filter(f => f.id === t && f.r >= +q).map(f => f.n)); n = DRAGON.test(t) ? +(mieux >= 200) : Math.min(1, mieux / 100); if (n > 0) { res[`${m}/${k}`] = n; continue; } }
       else if (l[1] === L('Familier', 'Pet') && a && !a.includes('+')) n = r.familiers.some(f => f.tenu === a) ? 1 : 0;
       else if (l[1] === L('Accessoires', 'Accessories')) n = accessoire(a) ? 1 : 0;
+      else if (l[7]?.q) { // Pièces mélangées : la meilleure de chaque emplacement, puis la part de ce set.
+        const mieux = {}; for (const i of M[m].lignes.filter(y => y[7]?.q).flatMap(y => y[5].split('+'))) if (ids.has(i) && P[i] && !(P[mieux[P[i].e]]?.s.sw >= P[i].s.sw)) mieux[P[i].e] = i;
+        n = a.split('+').filter(i => mieux[P[i]?.e] === i).length / l[7].q; if (n > 0) { res[`${m}/${k}`] = n; continue; } }
       else if (a && l[4] === 1 && a.split('+').every(i => P[i])) n = a.split('+').every(i => ids.has(i)) ? 1 : 0;
       if (n > 0) res[`${m}/${k}`] = Math.min(l[4], Math.floor(n));
     }

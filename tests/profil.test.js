@@ -62,3 +62,7 @@ test('arbres : perks lus dans le profil, inconnus notés, réglages du joueur ga
   require('../data/arbres.js'); const r = await P.lire(rep({ ...membre, skill_tree: { ...membre.skill_tree, nodes: { ...membre.skill_tree.nodes, mining: { mining_speed: 999, core_of_the_mountain: 3, zz: 2, toggle_zz: true } } } }), UUID, null, W.METIERS.niveaux), av = { arbres: { hotm: { but: 'poudre', budget: { mithril: '1M' } } } };
   const s = P.remplir(r, { ...W, ECLATS: M.ECLATS }, k => av[k] ?? null).arbres; assert.deepEqual(s.hotm, { but: 'poudre', budget: { mithril: '1M' }, palier: 3, coeur: 3, moi: { mining_speed: 50 }, inconnus: ['zz'] }); assert.deepEqual(s.hotf.moi, { sweep: 50, foraging_madness: 1, half_full: 4 });
 });
+test('armure mélangée : la meilleure pièce de chaque emplacement', () => {
+  const lire = l => P.maxer({ objets: l.map(id => ({ id })), niveaux: {}, noeuds: { mining: {}, foraging: {} }, attributs: null, familiers: [] }, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles);
+  const x = lire(['FIG_HELMET', 'FIG_CHESTPLATE', 'CANOPY_HELMET', 'CANOPY_LEGGINGS', 'CANOPY_BOOTS']); assert.equal(x['foraging/a-fig'], .5); assert.equal(x['foraging/a-canopy'], .5); assert.equal(x['foraging/a-helix'], undefined);
+});

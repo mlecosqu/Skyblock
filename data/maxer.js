@@ -4,7 +4,7 @@
 // Ligne : [identifiant, groupe, nom, stats par niveau, niveau maximum, achat, précision, options].
 //   achat : « ID*quantité+ID », pour tout le reste à faire ; '' = rien à acheter. Éclat : « ~RARETÉ:SHARD_ID » (quantité selon le niveau).
 //   options : c = cibles concernées ; sc = stats selon la cible ; a = achat selon la cible ; b = stats en plus dès le niveau 1 ; u = achat par niveau ;
-//             x = une seule ligne du même groupe compte ; si = ne compte qu'avec cette ligne ; t = temporaire ; e = réel mais absent du total que le wiki appelle « affiché ».
+//             x = une seule ligne du même groupe compte ; q = set sans bonus, ses q pièces se mélangent avec celles des autres sets du groupe (niveau 0,5 = deux pièces sur quatre) ; si = ne compte qu'avec cette ligne ; t = temporaire ; e = réel mais absent du total que le wiki appelle « affiché ».
 {
   if (typeof L === 'undefined') require('../assets/langue.js');
   const P = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'], set = p => P.map(s => `${p}_${s}`).join('+'), livre = (n, v) => `ENCHANTMENT_${n}_${v}`;
@@ -32,9 +32,9 @@
         ['absorb', L('Hache', 'Axe'), 'Absorb', { fo: 2 }, 10, livre('ABSORB', 1), L('Tu achètes le niveau I, puis il monte en coupant des bûches.', 'You buy level I, then it levels up as you cut logs.')],
         ['impression', L('Hache', 'Axe'), 'First Impression V', { sw: 15 }, 1, livre('ULTIMATE_FIRST_IMPRESSION', 5), L('+5 sur chaque coup au corps à corps, et 10 de plus sur le premier coup de chaque arbre.', '+5 on every melee hit, and 10 more on the first hit of each tree.'), { t: 1, e: 1 }],
         ['g-hache', L('Hache', 'Axe'), L('2 Perfect Citrine sur la hache', '2 Perfect Citrine on the axe'), { fo: 24 }, 1, 'PERFECT_CITRINE_GEM*2+FINE_CITRINE_GEM*60+SKYBLOCK_COIN*150000', L('Ouverture des deux emplacements comprise.', 'Unlocking both slots included.')],
-        ['a-canopy', L('Armure', 'Armor'), L('Armure Canopy', 'Canopy Armor'), { sw: 24 }, 1, set('CANOPY'), 'Foraging 12.', { x: 'armure' }],
-        ['a-fig', L('Armure', 'Armor'), L('Armure Fig', 'Fig Armor'), { sw: 40, fo: 120 }, 1, set('FIG'), 'Foraging 15.', { x: 'armure' }],
-        ['a-helix', L('Armure', 'Armor'), L('Armure Helix', 'Helix Armor'), { sw: 80, fo: 180 }, 1, set('HELIX_ARMOR'), 'Foraging 25.', { x: 'armure' }],
+        ['a-canopy', L('Armure', 'Armor'), L('Armure Canopy', 'Canopy Armor'), { sw: 24 }, 1, set('CANOPY'), 'Foraging 12.', { x: 'armure', q: 4 }],
+        ['a-fig', L('Armure', 'Armor'), L('Armure Fig', 'Fig Armor'), { sw: 40, fo: 120 }, 1, set('FIG'), 'Foraging 15.', { x: 'armure', q: 4 }],
+        ['a-helix', L('Armure', 'Armor'), L('Armure Helix', 'Helix Armor'), { sw: 80, fo: 180 }, 1, set('HELIX_ARMOR'), 'Foraging 25.', { x: 'armure', q: 4 }],
         ['b-armure', L('Armure', 'Armor'), L('Sweep Booster sur chaque pièce', 'Sweep Booster on every piece'), { sw: 2 }, 4, 'SWEEP_BOOSTER', L('Un booster par pièce.', 'One booster per piece.'), { u: 1 }],
         ['b-armure2', L('Armure', 'Armor'), L('Amélioration Uncommon sur chaque pièce', 'Uncommon upgrade on every piece'), { sw: 3 }, 4, 'SWEEP_BOOSTER_UNCOMMON', L('Demande le booster simple d’abord.', 'Needs the basic booster first.'), { u: 1 }],
         ['f-armure', L('Armure', 'Armor'), L('Foraging Fortune Booster sur chaque pièce', 'Foraging Fortune Booster on every piece'), { fo: 8 }, 4, 'FORAGING_FORTUNE_BOOSTER', L('Un booster par pièce.', 'One booster per piece.'), { u: 1 }],

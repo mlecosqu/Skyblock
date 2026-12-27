@@ -35,3 +35,9 @@ test('une seule ligne par groupe, dépendance et prix', () => {
   const s = C.suivants(l, e({ a: 1 }), 'v', undefined, i => ({ X: 1, Y: 10, Z: 1 })[i], () => true); assert.deepEqual(s.map(x => [x.l[0], x.g, x.c]), [['b', 5, 10]]);
   assert.equal(C.achats(['e', '', '', { v: 1 }, 10, '~COMMON:S', ''], 0).S, 96); assert.equal(C.achats(['e', '', '', { v: 1 }, 10, '~LEGENDARY:S', ''], 9).S, 5); assert.equal(C.achats(['f', '', '', { v: 1 }, 10, 'L', ''], 3), null);
 });
+test('sets de foraging : pièces mélangées, comptées comme dans le menu du jeu (captures du 27 décembre 2026)', () => {
+  const l = M.foraging.lignes, e = o => x => o[x[0]] || 0, t = o => C.total(l, e(o), 'sw', 'fig', o => !o.e);
+  assert.equal(t({ 'a-fig': .5, 'a-canopy': .5 }), 32); assert.equal(t({ 'a-fig': .5, 'a-canopy': 1 }), 32); assert.equal(t({ 'a-fig': 1, 'a-canopy': 1 }), 40);
+  pres(t({ helix: 1, frenzy: 13, etoiles: 5, 'b-hache': 1, 'h-sweep': 26, sloth: .86, 'a-fig': .5, 'a-canopy': .5, gifts: 3 }), 155.5); // le jeu : 156,5 avec le Mangrove Locket (+1), non compté
+  const p = C.prixRestant(l, new Set(['FIG_HELMET', 'FIG_CHESTPLATE']), () => 10), s = C.suivants(l, e({ 'a-fig': .5, 'a-canopy': .5 }), 'sw', 'fig', p, o => !o.t).find(x => x.l[0] === 'a-fig'); assert.deepEqual([s.g, s.c], [8, 20]);
+});

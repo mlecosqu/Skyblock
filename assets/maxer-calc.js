@@ -10,12 +10,14 @@ const MaxerCalc = (() => {
   function total(lignes, etat, stat, cible, garder = () => true, base = 0) {
     const niv = new Map(lignes.map(l => [l[0], etat(l)]));
     const somme = cle => {
-      const seuls = new Map(); let t = 0;
+      const seuls = new Map(), melange = new Map(); let t = 0;
       for (const l of lignes) {
         const o = opt(l); if (!garder(o) || (o.si && !niv.get(o.si))) continue;
         const v = valeur(l, niv.get(l[0]), cle, cible); if (!v) continue;
-        if (o.x) { const m = seuls.get(o.x); if (m === undefined || v > m) seuls.set(o.x, v); } else t += v;
+        if (o.x && o.q) { const g = melange.get(o.x) || []; g.push([v / niv.get(l[0]), niv.get(l[0])]); melange.set(o.x, g); } else if (o.x) { const m = seuls.get(o.x); if (m === undefined || v > m) seuls.set(o.x, v); } else t += v;
       }
+      // Sets sans bonus : les meilleures pièces d'abord, jusqu'à une tenue entière.
+      for (const [k, g] of melange) { let place = 1, s = 0; for (const [v, n] of g.sort((a, b) => b[0] - a[0])) { const p = Math.min(place, n); s += v * p; place -= p; } seuls.set(k, Math.max(seuls.get(k) ?? 0, s)); }
       for (const v of seuls.values()) t += v;
       return t;
     };
@@ -25,23 +27,25 @@ const MaxerCalc = (() => {
   function achats(l, niv, cible) {
     const o = opt(l), a = o.a ? o.a[cible] : l[5], reste = l[4] - niv; if (!a || reste <= 0) return null;
     if (a[0] === '~') { const [r, id] = a.slice(1).split(':'); return { [id]: ECLATS[r].slice(niv).reduce((s, n) => s + n, 0) }; }
-    if (!o.u && niv > 0) return null; // livre ou familier déjà acheté : la suite se gagne en jouant
+    if (!o.u && !o.q && niv > 0) return null; // livre ou familier déjà acheté : la suite se gagne en jouant
     const r = {}; for (const x of a.split('+')) { const [id, q] = x.split('*'); r[id] = (r[id] || 0) + (Number(q) || 1) * (o.u ? reste : 1); }
     return r;
   }
   // Prix de ces achats, null dès qu'un prix manque.
   const cout = (a, prix) => { if (!a) return null; let s = 0; for (const [id, q] of Object.entries(a)) { const p = id === 'SKYBLOCK_COIN' ? 1 : prix(id); if (!Number.isFinite(p)) return null; s += p * q; } return s; };
+  // Une pièce déjà possédée d'un set qui se mélange (option q) ne se rachète pas.
+  function prixRestant(lignes, possede, prix) { const p = new Set(lignes.filter(l => opt(l).q).flatMap(l => l[5].split('+'))); return id => p.has(id) && possede.has(id) ? 0 : prix(id); }
   // Achats encore utiles, du moins cher par point gagné au plus cher.
   function suivants(lignes, etat, stat, cible, prix, garder, base) {
     const avant = total(lignes, etat, stat, cible, garder, base), l = [];
     for (const x of lignes) {
       if (!visible(x, cible) || !garder(opt(x)) || etat(x) >= x[4]) continue;
-      const c = cout(achats(x, etat(x), cible), prix); if (c === null) continue;
+      const c = cout(achats(x, etat(x), cible), prix); if (c === null || (c === 0 && opt(x).q)) continue;
       const g = total(lignes, y => y === x ? x[4] : etat(y), stat, cible, garder, base) - avant;
       if (g > 1e-9) l.push({ l: x, g, c });
     }
     return l.sort((a, b) => a.c / a.g - b.c / b.g);
   }
-  return { ECLATS, visible, valeur, total, achats, cout, suivants };
+  return { ECLATS, visible, valeur, total, achats, cout, prixRestant, suivants };
 })();
 if (typeof module !== 'undefined') module.exports = MaxerCalc;

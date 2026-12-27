@@ -155,6 +155,16 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       for (const g of await pg.$$eval('#genre option', l => l.map(o => o.value))) for (const r of ['0', '4', '6']) { await pg.selectOption('#genre', g); await pg.selectOption('#rarete', r); if (!await pg.locator('.rf-l li').count()) pb.push(`reforges : ${g} ${r} vide`); }
       await pg.fill('#objet', 'zzz'); await pg.press('#objet', 'Tab'); if (await pg.getAttribute('#objet', 'aria-invalid') !== 'true') pb.push('reforges : objet faux'); await pg.fill('#objet', 'Aspect of the End'); await pg.press('#objet', 'Tab'); await pg.selectOption('#but', 'sorts'); if (!/Warped/.test(await pg.innerText('.rf-l'))) pb.push('reforges : réservée à un objet');
     }
+    if (p === 'quetes') {
+      await pg.goto(pg.url().split('#')[0] + '#slayers/enderman'); await pg.waitForSelector('#s-spot .nv-l'); const t = () => pg.innerText('#s-spot');
+      if (!await pg.locator('#s-spot .alerte').count()) pb.push('spots : dégâts non demandés'); if (!await pg.isVisible('#s-coup')) pb.push('spots : case fermée');
+      await pg.fill('#s-coup', '65k'); await pg.press('#s-coup', 'Tab'); if (!/Zealot Bruiser Hideout/.test(await pg.innerText('#s-spot .rs-v'))) pb.push('spots : 65k');
+      await pg.fill('#s-combat', '15'); await pg.press('#s-combat', 'Tab'); if (!/Dragon's Nest/.test(await pg.innerText('#s-spot .rs-v'))) pb.push('spots : Combat 15');
+      await pg.fill('#s-coup', 'abc'); await pg.press('#s-coup', 'Tab'); if (!await pg.innerText('#s-err')) pb.push('spots : nombre faux');
+      for (const id of ['zombie', 'spider', 'wolf', 'blaze', 'vampire']) { await pg.click(`[data-slayer="${id}"]`); if (id !== 'vampire') { await pg.fill('#s-coup', '1234567'); await pg.press('#s-coup', 'Tab'); } if (/undefined|NaN|Infinity|null/.test(await t()) || await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('spots : ' + id); }
+      if (out) await pg.screenshot({ path: `${out}/spots-${nom}.png`, fullPage: true });
+      await pg.evaluate(() => localStorage.removeItem('carnet.slayers-spot')); await pg.goto(pg.url().split('#')[0]); await pg.reload(); await pg.click('[data-partie="quetes"]').catch(() => {});
+    }
     if (p === 'ressources') {
       const t = () => pg.innerText('#res'); if (!/Glacial Cave/.test(await t()) || !/Ice Minions/.test(await t())) pb.push('ressources : glace');
       const n = await pg.evaluate(() => { let k = 0; for (const o of document.querySelectorAll('#res-id option')) { const x = Ressources.reponse(o.value, Ressources.reglages(), 10000); if (/undefined|NaN|Infinity|null/.test(Ressources.html(x) + x.court)) return o.value; k++; } return k; }); if (n !== 91) pb.push('ressources : ' + n);

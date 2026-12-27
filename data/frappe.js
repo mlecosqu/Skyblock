@@ -1,0 +1,2 @@
+// Généré par scripts/frappe.py, ne pas modifier à la main. Bonus de dégâts (%) par niveau d'enchantement, source : NotEnoughUpdates. t : slayers visés, melee ou arc.
+window.FRAPPE = {"bane_of_arthropods":{"t":["spider"],"v":[0,5,10,15,20,30,40,50]},"butcher":{"t":["wolf"],"v":[0,5,10,15,20,30,40,50]},"ender_slayer":{"t":["enderman"],"v":[0,5,10,15,20,30,40,50]},"power":{"t":["arc"],"v":[0,8,16,24,32,40,50,65]},"sharpness":{"t":["melee"],"v":[0,5,10,15,20,30,45,65]},"smite":{"t":["zombie"],"v":[0,5,10,15,20,30,40,50]},"smoldering":{"t":["blaze"],"v":[0,5,10,15,20,30,40]}};

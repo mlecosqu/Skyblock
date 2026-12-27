@@ -12,18 +12,34 @@
     $('s-but').innerHTML = choix.n.map((x, i) => `<option value="${i + 1}">${ROMAIN[i + 1]}, ${nf.format(x[0])} XP</option>`).join('');
     $('s-but').value = avant > n && avant <= choix.n.length ? avant : Math.min(n + 1, choix.n.length);
   }
+  // Meilleur lieu pour faire apparaître le boss : assets/spots-dit.js. Case vide = valeur du profil, montrée en grisé.
+  const CASES = ['parSec', 'touche', 'route', 'combat', 'pv', 'def'];
+  function cases() {
+    const { e, j, lu } = Spots.joueur(choix.id); $('s-coup').value = e.coup?.[choix.id] ?? ''; $('s-coup').placeholder = lu.coup ? nf.format(lu.coup) : ''; $('s-stats').hidden = !window.SPOTS[choix.id];
+    for (const k of CASES) { $('s-' + k).value = e[k] ?? ''; $('s-' + k).placeholder = j[k] ?? ''; }
+    $('s-lu').innerHTML = lu.coup ? L(`En gris : ce que donne ton profil, avec ton arme <b>${esc(joli(lu.arme))}</b>. Écris le chiffre que tu vois en jeu s'il est différent, surtout si tu joues avec un sort.`, `In gray: what your profile gives, with your <b>${esc(joli(lu.arme))}</b>. Type the number you see in game if it differs, above all if you use an ability.`) : L('Frappe une créature de ce slayer et note le chiffre qui s’affiche. Avec un compte relié, ces cases se remplissent seules.', 'Hit a mob of this slayer and note the number that pops up. With a linked account, these boxes fill in by themselves.');
+    if (!j.coup) $('s-stats').open = true;
+  }
+  const joli = id => id.toLowerCase().split('_').map(x => x[0]?.toUpperCase() + x.slice(1)).join(' ');
+  function spot() { const x = Spots.reponse(choix.id); $('s-spot').innerHTML = `<h2>${L('Meilleur spot pour appeler le boss', 'Best spot to spawn the boss')}</h2>${x.tete}${x.h}`; }
+  function noter(ev) {
+    const k = ev.target.id.slice(2), t = ev.target.value.trim(), e = memoire.lire('slayers-spot', {}), v = !t ? null : k === 'coup' ? lireMontant(t) : ev.target.valueAsNumber, ok = !t && !ev.target.validity.badInput || v > 0 && k === 'coup' && v <= 1e12 || k !== 'coup' && v >= +ev.target.min && v <= +ev.target.max;
+    ev.target.setAttribute('aria-invalid', !ok); $('s-err').textContent = ok ? '' : L('Ce nombre ne va pas. Exemple : 45000 ou 45k.', 'This number does not work. Example: 45000 or 45k.'); if (!ok) return;
+    if (k === 'coup') { e.coup = { ...e.coup }; if (v) e.coup[choix.id] = v; else delete e.coup[choix.id]; } else if (v === null) delete e[k]; else e[k] = v;
+    memoire.ecrire('slayers-spot', e); spot();
+  }
   function slayers() {
     const s = choix, xp = nombre($('s-xp'), 1e8);
     $('s-choix').innerHTML = S.map(x => `<button type="button" data-slayer="${x.id}" aria-pressed="${x === s}"><i class="mini-ic">${Icones.objet((x.id === 'spider' ? 'TARANTULA' : x.id === 'vampire' ? 'BAT' : x.id.toUpperCase()) + ';4')}</i>${esc(x.type.replace(' Slayer', ''))}<small>${L('niveau', 'level')} ${niveau(x, xps[x.id] || 0) || 0}</small></button>`).join('');
     if (xp === null) { $('s-res').innerHTML = ENTIER; return; }
     const n = niveau(s, xp), but = +$('s-but').value, vise = s.n[but - 1][0], m = s.motes ? 'motes' : 'coins', aFaire = vise > xp;
     const l = Calc.slayer(s.t, xp, vise, { bonus: $('s-bonus').checked ? 0.25 : 0, cout: ($('s-remise').checked ? 0.96 : 1) * ($('s-moitie').checked ? 0.5 : 1) });
+    spot();
     $('s-res').innerHTML = `<h2>${esc(s.nom)}</h2><p>${esc(s.type)} ${n ? ROMAIN[n] : 0}. ${esc(s.acces)}</p>${s.x ? `<p class="releve">${esc(s.x)}</p>` : ''}
       <h3>${aFaire ? L(`Boss à tuer pour le niveau ${ROMAIN[but]} : il te manque ${nf.format(vise - xp)} XP`, `Bosses to kill for level ${ROMAIN[but]}: you need ${nf.format(vise - xp)} more XP`) : L(`Tu as déjà le niveau ${ROMAIN[but]}. Voici chaque boss`, `You already have level ${ROMAIN[but]}. Here is each boss`)}</h3>
       <table class="stack"><thead><tr><th>Boss</th>${aFaire ? `<th>${L('À tuer', 'To kill')}</th>` : ''}<th>${aFaire ? L('Coût total', 'Total cost') : L('Coût d’une quête', 'Cost per quest')}</th><th>${L('Vie', 'Health')}</th><th>${L('Dégâts par seconde', 'Damage per second')}</th><th>${L('Condition', 'Requirement')}</th></tr></thead><tbody>${l.map((x, i) => { const t = s.t[i]; return `<tr><td><b>${L('Niveau', 'Tier')} ${ROMAIN[x.t]}</b><small>${nf.format(t[2])} ${L('XP de slayer', 'Slayer XP')}</small></td>${aFaire ? `<td>${nf.format(x.n)}</td>` : ''}<td>${coins(aFaire ? x.total : x.prix)} ${m}${aFaire ? `<small>${coins(x.prix)} ${L('par quête', 'per quest')}</small>` : ''}</td><td>${coins(t[3])}</td><td>${t[4] === null ? L('Comptés en cœurs', 'Counted in hearts') : nf.format(t[4])}</td><td>${esc(t[5])}</td></tr>`; }).join('')}</tbody></table>
       <p>${s.motes ? L('La quête se lance dans le Rift.', 'The quest starts in the Rift.') : Lieux.lier(L('La quête se lance chez Maddox the Slayer, sous la taverne du Hub, en X -84, Y 68, Z -130. Une seule quête à la fois.', 'The quest starts at Maddox the Slayer, under the Hub tavern, at X -84, Y 68, Z -130. Only one quest at a time.'), 'Maddox the Slayer', 'Hub')} ${L("Tue ensuite les bonnes créatures jusqu'à gagner l'XP de combat demandée :", 'Then kill the right creatures until you earn the required Combat XP:')} ${s.t.map((t, i) => `${nf.format(t[1])} ${L('au niveau', 'at tier')} ${ROMAIN[i + 1]}`).join(', ')}. ${L('Le boss apparaît alors.', 'The boss then spawns.')}${s.d ? L(` Tu as ${s.d} minutes pour le vaincre.`, ` You have ${s.d} minutes to defeat it.`) : ''}</p>
       ${s.motes ? '' : `<p><a href="argent.html">${L('Ce que rapportent ces boss en coins', 'What these bosses earn in coins')}</a></p>`}
-      <h3>${L('Où faire apparaître le boss', 'Where to spawn the boss')}</h3><ul class="s-liste">${s.ou.map(o => `<li><b>${esc(o[0])}</b> <small>${esc(o[1])}</small><p>${esc(o[2])}</p></li>`).join('')}</ul>
       <h3>${L('Ses attaques et comment les éviter', 'Its attacks and how to avoid them')}</h3><ul class="s-liste">${s.a.map(a => `<li><b>${esc(a[1])}</b> <small>${L('dès le niveau', 'from tier')} ${ROMAIN[a[0]]}</small><p>${esc(a[2])}${a[3] ? ` <b>${esc(a[3])}</b>` : ''}</p></li>`).join('')}</ul>
       <h3>${L('Ce que débloque chaque niveau', 'What each level unlocks')}</h3><ul class="s-liste passe">${s.n.map((x, i) => `<li${i < n ? ' class="atteint"' : ''}><b>${L('Niveau', 'Level')} ${ROMAIN[i + 1]}</b> <small>${nf.format(x[0])} XP, ${x[3]} SkyBlock XP${i < n ? L(', atteint', ', reached') : ''}</small><p>${esc(x[1])}.${x[2] ? ` ${L('Recettes et objets :', 'Recipes and items:')} ${esc(x[2])}.` : ''}</p></li>`).join('')}</ul>
       <p class="releve">${L('Source :', 'Source:')} <a href="${window.SLAYERS.wiki}${s.page}">${L('page du boss sur le wiki', 'the boss page on the wiki')}</a>${L(", avec nos mots. Rien n'a été vérifié en jeu. Au niveau III et plus, des mini-boss peuvent apparaître", ', in our own words. Nothing has been checked in game. At tier III and above, mini-bosses can spawn')}${s.motes ? L(', sauf pour ce slayer', ', except for this slayer') : L(' : environ 20 % de chance par créature tuée', ': about a 20% chance per creature killed')}.</p>`;
@@ -77,7 +93,7 @@
     rendu(); dispatchEvent(new Event('partie'));
     if (visee) document.getElementById(visee)?.scrollIntoView({ block: 'center' });
   }
-  function choisir(id) { choix = S.find(s => s.id === id); memoire.ecrire('slayer', id); $('s-xp').value = xps[id] || 0; buts(); }
+  function choisir(id) { choix = S.find(s => s.id === id); memoire.ecrire('slayer', id); $('s-xp').value = xps[id] || 0; $('s-err').textContent = ''; for (const k of ['coup', ...CASES]) $('s-' + k).removeAttribute('aria-invalid'); buts(); cases(); }
   document.addEventListener('click', e => {
     const q = s => e.target.closest(s);
     let b;
@@ -90,9 +106,9 @@
   $('p-echanges').addEventListener('change', e => { const k = e.target.dataset.e; if (!k) return; e.target.checked ? fait.add(k) : fait.delete(k); memoire.ecrire('echanges', [...fait]); echanges(); });
   $('p-jour').addEventListener('change', e => { const k = e.target.dataset.j; if (!k) return; e.target.checked ? jourFait.add(k) : jourFait.delete(k); memoire.ecrire('factions-jour', [...jourFait]); factions(); document.querySelector(`[data-j="${k}"]`).focus({ preventScroll: true }); });
   $('s-xp').addEventListener('input', () => { const v = nombre($('s-xp'), 1e8); if (v !== null) { xps[choix.id] = v; memoire.ecrire('slayers-xp', xps); buts(); } slayers(); });
-  $('s-but').addEventListener('input', slayers);
+  $('s-but').addEventListener('input', slayers); $('s-coups').addEventListener('change', noter);
   $('e-q').addEventListener('input', echanges);
-  for (const f of ['s-form', 'f-form', 'e-form']) $(f).addEventListener('submit', e => e.preventDefault());
+  for (const f of ['s-form', 's-coups', 'f-form', 'e-form']) $(f).addEventListener('submit', e => e.preventDefault());
   souvenir('slayers-vue', ['s-remise', 's-moitie', 's-bonus'], slayers);
   souvenir('factions-vue', ['f-camp', 'f-rep'], factions);
   souvenir('echanges-vue', ['e-tri', 'e-cache'], echanges);

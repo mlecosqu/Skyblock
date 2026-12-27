@@ -78,3 +78,12 @@ test('une pièce trop haute pour le joueur ne compte pas, et corrige l’ancienn
   assert.deepEqual(['a-helix', 'a-fig', 'a-canopy', 'b-armure'].map(k => x['foraging/' + k]), [0, .5, .5, 0]); assert.equal(t({ 'foraging/a-helix': 1, 'foraging/b-armure': 1, ...x }), 32);
   assert.deepEqual(['a-helix', 'a-fig', 'b-armure'].map(k => y['foraging/' + k]), [1, 0, 1]); assert.equal(t(y), 82);
 });
+
+test('armes : texte lu dans l’inventaire et l’Ender Chest, puis dégâts calculés', async () => {
+  const S = require('../assets/spots-calc.js'); require('../data/frappe.js');
+  const plein = l => ({ type: 0, data: zlib.gzipSync(Buffer.concat([Buffer.from([10]), chaine(''), valeur({ i: l })[1]])).toString('base64') });
+  const lame = { id: 1, Count: 1, tag: { ExtraAttributes: { id: 'VOIDEDGE_KATANA', enchantments: { ender_slayer: 6 } }, display: { Lore: ['§7Damage: §c+155', '§7Strength: §c+60', '§7Deal §a+200% §7damage to §5Endermen§7.', '§9§lRARE SLAYER SWORD'] } } };
+  const r = await P.lire(rep({ ...membre, inventory: { ...membre.inventory, inv_contents: sac([null, HACHE]), ender_chest_contents: plein([lame]) } }), UUID, null, W.METIERS.niveaux);
+  assert.deepEqual(r.armes.map(a => a.id), ['VOIDEDGE_KATANA']); const a = S.arme(r.armes[0].id, r.armes[0].l, r.armes[0].ench, (global.window || global).FRAPPE);
+  assert.deepEqual([a.x, a.e, a.s], [{ enderman: 3 }, { enderman: 40 }, { deg: 155, force: 60 }]); assert.equal(Math.round(S.meilleure({}, [a], 'enderman', { combat: 10 }).coup), Math.round(160 * 1.6 * 1.8 * 3));
+});

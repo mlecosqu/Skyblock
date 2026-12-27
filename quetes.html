@@ -36,8 +36,18 @@
 <div class="chiffres"><div><b id="c-dom"></b><span id="n-dom"></span></div><div><b id="c-tot"></b>in total</div></div>
 <div id="suiv" class="suivante" aria-live="polite"></div>
 </div><div id="res"></div></div></div>
-<div id="p-slayers" hidden><p>Pick a slayer: how many bosses you have left, what they cost, what you unlock and how to beat them.</p>
+<div id="p-slayers" hidden><p>Pick a slayer: the fastest place to spawn its boss, how many you have left, what they cost and how to beat them.</p>
 <div class="s-choix" id="s-choix" role="group" aria-label="Slayer"></div>
+<div id="s-spot"></div>
+<details id="s-stats" class="mod"><summary>Your damage and health</summary><p id="s-lu"></p><form class="champs" id="s-coups">
+<label>Damage of one hit, as seen in game<input id="s-coup" type="text" inputmode="numeric" autocomplete="off"></label>
+<label>Hits per second<input id="s-parSec" type="number" inputmode="decimal" min="0.1" max="50" step="0.1"></label>
+<label>Mobs hit at once<input id="s-touche" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
+<label>Seconds between two mobs<input id="s-route" type="number" inputmode="decimal" min="0" max="30" step="0.1"></label>
+<label>Combat level<input id="s-combat" type="number" inputmode="numeric" min="0" max="60" step="1"></label>
+<label>Your Health<input id="s-pv" type="number" inputmode="numeric" min="1" max="1000000"></label>
+<label>Your Defense<input id="s-def" type="number" inputmode="numeric" min="0" max="1000000"></label></form><p id="s-err" role="alert"></p></details>
+<h2 class="s-suite">Bosses left and cost</h2>
 <form class="champs" id="s-form"><label>Your current XP<input id="s-xp" type="number" inputmode="numeric" min="0" max="100000000" step="1" value="0"></label><label>Target level<select id="s-but"></select></label>
 <label class="coche large"><input id="s-remise" type="checkbox">4% discount: one slayer at level VII</label>
 <label class="coche large"><input id="s-moitie" type="checkbox">Aatrox as mayor with SLASHED Pricing: half price</label>
@@ -66,10 +76,13 @@
 <script src="data/chapitres.js"></script>
 <script src="data/rift.js"></script>
 <script src="data/slayers.js"></script>
+<script src="data/spots.js"></script>
 <script src="data/repetables.js"></script>
 <script src="assets/calc.js"></script>
 <script src="assets/lieux-calc.js"></script>
 <script src="assets/commun.js"></script>
+<script src="assets/spots-calc.js"></script>
+<script src="assets/spots-dit.js"></script>
 <script src="assets/quetes-parties.js"></script>
 <script src="assets/quetes.js"></script>
 </body>

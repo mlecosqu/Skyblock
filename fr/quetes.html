@@ -36,8 +36,18 @@
 <div class="chiffres"><div><b id="c-dom"></b><span id="n-dom"></span></div><div><b id="c-tot"></b>en tout</div></div>
 <div id="suiv" class="suivante" aria-live="polite"></div>
 </div><div id="res"></div></div></div>
-<div id="p-slayers" hidden><p>Choisis un slayer : combien de boss il te reste, ce qu'ils coûtent, ce que tu débloques et comment les battre.</p>
+<div id="p-slayers" hidden><p>Choisis un slayer : le lieu le plus rapide pour appeler son boss, combien il t’en reste, ce qu’ils coûtent et comment les battre.</p>
 <div class="s-choix" id="s-choix" role="group" aria-label="Slayer"></div>
+<div id="s-spot"></div>
+<details id="s-stats" class="mod"><summary>Tes dégâts et ta vie</summary><p id="s-lu"></p><form class="champs" id="s-coups">
+<label>Dégâts d’un coup, vus en jeu<input id="s-coup" type="text" inputmode="numeric" autocomplete="off"></label>
+<label>Coups par seconde<input id="s-parSec" type="number" inputmode="decimal" min="0.1" max="50" step="0.1"></label>
+<label>Créatures touchées à la fois<input id="s-touche" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
+<label>Secondes entre deux créatures<input id="s-route" type="number" inputmode="decimal" min="0" max="30" step="0.1"></label>
+<label>Niveau de Combat<input id="s-combat" type="number" inputmode="numeric" min="0" max="60" step="1"></label>
+<label>Ta Health<input id="s-pv" type="number" inputmode="numeric" min="1" max="1000000"></label>
+<label>Ta Defense<input id="s-def" type="number" inputmode="numeric" min="0" max="1000000"></label></form><p id="s-err" role="alert"></p></details>
+<h2 class="s-suite">Boss restants et coût</h2>
 <form class="champs" id="s-form"><label>Ton XP actuelle<input id="s-xp" type="number" inputmode="numeric" min="0" max="100000000" step="1" value="0"></label><label>Niveau voulu<select id="s-but"></select></label>
 <label class="coche large"><input id="s-remise" type="checkbox">Remise de 4 % : un slayer au niveau VII</label>
 <label class="coche large"><input id="s-moitie" type="checkbox">Aatrox maire avec SLASHED Pricing : moitié prix</label>
@@ -66,10 +76,13 @@
 <script src="../data/chapitres.js"></script>
 <script src="../data/rift.js"></script>
 <script src="../data/slayers.js"></script>
+<script src="../data/spots.js"></script>
 <script src="../data/repetables.js"></script>
 <script src="../assets/calc.js"></script>
 <script src="../assets/lieux-calc.js"></script>
 <script src="../assets/commun.js"></script>
+<script src="../assets/spots-calc.js"></script>
+<script src="../assets/spots-dit.js"></script>
 <script src="../assets/quetes-parties.js"></script>
 <script src="../assets/quetes.js"></script>
 </body>

@@ -333,3 +333,6 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 /* Ressources : trois réponses côte à côte. */
 .rs-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:0 0 14px}.rs-c{background:var(--champ);border:1px solid var(--trait);border-radius:8px;padding:14px;min-width:0}#outil .rs-c h3,.rs-c h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--doux)}.rs-v{display:block;font-size:20px;line-height:1.3}.rs-t{display:block;font-variant-numeric:tabular-nums;color:var(--doux)}.rs-c p{margin:8px 0 0}
 #outil .rs-n{display:flex;align-items:center;gap:10px;margin:18px 0 8px}.rs-n svg,.rs-n img{display:block;width:36px;height:36px}.rs-q{max-width:70ch}[data-page="ressources.html"] main:has(#res:empty) :is(#releve,.aide){display:none}
+
+/* Slayers : meilleur spot. */
+#s-spot{margin:18px 0 8px}#s-spot .nv-l{list-style:none;margin:10px 0;padding:0}#s-spot .nv-l li{display:flex;justify-content:space-between;gap:12px;max-width:640px;margin:0;padding:8px 0;border-bottom:1px solid var(--trait)}#s-spot h4{margin:18px 0 0}.nv-l small{display:block}.s-suite{margin-top:30px}.rs-v small{font-weight:400;font-size:14px;color:var(--doux)}#s-spot .rs-v a{color:inherit}.nv-l li>div{min-width:0}.nv-l small.non{color:var(--alerte);font-weight:600}#s-spot .nv-l li.sp-m{border-left:4px solid var(--fee);padding-left:12px}

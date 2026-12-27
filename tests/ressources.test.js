@@ -32,3 +32,8 @@ test('questions : farmer une ressource', () => {
   for (const [t, id] of q) { const x = Q.comprendre(t, I); assert.equal(x.g, 'ressource', t); assert.equal(x.s.id, id, t); }
   for (const t of ['farming fortune', 'comment maxer ma mining speed', 'ice minion', 'comment farm hyperion', 'ice']) assert.notEqual(Q.comprendre(t, I)?.g, 'ressource', t);
 });
+test('questions : meilleur spot d’un slayer', () => {
+  const q = EN ? [['best zombie slayer spot', 'zombie'], ['fastest way to spawn voidgloom', 'enderman'], ['where to farm spider slayer', 'spider']] : [['meilleur spot zombie slayer', 'zombie'], ['meilleur endroit pour spawn tarantula', 'spider'], ['comment faire spawn le boss blaze slayer vite', 'blaze'], ['où farm sven', 'wolf']];
+  for (const [t, id] of q) { const x = Q.comprendre(t, I); assert.equal(x.g + x.s.id + x.but, 'slayer' + id + 'ou', t); }
+  for (const t of ['tarantula web', 'où trouver tarantula web', 'zombie slayer 5', 'revenant falchion']) assert.notEqual(Q.comprendre(t, I)?.but + Q.comprendre(t, I)?.g, 'ouslayer', t);
+});

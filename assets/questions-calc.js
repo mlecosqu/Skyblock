@@ -34,6 +34,10 @@ const Questions = (() => {
   const MONTER = /\b(monter|monte|level(?: up)?|leveling|xp|guide|up|vite|rapidement|fast|quickly)\b/g;
   const COMPARER = /^(.+?) (?:vs|versus|contre) (.+)$|^(?:comparer|compare|difference between|difference entre) (.+?) (?:et|and|avec|with|to|a) (.+)$|^(.+?) (?:ou|or) (.+)$/;
 
+  // « Meilleur spot pour Zombie Slayer » : un slayer, un mot de lieu ou d'apparition, et rien d'autre que des mots de remplissage.
+  const BOSS = [['zombie', /\b(zombie slayers?|revenants?( horror)?|revs?)\b/], ['spider', /\b(spider slayers?|tarantulas?( broodfather)?|broodfather|taras?)\b/], ['wolf', /\b(wolf slayers?|svens?( packmaster)?|packmaster)\b/], ['enderman', /\b(enderman slayers?|voidgloom( seraph)?|emans?|seraph)\b/], ['blaze', /\b(blaze slayers?|(inferno )?demonlord)\b/], ['vampire', /\b(vampire slayers?|riftstalker( bloodfiend)?|bloodfiend)\b/]];
+  const LIEU = /\b(spot|spots|spawn|spawner|apparaitre|appeler|activer|invoquer|declencher|endroit|lieu|place|where|ou|farm|farmer|summon)\b/, RESTE = /\b(spots?|spawn|spawner|apparaitre|appeler|activer|invoquer|declencher|endroits?|lieux?|places?|where|ou|farm|farmer|farming|summon|meilleure?s?|best|fastest|quickest|vite|rapide|rapidement|quickly|fast|plus|moyen|way|quel|quelle|quels|what|which|comment|how|faire|is|est|sont|are|les?|la|l|un|une|a|the|an|du|de|des|d|of|to|for|pour|mon|ma|mes|my|on|in|i|je|do|can|peut|boss|bosses|quest|quete|quetes|slayers?|mobs?|t?[1-5]|iv|v|iii|ii|tier|niveau|level|trouver|find|xp|get|aller|go|se|trouve|opti|optimal|xp|kill|tuer|selon|stuff|son)\b/g;
+  function spot(s) { if (!LIEU.test(s)) return null; const b = BOSS.find(x => x[1].test(s)); return b && !s.replace(b[1], ' ').replace(RESTE, ' ').trim() ? b[0] : null; }
   // « Le moyen le plus opti de farmer la glace » : tous les mots qui restent doivent nommer une ressource (nom du jeu, ou français dans data/ressources.js).
   const FARMER = /\b(farm\w*|recolt\w*|min(er|e|ing)|gather\w*|grind\w*|collecter|ramasser|pecher|couper)\b|\b(meilleure?|best|fastest|monter|maxe?r?|level|vite|fast)\b.*\bcollections?\b|\bcollections?\b.*\b(vite|fast|rapidement|quickly)\b/;
   const AUTOUR = new Set('farm farmer farming recolter recolte miner mine mining gather gathering grind grinder collecter ramasser pecher couper moyen facon methode methods method way ways opti optimal optimale optimise efficace efficient efficiently efficacement rapide rapidement vite fast fastest quickly quick faster meilleure bon bonne ressource resource collection monter max maxer level bcp beaucoup lot lots plus maximum afk minion minions spot'.split(' ').map(racine));
@@ -117,6 +121,7 @@ const Questions = (() => {
     if (!s) return null;
     const tout = (g, x, plus) => ({ g, s: x, but, n, autres: [], v: 1, texte: s, ...plus }), E = I.w.EVENEMENTS || [];
     const ev = E.find(e => e.a.test(s)); if (ev && (QUAND.test(s) || ev.a.exec(s)[0].length >= s.replace(/^(le|la|les|l|the) /, '').length)) return tout('evenement', { g: 'evenement', id: ev.id, n: ev.n, cle: 'evenement/' + ev.id });
+    const sl = spot(s); if (sl) { const x = I.l.find(y => y.g === 'slayer' && y.id === sl); if (x) return { ...tout('slayer', x), but: 'ou' }; }
     const res = ressource(s, I.w); if (res) return tout('ressource', res);
     const direct = I.w.SUJETS.findIndex(x => x.r?.test(s)); if (direct >= 0) return tout('sujet', I.l.find(x => x.g === 'sujet' && x.id === direct));
     const sur = (t, g) => { const x = classer(t, I, null)[0]; return x && x.v >= 0.75 && g.test(x.s.g) ? x.s : null; };

@@ -22,10 +22,29 @@ const dessin = i => `<span class="dessin r-${rang(i)}">${Icones.objet(i, rang(i)
 // Recette dans sa grille de 3 x 3 (ou simple liste), partagée par Flips et Collections.
 const case1 = (i, n) => `<a class="case" href="${lieu(i)}" title="${esc(joli(i))}" aria-label="${nf.format(n)} ${esc(joli(i))}">${dessin(i)}<b>${n > 1 ? nf.format(n) : ''}</b></a>`;
 
-function grilleRecette(r, id, prix) {
+function grilleRecette(r, id, prix, fils = null) {
   const ids = Object.keys(r.i), par = c => r.i[ids[c.charCodeAt(0) - 97]] / [...r.g].filter(x => x === c).length;
   const cases = r.g ? `<div class="grille3">${[...r.g].map((c, k) => c === '.' ? '<span class="case"></span>' : case1(ids[c.charCodeAt(0) - 97], r.n ? r.n[k] : par(c))).join('')}</div>` : `<div class="ingredients">${ids.map(i => i === 'SKYBLOCK_COIN' ? '' : case1(i, r.i[i])).join('')}</div>`;
-  return `<div class="recette">${cases}<span class="fleche" aria-hidden="true"></span>${case1(id, r.q)}<b class="badge">${prix}</b></div>`;
+  return `<div class="recette">${cases}<span class="fleche" aria-hidden="true"></span>${case1(id, r.q)}<b class="badge">${prix}</b></div>${ingredients(r, fils)}`;
+}
+// Sous la grille : nom de chaque ingrédient, quantité totale et répartition dans les cases. « fils » (Calc.arbre) ajoute le coût et le choix le moins cher.
+function parCase(r, k) {
+  if (!r.g) return ''; const c = {}, ids = Object.keys(r.i), nb = [...r.g].filter(x => ids[x.charCodeAt(0) - 97] === k).length;
+  [...r.g].forEach((x, p) => { if (ids[x.charCodeAt(0) - 97] === k) { const n = r.n ? r.n[p] : r.i[k] / nb; c[n] = (c[n] || 0) + 1; } });
+  if (nb < 2) return ''; const l = Object.entries(c).sort((a, b) => b[0] - a[0]);
+  return l.map(([n, x]) => L(`${nf.format(n)} dans ${x > 1 ? `chacune des ${x} cases` : 'une case'}`, `${nf.format(n)} in ${x > 1 ? `each of ${x} slots` : 'one slot'}`)).join(', ');
+}
+function ingredients(r, fils) {
+  const d = new Map((fils || []).map(x => [x.id, x]));
+  return `<h4>${L('Ingrédients', 'Ingredients')}</h4><ul class="articles ingr">${Object.entries(r.i).map(([i, n]) => { const x = d.get(i), p = parCase(r, i);
+    return `<li><div class="article">${i === 'SKYBLOCK_COIN' ? `<b>${plein(n)}</b> ${L('à payer', 'to pay')}` : `<b class="qte">${nf.format(n)} ×</b>${dessin(i)}<span><a href="${lieu(i)}">${esc(joli(i))}</a>${p ? `<small>${p}</small>` : ''}</span>${x ? `<span class="cout"><b>${plein(x.c)}</b><small>${x.fils ? L('à fabriquer', 'craft it') : x.via === 'pnj' ? L('chez un PNJ', 'from an NPC') : L('à acheter', 'buy it')}</small></span>` : ''}`}</div></li>`; }).join('')}</ul>`;
+}
+// Étapes avant l'objet : ce qu'il faut fabriquer d'abord, avec les quantités pour le nombre voulu.
+function etapesAvant(d) {
+  const l = d ? Calc.avant(d) : []; if (!l.length) return '';
+  const h = `<ol class="avant">${l.map(e => { const c = conditionsRecettes([e.id]); return `<li><b>${nf.format(e.k)} × <a href="${lieu(e.id)}">${esc(joli(e.id))}</a></b> ${L('avec', 'from')} ${Object.entries(e.i).map(([i, n]) => i === 'SKYBLOCK_COIN' ? plein(n) : `${nf.format(n)} ${esc(joli(i))}`).join(', ')}${VERROUS[e.id] ? `<small>${VERROUS[e.id]()}</small>` : c.length ? `<small>${L('Demande :', 'Requires:')} ${c.map(x => esc(x) + Acces.dire(x)).join(', ')}</small>` : ''}</li>`; }).join('')}</ol>`;
+  const t = L('À fabriquer avant', 'Craft these first');
+  return l.length > 5 ? `<details class="mod"><summary>${t} ${L(`(${l.length} étapes)`, `(${l.length} steps)`)}</summary>${h}</details>` : `<h3>${t}</h3>${h}`;
 }
 // Recette, condition et liste d'achats d'un objet, en HTML ; vide s'il ne se fabrique pas. « forge » : vrai ou faux s'il faut choisir entre les deux, null pour prendre ce qui existe.
 // Recettes verrouillées dont nos sources ne disent rien ou pas tout, rédigé à la main.
@@ -143,7 +162,7 @@ const Acces = (() => {
 })();
 function ficheRecette(id, forge = null) {
   const F = window.FLIPS, l = F.recettes[id]; if (!l?.length) return '';
-  const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id], miennes = conditionsRecettes([id]), etapes = conditionsRecettes([id, ...(r?.etages || []).map(e => e[0])]).filter(x => !miennes.includes(x));
-  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${req.split(' & ').map(x => esc(x) + Acces.dire(x)).join(' & ')}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : req ? '' : `<p class="releve">${L('Aucune condition dans nos sources. Si le jeu dit que la recette n’est pas débloquée, regarde ton Recipe Book.', 'No requirement in our sources. If the game says the recipe is not unlocked, check your Recipe Book.')}</p>`}${etapes.length ? `<p>${L('Pour fabriquer les ingrédients :', 'To craft the ingredients:')} <b>${etapes.map(esc).join(', ')}</b></p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
-    ${r ? `<h3>${L("Liste d'achats", 'Shopping list')}</h3><p class="releve">${L("Chaque ingrédient est fabriqué si cela revient moins cher que de l'acheter.", 'Each ingredient is crafted if that is cheaper than buying it.')}</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul><p class="actions"><a class="bouton" href="flips.html#${f ? 'forge' : 'craft'}/${encodeURIComponent(id)}">${L('Voir toutes les étapes', 'See every step')}</a></p>` : `<p class="releve">${L("Un ingrédient n'a pas de prix connu : le coût total ne peut pas être calculé.", 'One ingredient has no known price, so the total cost cannot be worked out.')}</p>`}`;
+  const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id], avant = etapesAvant(r?.d);
+  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'), r?.d.fils)}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${req.split(' & ').map(x => esc(x) + Acces.dire(x)).join(' & ')}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : req ? '' : `<p class="releve">${L('Aucune condition dans nos sources. Si le jeu dit que la recette n’est pas débloquée, regarde ton Recipe Book.', 'No requirement in our sources. If the game says the recipe is not unlocked, check your Recipe Book.')}</p>`}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
+    ${r ? `${avant ? `<p class="releve">${L("Un ingrédient est à fabriquer si cela revient moins cher que de l'acheter.", 'An ingredient is crafted when that is cheaper than buying it.')}</p>${avant}<h3>${L("Liste d'achats", 'Shopping list')}</h3><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul>` : ''}<p class="actions"><a class="bouton" href="flips.html#${f ? 'forge' : 'craft'}/${encodeURIComponent(id)}">${L('Voir toutes les étapes', 'See every step')}</a></p>` : `<p class="releve">${L("Un ingrédient n'a pas de prix connu : le coût total ne peut pas être calculé.", 'One ingredient has no known price, so the total cost cannot be worked out.')}</p>`}`;
 }

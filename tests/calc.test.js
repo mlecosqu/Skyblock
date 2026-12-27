@@ -205,3 +205,10 @@ test('Gagner des coins : tâches et butins cohérents', () => {
   assert.equal(new Set(window.TACHES.map(t => t.id)).size, window.TACHES.length);
   for (const t of window.TACHES) if (t.k) assert.ok(window.BUTINS.b[t.k], t.k);
 });
+test('à fabriquer avant : un ingrédient vient toujours avant ce qui en a besoin, quantités justes', () => {
+  const v = [1e6, 1e6], P = { A: [1e6, 9e5, ...v], B: [400, 300, ...v], C: [90, 80, ...v], D: [1, 1, ...v] }, R = { A: [{ q: 1, i: { B: 2, C: 5 } }], B: [{ q: 1, i: { C: 3 } }], C: [{ q: 4, i: { D: 8 } }] };
+  const l = d => Calc.avant(d).map(e => [e.id, e.k, e.i]), r = Calc.arbre(P, { recettes: R, pnj: {} }, 'A', 1, { ...O, H: {}, achat: 'direct', choix: {} });
+  assert.deepEqual(l(r.d), [['C', 16, { D: 32 }], ['B', 2, { C: 6 }]]);
+  let n = 0; for (const id of Object.keys(F.recettes)) { const x = Calc.arbre(PRIX.p, { ...J, recettes: F.recettes }, id, 1, { ...O, H: HDV.p, achat: 'direct', choix: {} }); if (!x) continue; n++; const e = Calc.avant(x.d), rang = new Map(e.map((y, k) => [y.id, k])); e.forEach((y, k) => { for (const i of Object.keys(y.i)) assert.ok(!(rang.get(i) >= k), `${id} : ${i} après ${y.id}`); }); }
+  assert.ok(n > 500);
+});

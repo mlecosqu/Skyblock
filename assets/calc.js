@@ -175,6 +175,14 @@ const Calc = (() => {
     const liste = Object.entries(achats).map(([i, q]) => ({ id: i, n: q, ...achat(M, i, q, o.achat) })), cout = liste.reduce((s, x) => s + (x.c ?? Infinity), 0);
     return { d, liste, etages, cout, n: d.k, vente: r && r.vente * d.k, gain: r && r.net * d.k - cout, frais: r && (r.vente - r.net) * d.k, ou: r?.ou, stock: r?.stock };
   }
+  // Ce qu'il faut fabriquer avant l'objet, dans l'ordre : [{ id, k, i }], k = nombre obtenu, i = ingrédients pour ce nombre. « d » : racine d'un arbre.
+  function avant(d) {
+    const m = new Map(), l = [], vus = new Set();
+    (function lire(x) { for (const y of x.fils || []) { if (!y.fils) continue; const e = m.get(y.id) || { id: y.id, k: 0, i: {} }; m.set(y.id, e); e.k += y.k; for (const z of y.fils) e.i[z.id] = (e.i[z.id] || 0) + z.n; lire(y); } })(d);
+    const poser = id => { if (!m.has(id) || vus.has(id)) return; vus.add(id); Object.keys(m.get(id).i).forEach(poser); l.push(m.get(id)); };
+    for (const id of m.keys()) poser(id);
+    return l;
+  }
   // Toutes les façons d'obtenir n exemplaires, pour comparer.
   function comparer(P, J, id, n, o) {
     const M = { P, H: o.H, pnj: J.pnj }, l = [], x = P[id];
@@ -613,6 +621,6 @@ const Calc = (() => {
     return tiers.map(([c, combat, x], i) => { const n = Math.max(0, Math.ceil(reste / (x * (1 + bonus)) - 1e-9)), prix = Math.round(c * cout); return { t: i + 1, n, prix, total: n * prix, combat: n * combat }; });
   }
 
-  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, etapesFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
+  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, avant, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, etapesFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

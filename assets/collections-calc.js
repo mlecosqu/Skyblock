@@ -31,7 +31,7 @@ const CollectionsCalc = (() => {
     });
   }
   function plan(familles, etat, budget, cout) {
-    const e = { ...etat }, achats = new Map();
+    const e = { ...etat }, achats = new Map(), pas = [];
     let reste = budget ?? Infinity;
     // Les étapes trop chères sont écartées une par une : une version plus modeste de la même famille peut rentrer.
     const ok = (i, de, k) => { const c = cout(i, de, k); return fini(c) && c <= reste ? c : null; }, l = etapes(familles, e, ok);
@@ -39,13 +39,13 @@ const CollectionsCalc = (() => {
       familles.forEach((_, i) => { if (l[i] && l[i].c > reste) l[i] = etapes([familles[i]], { 0: e[i] ?? -1 }, (_, de, k) => ok(i, de, k)).map(x => x && { ...x, f: i })[0]; });
       const m = l.reduce((a, x) => x && (!a || x.c / x.g < a.c / a.g) ? x : a, null);
       if (!m) break;
-      reste -= m.c; e[m.f] = m.k;
+      reste -= m.c; e[m.f] = m.k; pas.push(m);
       const v = achats.get(m.f);
       achats.set(m.f, v ? { ...m, de: v.de, c: v.c + m.c, g: v.g + m.g } : m);
       l[m.f] = etapes([familles[m.f]], { 0: m.k }, (_, de, k) => ok(m.f, de, k)).map(x => x && { ...x, f: m.f })[0];
     }
     const pris = [...achats.values()];
-    return { pris, cout: pris.reduce((s, x) => s + x.c, 0), gain: pris.reduce((s, x) => s + x.g, 0) };
+    return { pris, pas, cout: pris.reduce((s, x) => s + x.c, 0), gain: pris.reduce((s, x) => s + x.g, 0) };
   }
   // Effet de l'Accessory Power (wiki, décembre 2026) : multiplicateur des stats du pouvoir choisi.
   const force = ap => 29.97 * Math.log(0.0019 * Math.max(0, ap) + 1) ** 1.2;

@@ -320,3 +320,6 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 .pl-i .dessin,.pl-i svg,.pl-i img{width:40px;height:40px}#outil .plan h3{margin:0 0 2px;font-size:18px}#outil .plan p{margin:0 0 8px}#outil .plan .actions{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}.pl-c{align-self:start;line-height:1.6;white-space:nowrap;font-variant-numeric:tabular-nums}
 #outil .pl-l{list-style:none;margin:6px 0 10px;padding:0}#outil .pl-l li{display:flex;justify-content:space-between;gap:12px;max-width:none;margin:0;padding:6px 0;border-bottom:1px solid var(--trait)}.pl-l b{white-space:nowrap}
 @media (max-width:560px){#outil .plan>li{grid-template-columns:32px minmax(0,1fr);padding:14px}.pl-i .dessin,.pl-i svg,.pl-i img{width:32px;height:32px}.pl-i{grid-row:span 2}.pl-c{grid-row:1;grid-column:2;font-size:15px}}
+/* SkyBlock Level. */
+#outil .nv-l,#outil .nv-s{list-style:none;margin:10px 0;padding:0}#outil .nv-l li{display:flex;justify-content:space-between;gap:12px;max-width:640px;margin:0;padding:8px 0;border-bottom:1px solid var(--trait)}.nv-l b{white-space:nowrap}
+#outil .nv-s li{max-width:none;margin:0;padding:10px 0;border-bottom:1px solid var(--trait)}.nv-n{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.nv-s small{display:block;font-size:14px}.nv-g summary small{font-weight:400}.nv-c{display:flex;flex-wrap:wrap;gap:4px 20px}

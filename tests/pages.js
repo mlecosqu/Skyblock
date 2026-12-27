@@ -139,8 +139,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 17) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 17)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 18) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 18)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p === 'evenements') {
       await pg.waitForSelector('#dark-auction summary'); await pg.click('#dark-auction summary'); await pg.click('#dark-auction [data-suivre]');
       if (await pg.locator('#dark-auction[open] [aria-pressed=true]').count() !== 1 || await pg.locator('#ev ul:last-of-type li').first().locator('#dark-auction').count() !== 1) pb.push('evenements : suivre');
@@ -148,6 +148,12 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     }
     if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (/^(legal|avis|nouveautes)$/.test(p) ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
     { const l = await pg.evaluate(() => window.PLIES || []); if (l.some(o => o !== (nom !== 'tel'))) pb.push(`${p} ${nom} : filtres mal repliés`); if (/^(flips|collections|donjons)$/.test(p) && !l.length) pb.push(`${p} : pas de filtres repliables`); }
+    if (p === 'niveau') {
+      await pg.waitForSelector('.mx-suite li', { timeout: 15000 }); if (await pg.locator('.nv-g').count() !== 8 || await pg.locator('.nv-s li').count() !== await pg.evaluate(() => NIVEAU.l.length)) pb.push('niveau : sources');
+      const gain = async () => +(await pg.innerText('#achats .tuiles b')).replace(/\D/g, ''); await pg.fill('#budget', '5M'); await pg.press('#budget', 'Tab'); const a = await gain(); await pg.fill('#budget', '50M'); await pg.press('#budget', 'Tab'); const b = await gain(); if (!(b > a && a > 0)) pb.push(`niveau : budget ${a} ${b}`);
+      await pg.uncheck('#q-minions'); if (!(await gain() < b) || await pg.locator('.mx-suite a[href^="minions"]').count()) pb.push('niveau : minions encore là'); await pg.fill('#budget', 'abc'); await pg.press('#budget', 'Tab'); if (!await pg.locator('#achats .erreur').count()) pb.push('niveau : montant faux accepté'); await pg.fill('#budget', '20M'); await pg.press('#budget', 'Tab');
+      for (const d of await pg.$$('.nv-g:not([open]) summary')) await d.click();
+    }
     if (p === 'stats') {
       if (await pg.locator('.ms-famille').count() !== 8 || !/pas lues dans le jeu/.test(await pg.innerText('.ms-garde'))) pb.push('stats : familles ou mise en garde absentes');
       for (const x of ['strength', 'sweep', 'combat-wisdom', 'mining-spread', 'crit-chance']) { await pg.click(`[data-s="${x}"]`); await pg.waitForFunction(() => document.querySelector('#fiche[open] #f-pistes') && !/Recherche/.test(document.getElementById('f-pistes').textContent), null, { timeout: 20000 }).catch(() => pb.push('stats : pas de pistes ' + x)); const t = await pg.innerText('#fiche'); if (/undefined|NaN|\[object/.test(t)) pb.push('stats : texte cassé ' + x); if (x === 'strength' && await pg.locator('#f-pistes .mx-suite li').count() < 3) pb.push('stats : trop peu de pistes'); if (await pg.evaluate(() => { const f = document.querySelector('.f-corps'); return f.scrollWidth > f.clientWidth + 1; })) pb.push('stats : fiche trop large ' + x);
@@ -554,6 +560,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

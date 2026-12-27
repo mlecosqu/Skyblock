@@ -151,6 +151,7 @@ const Prix = {
     ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'],
     [L('Progresser', 'Progress')],
     ['stats.html', L('Mes stats', 'My stats'), 'M2 14h12M3.5 14V9M8 14V3M12.5 14V6'],
+    ['niveau.html', 'SkyBlock Level', 'M8 2v12M3.5 6.5L8 2l4.5 4.5M3 14h10'],
     ['quetes.html', L('Quêtes', 'Quests'), 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'],
     ['donjons.html', L('Donjons', 'Dungeons'), 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'],
     ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'],

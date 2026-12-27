@@ -62,7 +62,12 @@ const Profil = (() => {
     r.pouvoir = typeof m.accessory_bag_storage?.selected_power === 'string' ? m.accessory_bag_storage.selected_power : null; r.reglage = chiffres(m.accessory_bag_storage?.tuning?.slot_0); r.essence = chiffres(m.player_data?.perks);
     r.kills = m.bestiary?.kills ? chiffres(m.bestiary.kills) : null; r.bestiaire = nombre(m.bestiary?.milestone?.last_claimed_milestone); r.scoreFamiliers = nombre(m.leveling?.highest_pet_score); r.cookie = m.profile?.cookie_buff_active === true;
     r.gateaux = (Array.isArray(m.player_data?.temp_stat_buffs) ? m.player_data.temp_stat_buffs : []).filter(x => /^cake_/.test(x?.key) && nombre(x.amount) > 0 && x.expire_at > Date.now()).map(x => [String(x.key).slice(5).replace(/^walk_/, '').replace('pet_luck', 'pet_growth').split('_').map(y => y[0]?.toUpperCase() + y.slice(1)).join(' '), x.amount]);
-    r.collection = m.collection ? { ...m.collection } : null; if (!r.collection) manque.push('collections');
+    // Collections : le jeu additionne ce que toute la coopérative a récolté, anciens membres compris (capture de Moran, 27 décembre 2026).
+    // Un membre qui cache ses données manque à la somme : les paliers déjà débloqués servent alors de minimum (voir remplir).
+    const coop = Object.values(objet(p.members)); r.collection = null; r.paliersCol = {};
+    for (const x of coop) for (const [k, v] of Object.entries(objet(x?.collection))) if (nombre(v) > 0) (r.collection ||= {})[k] = (r.collection[k] || 0) + v;
+    for (const x of coop) for (const y of Array.isArray(x?.player_data?.unlocked_coll_tiers) ? x.player_data.unlocked_coll_tiers : []) { const k = /^(.+)_(\d+)$/.exec(y); if (k) r.paliersCol[k[1]] = Math.max(r.paliersCol[k[1]] || 0, +k[2]); }
+    if (!r.collection) manque.push('collections');
     // Minions : ceux de toute la coopérative comptent pour les emplacements.
     const g = Object.values(objet(p.members)).flatMap(x => x?.player_data?.crafted_generators || []); r.minions = {};
     for (const x of g) { const k = /^(.+)_(\d+)$/.exec(x); if (k) r.minions[k[1]] = Math.max(r.minions[k[1]] || 0, +k[2]); }
@@ -182,7 +187,7 @@ const Profil = (() => {
       ...(D.TIMECHARMS || []).filter(x => (r.charmes || []).includes(x[0])).map(x => 'r:' + x[0]), ...(r.musee && D.COLLECTIONS ? classerMusee(r.musee, D.COLLECTIONS).ok.map(i => 'm:' + i) : [])]);
     const col = Array.isArray(s.collections) ? s.collections : null; // une seule version par famille : la meilleure
     if (col) s.collections = col.filter(x => { if (!x.startsWith('a:')) return true; const f = D.ACCESSOIRES.familles.find(f => f.includes(x.slice(2))); return !f || !f.slice(f.indexOf(x.slice(2)) + 1).some(i => col.includes('a:' + i)); });
-    if (r.collection) { const q = objets('collections-objets'); for (const [k, v] of Object.entries(r.collection)) if (v > 0) q[k] = Math.max(q[k] || 0, Math.floor(v)); s['collections-objets'] = q; }
+    if (r.collection) { const q = objets('collections-objets'); for (const [k, v] of Object.entries(r.collection)) if (v > 0) q[k] = Math.max(q[k] || 0, Math.floor(v)); for (const [id, , p] of Object.values(D.PALIERS?.col || {}).flat()) { const n = r.paliersCol?.[id]; if (n) q[id] = Math.max(q[id] || 0, p[Math.min(n, p.length) - 1][0]); } s['collections-objets'] = q; }
     const mi = objets('minions-faits'); for (const [k, n] of Object.entries(r.minions)) if (D.JEU.minions[k]) mi[k] = Math.max(mi[k] || 0, n); s['minions-faits'] = mi;
     const sl = objets('slayers-xp'); for (const x of D.SLAYERS.l) { const v = r.slayers[x.id] ?? r.slayers[x.cle]; if (v !== undefined) sl[x.id] = Math.max(sl[x.id] || 0, Math.floor(v)); } s['slayers-xp'] = sl;
     return s;

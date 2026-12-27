@@ -11,8 +11,8 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
   const icone = c => dessin(c.id.replace(':', '-'));
   function objets(q) {
     const cat = $('o-cat').value, tri = $('o-tri').value, l = cols.map(c => ({ c, e: etat(c) })), xp = l.reduce((s, x) => s + x.e.xp, 0);
-    $('c-intro').innerHTML = L('<p>Écris combien tu as récolté, comme dans le menu Collections du jeu. Seul ce que tu récoltes toi-même compte : acheter n\'avance pas une collection. Tu peux aussi chercher une recette pour savoir quelle collection la débloque.</p>',
-      '<p>Enter how much you have gathered, as shown in the in-game Collections menu. Only what you gather yourself counts: buying does not advance a collection. You can also search for a recipe to see which collection unlocks it.</p>');
+    $('c-intro').innerHTML = L('<p>Écris combien tu as récolté, comme dans le menu Collections du jeu. Ce que toute ta coopérative a récolté s\'additionne ; acheter n\'avance pas une collection. Tu peux aussi chercher une recette pour savoir quelle collection la débloque.</p>',
+      '<p>Enter how much you have gathered, as shown in the in-game Collections menu. Everything your co-op has gathered adds up; buying does not advance a collection. You can also search for a recipe to see which collection unlocks it.</p>');
     $('c-tuiles').innerHTML = tuile(L('Paliers atteints', 'Tiers reached'), `${nf.format(l.reduce((s, x) => s + x.e.atteint, 0))} ${L('sur', 'of')} ${nf.format(cols.reduce((s, c) => s + c.p.length, 0))}`) + tuile('SkyBlock XP', `${nf.format(xp)} ${L('sur', 'of')} ${nf.format(l.reduce((s, x) => s + x.e.xpMax, 0))}`, L('+4 par palier', '+4 per tier')) + tuile(L('Collections finies', 'Collections finished'), `${l.filter(x => !x.e.suivant).length} ${L('sur', 'of')} ${cols.length}`);
     const vus = l.filter(({ c, e }) => (!cat || c.cat === cat) && (!$('c-cache').checked || e.suivant)).map(x => {
       const k = q && !sansAccent(x.c.n).includes(q) ? x.c.p.findIndex(p => p[1].some(u => sansAccent(u).includes(q))) : -1;

@@ -28,6 +28,10 @@ test('familier : ses stats comptent selon son niveau, et on ne conseille pas de 
 });
 test('règles : chacune vise une vraie ligne', () => { for (const m in P.REGLES) for (const k in P.REGLES[m]) assert.ok(W.MAXER[m].lignes.some(l => l[0] === k), m + '/' + k); });
 test('remplir : rien n’est perdu ni décoché', async () => {
+  // Collections : somme de la coopérative, et palier déjà débloqué comme minimum.
+  const co = rep({ ...membre, collection: { GRAVEL: 49741, LOG: 10 } }), y = co.profiles[1].members; Object.assign(y['b'.repeat(32)], { collection: { GRAVEL: 5400000 } }); y['b'.repeat(32)].player_data.unlocked_coll_tiers = ['LOG_4', 'LOG_-1', 'GRAVEL_9'];
+  const rc = await P.lire(co, UUID, null, W.METIERS.niveaux), PAL = W.PALIERS, qc = P.remplir(rc, { ...W, ECLATS: M.ECLATS }, () => null)['collections-objets'];
+  assert.equal(qc.GRAVEL, 5449741); assert.equal(qc.LOG, Object.values(PAL.col).flat().find(x => x[0] === 'LOG')[2][3][0]);
   const r = await P.lire(rep(membre), UUID, null, W.METIERS.niveaux), av = { metiers: { foraging: { budget: '5M', niveau: '3' } }, 'metiers-maxer': { 'foraging/agatha': 3 }, collections: ['m:X', 'a:MOONGLADE_TALISMAN'], 'minions-faits': { WHEAT: 11 }, 'collections-objets': { LOG: 9999 } };
   const s = P.remplir(r, { ...W, ECLATS: M.ECLATS }, k => av[k]);
   assert.deepEqual(s.metiers.foraging, { budget: '5M', niveau: '25' }); assert.equal(s['metiers-maxer']['foraging/agatha'], 3); assert.ok(s['metiers-pieces'].includes('HELIX_CHOPPER')); assert.deepEqual(s.collections.sort(), ['a:FARMING_TALISMAN', 'a:MOONGLADE_ARTIFACT', 'm:X']);

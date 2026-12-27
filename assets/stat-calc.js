@@ -71,6 +71,13 @@ const StatCalc = (() => {
     return { ...l, v: Math.round(Object.values(l).reduce((a, b) => a + b, 0) * 100) / 100 };
   }
   const vide = s => !Object.keys(s.places).length && !['effets', 'ensembles', 'reforges', 'gemmes', 'enchants', 'eclats', 'potions', 'conso', 'pouvoirs'].some(k => s[k].length);
-  return { lecteurs, sources, total, vide, TENUE, EQUIPEMENT };
+  // Reforges qui vont sur un objet, d'après son emplacement ou son genre (cat : FLIPS.cats). null si on ne sait pas le dire.
+  function reforgesDe(S, i, cat) {
+    const lieu = Object.keys(S.places).find(k => k !== 'main' && !/familier|pouvoir/.test(k) && `,${S.places[k]},`.includes(`,${i},`));
+    const T = lieu === 'accessoire' ? null : TENUE.includes(lieu) ? ['ARMOR', { casque: 'HELMET', plastron: 'CHESTPLATE' }[lieu]] : lieu ? ['EQUIPMENT', { cape: 'CLOAK', ceinture: 'BELT' }[lieu]]
+      : /PICKAXE|DRILL|GAUNTLET/.test(i) ? ['PICKAXE'] : /_HOE|DICER|CHOPPER_CACTUS/.test(i) ? ['FARMING_TOOL'] : /FISHING_NET/.test(i) ? ['FISHING_NET'] : cat === 'arc' ? ['BOW'] : cat === 'epee' && !/AXE/.test(i) ? ['SWORD', 'SWORD/ROD'] : /_ROD$/.test(i) ? ['ROD', 'SWORD/ROD'] : null;
+    const l = T ? S.reforges.filter(x => T.includes(x[1])) : []; return l.length ? l : null;
+  }
+  return { reforgesDe, lecteurs, sources, total, vide, TENUE, EQUIPEMENT };
 })();
 if (typeof module !== 'undefined') module.exports = StatCalc;

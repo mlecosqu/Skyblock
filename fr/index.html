@@ -38,10 +38,11 @@
 <p class="actions"><button type="button" id="q-fermer">Fermer la réponse</button></p>
 <p id="releve" class="releve"></p>
 <details><summary>D'où viennent les réponses ?</summary><p>Des données du site : objets, recettes, conditions et textes du jeu, prix de l'API d'Hypixel, quêtes et définitions d'après le wiki. Aucune IA n'écrit les réponses. Si l'information manque, le site le dit au lieu de deviner. Ta question reste dans ton navigateur : elle n'est envoyée à personne.</p></details>
-<details><summary>Quelles questions poser ?</summary><p>Une chose à la fois : un objet, un familier, un enchantement, un personnage, un lieu, une quête, un boss, un minion, un Skill, une stat (« comment maxer ma Speed ») ou une fairy soul (« fairy soul 10 Moonglade »). Les noms peuvent être abrégés (« AOTV ») ou mal écrits. Le site ne comprend pas les comparaisons ni les conseils personnels.</p></details>
+<details><summary>Quelles questions poser ?</summary><p>Une chose à la fois : un objet, un familier, un enchantement, un personnage, un lieu, une quête, un boss, un minion, un Skill, une stat (« comment maxer ma Speed ») ou une fairy soul (« fairy soul 10 Moonglade »). Les noms peuvent être abrégés (« AOTV ») ou mal écrits. Tu peux aussi demander quand a lieu un évènement, ou comparer deux objets (« Hyperion ou Valkyrie »). Le site ne donne pas de conseils personnels ici.</p></details>
 </section>
 <section class="bande pale" data-comptes="oui" id="c-compte" hidden><div class="c-compte"><div><h2>Garde ta progression partout</h2><p>Avec un compte gratuit, le site lit ton stuff, se remplit tout seul et te dit quoi améliorer ensuite.</p></div><p class="actions" id="c-boutons"></p></div></section>
 <section class="bande"><div id="suivi" hidden><h2>Où tu en es</h2><div class="suivi" id="suivi-l"></div><p class="releve">Gardé sur cet appareil seulement. <a href="legal.html#sauvegarde">Sauvegarder ou reprendre ma progression</a></p></div>
+<div class="ev-accueil"><h2>Prochains évènements</h2><ul class="ev" id="ev-l"></ul><p><a class="bouton" href="evenements.html">Voir le calendrier</a></p></div>
 <h2>Que veux-tu faire ?</h2>
 <h3>Coins</h3><div class="raccourcis">
 <a href="argent.html"><i data-ic="sac,c98a3a,f2c234"></i><b>Gagner des coins</b><span>Le meilleur gain à l’heure</span></a>
@@ -60,6 +61,7 @@
 <a href="fairy-souls.html"><i data-ic="tete:esprit,f07ac8,e0218a,c04a9a"></i><b>Fairy souls</b><span>La carte et le chemin</span></a>
 </div>
 <h3>S'informer</h3><div class="raccourcis">
+<a href="evenements.html"><i data-ic="montre,f2c234"></i><b>Évènements</b><span>Heure de la prochaine Dark Auction</span></a>
 <a href="patchs.html"><i data-ic="papier,e8dcc0"></i><b>Mises à jour du jeu</b><span>Ce qui change, en bref</span></a>
 <a href="guides/index.html"><i data-ic="enchante,8a4a2c,f2b824,,1"></i><b>Guides</b><span>Îles, stats et minions</span></a>
 <a href="joueur.html"><i data-ic="tete:humain,d8a27c,8a5a3a,4a3020"></i><b>Joueurs</b><span>Annonces et profils</span></a>
@@ -76,6 +78,9 @@
 <script src="../assets/recherche.js"></script>
 <script src="../data/historique/accueil.js"></script>
 <script src="../data/nouveautes.js"></script>
+<script src="../data/evenements.js"></script>
+<script src="../assets/evenements-calc.js"></script>
+<script src="../assets/evenements.js"></script>
 <script src="../assets/accueil.js"></script>
 </body>
 </html>

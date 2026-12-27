@@ -61,7 +61,7 @@
 <h2>Common questions</h2><div id="a-questions" class="questions"></div><div id="a-conseils"></div>
 </div>
 <div id="b-hdv" class="etat"><p id="hdv" role="status"></p><button type="button" id="relire">Read the Auction House again (about 60&nbsp;MB)</button></div>
-<form id="form"><div class="ligne">
+<form id="form"><details class="filtres" id="f-filtres" open><summary>Filter and sort</summary><div class="ligne">
 <label>Item name<input id="q" type="search" autocomplete="off"></label>
 <label>Sort by<select id="tri"><option value="gain">Profit</option><option value="marge">Margin in %</option><option value="plafond">Total possible profit</option></select></label>
 <label>Minimum profit<input id="gmin" inputmode="text" placeholder="None" aria-describedby="err"></label>
@@ -89,7 +89,7 @@
 </div>
 <label class="coche"><input id="etages" type="checkbox" checked>Also craft the ingredients when it is cheaper</label>
 <label class="coche"><input id="skins" type="checkbox">Also show skins, dyes and runes, slow to resell</label>
-<label class="coche"><input id="sus" type="checkbox">Also show margins over 100%, often manipulated or outdated prices</label></details></form>
+<label class="coche"><input id="sus" type="checkbox">Also show margins over 100%, often manipulated or outdated prices</label></details></details></form>
 <fieldset id="parmi" class="parmi" hidden><legend>Methods to compare</legend></fieldset>
 <p id="err" class="alerte" role="alert"></p><p id="consigne" class="releve">Click a card to see the details.</p><div id="res"></div>
 <div class="actions"><button type="button" id="plus">Show more</button></div>

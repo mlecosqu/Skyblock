@@ -1,5 +1,5 @@
 {
-  const J = window.JEU, F = window.FLIPS, PAS = 30, recettes = { ...J, recettes: F.recettes }, API = 'https://api.hypixel.net/v2/';
+  const J = window.JEU, F = window.FLIPS, PAS = innerWidth > 600 ? 30 : 10, recettes = { ...J, recettes: F.recettes }, API = 'https://api.hypixel.net/v2/';
   const fini = Number.isFinite;
   let H = window.HDV, direct = false, actif = null, vus = PAS, fusions = null, election = H.e, suivi = 0;
   const releves = memoire.lire('flips.releves', []);
@@ -46,10 +46,12 @@
 
   // Une carte : titre, étiquettes, lignes [libellé, valeur, classe], null = trait de séparation.
   function carte(id, k, lignes, plus = {}) {
-    const dl = l => l.length ? `<dl>${l.map(([a, b, c]) => `<dt>${a}</dt><dd${c ? ` class="${c}"` : ''}>${b}</dd>`).join('')}</dl>` : '', groupes = [[]];
+    // Sur téléphone, les lignes « long » sont cachées : la fenêtre ouverte au clic les donne toutes.
+    const fin = k === null ? -1 : lignes.findIndex(x => x && /^(gain|baisse)$/.test(x[2])), long = l => fin >= 0 && lignes.indexOf(l) > fin + 1;
+    const dl = l => l.length ? `<dl${l.every(long) ? ' class="long"' : ''}>${l.map(x => { const [a, b, c] = x, t = [c, long(x) && 'long'].filter(Boolean).join(' '); return `<dt${long(x) ? ' class="long"' : ''}>${a}</dt><dd${t ? ` class="${t}"` : ''}>${b}</dd>`; }).join('')}</dl>` : '', groupes = [[]];
     for (const l of lignes) if (l) groupes.at(-1).push(l); else if (l === null) groupes.push([]);
     const titre = `${dessin(id)}<span class="r-${rang(id)}">${esc(joli(id))}</span>`;
-    return `<li class="objet">${Favoris.bouton(plus.fav || (k === null || actif?.id === 'recents' ? 'objet/' : actif.id + '/') + id, joli(id))}<h2>${k === null ? `<a href="${plus.lien || lieu(id)}"${plus.n ? ` data-prevu="${plus.n}"` : ''}>${titre}</a>` : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge || plus.s ? `<p>${plus.badge ? `<span class="badge">${plus.badge}</span> ` : ''}${plus.s ? badge(plus.s) : ''}${plus.s?.l.length ? `<small class="raison">${esc(raisons(plus.s)[0])}</small>` : ''}</p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
+    return `<li class="objet">${Favoris.bouton(plus.fav || (k === null || actif?.id === 'recents' ? 'objet/' : actif.id + '/') + id, joli(id))}<h2>${k === null ? `<a href="${plus.lien || lieu(id)}"${plus.n ? ` data-prevu="${plus.n}"` : ''}>${titre}</a>` : `<button type="button" data-k="${k}" aria-haspopup="dialog">${titre}</button>`}</h2>${plus.badge || plus.s ? `<p>${plus.badge ? `<span class="badge">${plus.badge}</span> ` : ''}${plus.s ? badge(plus.s) : ''}${plus.s?.l.length ? `<small class="raison${k === null ? '' : ' long'}">${esc(raisons(plus.s)[0])}</small>` : ''}</p>` : ''}${groupes.map(dl).join('')}${plus.pied || ''}</li>`;
   }
   const grille = l => `<ul class="fiches" data-col="${val('col')}">${l.join('')}</ul>`;
   const unite = n => L(n > 1 ? 'unités' : 'unité', n > 1 ? 'items' : 'item');
@@ -234,6 +236,7 @@
     if (!actif) return favoris();
     $('plus').hidden = true; $('err').textContent = ''; etatHdv();
     const m = actif;
+    if (LIBRES[m.id] && !$('f-filtres').open) $('f-filtres').open = true;
     if (LIBRES[m.id]) { $('res').innerHTML = LIBRES[m.id](); return; }
     const l = liste(m);
     if (!l) return;

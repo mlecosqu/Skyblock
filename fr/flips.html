@@ -61,7 +61,7 @@
 <h2>Questions fréquentes</h2><div id="a-questions" class="questions"></div><div id="a-conseils"></div>
 </div>
 <div id="b-hdv" class="etat"><p id="hdv" role="status"></p><button type="button" id="relire">Relire l'hôtel des ventes (environ 60 Mo)</button></div>
-<form id="form"><div class="ligne">
+<form id="form"><details class="filtres" id="f-filtres" open><summary>Filtrer et trier</summary><div class="ligne">
 <label>Nom de l'objet<input id="q" type="search" autocomplete="off"></label>
 <label>Trier par<select id="tri"><option value="gain">Gain</option><option value="marge">Marge en %</option><option value="plafond">Gain total possible</option></select></label>
 <label>Gain minimum<input id="gmin" inputmode="text" placeholder="Aucun" aria-describedby="err"></label>
@@ -89,7 +89,7 @@
 </div>
 <label class="coche"><input id="etages" type="checkbox" checked>Fabriquer aussi les ingrédients quand c'est moins cher</label>
 <label class="coche"><input id="skins" type="checkbox">Montrer aussi les skins, teintures et runes, longs à revendre</label>
-<label class="coche"><input id="sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés ou périmés</label></details></form>
+<label class="coche"><input id="sus" type="checkbox">Montrer aussi les marges de plus de 100 %, souvent des prix manipulés ou périmés</label></details></details></form>
 <fieldset id="parmi" class="parmi" hidden><legend>Méthodes à comparer</legend></fieldset>
 <p id="err" class="alerte" role="alert"></p><p id="consigne" class="releve">Clique sur une carte pour voir le détail.</p><div id="res"></div>
 <div class="actions"><button type="button" id="plus">Afficher plus</button></div>

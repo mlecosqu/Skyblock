@@ -30,15 +30,15 @@
 <nav class="collections" id="onglets" aria-label="Collections"></nav>
 <h2 id="c-titre" tabindex="-1"></h2><details class="mod"><summary>Comment ça marche ?</summary><div id="c-intro"></div></details>
 <div class="tuiles" id="c-tuiles"></div>
-<form class="champs filtre" id="c-form"><label>Chercher<input id="c-q" type="search" autocomplete="off"></label>
-<label data-o="musee">Catégorie<select id="c-cat"></select></label>
+<form class="champs filtre" id="c-form"><label class="large">Chercher<input id="c-q" type="search" autocomplete="off"></label>
+<details class="filtres large" open><summary>Filtrer et trier</summary><div class="champs"><label data-o="musee">Catégorie<select id="c-cat"></select></label>
 <label data-o="musee">Comment l'obtenir<select id="c-moyen"><option value="">Tous les moyens</option><option value="hdv">Hôtel des ventes</option><option value="bazar">Bazar</option><option value="craft">Craft ou forge</option><option value="pnj">Boutique ou échange</option><option value="butin">Butin</option><option value="autre">Autre</option></select></label>
 <label data-o="musee">Trier par<select id="c-tri"><option value="prix">Moins cher d'abord</option><option value="ratio">Moins cher par point de SkyBlock XP</option><option value="xp">Plus de SkyBlock XP</option><option value="nom">Nom</option></select></label>
 <label data-o="objets">Catégorie<select id="o-cat"></select></label>
 <label data-o="objets">Trier par<select id="o-tri"><option value="jeu">Ordre du jeu</option><option value="proche">Palier le plus proche</option><option value="nom">Nom</option></select></label>
 <label data-o="accessoires">Trier par<select id="a-tri"><option value="ratio">Moins cher par point</option><option value="prix">Moins cher d'abord</option><option value="points">Plus de points</option><option value="nom">Nom</option></select></label>
 <label data-o="musee accessoires">Budget<input id="c-budget" inputmode="decimal" autocomplete="off" placeholder="Exemple : 20M"></label>
-<label class="coche large"><input type="checkbox" id="c-cache">Cacher ce qui est fait</label></form>
+<label class="coche large"><input type="checkbox" id="c-cache">Cacher ce qui est fait</label></div></details></form>
 <div id="c-panier" role="status"></div>
 <ul class="col-liste" id="c-liste"></ul><p class="actions"><button type="button" id="c-plus" hidden></button></p>
 <details class="mod"><summary>À savoir</summary><ul class="origines"><li><b>Prix :</b> bazar en direct, et dernier relevé de l'hôtel des ventes. C'est l'annonce la moins chère, pas une moyenne.</li>

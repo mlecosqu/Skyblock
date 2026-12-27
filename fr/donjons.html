@@ -32,13 +32,14 @@
 <form class="champs filtre" id="d-form">
 <label>Étage<select id="etage"></select></label>
 <label data-pour="stuff">Budget<input id="budget" inputmode="decimal" placeholder="Sans limite" autocomplete="off" aria-describedby="err"></label>
-<label data-pour="stuff">Niveau Catacombs<input id="cata" inputmode="numeric" autocomplete="off"></label>
-<label data-pour="stuff">Niveau de Combat<input id="combat" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
-<label class="coche large" data-pour="stuff"><input type="checkbox" id="fini">J'ai déjà terminé cet étage</label>
-<details class="large" data-pour="stuff"><summary>Slayers et étoiles</summary><div class="champs">
+<details class="filtres large" data-pour="stuff" open><summary>Ton niveau, pour écarter ce que tu ne peux pas porter</summary><div class="champs"><label>Niveau Catacombs<input id="cata" inputmode="numeric" autocomplete="off"></label>
+<label>Niveau de Combat<input id="combat" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
+<label class="coche large"><input type="checkbox" id="fini">J'ai déjà terminé cet étage</label>
+<details class="large"><summary>Slayers et étoiles</summary><div class="champs">
 <label>Zombie Slayer<input id="zombie" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
 <label>Enderman Slayer<input id="enderman" inputmode="numeric" placeholder="Non précisé" autocomplete="off"></label>
 <label class="large">Étoiles à compter dans le prix<select id="etoiles"><option value="0">Aucune</option><option value="1">1 étoile</option><option value="2">2 étoiles</option><option value="3">3 étoiles</option><option value="4">4 étoiles</option><option value="5">5 étoiles</option></select></label></div></details>
+</div></details>
 <div class="large" data-pour="stuff"><details class="large" id="d-calcul"><summary>Précisions pour les sets calculés</summary><div class="champs">
 <label>Niveau de classe<input id="nclasse" inputmode="numeric" placeholder="Comme Catacombs" autocomplete="off"></label>
 <label>Accessory Power<input id="ap" inputmode="numeric" placeholder="250" autocomplete="off"></label>

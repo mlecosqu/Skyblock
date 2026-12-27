@@ -4,7 +4,7 @@
   const C = window.COLLECTIONS, F = window.FLIPS, { moyens, meilleur, options, recettes, capital, NOM_MOYEN, bloc: blocMoyens } = Moyens, fini = Number.isFinite, boite = $('fiche');
   const CATS = EN ? { combat: 'Combat', farming: 'Farming', mining: 'Mining', fishing: 'Fishing', foraging: 'Foraging', dungeoneering: 'Dungeons', hunting: 'Hunting', special: 'Special items' }
     : { combat: 'Combat', farming: 'Agriculture', mining: 'Minage', fishing: 'Pêche', foraging: 'Bûcheronnage', dungeoneering: 'Donjons', hunting: 'Chasse', special: L('Objets spéciaux', 'Special items') };
-  const NIVEAUX = ['Bronze', L('Argent', 'Silver'), L('Or', 'Gold'), L('Diamant', 'Diamond')], PAS = 60, lies = new Set(C.lies.split(',')), fait = new Set(memoire.lire('collections', []));
+  const NIVEAUX = ['Bronze', L('Argent', 'Silver'), L('Or', 'Gold'), L('Diamant', 'Diamond')], PAS = 20, lies = new Set(C.lies.split(',')), fait = new Set(memoire.lire('collections', []));
   const garder = () => memoire.ecrire('collections', [...fait]);
   const dons = Object.entries(C.musee).flatMap(([cat, l]) => l.map(id => ({ id, cat, xp: C.xp[id] || 0, set: C.sets[id] || null })));
   const parId = new Map(dons.map(d => [d.id, d])), normaux = dons.filter(d => d.cat !== 'special'), speciaux = dons.filter(d => d.cat === 'special');
@@ -49,6 +49,7 @@
   const total = o => o.sur || o.l.length * (o.quatre ? 4 : 1);
   const tuile = (a, b, c = '') => `<div><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</div>`;
   const coche = (k, nom, dis = '') => `<label class="col-coche"><input type="checkbox" data-c="${esc(k)}" aria-label="${esc(nom)}"${fait.has(k) || dis ? ' checked' : ''}${dis ? ' disabled' : ''}></label>`;
+  const VUES = { musee: 'GOLD_BLOCK', objets: 'WHEAT', accessoires: 'SPEED_TALISMAN', poissons: 'RAW_FISH', trophees: 'GOLDFISH_GOLD', grenouilles: 'SLIME_BALL', timecharms: 'WATCH', voyages: 'EMPTY_MAP' };
   const adresse = id => `#${onglet}/${encodeURIComponent(id)}`;
 
   function ligneMusee(x) {
@@ -118,7 +119,7 @@
     couvrir();
     const o = ONGLETS[onglet], q = sansAccent($('c-q').value.trim());
     memoire.resumer(Object.fromEntries(Object.entries(ONGLETS).map(([k, x]) => ['c-' + k, [compte(x), total(x), NOMS_FR[k] || x.n]])));
-    $('onglets').innerHTML = Object.entries(ONGLETS).map(([k, x]) => `<a href="#${k}"${k === onglet ? ' aria-current="true"' : ''}><b>${x.n}</b><span>${compte(x)} ${L('sur', 'of')} ${total(x)}</span><progress max="${total(x)}" value="${compte(x)}" aria-hidden="true"></progress></a>`).join('');
+    $('onglets').innerHTML = Object.entries(ONGLETS).map(([k, x]) => `<a href="#${k}"${k === onglet ? ' aria-current="true"' : ''}><i>${dessin(VUES[k])}</i><b>${x.n}</b><span>${compte(x)} ${L('sur', 'of')} ${total(x)}</span><progress max="${total(x)}" value="${compte(x)}" aria-hidden="true"></progress></a>`).join('');
     $('c-titre').textContent = o.n === 'The Fish' ? L('Les poissons « the Fish »', '"the Fish" collection') : o.n;
     for (const e of document.querySelectorAll('[data-o]')) if (e.closest('form') === $('c-form')) e.hidden = !e.dataset.o.split(' ').includes(onglet);
     const l = { musee, objets: plus.objets, accessoires: plus.accessoires, poissons, trophees, grenouilles: trophees, timecharms, voyages }[onglet](q, o);

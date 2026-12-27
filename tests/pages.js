@@ -2,10 +2,12 @@
 const { chromium } = require('playwright'), path = require('path'), out = process.argv[2] === '-' ? '' : process.argv[2], choix = process.argv.slice(3);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pb = [];
+  // Les filtres repliés du téléphone sont ouverts d'office pour les tests ; leur état de départ est vérifié à part.
+  const page = async (...o) => { const x = await b.newPage(...o); await x.addInitScript(() => addEventListener('load', () => { window.PLIES = [...document.querySelectorAll('details.filtres')].map(d => d.open); setTimeout(() => { for (const d of document.querySelectorAll('details.filtres')) d.open = true; }, 0); })); return x; };
   // Pages anglaises : aucun mot français visible, sauf le bouton de langue ; liens et recherche au bon endroit.
   const FRANCAIS = /[àâçèéêëîïôùû«»]|\b(les|des|une|pour|avec|dans|sur|ton|tes|est|sont|et|du|voir|prix|aucun)\b/i;
   const anglais = async (p, [nom, w, h, theme]) => {
-    const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`en/${p} : introuvable ${r.url()}`); });
+    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme }); pg.on('pageerror', e => pb.push(`en/${p} ${nom} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`en/${p} : introuvable ${r.url()}`); });
     await pg.goto('file://' + path.resolve(__dirname, '..', p + '.html')); await pg.waitForTimeout(500);
     const lire = async quoi => { const t = (await pg.evaluate(() => { const c = document.body.cloneNode(true); for (const x of c.querySelectorAll('script,style,[lang=fr]')) x.remove(); return [c.textContent, ...[...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(x => ['aria-label', 'title', 'placeholder'].map(a => x.getAttribute(a) || '').join(' '))].join('\n').replace(/Stillgore Château|Déjà Vu Alley|Chocolat à la Vapeur/g, ''); })), m = t.match(FRANCAIS); if (m) pb.push(`en/${p} ${nom} ${quoi} : reste du français « ${t.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')} »`); if (/NaN|undefined/.test(t)) pb.push(`en/${p} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`en/${p} ${nom} ${quoi} : déborde`); if (out && !/\d/.test(quoi)) await pg.screenshot({ path: `${out}/en-${p}-${quoi}-${nom}.png`, fullPage: true }); };
     await lire('ouverture');
@@ -131,7 +133,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   const tester = async (p, [nom, w, h, theme]) => {
-    const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme });
+    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme });
     pg.on('pageerror', e => pb.push(`${p} ${nom} : ${e.message}`));
     await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
@@ -139,6 +141,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 15) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
     if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 15)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (/^(legal|avis|nouveautes)$/.test(p) ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
+    { const l = await pg.evaluate(() => window.PLIES || []); if (l.some(o => o !== (nom !== 'tel'))) pb.push(`${p} ${nom} : filtres mal repliés`); if (/^(flips|collections|donjons)$/.test(p) && !l.length) pb.push(`${p} : pas de filtres repliables`); }
     // Un même identifiant deux fois (page et en-tête) : la page écrirait au mauvais endroit.
     { const d = await pg.evaluate(() => { const l = [...document.querySelectorAll('[id]')].map(e => e.id); return l.filter((x, i) => l.indexOf(x) !== i); }); if (d.length) pb.push(`${p} : identifiant en double ${d}`); }
     if (await pg.locator('#nav .groupe').count() !== 3) pb.push(`${p} : menu non rangé`);
@@ -173,21 +176,21 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (p === 'collections') {
       const saine = async quoi => { const t = await pg.innerText('main') + await pg.innerText('#fiche'); if (/NaN|undefined|Infinity|null/.test(t)) pb.push(`collections ${nom} ${quoi} : valeur invalide`); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`collections ${nom} ${quoi} : déborde`); };
       const aller = async h => { await pg.evaluate(x => { location.hash = x; }, h); await pg.waitForFunction(() => document.getElementById('fiche').open === location.hash.includes('/'), null, { timeout: 4000 }).catch(() => pb.push('collections : fenêtre ' + h)); };
-      await saine('musée'); if (await pg.locator('#c-liste li').count() !== 60) pb.push('collections : 60 lignes attendues');
+      await saine('musée'); if (await pg.locator('#c-liste li').count() !== 20) pb.push('collections : 20 lignes attendues');
       for (const c of ['special', 'combat', '']) { await pg.selectOption('#c-cat', c); await saine('catégorie ' + c); }
       for (const o of ['ratio', 'xp', 'nom', 'prix']) { await pg.selectOption('#c-tri', o); await saine('tri ' + o); }
       for (const id of ['HYPERION', 'POWER_WITHER', 'DIVAN_DRILL', 'HUNTER_KNIFE', 'ASPECT_OF_THE_DRAGON', 'DOJO_BLACK_BELT']) { await aller('musee/' + id); await saine(id); if (out && ['HYPERION', 'POWER_WITHER'].includes(id)) await pg.screenshot({ path: `${out}/collections-${id}-${nom}.png` }); }
       await aller('musee/HYPERION'); if (!/Fabrication/.test(await pg.innerText('#fiche')) || !await pg.locator('#fiche .grille3').count()) pb.push('collections : craft absent');
       await pg.click('#fiche [data-c="m:HYPERION"]'); await pg.click('[data-fermer]'); await pg.reload(); await pg.waitForSelector('#c-liste li');
-      if (!/^[2-9] sur/.test(await pg.innerText('#onglets a:first-child span'))) pb.push('collections : don amélioré ou progression perdue');
-      for (const o of ['poissons', 'trophees', 'grenouilles', 'timecharms']) { await aller(o); await saine(o); if (out) await pg.screenshot({ path: `${out}/collections-${o}-${nom}.png` }); await pg.click('#c-liste input'); if (!/^1 sur/.test(await pg.innerText('#onglets a[aria-current] span'))) pb.push('collections : coche ' + o); }
-      await aller('voyages'); await saine('voyages'); if (await pg.locator('#c-liste li').count() !== 37) pb.push('collections : 37 parchemins attendus');
+      if (!/^[2-9] sur/.test(await pg.innerText('#onglets a:first-child > span'))) pb.push('collections : don amélioré ou progression perdue');
+      for (const o of ['poissons', 'trophees', 'grenouilles', 'timecharms']) { await aller(o); await saine(o); if (out) await pg.screenshot({ path: `${out}/collections-${o}-${nom}.png` }); await pg.click('#c-liste input'); if (!/^1 sur/.test(await pg.innerText('#onglets a[aria-current] > span'))) pb.push('collections : coche ' + o); }
+      await aller('voyages'); await saine('voyages'); if (await pg.locator('#c-liste li').count() !== 20 || (await pg.click('#c-plus'), await pg.locator('#c-liste li').count()) !== 37) pb.push('collections : 37 parchemins attendus');
       if (out) await pg.screenshot({ path: `${out}/voyages-${nom}.png`, fullPage: true });
       for (const id of ['DANGER_1', 'BASE_CAMP', 'BAYOU', 'RIFT_WIZARD_TOWER', 'TRAPPER_DEN']) { await aller(`voyages/${id}_TRAVEL_SCROLL`); await saine(id); if (out) await pg.screenshot({ path: `${out}/voyage-${id}-${nom}.png` }); }
       await aller('voyages/DANGER_1_TRAVEL_SCROLL'); const tx = await pg.innerText('#fiche'); if (!/Fabrication/.test(tx) || !/Hôtel des ventes/.test(tx) || !await pg.locator('#fiche .grille3').count()) pb.push('collections : craft du parchemin absent');
-      await aller('objets'); await saine('collections du jeu'); if (await pg.locator('#c-liste li').count() !== 60) pb.push('collections : 60 collections attendues');
+      await aller('objets'); await saine('collections du jeu'); if (await pg.locator('#c-liste li').count() !== 20) pb.push('collections : 20 collections attendues');
       await pg.fill('#c-q', 'speed talisman'); if (!/Sugar Cane/.test(await pg.innerText('#c-liste'))) pb.push('collections : recette introuvable par la recherche');
-      await pg.fill('#c-q', 'wheat'); await pg.fill('[data-o="WHEAT"]', '12k'); await pg.press('[data-o="WHEAT"]', 'Tab'); if (!/palier 7 sur 11/.test(await pg.innerText('#c-liste')) || !/^7 sur/.test(await pg.innerText('#onglets a[aria-current] span'))) pb.push('collections : palier du blé');
+      await pg.fill('#c-q', 'wheat'); await pg.fill('[data-o="WHEAT"]', '12k'); await pg.press('[data-o="WHEAT"]', 'Tab'); if (!/palier 7 sur 11/.test(await pg.innerText('#c-liste')) || !/^7 sur/.test(await pg.innerText('#onglets a[aria-current] > span'))) pb.push('collections : palier du blé');
       await pg.fill('[data-o="WHEAT"]', 'zzz'); await pg.press('[data-o="WHEAT"]', 'Tab'); if (await pg.getAttribute('[data-o="WHEAT"]', 'aria-invalid') !== 'true') pb.push('collections : quantité invalide acceptée');
       await aller('objets/REDSTONE'); await saine('redstone'); if (out) await pg.screenshot({ path: `${out}/collections-redstone-${nom}.png` });
       await aller('accessoires'); await saine('accessoires'); const e0 = parseInt((await pg.innerText('#c-tuiles b')).replace(/\s/g, ''), 10);
@@ -502,7 +505,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
   };
   // Guides (scripts/guides.js) : toutes les pages, dans les deux langues, sans erreur, sans débordement, icônes dessinées.
   const guides = async ([nom, w, h, theme]) => {
-    const pg = await b.newPage({ viewport: { width: w, height: h }, colorScheme: theme }), R = path.resolve(__dirname, '..'); let ou = ''; pg.on('pageerror', e => pb.push(`${ou} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`${ou} : introuvable ${r.url()}`); });
+    const pg = await page({ viewport: { width: w, height: h }, colorScheme: theme }), R = path.resolve(__dirname, '..'); let ou = ''; pg.on('pageerror', e => pb.push(`${ou} : ${e.message}`)); pg.on('requestfailed', r => { if (r.url().startsWith('file:')) pb.push(`${ou} : introuvable ${r.url()}`); });
     for (const d of ['guides', 'fr/guides']) for (const f of require('fs').readdirSync(path.join(R, d))) {
       ou = `${d}/${f} ${nom}`; await pg.goto('file://' + path.join(R, d, f), { waitUntil: 'domcontentloaded' });
       const x = await pg.evaluate(() => [document.documentElement.scrollWidth > innerWidth, [...document.querySelectorAll('[data-ic]')].some(e => !e.firstChild), document.querySelectorAll('#nav [aria-current]').length, document.querySelector('.marque').href, document.getElementById('langue').href]);

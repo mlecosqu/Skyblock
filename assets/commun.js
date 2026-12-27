@@ -188,3 +188,10 @@ const Prix = {
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.
   new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document.body, { childList: true, subtree: true });
 }
+
+// Filtres : ouverts sur grand écran, repliés sur téléphone pour montrer le résultat d'abord. Un filtre déjà réglé reste visible.
+if (innerWidth <= 600) {
+  const l = [...document.querySelectorAll('details.filtres')]; for (const d of l) d.open = false;
+  const regle = e => e.type === 'checkbox' ? e.checked !== e.defaultChecked : e.tagName === 'SELECT' ? e.selectedIndex > 0 && !e.options[e.selectedIndex]?.defaultSelected : e.value !== e.defaultValue;
+  addEventListener('load', () => { for (const d of l) if ([...d.querySelectorAll('input, select')].some(e => regle(e) && !e.closest('[hidden]'))) d.open = true; });
+}

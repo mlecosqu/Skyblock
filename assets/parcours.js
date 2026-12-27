@@ -6,7 +6,7 @@
   const champPasse = (n, l = L('Mot de passe', 'Password')) => `<label>${l}<span class="p-passe"><input id="passe" type="password" autocomplete="${n ? 'new' : 'current'}-password" required ${n ? 'minlength="10"' : ''} maxlength="200"><button type="button" data-voir aria-pressed="false">${L('Voir', 'Show')}</button></span></label>`;
   // Ce que Hypixel n'a pas donné est noté en français dans le profil gardé ; traduit seulement à l'affichage.
   const MANQUE = { 'niveaux de métier': 'Skill levels', 'Heart of the Mountain et Heart of the Forest': 'Heart of the Mountain and Heart of the Forest', attributs: 'attributes', familiers: 'pets', inventaire: 'inventory', armure: 'armor', équipement: 'equipment', 'coffre personnel': 'personal vault', 'garde-robe': 'wardrobe', accessoires: 'accessories', 'sac de pêche': 'fishing bag', 'sac à dos': 'backpack', tenues: 'loadouts', 'trousse à outils': 'toolkit', "sac d'accessoires": 'accessory bag', 'minions fabriqués': 'crafted minions', musée: 'museum' };
-  let moi = null, garde = memoire.lire('profil', null), choix = [], brut = null;
+  let moi = null, garde = memoire.lire('profil', null), choix = [], brut = null, lecture = null;
 
   if (!SERVEUR) { vue.innerHTML = `<p>${L('Bientôt, tu pourras créer un compte, associer ton pseudo Minecraft et voir ici quoi changer dans ton stuff. Les comptes ne sont pas encore ouverts.', 'Soon, you will be able to create an account, link your Minecraft username and see here what to change in your gear. Accounts are not open yet.')}</p><p>${L('En attendant, coche ce que tu as dans', 'Until then, check what you have in')} <a href="metiers.html#foraging/maxer">${L('Tout maxer', 'Max everything')}</a>${L(' : la page trouve déjà ton prochain achat utile.', ': the page already finds your next useful purchase.')}</p>`; return; }
   await injecter('assets/synchro.js');
@@ -54,7 +54,7 @@
     if (!moi.uuid) { pseudo(); return; }
     tableau();
     // Profil jamais lu ici, ou lu il y a plus de six heures : relu sans attendre un clic. Un refus (lecture récente sur un autre appareil) ne gêne pas.
-    if (!garde || !garde.r.quetes || Date.now() - garde.t > 216e5) try { await lireProfil(); } catch (e) { brut = null; dire(e.statut === 429 || e.statut === 502 ? '' : e.message, true); }
+    if (!garde || !garde.r.quetes || Date.now() - garde.t > 216e5) try { await lireProfil(); } catch (e) { if (e.statut === 429 && garde) dire(); else throw e; }
   }
 
   function pseudo() {
@@ -67,8 +67,19 @@
     brancherReglages();
   }
 
-  async function lireProfil(id) {
+  // Une seule lecture à la fois : un clic pendant celle de l'ouverture l'attend au lieu d'en demander une autre, que le serveur refuserait.
+  const lireProfil = id => lecture ||= lireUneFois(id).finally(() => { lecture = null; const b = $('lire'); if (b) { b.disabled = false; b.textContent = garde ? L('Actualiser', 'Refresh') : L('Lire mon profil', 'Read my profile'); } });
+  // Refus parce que la lecture date de moins de cinq minutes : si elle est déjà affichée, ce n'est pas une erreur.
+  async function relire() {
+    try { await lireProfil(); } catch (e) {
+      if (e.statut !== 429 || !e.attente || !garde?.r.quetes || Date.now() - garde.t > 36e4) throw e;
+      dire(L(`Tes pages sont à jour : ton profil a été lu à ${heure(garde.t)}. Nouvelle lecture possible dans ${minutes(e.attente)}.`, `Your pages are up to date: your profile was read at ${heure(garde.t)}. You can read it again in ${minutes(e.attente)}.`));
+    }
+  }
+  const heure = t => new Date(t).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  async function lireUneFois(id) {
     if (!id || !brut) {
+      const b = $('lire'); if (b) { b.disabled = true; b.textContent = L('Lecture…', 'Reading…'); }
       dire(L('Lecture de ton profil…', 'Reading your profile…')); brut = await Compte.appel('GET', '/profil'); choix = Profil.liste(brut);
       if (!choix.length) throw new Error(L("Hypixel ne montre aucun profil SkyBlock pour ce pseudo.", 'Hypixel shows no SkyBlock profile for this username.'));
     }
@@ -112,7 +123,7 @@
   }
   function tableau() {
     const r = garde?.r, N = window.METIERS.niveaux, b = lireMontant(memoire.lire('parcours-budget', '')) ?? ((r?.bourse || 0) + (r?.banque || 0));
-    vue.innerHTML = `<div class="p-tete2"><p><b>${esc(moi.pseudo)}</b>${r ? `, ${L('profil', 'profile')} ${esc(r.nom)}${r.niveauSb !== null ? `, SkyBlock ${r.niveauSb}` : ''}.<br><small>${L('Lu le', 'Read on')} ${new Date(garde.t).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</small>` : ''}</p><button type="button" class="fort" id="lire">${r ? L('Actualiser', 'Refresh') : L('Lire mon profil', 'Read my profile')}</button></div>
+    vue.innerHTML = `<div class="p-tete2"><p><b>${esc(moi.pseudo)}</b>${r ? `, ${L('profil', 'profile')} ${esc(r.nom)}${r.niveauSb !== null ? `, SkyBlock ${r.niveauSb}` : ''}.<br><small>${L('Lu le', 'Read on')} ${new Date(garde.t).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</small>` : ''}</p><button type="button" class="fort" id="lire"${lecture ? ' disabled' : ''}>${lecture ? L('Lecture…', 'Reading…') : r ? L('Actualiser', 'Refresh') : L('Lire mon profil', 'Read my profile')}</button></div>
       ${choix.length > 1 ? `<div class="champs filtre"><label>${L('Profil', 'Profile')}<select id="choix">${choix.map(x => `<option value="${esc(x.id)}"${x.id === r?.id ? ' selected' : ''}>${esc(x.nom)}${x.mode ? ` (${esc(x.mode)})` : ''}</option>`).join('')}</select></label></div>` : ''}
       ${r ? `<div class="tuiles">${[['Foraging', 'FORAGING'], ['Farming', 'FARMING'], ['Mining', 'MINING'], ['Fishing', 'FISHING'], ['Combat', 'COMBAT'], ['Enchanting', 'ENCHANTING'], ['Alchemy', 'ALCHEMY'], ['Carpentry', 'CARPENTRY'], ['Taming', 'TAMING'], ['Hunting', 'HUNTING']].filter(x => window.METIERS.niveaux[x[1]]).map(([n, k]) => [n, r.niveaux[k]]).concat([['Catacombs', r.cata]]).map(([n, x]) => `<div><span>${n}</span><b>${x ?? L('Non lu', 'Not read')}</b></div>`).join('')}</div>
       <p><a class="bouton fort" href="stats.html">${L('Voir mes stats et les améliorer', 'See and improve my stats')}</a></p>
@@ -122,7 +133,7 @@
       ${r.quetes ? `<details class="mod" id="q-inconnus"><summary>${L('Une quête finie n’est pas cochée ?', 'A finished quest is not checked?')}</summary><p>${L('Hypixel ne donne pas la liste des quêtes finies sous le nom du jeu. Le site coche celles que ton profil prouve et laisse les autres : coche-les à la main dans la page Quêtes.', 'Hypixel does not list finished quests under their in-game names. The site checks the ones your profile proves and leaves the rest: check those yourself on the Quests page.')}</p><p>${L(`Ton profil contient ${nf.format(r.quetes.inconnus)} repères que le site ne reconnaît pas encore. La liste copiée ne contient ni ton pseudo ni ton identifiant.`, `Your profile has ${nf.format(r.quetes.inconnus)} entries the site does not recognize yet. The copied list contains neither your username nor your ID.`)}</p><p class="actions"><button type="button" id="q-copier">${L('Copier la liste', 'Copy the list')}</button></p></details>` : ''}
       <p class="d-note">${L("The Fish et les voyages rapides se cochent à la main : nous n'avons pas trouvé où Hypixel les donne.", 'The Fish and fast travel must be checked by hand: we could not find where Hypixel gives them.')}</p>
       ${r.manque.length ? `<p class="d-note">${L("Hypixel n'a pas donné :", 'Hypixel did not give:')} ${[...new Set(r.manque)].map(x => esc(EN ? MANQUE[x] || x : x)).join(', ')}. ${L("Active l'API dans les réglages de SkyBlock en jeu, ou coche à la main. Une case déjà cochée le reste, même si l'objet est vendu. Seule exception : une pièce que ton niveau ne permet pas de porter.", 'Turn on the API in the SkyBlock settings in game, or check the boxes yourself. A box that is already checked stays checked, even if the item was sold. The only exception: a piece your level does not let you wear.')}</p>` : ''}` : `<p>${L('Le site lit ton profil public à ta demande, puis remplit ses pages. Rien ne change en jeu.', 'The site reads your public profile when you ask, then fills in its pages. Nothing changes in game.')}</p>`}${reglages()}`;
-    $('lire').onclick = e => agir(e.target, L('Lecture…', 'Reading…'), () => { brut = null; return lireProfil(); });
+    $('lire').onclick = e => agir(e.target, L('Lecture…', 'Reading…'), relire);
     if ($('q-copier')) $('q-copier').onclick = e => copier(e.target, JSON.stringify(r.quetes.indices));
     if ($('choix')) $('choix').onchange = e => agir(null, '', () => lireProfil(e.target.value));
     if ($('budget')) $('budget').onchange = e => { const v = e.target.value.trim(); if (v && lireMontant(v) === null) { dire(L('Écris un montant, par exemple 5M ou 200k.', 'Write an amount, for example 5M or 200k.'), true); return; } dire(); memoire.ecrire('parcours-budget', v); tableau(); $('budget').focus(); };

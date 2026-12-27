@@ -373,6 +373,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#q', 'better pickaxe');
       const pioche = await pg.innerText('#res');
       for (const x of ['Thomas Pickson Jr.', 'X -4, Y 68, Z -265', '25 coins']) if (!pioche.includes(x)) pb.push('Better Pickaxe : ' + x);
+      if (!/fairy-souls\.html#mining_1\/@/.test(await pg.getAttribute('#res a.xyz', 'href'))) pb.push('quêtes : coordonnées sans lien vers la carte');
       if (out) await pg.screenshot({ path: `${out}/pioche-${nom}.png`, fullPage: true });
       await pg.fill('#q', '');
       await pg.selectOption('#dom', 'foraging'); await pg.check('[data-k="j:foraging-tutorial"]');
@@ -392,6 +393,9 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('[data-slayer="zombie"]'); await pg.fill('#s-xp', '100000'); await pg.selectOption('#s-but', '9');
       if (!/600/.test(await pg.innerText('#s-res tbody tr:nth-child(5)'))) pb.push('quêtes : nombre de boss'); await voir('slayer calculé');
       await pg.fill('#s-xp', ''); if (!/nombre entier/.test(await pg.innerText('#s-res'))) pb.push('quêtes : XP invalide muette');
+      // Un contact Abiphone : la carte s'ouvre sur lui, et le retour ramène à lui.
+      await pg.click('[data-partie="echanges"]'); await pg.click('#c-maxwell a.xyz, [id$="maxwell"] a.xyz'); await pg.waitForURL(/fairy-souls\.html#hub\/@/); if (!await pg.waitForFunction(() => /Maxwell/.test(document.querySelector('#fiche h2')?.textContent) && /Warp/.test(document.getElementById('fiche').textContent), null, { timeout: 20000 }).catch(() => null)) pb.push('quêtes : contact absent de la carte');
+      await cliche('contact-carte'); await pg.goBack(); if (!await pg.waitForFunction(() => { const e = document.querySelector('[id$="maxwell"]')?.getBoundingClientRect(); return e && e.top >= 0 && e.top < innerHeight; }, null, { timeout: 8000 }).catch(() => null)) pb.push('quêtes : retour de la carte perdu'); await cliche('contacts-retour');
       await pg.click('[data-partie="jour"]'); await voir('factions'); await cliche('factions');
       for (const c of ['Mage', 'Barbarian']) { await pg.selectOption('#f-camp', c); for (const r of ['0', '6999', '20000']) { await pg.fill('#f-rep', r); await voir('réputation ' + r); } }
       await pg.$$eval('#f-res details', l => l.forEach(d => { d.open = true; })); await voir('factions dépliées');

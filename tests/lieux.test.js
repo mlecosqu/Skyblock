@@ -17,3 +17,10 @@ test('nouveautés : textes complets, pages existantes, jours du plus récent au 
   const N = w.NOUVEAUTES; assert.deepEqual(N.map(x => x.d), N.map(x => x.d).sort().reverse());
   for (const x of N) for (const [g, t, d, u] of x.l) { assert.ok(['ajout', 'mieux', 'corrige'].includes(g), t); assert.ok(t && d); if (u) assert.ok(fs.existsSync(path.join(R, u.split('#')[0])), u); }
 });
+
+test('coordonnées cliquables : îles connues, texte protégé, pas de lien sans carte', () => {
+  for (const i of w.FAIRY.iles) assert.equal(Lieux.CARTES[i.nom], i.id); for (const id of Object.values(Lieux.CARTES)) assert.ok(w.FAIRY.iles.some(i => i.id === id), id);
+  assert.match(Lieux.lien('Hub', [1.5, 70, -3], 'A "<b>', 'ici'), /^<a class="xyz" href="fairy-souls\.html#hub\/@1\.5,70,-3\/A%20%22%3Cb%3E"/); assert.equal(Lieux.lien('Rift', [1, 2, 3], 'x', 'ici'), '<span class="xyz">ici</span>');
+  assert.match(Lieux.lier('Contre 5. Spider&#39;s Den, X -4, Y 68, Z -265.', 'P'), /Spider&#39;s Den, <a [^>]*#combat_1\/@-4,68,-265\/P"[^>]*>X -4, Y 68, Z -265<\/a>\.$/);
+  assert.equal(Lieux.lier('Rift, X 1, Y 2, Z 3', 'P'), 'Rift, X 1, Y 2, Z 3'); assert.match(Lieux.lier('en X 1, Y 2, Z 3', 'P', 'Hub'), /#hub\/@1,2,3\/P/);
+});

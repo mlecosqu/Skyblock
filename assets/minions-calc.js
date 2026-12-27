@@ -26,6 +26,17 @@ const Minions = (() => {
     for (let j = codes.length - 1, i = n; j >= 0; j--) if (choix[j][i]) { const k = choix[j][i]; l.push({ code: codes[j], n: k, cout: chaines[codes[j]].slice(0, k).reduce((a, b) => a + b, 0) }); i -= k; }
     return { total: t[n], l: l.sort((a, b) => a.cout / a.n - b.cout / b.n) };
   }
+  // Fabrications déjà comptées et coûts de celles qui restent. faits : { code: plus haut niveau fabriqué }. chaine(code) : [{ t, cout }]. limite(code) : dernier niveau proposé.
+  function restants(J, faits, chaine, limite) {
+    const chaines = {}, niveau = {}; let n = 0;
+    for (const c in J.minions) {
+      const t = Object.keys(J.minions[c].t).map(Number), bas = Math.min(...t), haut = Math.max(...t), v = faits[c], a = Number.isInteger(v) && v >= Math.max(1, bas - 1) && v <= haut ? v : 0;
+      niveau[c] = a; if (a) n += a - bas + 1;
+      // Un niveau I qui ne se fabrique pas (Snow, Flower) : sans lui, la suite n'est pas proposée.
+      chaines[c] = bas > 1 && !a ? [] : chaine(c).filter(x => x.t > a && x.t <= (limite ? limite(c) : haut)).map(x => x.cout);
+    }
+    return { n, chaines, niveau };
+  }
   // Ajoute au jeu de données les niveaux XII, vendus par un PNJ contre le niveau XI, des objets, des coins ou une autre monnaie.
   function completer(J, xii) {
     const MONNAIE = { Pelts: 'SKYBLOCK_PELT', 'North Stars': 'SKYBLOCK_NORTH_STAR' };
@@ -61,6 +72,6 @@ const Minions = (() => {
     const parJour = c?.h ? achat(c.id) * 24 / c.h : 0, mise = (cout || 0) + (c && !c.h ? achat(c.id) : 0) + o.ameliorations.filter(Boolean).reduce((s, m) => s + achat(m.id), 0), net = p.brut - parJour;
     return { net, parJour, mise, sans, jours: net > 0 ? mise / net : null };
   }
-  return { completer, produire, bilan, PALIERS, emplacements, prochain, moinsCher };
+  return { restants, completer, produire, bilan, PALIERS, emplacements, prochain, moinsCher };
 })();
 if (typeof module !== 'undefined') module.exports = Minions;

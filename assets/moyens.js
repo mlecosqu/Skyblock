@@ -66,5 +66,34 @@ const Moyens = (() => {
     if (!sansRecette) h += ficheRecette(id, l.find(x => x.t === 'craft')?.forge ?? null);
     return h + `<p class="actions">${!sansRecette && (Prix.p[id] || window.HDV.p[id]) ? `<a class="bouton" href="${lieu(id)}">${L('Évolution du prix', 'Price history')}</a>` : ''}${C.wiki[id] ? `<a class="bouton" href="https://hypixelskyblock.minecraft.wiki/w/${esc(C.wiki[id])}">${L('Page du wiki', 'Wiki page')}</a>` : ''}</p>`;
   }
-  return { moyens, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
+  // Accessoires : prix pour passer d'une version à une autre de la même famille. fam : [[{ id }]]. Gardé en mémoire : en refaire un quand les prix changent.
+  function passeur(fam) {
+    const caisse = new Map();
+    // Prix d'un ingrédient pour n exemplaires, au moins cher.
+    const prixDe = (id, n) => { const l = id === 'SKYBLOCK_COIN' ? n : Calc.comparer(Prix.p, recettes, id, n, options()).filter(x => x[0] !== "Ordre d'achat au bazar")[0]?.[1]; return fini(l) ? l : null; };
+    // Passer de la version « de » (déjà possédée) à la version « vers » : l'acheter, ou la fabriquer en utilisant celle qu'on a.
+    function passer(i, de, vers) {
+      const cle = `${i}/${de}/${vers}`; if (caisse.has(cle)) return caisse.get(cle);
+      const id = fam[i][vers].id, m = meilleur(id);
+      let r = m ? { c: m.c, n: m.n } : null;
+      if (de >= 0) for (const x of F.recettes[id] || []) {
+        let c = 0;
+        for (const [j, q] of Object.entries(x.i)) {
+          const k = fam[i].findIndex(y => y.id === j);
+          const un = k === de ? 0 : k > de && k < vers ? passer(i, de, k)?.c : undefined, reste = un === undefined ? prixDe(j, q) : q > 1 ? prixDe(j, q - 1) : 0;
+          if (!fini(reste) || un === null) { c = null; break; }
+          c += reste + (un || 0);
+        }
+        if (c !== null && x.q === 1 && (!r || c < r.c)) r = { c, n: x.f ? L('Amélioration à la forge', 'Upgrade at the Forge') : L('Amélioration du tien', 'Upgrade of yours') };
+      }
+      caisse.set(cle, r); return r;
+    }
+    return passer;
+  }
+  // Ce que donne un palier de collection, texte du jeu traduit.
+  const milliers = s => s.replace(/(\d),(?=\d{3})/g, '$1\u00a0');
+  const francais = u => EN ? u.replace(/[\ue000-\uf8ff]/g, '') : u.replace(/^(.+) Recipes?$/, 'Recette : $1').replace(/^(.+) Trade$/, 'Échange : $1').replace(/^(.+) Exp Discount \(-25%\)$/, 'Enchantement $1 : 25 % d\'XP en moins à payer')
+    .replace(/^\+([\d,]+) (\w+) Experience$/, (_, n, m) => `+${milliers(n)} XP de ${m}`).replace(/^\+(\d+) (.+) Slots$/, '+$1 emplacements : $2').replace(/^\+(\d+) (\w+) Level Cap$/, 'Niveau maximum de $2 +$1')
+    .replace(/^Access to the Personal Bank \(and \/bank with Cookie Buff\)$/, 'Banque personnelle (et /bank avec un Booster Cookie)').replace(/[\ue000-\uf8ff]/g, '');
+  return { passeur, francais, moyens, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
 })();

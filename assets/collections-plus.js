@@ -6,10 +6,7 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
 
   // --- Collections du jeu ---
   const cols = Object.entries(P.col).flatMap(([cat, l]) => l.map(([id, n, p]) => ({ id, cat, n, p }))), parCol = new Map(cols.map(c => [c.id, c])), quantites = memoire.lire('collections-objets', {});
-  const milliers = s => s.replace(/(\d),(?=\d{3})/g, '$1\u00a0');
-  const francais = u => EN ? u.replace(/[\ue000-\uf8ff]/g, '') : u.replace(/^(.+) Recipes?$/, 'Recette : $1').replace(/^(.+) Trade$/, 'Échange : $1').replace(/^(.+) Exp Discount \(-25%\)$/, 'Enchantement $1 : 25 % d\'XP en moins à payer')
-    .replace(/^\+([\d,]+) (\w+) Experience$/, (_, n, m) => `+${milliers(n)} XP de ${m}`).replace(/^\+(\d+) (.+) Slots$/, '+$1 emplacements : $2').replace(/^\+(\d+) (\w+) Level Cap$/, 'Niveau maximum de $2 +$1')
-    .replace(/^Access to the Personal Bank \(and \/bank with Cookie Buff\)$/, 'Banque personnelle (et /bank avec un Booster Cookie)').replace(/[\ue000-\uf8ff]/g, '');
+  const { francais } = Moyens;
   const etat = c => K.paliers(c.p, quantites[c.id]);
   const icone = c => dessin(c.id.replace(':', '-'));
   function objets(q) {
@@ -45,26 +42,7 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
   const possede = i => { for (let k = fam[i].length; k--;) if (fait.has('a:' + fam[i][k].id)) return k; return -1; };
   const nomFamille = i => { const m = fam[i].map(x => joli(x.id).split(' ')); if (m.length === 1) return joli(fam[i][0].id); let k = 0; while (m.every(x => x[k] && x[k] === m[0][k])) k++; return k && !/^(of|the)$/i.test(m[0][k - 1]) ? m[0].slice(0, k).join(' ').replace(/ -$/, '') : joli(fam[i].at(-1).id); };
   const noms = fam.map((_, i) => nomFamille(i));
-  let caisse = new Map();
-  // Prix d'un ingrédient pour n exemplaires, au moins cher.
-  const prixDe = (id, n) => { const l = id === 'SKYBLOCK_COIN' ? n : Calc.comparer(Prix.p, recettes, id, n, options()).filter(x => x[0] !== "Ordre d'achat au bazar")[0]?.[1]; return fini(l) ? l : null; };
-  // Passer de la version « de » (déjà possédée) à la version « vers » : l'acheter, ou la fabriquer en utilisant celle qu'on a.
-  function passer(i, de, vers) {
-    const cle = `${i}/${de}/${vers}`; if (caisse.has(cle)) return caisse.get(cle);
-    const id = fam[i][vers].id, m = meilleur(id);
-    let r = m ? { c: m.c, n: m.n } : null;
-    if (de >= 0) for (const x of F.recettes[id] || []) {
-      let c = 0;
-      for (const [j, q] of Object.entries(x.i)) {
-        const k = fam[i].findIndex(y => y.id === j);
-        const un = k === de ? 0 : k > de && k < vers ? passer(i, de, k)?.c : undefined, reste = un === undefined ? prixDe(j, q) : q > 1 ? prixDe(j, q - 1) : 0;
-        if (!fini(reste) || un === null) { c = null; break; }
-        c += reste + (un || 0);
-      }
-      if (c !== null && x.q === 1 && (!r || c < r.c)) r = { c, n: x.f ? L('Amélioration à la forge', 'Upgrade at the Forge') : L('Amélioration du tien', 'Upgrade of yours') };
-    }
-    caisse.set(cle, r); return r;
-  }
+  let passer = Moyens.passeur(fam);
   const cout = (i, de, k) => passer(i, de, k)?.c ?? null;
   const BOSS = { zombie: 'Zombie', spider: 'Spider', wolf: 'Wolf', enderman: 'Enderman', blaze: 'Blaze', vampire: 'Vampire' };
   const condition = id => (A.cond[id] || []).map(c => c.type === 'SLAYER' ? L(`slayer ${BOSS[c.slayer_boss_type] || c.slayer_boss_type} ${c.level}`, `${BOSS[c.slayer_boss_type] || c.slayer_boss_type} Slayer ${c.level}`) : c.type === 'HEART_OF_THE_MOUNTAIN' ? `Heart of the Mountain ${c.tier}` : '').filter(Boolean).join(', ');
@@ -110,7 +88,7 @@ window.CollectionsPlus = ({ fait, garder, tuile, sansAccent, adresse }) => {
   }
   $('o-cat').innerHTML = `<option value="">${L('Toutes', 'All')}</option>` + Object.entries(CAT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
   return {
-    objets, accessoires, ficheObjet, ficheAccessoire, panier, choisir, vider: () => { caisse = new Map(); },
+    objets, accessoires, ficheObjet, ficheAccessoire, panier, choisir, vider: () => { passer = Moyens.passeur(fam); },
     noterObjet(id, s) { const n = s.trim() ? lireMontant(s) : 0; if (n === null) return false; if (n) quantites[id] = Math.floor(n); else delete quantites[id]; memoire.ecrire('collections-objets', quantites); return true; },
     connait: (o, id) => o === 'objets' ? parCol.has(id) : o === 'accessoires' && rangDe.has(id),
     paliersFaits: () => cols.reduce((s, c) => s + etat(c).atteint, 0), paliersTotal: cols.reduce((s, c) => s + c.p.length, 0),

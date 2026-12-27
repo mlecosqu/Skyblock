@@ -44,3 +44,8 @@ test('sets de foraging : pièces mélangées, comptées comme dans le menu du je
 test('détail du total : la somme des lignes redonne le total', () => {
   for (const d of Object.values(M)) for (const [s] of d.stats) for (const [c] of d.cibles) { const som = k => C.parts(d.lignes, max, k, c).reduce((a, x) => a + x[1], 0); pres(som(s) * (1 + som(s + 'p') / 100), C.total(d.lignes, max, s, c)); }
 });
+test('boosters de Foraging : pose à l’enclume comptée, valeurs de la 0.27', () => {
+  const l = id => M.foraging.lignes.find(x => x[0] === id), prix = () => 100;
+  assert.equal(C.cout(C.achats(l('b-hache'), 0, 'fig'), prix), 250100); assert.equal(C.cout(C.achats(l('b-armure2'), 1, 'fig'), prix), 3 * 250100); assert.equal(C.cout(C.achats(l('f-equip'), 0, 'fig'), prix), 4 * 10100);
+  for (const [k, c, a, b, d] of [['b', 'sw', 10, 5, 2], ['f', 'fo', 20, 10, 5]]) [['hache', a], ['armure', b], ['equip', d]].forEach(([g, v]) => assert.equal(l(`${k}-${g}`)[3][c] + l(`${k}-${g}2`)[3][c], v));
+});

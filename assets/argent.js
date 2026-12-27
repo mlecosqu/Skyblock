@@ -13,6 +13,7 @@
   const VIA = { bazar: L('vente immédiate au bazar', 'instant sell at the Bazaar'), ordre: L('ordre de vente au bazar', 'sell order at the Bazaar'), pnj: L('vente à un PNJ', 'sold to an NPC'), hdv: L("annonce à l'hôtel des ventes", 'listed at the Auction House') };
   const nombre = x => x < 0.01 ? L('< 0,01', '< 0.01') : x < 10 ? nf2.format(x) : nf.format(x);
   let r = null, ouverte = null;
+  const ouvertes = new Set();
 
   const M = () => ({ P: Prix.p, H: H.p, pnj: F.pnj, compact });
   function reglages() {
@@ -47,8 +48,9 @@
     const actif = document.activeElement?.dataset?.t;
     // Les catégories suivent leur meilleure tâche.
     const l = cats.map(n => [n, vus.filter(v => v.t.cat === n).sort((a, b) => a.heure === null && b.heure === null ? tri(a, b) : tri(a, b))]).filter(x => x[1].length).sort((a, b) => (b[1][0].heure ?? -Infinity) - (a[1][0].heure ?? -Infinity));
+    const court = (n, v) => v.length > 4 && !ouvertes.has(n) && !$('q').value.trim() && !$('cat').value;
     $('cats').innerHTML = l.map(([n, v]) => `<button type="button" data-cat="${n}">${n} (${v.length})</button>`).join('');
-    $('res').innerHTML = l.map(([n, v]) => `<h2 id="c-${cats.indexOf(n)}" tabindex="-1">${n}</h2><table class="stack gains"><thead><tr><th>${L('Tâche', 'Task')}</th><th>${L('Coins par heure', 'Coins per hour')}</th><th>${L('Par unité', 'Per unit')}</th><th>${L('Île', 'Island')}</th></tr></thead><tbody>${v.map(({ t, g, heure, source }) => `<tr><td><button type="button" class="lien" data-t="${t.id}" aria-haspopup="dialog"><i class="mini-ic">${icone(t)}</i>${esc(t.nom)}</button></td><td>${heure === null ? '' : `<b class="${heure < 0 ? 'baisse' : 'gain'}">${coins(heure)}</b> `}<small>${source}</small></td><td>${g && g.unite !== null ? `${coins(g.unite)} <small>${L('par', 'per')} ${UNITE(t)}</small>` : L('<small>inconnu</small>', '<small>unknown</small>')}</td><td>${esc(t.ile)}</td></tr>`).join('')}</tbody></table>`).join('') || L('<p>Aucune tâche ne correspond à ta recherche.</p>', '<p>No task matches your search.</p>');
+    $('res').innerHTML = l.map(([n, v]) => `<h2 id="c-${cats.indexOf(n)}" tabindex="-1">${n}</h2><table class="stack gains"><thead><tr><th>${L('Tâche', 'Task')}</th><th>${L('Coins par heure', 'Coins per hour')}</th><th>${L('Par unité', 'Per unit')}</th><th>${L('Île', 'Island')}</th></tr></thead><tbody>${(court(n, v) ? v.slice(0, 3) : v).map(({ t, g, heure, source }) => `<tr><td><button type="button" class="lien" data-t="${t.id}" aria-haspopup="dialog"><i class="mini-ic">${icone(t)}</i>${esc(t.nom)}</button></td><td>${heure === null ? '' : `<b class="${heure < 0 ? 'baisse' : 'gain'}">${coins(heure)}</b> `}<small>${source}</small></td><td>${g && g.unite !== null ? `${coins(g.unite)} <small>${L('par', 'per')} ${UNITE(t)}</small>` : L('<small>inconnu</small>', '<small>unknown</small>')}</td><td>${esc(t.ile)}</td></tr>`).join('')}</tbody></table>${court(n, v) ? `<p><button type="button" data-plus="${esc(n)}">${L(`Voir les ${v.length} tâches`, `See all ${v.length} tasks`)}</button></p>` : ''}`).join('') || L('<p>Aucune tâche ne correspond à ta recherche.</p>', '<p>No task matches your search.</p>');
     if (actif) document.querySelector(`[data-t="${CSS.escape(actif)}"]`)?.focus({ preventScroll: true });
   }
 
@@ -101,6 +103,7 @@
     const q = s => e.target.closest(s);
     let b;
     if (b = q('[data-t]')) detail(b.dataset.t);
+    else if (b = q('[data-plus]')) { const n = b.dataset.plus, i = cats.indexOf(n); ouvertes.add(n); rendu(); $('c-' + i).nextElementSibling.querySelectorAll('[data-t]')[3].focus(); }
     else if (b = q('[data-cat]')) { const h = $('c-' + cats.indexOf(b.dataset.cat)); h.scrollIntoView(); h.focus({ preventScroll: true }); }
     else if (e.target === boite || q('[data-fermer]')) boite.close();
     else if (q('[data-rythme-non]')) { delete rythmes[ouverte]; garder(); }

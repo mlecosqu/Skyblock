@@ -35,7 +35,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await aller(''); await lire('favoris');
     }
     if (p === 'argent') {
-      const n = await pg.locator('#res [data-t]').count(); if (n < 190) pb.push('en/argent : tâches manquantes');
+      await pg.evaluate(() => { let b; while (b = document.querySelector('[data-plus]')) b.click(); }); const n = await pg.locator('#res [data-t]').count(); if (n < 190) pb.push('en/argent : tâches manquantes');
       // Toutes les fiches, lues d'un coup, puis une fiche remplie avec ses erreurs.
       const t = await pg.evaluate(() => { let t = ''; for (const i of [...document.querySelectorAll('#res [data-t]')].map(b => b.dataset.t)) { document.querySelector(`[data-t="${i}"]`).click(); const c = document.getElementById('f-corps'); t += `\n${i} : ${c.textContent}`; document.getElementById('fiche').close(); } return t; }), m = t.match(FRANCAIS); if (m) pb.push('en/argent fiche : ' + t.slice(Math.max(0, m.index - 60), m.index + 40)); if (/NaN|undefined/.test(t)) pb.push('en/argent fiche : valeur invalide');
       await pg.click('[data-t="zombie-5"]'); await pg.fill('#rythme', '7'); await pg.press('#rythme', 'Enter'); await pg.click('[data-chrono]'); await lire('chrono'); await pg.click('[data-chrono]'); await pg.click('#f-mesure [type=submit]'); await lire('vide');
@@ -72,7 +72,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.selectOption('#g-carburant', 'CATALYST'); await pg.selectOption('#g-am1', 'DIAMOND_SPREADING'); await pg.selectOption('#g-cat', { index: 1 }); await lire('double 1'); await pg.fill('#g-nb', '0'); await lire('erreur 1'); await pg.fill('#g-nb', '3'); await pg.click('[data-m]'); await lire('fiche'); await pg.click('[data-fermer]');
       await pg.click('[data-partie="places"]'); await lire('places'); await pg.click('[data-fait]'); for (const n of ['4', '11']) { await pg.selectOption('#e-tous', n); await lire('tous ' + n); } await pg.check('#e-xii'); await pg.fill('#e-q', 'zz'); await lire('introuvable');
     }
-    if (p === 'fairy-souls') {
+    if (p === 'fairy-souls') { for (const x of ['#options', 'details:has(> #liste)', 'details:has(> #hors)']) await pg.click(x + ' > summary');
       await pg.click('#v2'); await pg.fill('#speed', '100'); await pg.click('#tournees [data-tour=""]');
       for (const i of await pg.$$eval('#ile option', l => l.map(o => o.value))) {
         await pg.selectOption('#ile', i); await lire(i + ' 1');
@@ -139,6 +139,9 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 15) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
     if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 15)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (/^(legal|avis|nouveautes)$/.test(p) ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);
+    // Un même identifiant deux fois (page et en-tête) : la page écrirait au mauvais endroit.
+    { const d = await pg.evaluate(() => { const l = [...document.querySelectorAll('[id]')].map(e => e.id); return l.filter((x, i) => l.indexOf(x) !== i); }); if (d.length) pb.push(`${p} : identifiant en double ${d}`); }
+    if (await pg.locator('#nav .groupe').count() !== 3) pb.push(`${p} : menu non rangé`);
     const t = await pg.innerText('body');
     if (/NaN|undefined|Infinity/.test(t)) pb.push(`${p} ${nom} : valeur invalide affichée`);
     if (await pg.$('#releve')) console.log(p, nom, await pg.innerText('#releve'));
@@ -289,7 +292,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (await pg.evaluate(() => localStorage.getItem('carnet.essai') || !localStorage.getItem('autre'))) pb.push('legal : mauvais effacement');
     }
     if (p === 'argent') {
-      if (await pg.locator('#res [data-t]').count() < 190) pb.push('argent : tâches manquantes');
+      if (await pg.locator('#res [data-t]').count() > 45) pb.push('argent : liste non raccourcie'); await pg.evaluate(() => { let b; while (b = document.querySelector('[data-plus]')) b.click(); }); if (await pg.locator('#res [data-t]').count() < 190) pb.push('argent : tâches manquantes');
       await pg.click('[data-t="zombie-5"]'); await pg.fill('#rythme', '7'); await pg.press('#rythme', 'Enter');
       if (out) await pg.screenshot({ path: `${out}/argent-fiche-${nom}.png` });
       if (!(await pg.innerText('.f-tete + .tuiles')).includes('Ton rythme')) pb.push('argent : rythme ignoré');
@@ -302,7 +305,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.fill('#vitesse', '3000'); await pg.fill('#q', '');
       for (const i of await pg.$$eval('#res [data-t]', l => l.map(b => b.dataset.t))) { await pg.evaluate(k => document.querySelector(`[data-t="${k}"]`).click(), i); const x = await pg.innerText('#fiche'); if (/NaN|undefined|Infinity/.test(x)) pb.push('argent : fiche ' + i); await pg.evaluate(() => document.getElementById('fiche').close()); }
     }
-    if (p === 'fairy-souls') {
+    if (p === 'fairy-souls') { for (const x of ['#options', 'details:has(> #liste)', 'details:has(> #hors)']) await pg.click(x + ' > summary');
       await pg.locator('.vers[data-w="/warp castle"]').focus(); await pg.keyboard.press('Enter'); await pg.waitForSelector('#warp .moyens', { timeout: 20000 }).catch(() => pb.push('carte : prix du warp absents'));
       if (!/Lonely Philosopher/.test(await pg.innerText('#warp'))) pb.push('carte : moyen du warp absent');
       if (out) await pg.locator('#warp').screenshot({ path: `${out}/warp-${nom}.png` });
@@ -317,6 +320,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('#b-ok'); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression non comptée');
       await pg.reload(); if (!(await pg.innerText('#c-ile')).startsWith('1/')) pb.push('fairy : progression perdue');
       // Tournées, saisie rapide, récompenses et fairy souls hors de la carte.
+      for (const x of ['#options', 'details:has(> #liste)', 'details:has(> #hors)']) await pg.click(x + ' > summary');
       await pg.click('#v2');
       const compte = async () => (await pg.innerText('#c-tot')).split('/').map(Number), [c0, tout] = await compte(); if (tout !== 295 || c0 !== 1) pb.push('fairy : total ' + tout);
       await pg.click('#tout'); if ((await compte())[0] !== 81) pb.push('fairy : île entière'); await pg.click('#annuler'); if ((await compte())[0] !== c0) pb.push('fairy : annuler une île entière');
@@ -511,7 +515,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.click('#v2'); if (await pg.locator('#carte .repere').count() !== 1) pb.push('plan : lieu absent'); await pg.click('#l-x'); if (await pg.locator('#carte .repere').count() || !await pg.locator('#carte .soul').count()) pb.push('carte : lieu pas fermé'); await pg.click('#v3');
     await pg.goto('file://' + path.join(R, 'fr/index.html') + '#' + encodeURIComponent('où est le millenial blaze')); await pg.click('#reponse a[href*="fairy-souls.html#crimson_isle/@"]', { timeout: 15000 }); await pg.waitForSelector('#fiche .lieu', { timeout: 15000 }); await pg.evaluate(() => { location.hash = 'hub/@1,-,3/<b>x'; }); await pg.evaluate(() => { location.hash = 'mining_3/@0,,92/<img src=x onerror=alert(1)>'; }); await pg.waitForFunction(() => /<img/.test(document.querySelector('#fiche h2')?.textContent)); if (await pg.locator('#fiche img').count()) pb.push('carte : nom de lieu non protégé');
     await pg.goto('file://' + path.join(R, 'fr/index.html') + '#' + encodeURIComponent('quoi de neuf en 0.28')); await pg.click('#reponse a[href="patchs.html#0.28"]', { timeout: 15000 }); await pg.waitForSelector('[id="0.28"] details[open]'); await pg.click('#p-themes [data-k=peche]'); if (await pg.locator('.patch li:has-text("Minage")').count() || !await pg.locator('.patch').count()) pb.push('patchs : filtre');
-    await pg.goto('file://' + path.join(R, 'fr/index.html')); for (const d of ['printemps', 'ete', 'automne', 'hiver', 'halloween', 'noel', 'paques', 'sans', 'auto']) { await pg.selectOption('#decor', d); const v = await pg.evaluate(() => [document.documentElement.dataset.decor || 'sans', document.querySelectorAll('#ile path').length, document.documentElement.scrollWidth - innerWidth]); if (d !== 'auto' && v[0] !== d || v[1] < 100 || v[2] > 0) pb.push(`décor ${d} : ${v}`); } await pg.selectOption('#decor', 'halloween'); await pg.reload(); if (await pg.evaluate(() => document.documentElement.dataset.decor) !== 'halloween') pb.push('décor : choix oublié'); await pg.evaluate(() => localStorage.removeItem('carnet.decor'));
+    await pg.goto('file://' + path.join(R, 'fr/index.html')); for (const d of ['printemps', 'ete', 'automne', 'hiver', 'halloween', 'noel', 'paques', 'sans', 'auto']) { await pg.selectOption('#choix-decor', d); const v = await pg.evaluate(() => [document.documentElement.dataset.decor || 'sans', document.querySelectorAll('#ile path').length, document.documentElement.scrollWidth - innerWidth]); if (d !== 'auto' && v[0] !== d || v[1] < 100 || v[2] > 0) pb.push(`décor ${d} : ${v}`); } await pg.selectOption('#choix-decor', 'halloween'); await pg.reload(); if (await pg.evaluate(() => document.documentElement.dataset.decor) !== 'halloween') pb.push('décor : choix oublié'); await pg.evaluate(() => localStorage.removeItem('carnet.decor'));
     await pg.goto('file://' + path.join(R, 'fr/minions.html') + '#cout/SNOW'); await pg.waitForTimeout(300); if (await pg.inputValue('#mi') !== 'SNOW') pb.push('minions.html#cout/SNOW');
     await pg.close();
   };

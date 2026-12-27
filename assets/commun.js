@@ -14,6 +14,8 @@ function lireMontant(s) {
 }
 // Adresse du serveur des comptes (dossier serveur/), sans barre à la fin. Vide hors de skymentor.app : pas de comptes, et la page « Mon parcours » n'est pas dans le menu.
 const SERVEUR = window.SERVEUR_ESSAI ?? (location.hostname === 'skymentor.app' ? 'https://api.skymentor.app' : '');
+// À passer à true en même temps que la variable OUVERT du serveur : les textes proposent alors de créer un compte.
+const INSCRIPTIONS = window.INSCRIPTIONS_ESSAI ?? false;
 const memoire = {
   lire(k, d) { try { return JSON.parse(localStorage.getItem('carnet.' + k)) ?? d; } catch { return d; } },
   // Avancement affiché par l'accueil : { page: [fait, total] }, écrit par chaque page.
@@ -132,19 +134,33 @@ const Prix = {
 };
 {
   // Menu : à gauche sur grand écran, derrière le bouton « Menu » sur téléphone. [adresse, nom, icône dessinée dans un carré de 16].
-  const pages = [
-    ['index.html', L('Accueil', 'Home'), 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'], ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
-    ['flips.html#hdv', L('Hôtel des ventes', 'Auction House'), 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'], ['objet.html', L("Prix d'un objet", 'Item prices'), 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
+  // Rangé par but : une ligne d'un seul texte ouvre un groupe.
+  const menu = [
+    ['index.html', L('Accueil', 'Home'), 'M2 8l6-5.5L14 8M4 7v6.5h8V7M6.7 13.5V10h2.6v3.5'],
+    ['Coins'],
+    ['argent.html', L('Gagner des coins', 'Make coins'), 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'],
+    ['flips.html', 'Flips', 'M1.5 12l4-4.5 3 2.5 6-6.5M10.5 3.5h4v4'],
+    ['flips.html#hdv', L('Hôtel des ventes', 'Auction House'), 'M2 6.5L3 2.5h10l1 4zM3 6.5v7h10v-7M6.5 13.5V9.5h3v4'],
+    ['objet.html', L("Prix d'un objet", 'Item prices'), 'M2 2v12h12M5 11V8M8.5 11V5M12 11V7'],
+    ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'],
+    [L('Progresser', 'Progress')],
+    ['quetes.html', L('Quêtes', 'Quests'), 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'],
+    ['donjons.html', L('Donjons', 'Dungeons'), 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'],
+    ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'],
+    ['arbres.html', L('HotM et HotF', 'HotM and HotF'), 'M8 14V9M8 9L4 6.5M8 9l4-2.5M2.5 3h3v3h-3zM10.5 3h3v3h-3zM6.5 1.5h3v3h-3zM8 4.5V9'],
+    ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'],
+    ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
+    [L("S'informer", 'Learn')],
+    ['patchs.html', L('Mises à jour', 'Game updates'), 'M3 2h7l3 3v9H3zM10 2v3h3M5.5 8h5M5.5 10.5h5'],
+    ['guides/index.html', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
     ['joueur.html', L('Joueurs', 'Players'), 'M5 2h6v5H5zM3 14V9h10v5'],
-    ['argent.html', L('Gagner des coins', 'Make coins'), 'M8 2.5c3 0 5 1.2 5 2.7S11 8 8 8 3 6.7 3 5.2 5 2.5 8 2.5zM3 5.2v5.6c0 1.5 2 2.7 5 2.7s5-1.2 5-2.7V5.2M3 8c0 1.5 2 2.7 5 2.7S13 9.5 13 8'], ['quetes.html', L('Quêtes', 'Quests'), 'M3 2h10v12H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3'], ['donjons.html', L('Donjons', 'Dungeons'), 'M2.5 14V7a5.5 5.5 0 0 1 11 0v7M5.5 14V8M8 14V6.5M10.5 14V8M1.5 14h13'], ['patchs.html', L('Mises à jour du jeu', 'Game updates'), 'M3 2h7l3 3v9H3zM10 2v3h3M5.5 8h5M5.5 10.5h5'], ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'], ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
-    ['metiers.html', L('Métiers', 'Skills'), 'M3 13L10 6M8 3.5c2.5-.5 4.5 1.5 4.5 4.5M2.5 11l2.5 2.5M9 4l3 3'], ['arbres.html', L('Arbres HotM et HotF', 'HotM and HotF trees'), 'M8 14V9M8 9L4 6.5M8 9l4-2.5M2.5 3h3v3h-3zM10.5 3h3v3h-3zM6.5 1.5h3v3h-3zM8 4.5V9'], ['minions.html', 'Minions', 'M5 2h6v5H5zM3.5 7h9v5h-9zM6 12v2.5M10 12v2.5'], ['guides/index.html', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],
-  ];
+  ], pages = menu.filter(x => x[1]);
   // Les pages de guides/ sont un dossier plus bas que les outils.
   const page = document.body.dataset.page, guide = page.startsWith('guides/'), haut = guide ? '../' : '';
-  if (SERVEUR) pages.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
+  if (SERVEUR) for (const l of [menu, pages]) l.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   // Autre langue : la même page, au même endroit (#…).
   const autre = L('en', 'fr'), ailleurs = RACINE + DOSSIERS[autre] + page;
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}"><span class="long">${L('English', 'Français')}</span><span class="court" aria-hidden="true">${L('EN', 'FR')}</span></a>${SERVEUR ? `<a id="b-compte" href="${haut}parcours.html${INSCRIPTIONS && !memoire.lire('compte', null) ? '#creer' : ''}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2.5 14c0-3 2-4.5 5.5-4.5s5.5 1.5 5.5 4.5z"/></svg>${memoire.lire('compte', null) ? L('Mon compte', 'My account') : INSCRIPTIONS ? L("S'inscrire", 'Sign up') : L('Connexion', 'Log in')}</a>` : ''}<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${menu.map(([u, n, d]) => !n ? `<b class="groupe">${u}</b>` : `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = page, ici = guide ? '../guides/index.html' : pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
@@ -157,16 +173,16 @@ const Prix = {
     <div><a class="marque" href="${haut}index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
     <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
     <div><h2>${L('À propos', 'About')}</h2><ul>${[['nouveautes.html', L('Nouveautés du site', "What's new")], ['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['avis.html', L('Une idée, une erreur ? Écris-nous', 'Got an idea or found a mistake? Tell us')]].map(lien).join('')}</ul></div>
-  </div><div class="decor"><label for="decor">${L('Décor du site', 'Site look')}</label><select id="decor"></select></div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
+  </div><div class="decor"><label for="choix-decor">${L('Décor du site', 'Site look')}</label><select id="choix-decor"></select></div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
   // Décor de saison (assets/saison.js) : suit la date, sauf choix du joueur.
   {
-    const N = L({ printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', halloween: 'Halloween', noel: 'Noël', paques: 'Pâques' }, { printemps: 'Spring', ete: 'Summer', automne: 'Fall', hiver: 'Winter', halloween: 'Halloween', noel: 'Christmas', paques: 'Easter' }), s = $('decor');
+    const N = L({ printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', halloween: 'Halloween', noel: 'Noël', paques: 'Pâques' }, { printemps: 'Spring', ete: 'Summer', automne: 'Fall', hiver: 'Winter', halloween: 'Halloween', noel: 'Christmas', paques: 'Easter' }), s = $('choix-decor');
     s.innerHTML = [['auto', L(`Automatique (${N[Saison.du(new Date())]})`, `Automatic (${N[Saison.du(new Date())]})`)], ...Saison.DECORS.map(d => [d, N[d]]), ['sans', L('Sans décor', 'No seasonal look')]].map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
     s.value = Saison.choix; s.onchange = () => { memoire.ecrire('decor', s.value); Saison.poser(s.value); dispatchEvent(new Event('decor')); };
   }
   // Le formulaire reçoit la page d'où l'on vient, sans le pseudo cherché ni rien du compte.
   document.querySelector('.pied a[href$="avis.html"]').onclick = e => { if (page !== 'avis.html') e.currentTarget.href = `${haut}avis.html#${encodeURIComponent(page + (/^(joueur|parcours)/.test(page) ? '' : location.hash))}`; };
-  for (const e of document.querySelectorAll('[data-comptes]')) e.hidden = (e.dataset.comptes === 'oui') !== !!SERVEUR;
+  for (const e of document.querySelectorAll('[data-comptes]')) e.hidden = (e.dataset.comptes === 'oui') !== !!SERVEUR || e.id === 'c-compte' && !!memoire.lire('compte', null);
   // Compte ouvert sur cet appareil : la progression suit d'un appareil à l'autre.
   if (SERVEUR && document.body.dataset.page !== 'parcours.html' && memoire.lire('compte', null)) addEventListener('load', async () => { try { if (typeof Sauvegarde === 'undefined') await injecter('assets/sauvegarde.js'); await injecter('assets/synchro.js'); } catch { /* le site marche sans */ } });
   // Sur téléphone, chaque cellule de tableau reprend le titre de sa colonne.

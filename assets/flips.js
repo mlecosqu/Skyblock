@@ -274,7 +274,7 @@
       $('reglages').hidden = !champs.some(i => reg.includes(i) && $(i).closest('#reglages')); $('consigne').hidden = !CALCUL[m.id];
       for (const i of champs) $(i).closest('label').hidden = !reg.includes(i);
       $('form').hidden = !m.c.length;
-      $('questions').innerHTML = [...m.notes, ...(CALCUL[m.id] ? COMMUNES : [])].map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
+      $('questions').innerHTML = `<details class="aide"><summary>${L('Comment ça marche ?', 'How does it work?')}</summary>${[...m.notes, ...(CALCUL[m.id] ? COMMUNES : [])].map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</details>`;
       change();
       if (m.id === 'recents') { const lire = async () => { try { const n = await HDVLecture.ventes(), v = new Map([...n, ...H.v].map(x => [x.join(), x])); H.v = [...v.values()].slice(0, 5000); if (actif === m) rendu(); } catch { /* API absente : on garde le relevé */ } }; lire(); suivi = setInterval(() => { if (!document.hidden) lire(); }, 60000); }
       if (m.id === 'maire') { lireElection(); Maires.charger(() => { if (actif?.id === 'maire') rendu(); }); }

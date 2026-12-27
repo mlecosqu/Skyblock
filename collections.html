@@ -28,7 +28,7 @@
 <p>Check what you already have. Click an item to see how to get it and at what price.</p>
 <p id="releve" class="releve" role="status"></p>
 <nav class="collections" id="onglets" aria-label="Collections"></nav>
-<h2 id="c-titre" tabindex="-1"></h2><div id="c-intro"></div>
+<h2 id="c-titre" tabindex="-1"></h2><details class="mod"><summary>How does it work?</summary><div id="c-intro"></div></details>
 <div class="tuiles" id="c-tuiles"></div>
 <form class="champs filtre" id="c-form"><label>Search<input id="c-q" type="search" autocomplete="off"></label>
 <label data-o="musee">Category<select id="c-cat"></select></label>
@@ -41,12 +41,11 @@
 <label class="coche large"><input type="checkbox" id="c-cache">Hide what is done</label></form>
 <div id="c-panier" role="status"></div>
 <ul class="col-liste" id="c-liste"></ul><p class="actions"><button type="button" id="c-plus" hidden></button></p>
-<h2>Good to know</h2>
-<ul class="origines"><li><b>Prices:</b> live Bazaar, and the latest Auction House reading. It is the cheapest listing, not an average.</li>
+<details class="mod"><summary>Good to know</summary><ul class="origines"><li><b>Prices:</b> live Bazaar, and the latest Auction House reading. It is the cheapest listing, not an average.</li>
 <li><b>Soulbound items:</b> they cannot be traded between players. You must craft or earn them yourself.</li>
 <li><b>No price:</b> the site shows it as unknown and does not count it in the total.</li>
 <li><b>Collections and accessories:</b> tiers, rarities and ways to get them from the public Hypixel API; Accessory Power points and versions from NotEnoughUpdates-REPO; rules from the wiki. Dungeon boss collections are not in the API, so they are not here.</li>
-<li><b>Sources:</b> museum list, recipes and drops from NotEnoughUpdates-REPO; fish and trophies from the <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, which marks its trophy pages as needing review. Nothing has been checked in game.</li></ul>
+<li><b>Sources:</b> museum list, recipes and drops from NotEnoughUpdates-REPO; fish and trophies from the <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, which marks its trophy pages as needing review. Nothing has been checked in game.</li></ul></details>
 </section></main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>
 <script src="assets/langue.js"></script>

@@ -11,7 +11,7 @@
   window.Patchs = { THEMES, GENRES, pour, nouvelles, officiel, nomme };
 
   if (typeof document !== 'undefined' && document.getElementById('p-liste')) {
-    let theme = '', genre = '';
+    let theme = '', genre = '', tout5 = false;
     const jour = d => new Date(d + 'T12:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }), garde = x => (!theme || x[0] === theme) && (!genre || x[1] === genre);
     const boutons = (id, o, choix, nb) => { $(id).innerHTML = [['', L('Tout', 'All')], ...Object.entries(o)].filter(([k]) => !k || nb(k)).map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === choix}">${n} (${nb(k)})</button>`).join(''); };
     const ligne = ([t, g, d, u]) => `<li><span class="genre ${g}">${GENRES[g]}</span><div>${theme ? '' : `<b>${THEMES[t]}</b>`}<p>${esc(d)}${u ? ` <a href="${esc(encodeURI(u))}">${L('Voir sur le site', 'See on this site')}</a>` : ''}</p></div></li>`;
@@ -19,11 +19,14 @@
       const tout = P.flatMap(p => p.l);
       boutons('p-themes', THEMES, theme, k => tout.filter(x => (!k || x[0] === k) && (!genre || x[1] === genre)).length); boutons('p-genres', GENRES, genre, k => tout.filter(x => (!k || x[1] === k) && (!theme || x[0] === theme)).length);
       const cible = decodeURIComponent(location.hash.slice(1)), filtre = theme || genre;
-      $('p-liste').innerHTML = P.map((p, i) => { const l = p.l.filter(garde); return !l.length ? '' : `<article class="patch" id="${p.v}"><h2>${esc(nomme(p))}</h2><p class="releve"><time datetime="${p.d}">${jour(p.d)}</time></p>${filtre ? '' : `<ul>${p.b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.f.length ? `<h3>${L('Ce que tu peux faire', 'What you can do')}</h3><ul>${p.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`}
+      const vieux = cible && P.findIndex(p => p.v === cible) > 4; if (vieux) tout5 = true;
+      $('p-liste').innerHTML = (filtre || tout5 ? P : P.slice(0, 5)).map((p, i) => { const l = p.l.filter(garde); return !l.length ? '' : `<article class="patch" id="${p.v}"><h2>${esc(nomme(p))}</h2><p class="releve"><time datetime="${p.d}">${jour(p.d)}</time></p>${filtre ? '' : `<ul>${p.b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.f.length ? `<h3>${L('Ce que tu peux faire', 'What you can do')}</h3><ul>${p.f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`}
         <details${filtre || cible === p.v || !cible && !i ? ' open' : ''}><summary>${filtre ? L(`${l.length} changement${l.length > 1 ? 's' : ''}`, `${l.length} change${l.length > 1 ? 's' : ''}`) : L(`Le détail (${l.length})`, `Details (${l.length})`)}</summary><ul class="journal">${l.map(ligne).join('')}</ul></details>
         <p><a href="${officiel(p.u)}" target="_blank" rel="noopener">${L('Annonce officielle complète, en anglais', 'Full official announcement')}</a></p></article>`; }).join('') || `<p>${L('Aucun changement de ce type. Choisis un autre filtre.', 'No change of this kind. Pick another filter.')}</p>`;
+      if (!filtre && !tout5) $('p-liste').insertAdjacentHTML('beforeend', `<p class="actions"><button type="button" id="p-plus">${L(`Voir les ${P.length - 5} annonces plus anciennes`, `See ${P.length - 5} older announcements`)}</button></p>`);
     };
-    const suivre = () => { const e = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e?.classList.contains('patch')) { e.querySelector('details').open = true; e.scrollIntoView(); } };
+    $('p-liste').addEventListener('click', e => { if (e.target.id !== 'p-plus') return; tout5 = true; rendu(); const s = $('p-liste').children[5].querySelector('h2'); s.tabIndex = -1; s.focus(); });
+    const suivre = () => { const v = decodeURIComponent(location.hash.slice(1)); if (!tout5 && P.some(p => p.v === v) && !document.getElementById(v)) rendu(); const e = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e?.classList.contains('patch')) { e.querySelector('details').open = true; e.scrollIntoView(); } };
     for (const [id, poser] of [['p-themes', k => theme = k], ['p-genres', k => genre = k]]) $(id).addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k === undefined) return; poser(k); rendu(); $(id).querySelector(`[data-k="${k}"]`)?.focus(); });
     $('p-depuis').textContent = L(`Résumés du ${jour(P.at(-1).d)} au ${jour(P[0].d)}.`, `Summaries from ${jour(P.at(-1).d)} to ${jour(P[0].d)}.`);
     rendu(); suivre(); addEventListener('hashchange', suivre);

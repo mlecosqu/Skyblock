@@ -118,7 +118,7 @@ const Encheres = (() => {
     const change = i => { if (i === 'a-mode' && !erreur) calculer(); afficher(); };
     souvenir('encheres', IDS, change);
     $('a-form').addEventListener('submit', e => e.preventDefault());
-    $('a-questions').innerHTML = HDV_QUESTIONS.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('');
+    $('a-questions').innerHTML = `<details class="aide"><summary>${L('Comment ça marche ?', 'How does it work?')}</summary>${HDV_QUESTIONS.map(([q, r]) => `<details><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</details>`;
     $('a-conseils').innerHTML = HDV_CONSEILS;
     $('a-marche').onclick = () => { pause = !pause; if (pause) etat(); else { etat(); lire(); } };
     $('a-vider').onclick = () => { for (const u of trouvees.keys()) masquees.add(u); copiees.clear(); choisie = null; afficher(); };

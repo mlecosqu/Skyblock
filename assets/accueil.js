@@ -1,6 +1,8 @@
 for (const e of document.querySelectorAll('[data-ic]')) e.innerHTML = Icones.image(e.dataset.ic);
-// Dernières nouveautés : les cinq premiers ajouts de data/nouveautes.js.
-$('neuf').innerHTML = window.NOUVEAUTES.flatMap(x => x.l).filter(([g, , , u]) => g === 'ajout' && u !== 'nouveautes.html').slice(0, 5).map(([, t, d, u]) => `<li><b><a href="${esc(u)}">${esc(t)}</a>${L(' :', ':')}</b> ${esc(d)}</li>`).join('');
+// Dernières nouveautés : les trois premiers ajouts de data/nouveautes.js.
+$('neuf').innerHTML = window.NOUVEAUTES.flatMap(x => x.l).filter(([g, , , u]) => g === 'ajout' && u !== 'nouveautes.html').slice(0, 3).map(([, t, , u]) => `<li>${u ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t)}</li>`).join('');
+// Compte : proposé seulement si aucun n'est ouvert sur cet appareil (commun.js cache alors le bandeau).
+$('c-boutons').innerHTML = INSCRIPTIONS ? `<a class="bouton fort" href="parcours.html#creer">${L('Créer mon compte', 'Create my account')}</a><a class="bouton" href="parcours.html">${L("J'ai déjà un compte", 'I already have an account')}</a>` : `<a class="bouton fort" href="parcours.html">${L('Se connecter', 'Log in')}</a><a class="bouton" href="parcours.html#creer">${L('Inscriptions : bientôt', 'Sign-ups: soon')}</a>`;
 // Accueil : avancement du joueur, d'après ce que chaque page a noté.
 {
   const COLS = { musee: 'Museum', poissons: 'Coral\'s fish', trophees: 'Trophy Fish', grenouilles: 'Trophy Frogs', timecharms: 'Timecharms', voyages: 'Travel Scrolls', objets: 'Collections', accessoires: 'Accessories' };
@@ -17,7 +19,7 @@ $('neuf').innerHTML = window.NOUVEAUTES.flatMap(x => x.l).filter(([g, , , u]) =>
     $('moment').hidden = !m || Date.now() - m.t > 864e5 || !Object.values(m.l).some(x => x.length);
     if ($('moment').hidden) return;
     $('budgets').innerHTML = Object.keys(m.l).map(k => `<button type="button" data-b="${esc(k)}" aria-pressed="${k === b}">${coins(+k)}</button>`).join('');
-    $('moment-l').innerHTML = l?.length ? l.filter(x => Object.hasOwn(METHODES, x[2])).map(([id, nom, me, gain, mise, n, ic]) => `<li><a href="flips.html#${me}/${encodeURIComponent(id)}">${/^[a-z0-9:,]+$/.test(ic || "?") ? Icones.image(ic) : ''}<span class="m"><b>${esc(EN ? nom.replace(/^Éclat de (.+)$/, '$1 Shard') : nom)}</b><small>${METHODES[me]}, ${nf.format(n)} ${L(`exemplaire${n > 1 ? 's' : ''}`, `item${n > 1 ? 's' : ''}`)}</small></span></a><span class="n"><b class="gain">+${coins(gain)}</b><small>${coins(mise)} ${L('de mise', 'invested')}</small></span></li>`).join('') : `<li>${L('Aucun flip assez fiable pour ce budget en ce moment.', 'No flip is reliable enough for this budget right now.')}</li>`;
+    $('moment-l').innerHTML = l?.length ? l.filter(x => Object.hasOwn(METHODES, x[2])).slice(0, 3).map(([id, nom, me, gain, mise, n, ic]) => `<li><a href="flips.html#${me}/${encodeURIComponent(id)}">${/^[a-z0-9:,]+$/.test(ic || "?") ? Icones.image(ic) : ''}<span class="m"><b>${esc(EN ? nom.replace(/^Éclat de (.+)$/, '$1 Shard') : nom)}</b><small>${METHODES[me]}, ${nf.format(n)} ${L(`exemplaire${n > 1 ? 's' : ''}`, `item${n > 1 ? 's' : ''}`)}</small></span></a><span class="n"><b class="gain">+${coins(gain)}</b><small>${coins(mise)} ${L('de mise', 'invested')}</small></span></li>`).join('') : `<li>${L('Aucun flip assez fiable pour ce budget en ce moment.', 'No flip is reliable enough for this budget right now.')}</li>`;
     const le = new Date(m.t).toLocaleString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     $('moment-t').textContent = L(`Calculés le ${le}, coins bloqués un jour au plus, en misant sur un seul flip. C'est une estimation : vérifie les prix en jeu.`, `Calculated on ${le}, with coins tied up for a day at most and everything on a single flip. This is an estimate: check prices in game.`);
   };

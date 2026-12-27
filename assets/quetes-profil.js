@@ -64,6 +64,8 @@ const QuetesProfil = (() => {
     const quete = new Map(J.filter(y => !JOURNAL[y.id]).map(y => [norme(y.nom), y.id])), etapes = new Set([...Object.values(JOURNAL), ...Object.values(CHAPITRE)].join(' ').split(' '));
     for (const t of new Set([...x.taches.filter(y => !/^OBJECTIVE_/.test(y)), ...faits])) {
       const c = norme(t), v = /^FAST_TRAVEL_(\w+)$/.exec(t)?.[1], a = /^ABIPHONE_(\w+)$/.exec(t)?.[1];
+      // Torrhus : ces tâches étaient dans le profil de Moran alors qu'aucun des trois warps ne marchait en jeu (27 décembre 2026). Elles ne prouvent rien.
+      if (/^TORRHUS_/.test(v || '')) continue;
       if (v) { const i = [VOYAGE[v], v, 'HUB_' + v].map(y => y + '_TRAVEL_SCROLL').find(y => parchemins.has(y)); if (i) voyages.add(i); }
       if (a || v || rift(t.toLowerCase())) continue; if (noms.get(c)) q.add(noms.get(c)); else if (faits.has(t) && quete.has(c)) j(quete.get(c)); else if (!etapes.has(t)) inconnus.push(t);
     }

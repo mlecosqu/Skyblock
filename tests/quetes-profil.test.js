@@ -25,7 +25,7 @@ test('noms du jeu : tous les objectifs d’une quête, pas une partie', () => {
   const c = v => ['crystal_core', 'giant_mushroom', 'precursor_ruins'].slice(0, v).map((x, i) => `complete_the_${x}_${['anything', 'no_pearls', 'nothing'][i]}_no_return_race_4`); assert.deepEqual(lire(fini(...c(2))).quetes, []); assert.deepEqual(lire(fini(...c(3))).quetes, ['j:dungeon-hub-racing']);
 });
 test('SkyBlock Level : objectifs, voyages rapides, contacts, concours d’Agatha', () => {
-  const r = lire({ leveling: { completed_tasks: ['OBJECTIVE_PLACE_SMELTING_TALISMAN', 'FAST_TRAVEL_MUSEUM', 'FAST_TRAVEL_NETHER_FORTRESS', 'FAST_TRAVEL_CRYSTAL_HOLLOWS', 'ABIPHONE_kat'] }, foraging: { hina: { tasks: { completed_tasks: ['FIG_GIFTS_100', 'AGATHA_CONTEST_POINTS_1000'] } } } });
+  const r = lire({ leveling: { completed_tasks: ['OBJECTIVE_PLACE_SMELTING_TALISMAN', 'FAST_TRAVEL_MUSEUM', 'FAST_TRAVEL_NETHER_FORTRESS', 'FAST_TRAVEL_CRYSTAL_HOLLOWS', 'FAST_TRAVEL_TORRHUS_CANYON', 'FAST_TRAVEL_TORRHUS_SPRINGS', 'ABIPHONE_kat'] }, foraging: { hina: { tasks: { completed_tasks: ['FIG_GIFTS_100', 'AGATHA_CONTEST_POINTS_1000'] } } } });
   assert.deepEqual(r.voyages, ['MUSEUM_TRAVEL_SCROLL', 'DANGER_2_TRAVEL_SCROLL']); assert.deepEqual(r.contacts, ['a-kat']); assert.deepEqual(r.inconnus, []);
   assert.deepEqual(r.quetes.sort(), ['c:moonglade-marsh:3:obtain-100-fig-tree-gifts', "c:moonglade-marsh:4:reach-rare-in-agatha-s-contest", 'j:smeltin-time']);
 });

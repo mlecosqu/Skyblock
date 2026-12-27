@@ -54,7 +54,7 @@
     if (!moi.uuid) { pseudo(); return; }
     tableau();
     // Profil jamais lu ici, ou lu il y a plus de six heures : relu sans attendre un clic. Un refus (lecture récente sur un autre appareil) ne gêne pas.
-    if (!garde || garde.r.quetes?.voyages === undefined || Date.now() - garde.t > 216e5) try { await lireProfil(); } catch (e) { if (e.statut === 429 && garde) dire(); else throw e; }
+    if (!garde || garde.r.quetes?.voyages === undefined || !memoire.lire('corrections', []).includes('torrhus') || Date.now() - garde.t > 216e5) try { await lireProfil(); } catch (e) { if (e.statut === 429 && garde) dire(); else throw e; }
   }
 
   function pseudo() {
@@ -91,16 +91,21 @@
     if (!r.musee) r.manque.push('musée');
     for (const [k, v] of Object.entries(Profil.remplir(r, { ...window, ECLATS: C.ECLATS }, k => memoire.lire(k, null)))) memoire.ecrire(k, v);
     // Quêtes : cochées seulement si le profil le prouve. Une case cochée à la main le reste.
-    let quetes = null;
+    let quetes = null, decoches = 0;
     try {
       const x = QuetesProfil.indices(brut.profiles.find(y => y.profile_id === p).members[moi.uuid]), q = QuetesProfil.deduire(x, r, { ...window, nom: joli }), unir = (k, l) => { const a = memoire.lire(k, []), n = [...new Set([...a, ...l])]; if (n.length > a.length) memoire.ecrire(k, n); };
+      // Une seule fois par compte : le site avait coché les warps de Torrhus à tort le 27 décembre 2026. La clé est partagée entre appareils, une case recochée à la main reste donc cochée.
+      if (!memoire.lire('corrections', []).includes('torrhus')) {
+        const a = memoire.lire('collections', []), n = x.taches.some(t => /^FAST_TRAVEL_TORRHUS_/.test(t)) ? a.filter(k => !/^v:TORRHUS_/.test(k)) : a;
+        decoches = a.length - n.length; if (decoches) memoire.ecrire('collections', n); unir('corrections', ['torrhus']);
+      }
       unir('quetes', q.quetes); unir('echanges', q.contacts); unir('collections', q.voyages.map(i => 'v:' + i));
       if (q.faction) { const v = memoire.lire('quetes.vue', {}); if (!v.camp) memoire.ecrire('quetes.vue', { ...v, camp: q.faction }); memoire.ecrire('factions-vue', { ...memoire.lire('factions-vue', {}), 'f-camp': q.faction, ...(q.reputation > 0 ? { 'f-rep': String(Math.floor(q.reputation)) } : {}) }); }
       quetes = { n: q.quetes.filter(k => !window.QUETES.journal.some(y => y.retiree && 'j:' + y.id === k)).length, contacts: q.contacts.length, voyages: q.voyages.length, indices: x };
     } catch { r.manque.push('quêtes'); }
     const { objets, attributs, noeuds, collection, trophees, charmes, musee, porte, sac, ...leger } = r, dons = musee && Profil.classerMusee(musee, window.COLLECTIONS), dans = l => trophees.filter(x => l.some(y => x.startsWith(y[0] + ':'))).length;
     garde = { t: Date.now(), uuid: moi.uuid, ids: [...new Set(objets.map(e => e.id))], s: MesStats.calculer(r, { M: window.MES_STATS, S: window.STATS, ARBRES: window.ARBRES, ACCESSOIRES: window.ACCESSOIRES, SLAYERS: window.SLAYERS.l, ECLATS: C.ECLATS, faits: memoire.lire('metiers-maxer', {}) }), r: { ...leger, quetes, dons: dons && dons.ok.length, donsInconnus: dons ? [...dons.inconnus, ...Array(musee.illisibles).fill('?')] : [], poissons: dans(window.TROPHEES), grenouilles: dans(window.GRENOUILLES), charmes: charmes.length, acc: window.ACCESSOIRES.familles.filter(f => f.some(i => objets.some(e => e.id === i))).length } }; memoire.ecrire('profil', garde);
-    dire(L('Profil lu. Tes pages sont remplies.', 'Profile read. Your pages are filled in.')); tableau(); Compte.envoyer().catch(() => {});
+    dire(L('Profil lu. Tes pages sont remplies.', 'Profile read. Your pages are filled in.') + (decoches ? L(' Les warps de Torrhus ont été décochés : Hypixel les donne parfois à tort. Recoche-les si tu les as.', ' The Torrhus warps were unchecked: Hypixel sometimes lists them by mistake. Check them again if you have them.') : '')); tableau(); Compte.envoyer().catch(() => {});
   }
 
   // Conditions de niveau d'une pièce : première qui n'est pas remplie, ou null.

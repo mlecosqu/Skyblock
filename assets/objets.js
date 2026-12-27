@@ -35,6 +35,32 @@ const VERROUS = {
   // Wiki, page Promising Shovel, 27 décembre 2026.
   PROMISING_SPADE: () => L('Recette à débloquer : finis la quête The Flint Bros, donnée par Rick au Spider’s Den.', 'Recipe to unlock: finish The Flint Bros quest, given by Rick in the Spider’s Den.'),
 };
+// PNJ absents la plupart du temps : [en bref, phrase]. Rédigé à la main d'après le wiki et la description de NEU, 27 décembre 2026.
+const PRESENCE = (() => {
+  const seul = (fr, en, ou = '', ouEn = '') => [fr, en, `Présent seulement ${fr}${ou}.`, `Only there ${en}${ouEn}.`], o = {};
+  const mettre = (noms, x) => { for (const n of noms) o[n] = x; };
+  mettre(['Gregory'], ["pendant un combat de dragon", 'during a dragon fight', "Il n'apparaît que pendant un combat : au Dragon's Nest tant qu'un Ender Dragon invoqué est en vie, ou au Jerry Pond (Jerry's Workshop) tant qu'un Reindrake pêché est en vie. Il part à la mort de la créature.", "He only appears during a fight: at the Dragon's Nest while a summoned Ender Dragon is alive, or at Jerry Pond (Jerry's Workshop) while a fished-up Reindrake is alive. He leaves when the creature dies."]);
+  mettre(['Agnes', 'Alcina'], seul('pendant le Year of the Witch', 'during the Year of the Witch'));
+  mettre(['Lukas the Aquarist'], seul('pendant le Year of the Seal', 'during the Year of the Seal'));
+  mettre(['Pig Shop'], seul('pendant le Year of the Pig', 'during the Year of the Pig'));
+  mettre(['Baker'], seul('pendant la New Year Celebration', 'during the New Year Celebration'));
+  mettre(['Bingo', 'Alixer'], seul('les sept premiers jours du mois', 'the first seven days of the month', ", pendant l'évènement Bingo", ', during the Bingo event'));
+  mettre(['Doug', 'Chantelle', 'Carnival Cowboy', 'Carnival Fisherman', 'Carnival Leader', 'Carnival Pirateman'], seul('pendant The Carnival', 'during The Carnival', ', quand Foxy est maire', ', when Foxy is mayor'));
+  mettre(['Feast Baker Scott'], seul('pendant le Grand Feast', 'during the Grand Feast', ', avec Finnegan pour maire', ', with Finnegan as mayor'));
+  mettre(['Oringo'], seul('pendant le Traveling Zoo', 'during the Traveling Zoo'));
+  mettre(['Fear Mongerer'], seul('autour du Spooky Festival', 'around the Spooky Festival', ", d'une heure avant à une heure après", ', from one hour before to one hour after'));
+  mettre(['Ghost of Armorsmith', 'Ghost of Baking Specialist', 'Ghost of Game Agent', 'Ghost of Goon', 'Ghost of Warren'], seul('pendant le Spooky Festival', 'during the Spooky Festival', ', et visible avec les Ghostly Boots aux pieds', ', and visible while wearing Ghostly Boots'));
+  mettre(['Tyashoi Alchemist', 'Vargul'], seul('pendant The Great Spook', 'during The Great Spook', ', en octobre', ', in October'));
+  mettre(['Brarnas', 'Dalir', 'Thondin'], seul('pendant les réunions du Cult of the Fallen Star', 'during Cult of the Fallen Star meetings'));
+  mettre(['Generow'], seul('en décembre', 'in December'));
+  mettre(['The Lotus Eater'], ['après 4 Frogcoins jetés', 'after throwing 4 Frogcoins', "Il apparaît pendant 30 minutes quand un joueur jette 4 Frogcoins dans l'eau de sa grotte.", 'He appears for 30 minutes when a player throws 4 Frogcoins into the water of his cave.']);
+  mettre(['Winona'], ['au hasard dans les Catacombs', 'at random in The Catacombs', 'Elle apparaît parfois dans The Catacombs, derrière un mur fissuré.', 'She sometimes appears in The Catacombs, behind a cracked wall.']);
+  mettre(['Zodd'], ["dans les Catacombs, étage V et plus", 'in The Catacombs, Floor V and above', "Il se trouve dans The Catacombs, à partir de l'étage V.", 'He is in The Catacombs, on Floor V and above.']);
+  o.jerry = ["île ouverte par moments", 'island open at times', "Jerry's Workshop n'est ouvert que pendant le Late Winter du jeu et tout le mois de décembre.", "Jerry's Workshop is only open during the game's Late Winter and all of December."];
+  mettre(['Einary', 'Sherry', 'Terry', 'Frozen Alex'], o.jerry);
+  return o;
+})();
+const presence = nom => { const n = nom.replace(/ \(Rift\)$/, ''), x = n !== nom ? null : PRESENCE[n] || (window.PNJ?.[n]?.[3] === "Jerry's Workshop" ? PRESENCE.jerry : null); return x && { bref: EN ? x[1] : x[0], dit: EN ? x[3] : x[2] }; };
 function ficheRecette(id, forge = null) {
   const F = window.FLIPS, l = F.recettes[id]; if (!l?.length) return '';
   const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id];

@@ -66,7 +66,7 @@
     }
     if (VENTE[m]) fin[0][0] = VENTE[m];
     const total = p && [p, `${plein(f.plafond)}<small>${nf.format(f.unites)} ${unite(f.unites)}</small>`];
-    return carte(f.id, k, [[COUT[m] || L('Coût du craft', 'Craft cost'), plein(f.cout)], ...fin, echanges(f), f.pnj && [L('Vendeur', 'Seller'), esc(f.pnj)], f.duree && [L('Durée', 'Time'), duree(f.duree)],
+    return carte(f.id, k, [[COUT[m] || L('Coût du craft', 'Craft cost'), plein(f.cout)], ...fin, echanges(f), f.pnj && [L('Vendeur', 'Seller'), esc(f.pnj) + (presence(f.pnj) ? ` <small class="alerte">${esc(presence(f.pnj).bref)}</small>` : '')], f.duree && [L('Durée', 'Time'), duree(f.duree)],
       m === 'avance' && [L('Cycle', 'Cycle'), `${duree((f.tAchat + f.tVente) * 3600)}${L(' pour ', ' for ')}${nf.format(f.unites)} ${unite(f.unites)}`], m === 'recents' && [L('Vendu le', 'Sold on'), quand(f.t)], f.plus && [L('Avec', 'With'), esc(HDVLecture.ajouts(f.plus))],
       f.etapes && [L('À ajouter', 'To add'), esc(f.etapes.slice(0, 2).map(e => e[0]).join(', ')) + (f.etapes.length > 2 ? L(`, et ${f.etapes.length - 2} autre${f.etapes.length > 3 ? 's' : ''}`, `, and ${f.etapes.length - 2} more`) : '')], ...(total && f.volume !== null ? [null, total] : [])], {
       badge: f.etages?.length && L('Multi-étapes', 'Multi-step'), s: f.s,
@@ -102,7 +102,7 @@
     const lot = f.parCraft || 1, net = f.gain + f.cout, x = Prix.p[f.id], fois = parLots(m, f) ? Math.ceil(ouvert.n / lot) : 1, total = fois * lot;
     // Achat immédiat : le carnet est parcouru pour toute la quantité.
     const liste = f.ing?.filter(i => i.q).map(i => { const b = i.via === 'bazar' && fini(Prix.p[i.id][0]) && val('achat') === 'direct' && Calc.acheter(Prix.p, i.id, i.q * fois, 'direct'); return { id: i.id, n: i.q * fois, c: b ? b.cout : i.pu * i.q * fois, via: i.via, mince: b && !b.profond }; }), mise = liste?.reduce((s, i) => s + i.c, 0), gagne = liste && net * total - mise;
-    return `${f.pnj ? `<p>${L('À acheter chez', 'Buy from')} <b>${esc(f.pnj)}</b>.</p>` : ''}
+    return `${f.pnj ? `<p>${L('À acheter chez', 'Buy from')} <b>${esc(f.pnj)}</b>.</p>${presence(f.pnj) ? `<p class="alerte">${esc(presence(f.pnj).dit)}</p>` : ''}` : ''}
       <div class="tuiles"><div><span>${COUT[m] || L('Coût', 'Cost')}</span><b>${plein(f.cout)}</b></div><div><span>${L('Gain potentiel, après taxes', 'Possible profit, after taxes')}</span><b>${plein(f.gain)}</b></div></div>
       ${liste ? `<h3>${L("Liste d'achats", 'Shopping list')}${total > 1 ? L(` pour ${nf.format(total)} exemplaires`, ` for ${nf.format(total)} items`) : ''}</h3><ul class="articles">${liste.map(i => article(i, 0)).join('')}</ul>${total > 1 ? dl([[L('Coût total', 'Total cost'), plein(mise)], [L('Gain total', 'Total profit'), plein(gagne), gagne > 0 ? 'gain' : 'baisse']]) : ''}` : ''}
       ${f.etapes ? `<h3>${L('À faire', 'To do')}</h3>${dl([[L("Acheter l'objet nu", 'Buy the clean item'), plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}

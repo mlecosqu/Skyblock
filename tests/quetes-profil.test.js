@@ -1,0 +1,40 @@
+const test = require('node:test'), assert = require('node:assert');
+global.window = global.window || {}; global.L ??= (fr, en) => en; for (const f of ['quetes', 'chapitres', 'rift', 'repetables', 'paliers', 'collections-textes', 'flips', 'jeu']) require(`../data/${f}.js`);
+const Q = require('../assets/quetes-profil.js'), D = { ...window, nom: i => ({ ENCHANTED_SWORD: 'Fancy Sword' }[i] || i) }, VIDE = { objets: [], collection: null, trophees: [], noeuds: { foraging: {} }, hotf: null, jardin: null, ames: null };
+const lire = (m, r = {}) => Q.deduire(Q.indices(m), { ...VIDE, ...r }, D), journal = new Set(window.QUETES.journal.map(q => 'j:' + q.id));
+const cles = new Set([...journal, ...window.CHAPITRES.flatMap(c => c.ch.flatMap((h, n) => h.t.map(t => `c:${c.id}:${n + 1}:${Q.slug(t[0])}`))), ...window.RIFT.flatMap(z => z.t.map(t => `r:${z.id}:${Q.slug(t[0])}`))]);
+const noms = new Set(window.CHAPITRES.flatMap(c => c.ch.flatMap(h => h.t.map(t => t[0]))));
+
+test('profil vide ou illisible : rien n’est coché', () => { for (const m of [{}, null, { objectives: 3, leveling: [], rift: 'x' }]) { const r = lire(m); assert.deepEqual([r.quetes, r.contacts, r.faction, r.inconnus], [[], [], null, []]); } });
+test('les correspondances visent de vraies tâches', () => {
+  for (const [z, n] of Object.values(Q.RIFT)) assert.ok(cles.has(`r:${z}:${Q.slug(n)}`), n);
+  for (const n of Object.values(Q.HINA)) assert.ok(noms.has(n), n); for (const i of Object.values(Q.ACCES)) assert.ok(journal.has('j:' + i), i);
+});
+test('objectif terminé reconnu, objectif en cours non coché, inconnu signalé', () => {
+  const r = lire({ objectives: { tutorial: ['x'], explore_hub: { status: 'COMPLETE' }, lost_and_found: { status: 'ACTIVE' }, truc: { status: 'COMPLETE' } }, leveling: { completed_tasks: ['rift_boat_5'] } });
+  assert.deepEqual(r.quetes.sort(), ['j:hub-explorer', 'r:colosseum:reed-s-boat-powerful-glue']); assert.deepEqual(r.inconnus, ['truc']);
+});
+test('une quête prouvée coche celles d’avant, pas celles d’après', () => {
+  const r = lire({ player_data: { visited_zones: ['Dark Thicket'] } }); assert.deepEqual(r.quetes.sort(), ['j:a-helping-hand', 'j:foraging-tutorial', 'j:into-the-woods']);
+});
+test('faction, contacts et Kuudra', () => {
+  const m = (a, b, k = { hot: 2 }) => ({ nether_island_player_data: { selected_faction: 'barbarians', mages_reputation: a, barbarians_reputation: b, kuudra_completed_tiers: k, abiphone: { active_contacts: ['kat', 'maddox', 'queen', 'tony_shop'] } } }), r = lire(m(0, 1500));
+  assert.equal(r.faction, 'Barbarian'); assert.equal(r.reputation, 1500); assert.deepEqual(r.contacts.sort(), ['a-kat', 'a-maddox', 'a-tony']); assert.deepEqual(r.inconnus, ['contact:queen']);
+  assert.ok(r.quetes.includes('j:barbarian-sulphur-3') && r.quetes.includes('j:select-a-faction')); assert.ok(!r.quetes.some(k => /mage/.test(k)));
+  assert.ok(!lire(m(500, 1500)).quetes.includes('j:barbarian-sulphur-3'), 'deux camps servis : on ne tranche pas'); assert.ok(!lire(m(0, 10, { none: 3 })).quetes.includes('j:barbarian-sulphur-3'));
+});
+test('tâches qui se comptent : au palier exact, pas avant', () => {
+  const p = window.PALIERS.col.MINING.find(c => c[1] === 'Diamond'), k = [...cles].find(x => x.endsWith('reach-diamond-collection-iii')), f = n => lire({}, { collection: { [p[0]]: n } }).quetes; assert.ok(k);
+  assert.deepEqual(f(p[2][2][0] - 1), []); assert.deepEqual(f(p[2][2][0]), [k]);
+  const connues = new Set(Object.values(window.PALIERS.col).flat().map(c => Q.norme(c[1]))), sans = [...noms].map(n => /^Reach (.+) Collection/.exec(n)?.[1]).filter(n => n && !connues.has(Q.norme(n))); assert.deepEqual([...new Set(sans)], [], 'collections inconnues');
+  assert.ok(lire({}, { objets: [{ id: 'ENCHANTED_SWORD' }] }).quetes.some(x => x.endsWith('hold-a-fancy-sword')));
+  const rang = l => lire({}, { trophees: l }).quetes.filter(x => /trophy-frog/.test(x)).length, g = window.GRENOUILLES.map(x => x[0]); assert.equal(rang([g[0] + ':0']), 1); assert.equal(rang(['AUTRE:0']), 0); assert.equal(rang(g.slice(0, 12).map(x => x + ':0')), 2);
+});
+test('Rift : chats et yeux seulement quand tous sont trouvés', () => {
+  const r = n => lire({ rift: { dead_cats: { found_cats: Array.from({ length: n }, (_, i) => 'c' + i) } } }).quetes.length; assert.equal(r(8), 0); assert.equal(r(9), 9);
+});
+test('la liste copiée ne contient ni pseudo ni identifiant', () => { const t = JSON.stringify(Q.indices({ player_id: 'secret', nether_island_player_data: { last_minibosses_killed: ['x'] }, profile: { coop_invitation: { invited_by: 'secret' } } })); assert.ok(!t.includes('secret')); });
+test('toute clé cochée existe sur la page', () => {
+  const m = { objectives: Object.fromEntries(window.QUETES.journal.map(q => [Q.norme(q.nom).replace(/ /g, '_'), { status: 'COMPLETE' }])), leveling: { completed_tasks: Object.keys(Q.RIFT) }, foraging: { hina: { tasks: { completed_tasks: Object.keys(Q.HINA) } }, tree_gifts: { FIG: 1e6, MANGROVE: 1e6, HELIX: 1e6 } } };
+  for (const k of lire(m, { hotf: 10 }).quetes) assert.ok(cles.has(k), k);
+});

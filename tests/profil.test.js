@@ -31,6 +31,8 @@ test('remplir : rien n’est perdu ni décoché', async () => {
   // Collections : somme de la coopérative, et palier déjà débloqué comme minimum.
   const co = rep({ ...membre, collection: { GRAVEL: 49741, LOG: 10 } }), y = co.profiles[1].members; Object.assign(y['b'.repeat(32)], { collection: { GRAVEL: 5400000 } }); y['b'.repeat(32)].player_data.unlocked_coll_tiers = ['LOG_4', 'LOG_-1', 'GRAVEL_9'];
   const rc = await P.lire(co, UUID, null, W.METIERS.niveaux), PAL = W.PALIERS, qc = P.remplir(rc, { ...W, ECLATS: M.ECLATS }, () => null)['collections-objets'];
+  const cap = rep({ ...membre, player_data: { ...membre.player_data, experience: { SKILL_FARMING: 1e12 } }, jacobs_contest: { perks: { farming_level_cap: 3 } }, fairy_soul: { total_collected: 57, unspent_souls: 12 } }); cap.profiles[1].members['b'.repeat(32)].leveling = { completed_tasks: ['BANK_UPGRADE_GOLD', 'AUTRE'] };
+  const rk = await P.lire(cap, UUID, null, W.METIERS.niveaux); assert.equal(rk.niveaux.FARMING, 53); assert.equal(rk.amesPoche, 12); assert.deepEqual(rk.banqueCoop, ['BANK_UPGRADE_GOLD']);
   assert.equal(qc.GRAVEL, 5449741); assert.equal(qc.LOG, Object.values(PAL.col).flat().find(x => x[0] === 'LOG')[2][3][0]);
   const r = await P.lire(rep(membre), UUID, null, W.METIERS.niveaux), av = { metiers: { foraging: { budget: '5M', niveau: '3' } }, 'metiers-maxer': { 'foraging/agatha': 3 }, collections: ['m:X', 'a:MOONGLADE_TALISMAN'], 'minions-faits': { WHEAT: 11 }, 'collections-objets': { LOG: 9999 } };
   const s = P.remplir(r, { ...W, ECLATS: M.ECLATS }, k => av[k]);

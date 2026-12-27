@@ -14,7 +14,7 @@ const Moyens = (() => {
   const indexer = (l, cles) => { const m = new Map(); for (const x of l || []) for (const k of cles(x)) if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); return m; };
   let index = null; const idx = () => index ||= { boutiques: indexer(F.boutiques, x => [x[0]]), voyages: indexer(window.VOYAGES, x => [x.id]), quetes: (window.QUETES?.journal || []).filter(x => x.gain) };
   let fiches = null;
-  const vider = () => { prix = new Map(); };
+  const vider = () => { prix = new Map(); verrou.clear(); };
   function moyens(id, vus = []) {
     if (prix.has(id)) return prix.get(id);
     const v = idx().voyages.get(id)?.[0];
@@ -36,7 +36,7 @@ const Moyens = (() => {
     const nomme = joli(id), q = nomme.length > 5 ? idx().quetes.filter(x => x.gain.includes(nomme)) : [];
     for (const x of q) l.push({ t: 'quete', n: `${L('Quête :', 'Quest:')} ${x.nom}`, c: null, q: x.id });
     // Une fabrication verrouillée n'est pas « le moins cher » pour tout le monde : sa condition est rappelée.
-    if (F.req[id] || VERROUS[id]) for (const x of l) if (x.t === 'craft') x.d = [F.req[id] ? `${L('Demande :', 'Requires:')} ${F.req[id]}` : L('Recette à débloquer.', 'Recipe to unlock.'), x.d].filter(Boolean).join('. ');
+    if (F.req[id] || VERROUS[id]) for (const x of l) if (x.t === 'craft') x.d = [F.req[id] ? `${L('Demande :', 'Requires:')} ${F.req[id].split(' & ').map(y => y + Acces.dire(y)).join(' & ')}` : L('Recette à débloquer.', 'Recipe to unlock.'), x.d].filter(Boolean).join('. ');
     if (EN) for (const x of l) x.n = nomFacon(x.n);
     l.sort((a, b) => (a.c ?? Infinity) - (b.c ?? Infinity));
     if (!vus.length) prix.set(id, l);
@@ -81,7 +81,9 @@ const Moyens = (() => {
     return t + (o ? `<ul class="moyens">${o[2].map(([n, d]) => `<li><div><b>${esc(n)}</b><small>${esc(d)}</small></div></li>`).join('')}</ul>` : '')
       + (b.length ? `<ul class="moyens">${b.slice(0, 6).map(une).join('')}</ul>${b.length > 6 ? `<details><summary>${b.length === 7 ? L('Voir la dernière', 'See the last one') : L(`Voir les ${b.length - 6} autres`, `See the ${b.length - 6} others`)}</summary><ul class="moyens">${b.slice(6).map(une).join('')}</ul></details>` : ''}<p class="releve">${L('Chances de base, de la meilleure à la plus faible.', 'Base chances, from best to worst.')}</p>` : '');
   }
-  const meilleur = (id, vus) => moyens(id, vus).find(x => fini(x.c)) || null;
+  // Le moins cher que le joueur peut vraiment faire : une recette que son profil dit verrouillée est laissée de côté.
+  const verrou = new Map(), ferme = id => { if (!verrou.has(id)) verrou.set(id, Acces.recette(id).length > 0); return verrou.get(id); };
+  const meilleur = (id, vus) => moyens(id, vus).find(x => fini(x.c) && !(x.t === 'craft' && ferme(id))) || null;
   // Façons de l'obtenir, recette et liste d'achats, en HTML : Collections et Questions, et page d'un objet (qui montre déjà la recette).
   function bloc(id, sansRecette) {
     const tous = moyens(id), l = tous.filter(x => x.t !== 'butin'), m = meilleur(id);
@@ -99,7 +101,7 @@ const Moyens = (() => {
       const cle = `${i}/${de}/${vers}`; if (caisse.has(cle)) return caisse.get(cle);
       const id = fam[i][vers].id, m = meilleur(id);
       let r = m ? { c: m.c, n: m.n } : null;
-      if (de >= 0) for (const x of F.recettes[id] || []) {
+      if (de >= 0 && !ferme(id)) for (const x of F.recettes[id] || []) {
         let c = 0;
         for (const [j, q] of Object.entries(x.i)) {
           const k = fam[i].findIndex(y => y.id === j);

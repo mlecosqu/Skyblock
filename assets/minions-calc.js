@@ -27,15 +27,17 @@ const Minions = (() => {
     return { total: t[n], l: l.sort((a, b) => a.cout / a.n - b.cout / b.n) };
   }
   // Fabrications déjà comptées et coûts de celles qui restent. faits : { code: plus haut niveau fabriqué }. chaine(code) : [{ t, cout }]. limite(code) : dernier niveau proposé.
-  function restants(J, faits, chaine, limite) {
-    const chaines = {}, niveau = {}; let n = 0;
+  // bloque(c, t) : vrai si le profil dit que la recette n'est pas débloquée. La chaîne s'arrête là, et le minion est noté dans « bloques ».
+  function restants(J, faits, chaine, limite, bloque = () => false) {
+    const chaines = {}, niveau = {}, bloques = []; let n = 0;
     for (const c in J.minions) {
       const t = Object.keys(J.minions[c].t).map(Number), bas = Math.min(...t), haut = Math.max(...t), v = faits[c], a = Number.isInteger(v) && v >= Math.max(1, bas - 1) && v <= haut ? v : 0;
       niveau[c] = a; if (a) n += a - bas + 1;
       // Un niveau I qui ne se fabrique pas (Snow, Flower) : sans lui, la suite n'est pas proposée.
-      chaines[c] = bas > 1 && !a ? [] : chaine(c).filter(x => x.t > a && x.t <= (limite ? limite(c) : haut)).map(x => x.cout);
+      const suite = bas > 1 && !a ? [] : chaine(c).filter(x => x.t > a && x.t <= (limite ? limite(c) : haut)), k = suite.findIndex(x => bloque(c, x.t));
+      if (k >= 0) bloques.push([c, suite[k].t]); chaines[c] = (k < 0 ? suite : suite.slice(0, k)).map(x => x.cout);
     }
-    return { n, chaines, niveau };
+    return { n, chaines, niveau, bloques };
   }
   // Ajoute au jeu de données les niveaux XII, vendus par un PNJ contre le niveau XI, des objets, des coins ou une autre monnaie.
   function completer(J, xii) {

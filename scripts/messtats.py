@@ -78,7 +78,7 @@ for a in lire('attribute_shards')['attributes']:
     if k == 'ultimate_dna': v = {'Mining Fortune': 1, 'Farming Fortune': 1, 'Foraging Fortune': 1}
     if k == 'crop_bug': v = {'Overbloom': 1}
     if v: attributs[k] = [a['bazaarName'], a['abilityName'], a['rarity'], v]
-    elif (m := re.search(rf'\+[\d.]+%? {N}\b', t)): cond[k] = [a['bazaarName'], a['abilityName'], t]
+    elif (m := re.search(rf'\+[\d.]+%? {N}\b', t)): cond[k] = [a['bazaarName'], a['abilityName'], t, a['rarity']]
 
 # Familiers : stats aux niveaux 1 et 100 (200 pour les dragons), par rareté.
 R = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC']; fam = {}

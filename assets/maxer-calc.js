@@ -47,6 +47,8 @@ const MaxerCalc = (() => {
     }
     return l.sort((a, b) => a.c / a.g - b.c / b.g);
   }
-  return { ECLATS, visible, valeur, parts, total, achats, cout, prixRestant, suivants };
+  // Bonus à consommer ou à saisir que le profil ne donne pas : sans valeur notée par le joueur, on ne sait pas s'il les a déjà.
+  const NON_LUS = new Set(['salive', 'dedication', 'rosewater', 'c-metal', 'c-gemme', 'c-minerai', 'c-bloc']);
+  return { NON_LUS, ECLATS, visible, valeur, parts, total, achats, cout, prixRestant, suivants };
 })();
 if (typeof module !== 'undefined') module.exports = MaxerCalc;

@@ -107,18 +107,43 @@ const EXIGENCES = (() => {
 })();
 const exigence = (pnj, id) => { const x = EXIGENCES[pnj]; return x && [x['*'], x[id]].filter(Boolean).join(', ') || ''; };
 // Conditions de recettes : pour une même collection ou un même slayer, seul le plus haut niveau est gardé.
-const NIVEAUX_ROMAINS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+const romain = s => [...s].reduce((a, c, i, l) => { const V = { I: 1, V: 5, X: 10, L: 50 }; return a + (V[c] < V[l[i + 1]] ? -V[c] : V[c]); }, 0);
 function conditionsRecettes(ids) {
   const haut = new Map();
   for (const r of ids.flatMap(i => window.FLIPS.req[i]?.split(' & ') || [])) {
-    const [, n, t] = r.match(/^(.*?) (\d+|[IVX]+)$/) || [0, r, 0], v = +t || NIVEAUX_ROMAINS.indexOf(t) + 1;
+    const [, n, t] = r.match(/^(.*?) (\d+|[IVXL]+)$/) || [0, r, 0], v = +t || romain(t);
     if (!haut.has(n) || haut.get(n)[0] < v) haut.set(n, [v, r]);
   }
   return [...haut.values()].map(x => x[1]);
 }
+// Ce que le profil lu dit des conditions d'une recette. Une donnée absente rend null : jamais présentée comme un manque.
+const Acces = (() => {
+  // Le profil gardé est gros : relu une fois par seconde au plus.
+  let lu = null, quand = 0; const garde = () => { if (Date.now() - quand > 1000) { lu = typeof memoire === 'undefined' ? null : memoire.lire?.('profil', null) ?? null; quand = Date.now(); } return lu; };
+  const mot = s => /^\d+$/.test(s) ? +s : romain(s);
+  // Où en est le joueur pour « Wolf Slayer 6 », « HotM 4 », « Gravel IX »… Rend [ce qu'il a, ce qu'il faut] ou null.
+  function etat(cond, g = garde()) {
+    const r = g?.r, m = /^(.+) (\d+|[IVXL]+)$/.exec(cond); if (!r || !m) return null;
+    const [, n, t] = m, but = mot(t), sl = / Slayer$/.test(n) && n.slice(0, -7).toLowerCase(), rep = ['Mage Reputation', 'Barbarian Reputation'].indexOf(n);
+    const a = n === 'HotM' ? r.hotm : sl ? (Object.keys(r.slayers || {}).length ? g.s?.slayers?.[sl] ?? 0 : null) : rep >= 0 ? r.sb?.r?.[rep] : /^(Fishing|Enchanting)$/.test(n) ? r.niveaux?.[n.toUpperCase()] : r.cols?.[n === 'Salmon' ? 'Raw Salmon' : n];
+    return a == null ? null : [a, but];
+  }
+  // Conditions sûrement pas remplies.
+  const manque = (req, g) => (req || '').split(' & ').filter(Boolean).filter(c => { const e = etat(c, g); return e && e[0] < e[1]; });
+  const recette = (id, g) => manque(window.FLIPS?.req?.[id] || window.JEU?.req?.[id], g);
+  // Condition pour porter un accessoire (data/accessoires.js). faits : cases de carnet.collections, pour les Trophy Fish et Frogs.
+  function accessoire(conds, faits = [], g = garde()) {
+    const r = g?.r; if (!r) return false;
+    return (conds || []).some(c => c.type === 'SLAYER' ? manque(`${c.slayer_boss_type} Slayer ${c.level}`, g).length > 0 : c.type === 'HEART_OF_THE_MOUNTAIN' ? r.hotm != null && r.hotm < c.tier
+      : c.type === 'TROPHY_FISHING' ? (c.trophy_type === 'LAVA' ? r.poissons : r.grenouilles) != null && !faits.some(k => k.startsWith(c.trophy_type === 'LAVA' ? 't:' : 'g:') && +k.split(':').at(-1) >= ['BRONZE', 'SILVER', 'GOLD', 'DIAMOND'].indexOf(c.reward)) : false);
+  }
+  // Suite de phrase : « (tu es à 4) » ou « (tu l'as) », vide sans profil.
+  const dire = c => { const e = etat(c); return !e ? '' : e[0] >= e[1] ? L(' (tu l’as)', ' (you have it)') : L(` (tu es à ${nf.format(e[0])})`, ` (you are at ${nf.format(e[0])})`); };
+  return { etat, manque, recette, accessoire, dire };
+})();
 function ficheRecette(id, forge = null) {
   const F = window.FLIPS, l = F.recettes[id]; if (!l?.length) return '';
   const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id], miennes = conditionsRecettes([id]), etapes = conditionsRecettes([id, ...(r?.etages || []).map(e => e[0])]).filter(x => !miennes.includes(x));
-  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${esc(req)}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : req ? '' : `<p class="releve">${L('Aucune condition dans nos sources. Si le jeu dit que la recette n’est pas débloquée, regarde ton Recipe Book.', 'No requirement in our sources. If the game says the recipe is not unlocked, check your Recipe Book.')}</p>`}${etapes.length ? `<p>${L('Pour fabriquer les ingrédients :', 'To craft the ingredients:')} <b>${etapes.map(esc).join(', ')}</b></p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
+  return `<h3>${L('Recette', 'Recipe')}</h3>${grilleRecette(base, id, r ? plein(r.cout) : L('Coût inconnu', 'Unknown cost'))}${req && !window.VOYAGES?.some(v => v.id === id && v.cond) ? `<p>${L('Demande :', 'Requires:')} <b>${req.split(' & ').map(x => esc(x) + Acces.dire(x)).join(' & ')}</b></p>` : ''}${VERROUS[id] ? `<p class="alerte">${VERROUS[id]()}</p>` : req ? '' : `<p class="releve">${L('Aucune condition dans nos sources. Si le jeu dit que la recette n’est pas débloquée, regarde ton Recipe Book.', 'No requirement in our sources. If the game says the recipe is not unlocked, check your Recipe Book.')}</p>`}${etapes.length ? `<p>${L('Pour fabriquer les ingrédients :', 'To craft the ingredients:')} <b>${etapes.map(esc).join(', ')}</b></p>` : ''}${base.f ? `<p>${L('Durée de forge :', 'Forge time:')} <b>${duree(base.f)}</b></p>` : ''}
     ${r ? `<h3>${L("Liste d'achats", 'Shopping list')}</h3><p class="releve">${L("Chaque ingrédient est fabriqué si cela revient moins cher que de l'acheter.", 'Each ingredient is crafted if that is cheaper than buying it.')}</p><ul class="articles">${[...r.liste].sort((a, b) => b.c - a.c).map(x => `<li><div class="article">${x.via === 'coins' ? `<b>${plein(x.n)}</b> ${L('à payer', 'to pay')}` : `${dessin(x.id)}<a href="${lieu(x.id)}">${esc(joli(x.id))}</a> <span>(${nf.format(x.n)}x)</span><b>${plein(x.c)}</b>`}</div></li>`).join('')}</ul><p class="actions"><a class="bouton" href="flips.html#${f ? 'forge' : 'craft'}/${encodeURIComponent(id)}">${L('Voir toutes les étapes', 'See every step')}</a></p>` : `<p class="releve">${L("Un ingrédient n'a pas de prix connu : le coût total ne peut pas être calculé.", 'One ingredient has no known price, so the total cost cannot be worked out.')}</p>`}`;
 }

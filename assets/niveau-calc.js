@@ -85,7 +85,7 @@ const Niveau = (() => {
     premier(x => x.g === 'maitre', x => u.find(y => y.g === 'etages' && y.n === 7).ok && r.cata >= 22 + 2 * x.n);
     for (const s of D.SLAYERS) if (!s.motes) premier(x => x.g === 'boss' && x.k === s.id, x => (r.niveaux?.COMBAT ?? 0) >= COMBAT[x.n - 1] && (x.n === 1 ? ouvert(s.id, u) : true) && (x.n < 5 || s.n.filter(y => (r.slayers?.[s.cle] || 0) >= y[0]).length >= 7));
     premier(x => x.g === 'arachne', () => true); for (const x of u) if (x.g === 'dragons' && !x.ok && r.niveaux?.COMBAT >= 12) l.push(x);
-    premier(x => x.g === 'kuudra', () => (r.niveaux?.COMBAT ?? 0) >= 22 && r.sb.k.length > 0); premier(x => x.g === 'banque', () => true);
+    premier(x => x.g === 'kuudra', () => (r.niveaux?.COMBAT ?? 0) >= 22 && r.sb.k.length > 0); { const vus = new Set(r.banqueCoop || []), b = u.filter(x => x.g === 'banque'), n = b.findLastIndex((x, i) => x.ok || vus.has('BANK_UPGRADE_' + BANQUE[i][0])); if (b[n + 1]) l.push(b[n + 1]); }
     return l.sort((a, b) => b.xp - a.xp);
   }
   const AVANT = { spider: ['zombie', 2], wolf: ['spider', 2], enderman: ['wolf', 4], blaze: ['enderman', 3] }, ouvert = (id, u) => !AVANT[id] || u.some(x => x.g === 'boss' && x.k === AVANT[id][0] && x.n === AVANT[id][1] && x.ok);

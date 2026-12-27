@@ -29,7 +29,7 @@
   function preparer() {
     if (prix === Prix.p) return; prix = Prix.p; Moyens.vider(); passer = Moyens.passeur(fam);
     const cout = c => { const t = Object.keys(D.J.minions[c].t).map(Number); return Calc.minion({ P: Prix.p, J: D.J, mode: 'direct', craft: true }, c, Math.min(...t) - 1, Math.max(...t), 1).niveaux.map(n => ({ t: n.t, cout: n.complet ? n.cout : null })); };
-    const x = Minions.restants(D.J, minions, cout); chaines = [];
+    const x = Minions.restants(D.J, minions, cout, null, (c, t) => Acces.recette(`${c}_GENERATOR_${t}`).length > 0); chaines = [];
     for (const [c, l] of Object.entries(x.chaines)) { const bas = Math.max(x.niveau[c] + 1, Math.min(...Object.keys(D.J.minions[c].t))), pas = l.map((v, i) => ({ c: v, g: Niveau.MINION(bas + i) })); Niveau.morceaux(pas).forEach((m, i) => chaines.push({ ...m, suite: 'min:' + c, rang: i, i: `${c}_GENERATOR_${bas + m.a}`, n: esc(D.J.minions[c].nom), du: ROMAIN[bas + m.de], au: ROMAIN[bas + m.a], h: 'minions.html#cout/' + c, s: 'minions' })); }
   }
   function acheter() {
@@ -39,8 +39,8 @@
     const veut = k => $('q-' + k).checked, l = [];
     if (veut('minions') && !sansMinions) l.push(...chaines);
     if (veut('accessoires') && !sansSac) {
-      const f = new Set(collections), sl = garde?.s?.slayers || {}, e = Object.fromEntries(fam.map((x, i) => [i, x.findLastIndex(y => f.has('a:' + y.id))]));
-      const non = id => !!r && (A.cond[id] || []).some(c => c.type === 'SLAYER' ? (sl[c.slayer_boss_type] ?? 0) < c.level : c.type === 'HEART_OF_THE_MOUNTAIN' && r.hotm != null && r.hotm < c.tier);
+      const f = new Set(collections), e = Object.fromEntries(fam.map((x, i) => [i, x.findLastIndex(y => f.has('a:' + y.id))]));
+      const non = id => Acces.accessoire(A.cond[id], collections);
       for (const x of K.plan(fam, e, v, (i, de, k) => non(fam[i][k].id) ? null : passer(i, de, k)?.c ?? null).pas) l.push({ suite: 'acc:' + x.f, rang: x.k, c: x.c, g: x.g, i: x.id, n: esc(joli(x.id)), d: x.de >= 0 ? L(`à partir de ${esc(joli(fam[x.f][x.de].id))}`, `from ${esc(joli(fam[x.f][x.de].id))}`) : 'Accessory', h: lieu(x.id), s: 'accessoires' });
     }
     if (veut('musee')) {

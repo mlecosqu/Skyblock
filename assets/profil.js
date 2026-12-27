@@ -35,6 +35,8 @@ const Profil = (() => {
     const manque = [], r = { id: p.profile_id, nom: p.cute_name || '?', mode: p.game_mode || null, manque };
     const xp = m.player_data?.experience, inv = m.inventory;
     r.niveaux = {}; if (xp) { for (const k in NIVEAUX) if (nombre(xp['SKILL_' + k]) !== null) r.niveaux[k] = palier(xp['SKILL_' + k], NIVEAUX[k].x); } else manque.push('niveaux de métier');
+    // Niveau maximum : 50, puis un niveau par achat chez Anita (Farming). L'XP continue de monter au-delà, le niveau non.
+    if (r.niveaux.FARMING > 50 && m.jacobs_contest) r.niveaux.FARMING = Math.min(r.niveaux.FARMING, 50 + (nombre(m.jacobs_contest.perks?.farming_level_cap) || 0));
     const arbre = objet(m.skill_tree), xpM = nombre(arbre.experience?.mining) ?? nombre(m.mining_core?.experience), xpF = nombre(arbre.experience?.foraging);
     r.hotm = xpM === null ? null : niveau(xpM, MONTAGNE); r.hotf = xpF === null ? null : niveau(xpF, MONTAGNE.slice(0, 7).concat(200000));
     r.noeuds = { mining: objet(arbre.nodes?.mining), foraging: objet(arbre.nodes?.foraging) }; if (!arbre.nodes) manque.push('Heart of the Mountain et Heart of the Forest');
@@ -82,7 +84,9 @@ const Profil = (() => {
     for (const t of taches || []) { const x = /^TROPHY_(\w+)_(BRONZE|SILVER|GOLD|DIAMOND)$/.exec(String(t).toUpperCase()); if (x) r.trophees.push(`${x[1]}:${NIV.indexOf(x[2])}`); }
     r.trophees = [...new Set(r.trophees)]; if (!m.trophy_fish) manque.push('Trophy Fish'); if (!m.trophy_frog && !taches) manque.push('Trophy Frogs');
     const charmes = m.rift?.gallery?.secured_trophies; r.charmes = Array.isArray(charmes) ? charmes.map(x => 'RIFT_TROPHY_' + String(x?.type).toUpperCase()) : []; if (!m.rift) manque.push('Timecharms');
-    r.niveauSb = nombre(m.leveling?.experience) === null ? null : Math.floor(m.leveling.experience / 100); r.ames = nombre(m.fairy_soul?.total_collected);
+    r.niveauSb = nombre(m.leveling?.experience) === null ? null : Math.floor(m.leveling.experience / 100); r.ames = nombre(m.fairy_soul?.total_collected); r.amesPoche = nombre(m.fairy_soul?.unspent_souls);
+    // Banque : améliorée une fois pour toute la coopérative (wiki).
+    r.banqueCoop = [...new Set(coop.flatMap(x => Array.isArray(x?.leveling?.completed_tasks) ? x.leveling.completed_tasks : []).filter(x => /^BANK_UPGRADE_/.test(x)))];
     r.anita = nombre(m.jacobs_contest?.perks?.double_drops); r.cropshot = nombre(m.player_data?.garden_chips?.cropshot);
     const q = jardin?.garden; r.jardin = q ? { n: nombre(q.garden_experience) === null ? null : niveau(q.garden_experience, JARDIN), parcelles: Array.isArray(q.unlocked_plots_ids) ? q.unlocked_plots_ids.length : null, visiteurs: nombre(q.commission_data?.unique_npcs_served) } : null;
     return r;

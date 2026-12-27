@@ -38,8 +38,8 @@ window.PlanVue = (() => {
   // --- Achats. part : le plus qu'une action peut coûter. ---
   function accessoires(garde, faits, part, plusTard) {
     const r = garde.r, f = new Set(faits); if (r.manque.includes("sac d'accessoires") || r.manque.includes('inventaire')) return [];
-    const e = Object.fromEntries(fam.map((l, i) => [i, l.findLastIndex(x => f.has('a:' + x.id))])), sl = garde.s?.slayers || {};
-    const interdit = id => (A.cond[id] || []).some(c => c.type === 'SLAYER' ? (sl[c.slayer_boss_type] ?? 0) < c.level : c.type === 'HEART_OF_THE_MOUNTAIN' ? r.hotm != null && r.hotm < c.tier : false);
+    const e = Object.fromEntries(fam.map((l, i) => [i, l.findLastIndex(x => f.has('a:' + x.id))]));
+    const interdit = id => Acces.accessoire(A.cond[id], faits, garde);
     const cout = (i, de, k) => interdit(fam[i][k].id) ? null : passer(i, de, k)?.c ?? null, pris = K.plan(fam, e, part, cout).pris.sort((a, b) => a.c / a.g - b.c / b.g).slice(0, 5);
     if (!pris.length) { const m = K.etapes(fam, e, cout).filter(Boolean).sort((a, b) => a.c - b.c)[0]; if (m) plusTard.push([joli(m.id), m.c]); return []; }
     const c = pris.reduce((a, x) => a + x.c, 0), g = pris.reduce((a, x) => a + x.g, 0);
@@ -50,7 +50,7 @@ window.PlanVue = (() => {
   }
   function minions(garde, part, plusTard) {
     if (garde.r.manque.includes('minions fabriqués')) return [];
-    const { n, chaines, niveau } = Minions.restants(J, memoire.lire('minions-faits', {}), chaine), p = Minions.prochain(n), m = p && Minions.moinsCher(chaines, p - n); if (!m) return [];
+    const { n, chaines, niveau } = Minions.restants(J, memoire.lire('minions-faits', {}), chaine, null, (c, t) => Acces.recette(`${c}_GENERATOR_${t}`).length > 0), p = Minions.prochain(n), m = p && Minions.moinsCher(chaines, p - n); if (!m) return [];
     if (m.total > part) { plusTard.push([L('Emplacement de minion', 'Minion slot'), m.total]); return []; }
     const bas = c => Math.min(...Object.keys(J.minions[c].t));
     return [{ k: 'minions', d: 'minions', g: 'achat', c: m.total, i: m.l[0].code + '_GENERATOR_1', n: L('Gagne un emplacement de minion', 'Earn a minion slot'), t: L(`${p - n} ${s(p - n, 'minion')} à fabriquer, pour arriver à ${p}.`, `${p - n} ${s(p - n, '', 'minion')} to craft, to reach ${p}.`),
@@ -60,7 +60,8 @@ window.PlanVue = (() => {
   }
   // metiers : [{ m: page, titre, nom: stat, u: unité, moiT, tous: achats du moins cher au plus cher par point, permis(x), objet(x) }], calculés par parcours.js.
   function metiers(l, part, plusTard) {
-    const r = l.filter(x => x.moiT > 0).map(x => { const p = x.tous.filter(y => x.permis(y)), o = p.find(y => y.c <= part && y.g / x.moiT >= .01); if (!o && p[0]?.c > part) plusTard.push([p[0].l[2], p[0].c]); return o && { x, o, v: o.g / x.moiT }; }).filter(Boolean).sort((a, b) => b.v - a.v);
+    // Un bonus que le profil ne donne pas n'est jamais proposé ici : le joueur l'a peut-être déjà.
+    const r = l.filter(x => x.moiT > 0).map(x => { const p = x.tous.filter(y => x.permis(y) && !(MaxerCalc.NON_LUS.has(y.l[0]) && !x.etat(y.l))), o = p.find(y => y.c <= part && y.g / x.moiT >= .01); if (!o && p[0]?.c > part) plusTard.push([p[0].l[2], p[0].c]); return o && { x, o, v: o.g / x.moiT }; }).filter(Boolean).sort((a, b) => b.v - a.v);
     return r.map(({ x, o, v }) => ({ k: 'metier:' + x.m, d: 'metier', g: 'achat', c: o.c, i: x.objet(o) || 'IRON_PICKAXE', n: esc(o.l[2]), t: `+${nf1.format(o.g)}${x.u} ${L('de ', '')}${x.nom} (${x.titre})`,
       p: L(`Ton total passe de ${nf1.format(x.moiT)} à ${nf1.format(x.moiT + o.g)}, soit ${nf1.format(v * 100)} % de plus. C'est le plus gros gain parmi les meilleurs achats de tes quatre métiers.`, `Your total goes from ${nf1.format(x.moiT)} to ${nf1.format(x.moiT + o.g)}, or ${nf1.format(v * 100)}% more. It is the biggest gain among the best purchases of your four Skills.`), lien: `metiers.html#${x.m}/maxer`, l: L('Voir ce métier', 'See this Skill') }));
   }
@@ -72,6 +73,11 @@ window.PlanVue = (() => {
     p: L(`C'est ta collection la plus proche du palier suivant, à ${pc(x.part)}.`, `It is your collection closest to the next tier, at ${pc(x.part)}.`) + (x.u.length ? ` ${L('Il donne :', 'It gives:')} ${esc(x.u.map(Moyens.francais).join(', '))}.` : ''), a: L("Tout ce que ta coopérative a récolté compte. Acheter n'avance pas une collection.", 'Everything your co-op has gathered counts. Buying does not advance a collection.'), lien: 'collections.html#objets', l: L('Voir les collections', 'See the collections') }));
   const chapitres = () => Plan.chapitres(window.CHAPITRES, memoire.lire('quetes', [])).map(x => ({ k: 'chapitre:' + x.id, d: 'quete', g: 'jeu', part: x.part, i: 'BOOK', n: L(`${esc(x.c.nom)}, chapitre ${x.i}`, `${esc(x.c.nom)}, chapter ${x.i}`), t: L(`${x.reste} ${s(x.reste, 'tâche')} sur ${x.sur} pas encore ${s(x.reste, 'cochée')}.`, `${x.reste} of ${x.sur} ${s(x.sur, '', 'task')} not checked yet.`),
     p: (x.part ? L("C'est le chapitre que tu as le plus avancé.", 'It is the chapter you are furthest into.') : L("C'est le premier chapitre pas commencé.", 'It is the first chapter you have not started.')) + (x.gain ? ` ${L('Il donne :', 'It gives:')} ${esc(x.gain)}.` : ''), a: L("Hypixel ne dit pas tout sur les quêtes : si tu l'as déjà fini, coche-le sur la page Quêtes.", 'Hypixel does not tell everything about quests: if you already finished it, check it on the Quests page.'), lien: 'quetes.html#' + x.id, l: L('Voir les étapes', 'See the steps') }));
+  // Fairy souls ramassées mais pas encore échangées : à prendre avant d'en chercher d'autres.
+  function echange(r) {
+    const n = Math.floor((r.amesPoche || 0) / 5); if (!n) return [];
+    return [{ k: 'tia', d: 'ames', g: 'trajet', i: 'FAIRY_SOUL', n: L(`Échange ${n * 5} fairy souls chez Tia`, `Exchange ${n * 5} fairy souls with Tia`), t: `+${n * 10} SkyBlock XP`, p: L(`Ton profil dit que tu en as ${r.amesPoche} en poche, pas encore échangées.`, `Your profile says you hold ${r.amesPoche} that are not exchanged yet.`), lien: 'fairy-souls.html#hub', l: L('Ouvrir la carte', 'Open the map') }];
+  }
   function ames(r) {
     const x = Plan.ames(r.ames, AMES); if (!x) return [];
     const coches = memoire.lire('fairy', []).length;
@@ -89,7 +95,7 @@ window.PlanVue = (() => {
   function html(garde, budget, l) {
     rafraichir();
     const r = garde.r, faits = memoire.lire('collections', []), part = budget * Plan.PART, plusTard = [];
-    const c = [...acces(r), ...musee(garde, faits), ...accessoires(garde, faits, part, plusTard), ...minions(garde, part, plusTard), ...metiers(l, part, plusTard), ...slayers(r), ...collections(), ...chapitres(), ...ames(r), ...bestiaire(r)], p = Plan.composer(c, caches());
+    const c = [...acces(r), ...echange(r), ...musee(garde, faits), ...accessoires(garde, faits, part, plusTard), ...minions(garde, part, plusTard), ...(r.manque.includes('inventaire') ? [] : metiers(l, part, plusTard)), ...slayers(r), ...collections(), ...chapitres(), ...ames(r), ...bestiaire(r)], p = Plan.composer(c, caches());
     const carte = x => `<li><i class="pl-i">${dessin(x.i)}</i><div><h3>${x.n}</h3><p class="pl-t"><b>${x.t}</b></p><p><b>${L('Pourquoi ?', 'Why?')}</b> ${x.p}</p>${x.x || x.a ? `<details><summary>${L('Détail', 'Details')}</summary>${x.x || ''}${x.a ? `<p class="d-note">${x.a}</p>` : ''}</details>` : ''}<p class="actions"><a class="bouton" href="${x.lien}">${x.l}</a><button type="button" class="petit" data-plan="${esc(x.k)}">${L('Pas maintenant', 'Not now')}</button></p></div><b class="pl-c">${x.g === 'achat' ? `${coins(x.c)} coins` : x.g === 'trajet' ? L('Gratuit', 'Free') : L('En jouant', 'By playing')}</b></li>`;
     plusTard.sort((a, b) => a[1] - b[1]);
     return `<h2 id="plan-t" tabindex="-1">${L('Tes prochaines actions', 'Your next actions')}</h2>${p.l.length ? `<ol class="plan">${p.l.map(carte).join('')}</ol>` : `<p>${L('Rien à proposer pour le moment.', 'Nothing to suggest right now.')}</p>`}

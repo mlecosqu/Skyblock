@@ -144,7 +144,7 @@ const Prix = {
   if (SERVEUR) pages.splice(1, 0, ['parcours.html', L('Mon parcours', 'My path'), 'M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 14c0-3 2-4.5 5-4.5s5 1.5 5 4.5']);
   // Autre langue : la même page, au même endroit (#…).
   const autre = L('en', 'fr'), ailleurs = RACINE + DOSSIERS[autre] + page;
-  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header>`);
+  document.body.insertAdjacentHTML('afterbegin', `<header class="tete"><a class="marque" href="${haut}index.html">SkyMentor</a><a id="langue" lang="${autre}" hreflang="${autre}" href="${ailleurs}">${L('English', 'Français')}</a><button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="${L('Outils', 'Tools')}">${pages.map(([u, n, d]) => `<a href="${haut}${u}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join('')}</nav></header><div class="frise" aria-hidden="true"></div>`);
   const tete = document.querySelector('.tete'), plier = o => { tete.classList.toggle('ouvert', o); $('menu').setAttribute('aria-expanded', o); };
   const situer = () => { const p = page, ici = guide ? '../guides/index.html' : pages.some(x => x[0] === p + location.hash.split('/')[0]) ? p + location.hash.split('/')[0] : p; for (const a of $('nav').children) if (a.getAttribute('href') === ici) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); };
   $('menu').onclick = () => plier(!tete.classList.contains('ouvert'));
@@ -157,7 +157,13 @@ const Prix = {
     <div><a class="marque" href="${haut}index.html">SkyMentor</a><p>${L('Des outils gratuits pour progresser sur Hypixel SkyBlock.', 'Free tools to get ahead in Hypixel SkyBlock.')}</p></div>
     <div><h2>${L('Outils', 'Tools')}</h2><ul class="deux">${pages.slice(1).map(lien).join('')}</ul></div>
     <div><h2>${L('À propos', 'About')}</h2><ul>${[['nouveautes.html', L('Nouveautés du site', "What's new")], ['legal.html', L('Sources et mentions légales', 'Sources and legal notice')], ['legal.html#vie-privee', L('Vie privée', 'Privacy')], ['avis.html', L('Une idée, une erreur ? Écris-nous', 'Got an idea or found a mistake? Tell us')]].map(lien).join('')}</ul></div>
-  </div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
+  </div><div class="decor"><label for="decor">${L('Décor du site', 'Site look')}</label><select id="decor"></select></div><p class="pied-note">${L('Site de fan, ni affilié à Hypixel ou Mojang, ni approuvé par eux.', 'Fan-made site. Not affiliated with or endorsed by Hypixel or Mojang.')}</p></footer>`);
+  // Décor de saison (assets/saison.js) : suit la date, sauf choix du joueur.
+  {
+    const N = L({ printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', halloween: 'Halloween', noel: 'Noël', paques: 'Pâques' }, { printemps: 'Spring', ete: 'Summer', automne: 'Fall', hiver: 'Winter', halloween: 'Halloween', noel: 'Christmas', paques: 'Easter' }), s = $('decor');
+    s.innerHTML = [['auto', L(`Automatique (${N[Saison.du(new Date())]})`, `Automatic (${N[Saison.du(new Date())]})`)], ...Saison.DECORS.map(d => [d, N[d]]), ['sans', L('Sans décor', 'No seasonal look')]].map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+    s.value = Saison.choix; s.onchange = () => { memoire.ecrire('decor', s.value); Saison.poser(s.value); dispatchEvent(new Event('decor')); };
+  }
   // Le formulaire reçoit la page d'où l'on vient, sans le pseudo cherché ni rien du compte.
   document.querySelector('.pied a[href$="avis.html"]').onclick = e => { if (page !== 'avis.html') e.currentTarget.href = `${haut}avis.html#${encodeURIComponent(page + (/^(joueur|parcours)/.test(page) ? '' : location.hash))}`; };
   for (const e of document.querySelectorAll('[data-comptes]')) e.hidden = (e.dataset.comptes === 'oui') !== !!SERVEUR;

@@ -57,6 +57,7 @@ function ecrire(require, R, SITE) {
 <meta name="twitter:card" content="summary_large_image">
 ${ariane}<link rel="icon" href="${h}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&family=Pixelify+Sans:wght@600&display=swap">
+<script src="${h}assets/saison.js"></script>
 <link rel="stylesheet" href="${h}assets/style.css">
 </head>
 <!-- Écrit par scripts/guides.js, ne pas modifier à la main. -->

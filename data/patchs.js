@@ -1,10 +1,16 @@
 // Rédigé à la main d'après les annonces officielles du forum d'Hypixel, lues en entier le 27 décembre 2026 : ce qui change dans le jeu, avec nos mots. Du plus récent au plus ancien.
+// aussi : autres sujets officiels couverts par le même résumé.
 // v : version ou nom court (sert d'adresse, ne pas le changer), d : date, t : titre, u : numéro du sujet officiel, b : l'essentiel, f : ce que le joueur peut faire, l : le détail.
 // l : [thème, genre, texte, adresse du site]. Genres : neuf, plus (amélioré ou plus facile), moins (affaibli ou plus cher), change (fonctionne autrement). Chiffres « avant → après » recopiés de l'annonce.
 // Une annonce n'est pas résumée en entier : le détail garde ce qui touche le plus de joueurs, et la page renvoie toujours au texte officiel.
 {
   const x = (t, g, fr, en, u) => [t, g, L(fr, en), u];
   window.PATCHS = [
+    { v: 'dec-19', d: '2026-12-19', t: L('Cosmétiques d’hiver de Taylor', 'Taylor’s Winter Bundle'), u: 6183933,
+      b: [L('Neuf nouveaux cosmétiques d’hiver chez Taylor, sans effet sur le jeu. Ils se paient en SkyBlock Gems, donc en argent réel.', 'Nine new winter cosmetics at Taylor’s, with no effect on gameplay. They cost SkyBlock Gems, so real money.')], f: [],
+      l: [
+        x('objets', 'neuf', 'En vente du 19 décembre au 21 mars : par exemple Baby Golden Dragon Skin (1 800 Gems), Masked Baby Yeti Skin (950) et Twilight Dye (375).', 'On sale from December 19 to March 21: for example the Baby Golden Dragon Skin (1,800 Gems), Masked Baby Yeti Skin (950) and Twilight Dye (375).'),
+      ] },
     { v: 'dec-15', d: '2026-12-15', t: L('Correctifs de Mining Remastered', 'Mining Remastered fixes'), u: 6182349,
       b: [L('Des corrections après la grosse mise à jour 0.28, surtout des quêtes de minage qui restaient bloquées.', 'Fixes after the big 0.28 update, mostly mining quests that got stuck.')],
       f: [L('Une quête de la Golemforge ou des Deep Caverns était bloquée ? Réessaie, plusieurs ont été réparées.', 'Was a Golemforge or Deep Caverns quest stuck? Try again, several were fixed.')],
@@ -15,7 +21,7 @@
         x('combat', 'plus', "Les Eleanor's Slippers peuvent de nouveau s'obtenir.", "Eleanor's Slippers can be obtained again."),
         x('eco', 'moins', 'Uncommon Mining Growth Boost : prix de vente aux PNJ réduit à 5 000 coins.', 'Uncommon Mining Growth Boost: NPC sell price reduced to 5,000 coins.'),
       ] },
-    { v: '0.28', d: '2026-12-08', t: 'Mining Remastered', u: 6179435,
+    { v: '0.28', d: '2026-12-08', t: 'Mining Remastered', u: 6179435, aussi: [6179850],
       b: [L('Le début du minage est entièrement refait : la Gold Mine devient la Golemforge et les Deep Caverns sont reconstruites.', 'Early mining is fully rebuilt: the Gold Mine becomes the Golemforge and the Deep Caverns are brand new.'), L('Un cinquième palier arrive pour le Wolf Slayer, avec de nouveaux objets et une nouvelle grotte à Moonglade Marsh.', 'Wolf Slayer gets a fifth tier, with new items and a new cave in Moonglade Marsh.'), L('La Pet Luck devient la Pet Growth, qui fait monter tes familiers plus vite. Le Clover Helmet est remplacé.', 'Pet Luck becomes Pet Growth, which levels your pets faster. The Clover Helmet is replaced.')],
       f: [L('Tu avais un Clover Helmet ? Tape /reclaim : il est désactivé, et tu reçois trois objets à la place.', 'Had a Clover Helmet? Type /reclaim: it is disabled, and you get three items instead.'), L("Repasse par la Golemforge et les Deep Caverns : sept fairy souls ont été ajoutées et les autres ont bougé.", 'Go back to the Golemforge and Deep Caverns: seven fairy souls were added and the others moved.'), L('Tu farmes un familier ? Beaucoup ne tombent plus qu’en Common : il faut ensuite les améliorer. Vérifie que cela vaut encore le coup.', 'Grinding for a pet? Many now only drop as Common and must be upgraded after that. Check that it is still worth it.')],
       l: [
@@ -67,7 +73,7 @@
         x('combat', 'plus', 'Les créatures du Mythological Ritual tiennent de nouveau compte de ton Magic Find.', 'Mythological Ritual mobs take your Magic Find into account again.'),
         x('objets', 'neuf', 'Le Personal Compactor peut ignorer le seuil de 25 %, par un bouton de son menu.', 'The Personal Compactor can ignore the 25% threshold, with a button in its menu.'),
       ] },
-    { v: '0.27.3', d: '2026-11-17', t: L('Magic Find et sac d’accessoires', 'Magic Find and Accessory Bag'), u: 6173212,
+    { v: '0.27.3', d: '2026-11-17', t: L('Magic Find et sac d’accessoires', 'Magic Find and Accessory Bag'), u: 6173212, aussi: [6169127],
       b: [L('Le Magic Find agit maintenant sur tous les butins et peut les doubler, mais son plafond baisse de 900 à 500.', 'Magic Find now affects every drop and can double them, but its cap goes down from 900 to 500.'), L('Le sac d’accessoires montre une place par accessoire : tu vois tout de suite ce qui te manque.', 'The Accessory Bag has one slot per accessory: you see right away what you are missing.'), L('Les cultures se vendent beaucoup moins cher aux PNJ.', 'Crops sell for much less to NPCs.')],
       f: [L('Tu vivais de la ferme ? Compare à nouveau les méthodes : la baisse est forte.', 'Living off farming? Compare methods again: the drop is steep.'), L('Achète tes places d’accessoires chez Jacobus : elles coûtent bien moins cher, et la différence a été remboursée.', 'Buy your accessory slots from Jacobus: they are much cheaper, and past buyers got the difference back.'), L('Tu as mis un Divine Gift sur un objet, ou un livre Chance ou Luck ? /reclaim permet de les récupérer.', 'Put a Divine Gift on an item, or own a Chance or Luck book? Use /reclaim to get them back.')],
       l: [
@@ -126,7 +132,16 @@
         x('minage', 'plus', 'La Fiesta Flask double aussi la chance d’en trouver.', 'The Fiesta Flask also doubles your chance to find them.'),
         x('peche', 'change', 'Le Sewer Fish se pêche dans les égouts du Hub, plus dans les donjons.', 'Sewer Fish are now fished up in the Hub Sewer, not in Dungeons.'),
       ] },
-    { v: '0.27.2', d: '2026-10-06', t: 'The Minister Update', u: 6159904,
+    { v: 'oct-13', d: '2026-10-13', t: L('Correctifs de la 0.27.2', '0.27.2 fixes'), u: 6162434,
+      b: [L('Une longue liste de corrections, surtout sur le Greenhouse et l’XP de pêche.', 'A long list of fixes, mostly for the Greenhouse and Fishing XP.')], f: [],
+      l: [
+        x('ferme', 'plus', 'Greenhouse : les effets se propagent correctement et restent visibles après un rechargement de l’île.', 'Greenhouse: effects spread properly and stay visible after the island reloads.'),
+        x('ferme', 'moins', 'Le bonus Plant Yield ne s’applique plus aux objets de mutation ni aux Ethereal Vines : c’était une erreur.', 'The Plant Yield bonus no longer applies to mutation items or Ethereal Vines: it was a mistake.'),
+        x('combat', 'plus', 'Ultimate Wise : tu peux lancer une capacité dès que tu as assez de Mana pour le coût réduit.', 'Ultimate Wise: you can use an ability as soon as you have enough Mana for the reduced cost.'),
+        x('peche', 'change', 'Lava Blaze et Lava Pigman donnent 500 d’XP de Fishing. Les grenouilles Tadgang donnent de l’XP de Fishing, et non plus de Combat.', 'Lava Blaze and Lava Pigman give 500 Fishing XP. Tadgang frogs give Fishing XP, not Combat XP.'),
+        x('monde', 'change', 'Le compteur de fairy souls « Miscellaneous » ne compte plus une fairy soul impossible à obtenir.', 'The Miscellaneous Fairy Soul count no longer includes one that cannot be obtained.'),
+      ] },
+    { v: '0.27.2', d: '2026-10-06', t: 'The Minister Update', u: 6159904, aussi: [6160240],
       b: [L('Les idées des joueurs élus ministres arrivent dans le jeu, dont une météo qui donne des bonus sur onze îles.', 'Ideas from players elected as Ministers join the game, including weather that gives bonuses on eleven islands.'), L('Le Greenhouse ne punit plus les absences : une plante sans eau s’arrête au lieu de mourir.', 'The Greenhouse no longer punishes time away: a dry plant pauses instead of dying.'), L('XP et coins de presque toutes les créatures sont recalculés selon leur difficulté.', 'XP and coins from almost every mob are recalculated from how hard they are.')],
       f: [L('Regarde la météo avant de farmer : elle revient toutes les 20 minutes, et une fois sur trois elle est extrême.', 'Check the weather before you grind: it comes every 20 minutes, and every third one is extreme.'), L('Absent depuis 90 jours ? Calvin t’attend sur ton île avec des coins et des bonus pendant 7 jours.', 'Away for 90 days? Calvin waits on your island with coins and boosts for 7 days.')],
       l: [
@@ -144,7 +159,25 @@
         x('combat', 'change', 'XP pour faire apparaître les boss : Revenant 5, 7 200 → 10 000 ; Inferno Demonlord 4, 36 000 → 28 000.', 'XP to spawn bosses: Revenant tier 5, 7,200 → 10,000; Inferno Demonlord tier 4, 36,000 → 28,000.', 'quetes.html#slayers'),
         x('combat', 'plus', 'La Broodmother revient toutes les 2 minutes 30, au lieu de 10 minutes.', 'The Broodmother respawns every 2.5 minutes, instead of 10.'),
       ] },
-    { v: '0.27.1', d: '2026-09-01', t: 'Chocolate Factory', u: 6147732,
+    { v: 'oct-5', d: '2026-10-05', t: L('Correctifs du 5 octobre', 'October 5 fixes'), u: 6159925,
+      b: [L('Changer de serveur est un peu plus rapide, et les champignons n’envahissent plus le Garden.', 'Swapping servers is a bit faster, and mushrooms no longer take over the Garden.')], f: [],
+      l: [
+        x('monde', 'plus', 'L’écran « Reconfiguring » n’apparaît plus entre deux serveurs SkyBlock.', 'The Reconfiguring screen no longer shows between two SkyBlock servers.'),
+        x('ferme', 'plus', 'Les champignons ne se répandent plus sans limite dans le Garden.', 'Mushrooms no longer spread endlessly across the Garden.'),
+      ] },
+    { v: 'sep-29', d: '2026-09-29', t: L('Correctifs du 29 septembre', 'September 29 fixes'), u: 6158108,
+      b: [L('Trois corrections : une quête du Lotus Atoll et l’enchantement Fatal Tempo.', 'Three fixes: a Lotus Atoll quest and the Fatal Tempo enchantment.')], f: [],
+      l: [
+        x('peche', 'plus', 'Lotus Atoll, chapitre V : la tâche de collection se valide enfin si tu avais déjà la collection Lotus 7 ou plus.', 'Lotus Atoll Chapter V: the collection task now completes if you already had Lotus collection 7 or higher.'),
+        x('combat', 'moins', 'Fatal Tempo ne se déclenche plus avec ses propres coups, et le Tiger Pet n’augmente plus son bonus deux fois.', 'Fatal Tempo no longer triggers off its own hits, and the Tiger Pet no longer boosts it twice.'),
+      ] },
+    { v: 'sep-17', d: '2026-09-17', t: L('Correctifs du 17 septembre', 'September 17 fixes'), u: 6153488,
+      b: [L('Trois petits changements, surtout pour le minage.', 'Three small changes, mostly for mining.')], f: [],
+      l: [
+        x('minage', 'plus', 'Miner avec un Drill ne remet plus parfois la progression du bloc à zéro.', 'Mining with a Drill no longer resets block progress at times.'),
+        x('familiers', 'change', 'Les Golden Dragon Eggs s’achètent maintenant autant de fois que tu veux aux Crystal Hollows.', 'Golden Dragon Eggs can now be bought as many times as you like in the Crystal Hollows.'),
+      ] },
+    { v: '0.27.1', d: '2026-09-01', t: 'Chocolate Factory', u: 6147732, aussi: [6148062],
       b: [L('La Chocolate Factory gagne des factions de lapins et des Chocobits uniques.', 'The Chocolate Factory gets rabbit factions and one-of-a-kind Chocobits.'), L('Beaucoup d’objectifs trop longs sont raccourcis.', 'Many overly long goals are shortened.')],
       f: [L('Reprends les objectifs que tu avais abandonnés : plusieurs ont été divisés par deux ou plus.', 'Go back to goals you gave up on: several were cut in half or more.')],
       l: [
@@ -156,6 +189,45 @@
         x('objets', 'plus', 'Blood Donor Artifact : 32 Hemobombs au lieu de 128. Enchantement Absorb : 25 millions de bûches au lieu de 50.', 'Blood Donor Artifact: 32 Hemobombs instead of 128. Absorb enchantment: 25 million logs instead of 50.'),
         x('combat', 'plus', 'Flaming Fists sur Barbarian Duke X : 0,2 % → 0,5 %.', 'Flaming Fists from Barbarian Duke X: 0.2% → 0.5%.', 'index.html#Flaming Fists'),
         x('combat', 'moins', 'Kuudra donne 25 % d’Ananke Feathers en moins.', 'Kuudra drops 25% fewer Ananke Feathers.'),
+      ] },
+    { v: 'aug-27', d: '2026-08-27', t: L('Correctifs du 27 août', 'August 27 fixes'), u: 6146157,
+      b: [L('Une seule chose : les Anthills sont plus faciles à repérer.', 'Just one thing: Anthills are easier to spot.')], f: [],
+      l: [
+        x('foret', 'plus', 'Un texte au-dessus des Anthills indique qu’on peut les casser, et leur bloc a changé.', 'A label above Anthills shows that you can break them, and their block has changed.'),
+      ] },
+    { v: 'aug-24', d: '2026-08-24', t: L('Suite de Torrhus Canyon', 'More Torrhus Canyon changes'), u: 6142558,
+      b: [L('Les concours de Miria rapportent plus à la chasse et à la pêche, et les Pots of Honeycomb arrivent au bazar.', 'Miria’s contests give more for hunting and fishing, and Pots of Honeycomb come to the Bazaar.')], f: [],
+      l: [
+        x('foret', 'change', 'Concours de Miria : bien plus de points par Shard (Common 3 → 9, Legendary 48 → 200) et par prise, moins par créature tuée (8 → 4).', 'Miria’s contests: far more points per Shard (Common 3 → 9, Legendary 48 → 200) and per catch, fewer per mob killed (8 → 4).'),
+        x('foret', 'plus', 'Heart of the Forest : plus d’XP par Tree Gift (Mangrove 15 → 20, Helix 20 → 30).', 'Heart of the Forest: more XP per Tree Gift (Mangrove 15 → 20, Helix 20 → 30).', 'arbres.html#hotf'),
+        x('foret', 'neuf', 'Forest’s Favor : 0,02 % de chance dans un Helix Tree Gift. Il fait passer Karma de V à VI.', 'Forest’s Favor: a 0.02% drop from Helix Tree Gifts. It upgrades Karma from V to VI.'),
+        x('foret', 'change', 'Un Pot of Honeycomb n’a plus qu’une charge, mais la recette en donne 8 pour les deux grands formats.', 'A Pot of Honeycomb now has a single charge, but recipes for the two large sizes give 8.'),
+        x('chasse', 'change', 'Stealth va de I à V et plafonne à 60 %, mais marche aussi sur les Grinches, les Golden Goblins et les autres créatures craintives.', 'Stealth goes from I to V and caps at 60%, but also works on Grinches, Golden Goblins and other timid mobs.'),
+        x('chasse', 'plus', 'Une créature « Elusive » qui a une Shard la donne toujours. Les filets ne coûtent plus de Mana.', 'An Elusive mob that has a Shard always drops it. Fishing Nets no longer cost Mana.'),
+      ] },
+    { v: 'aug-20', d: '2026-08-20', t: L('Équilibrage du Greenhouse', 'Greenhouse balancing'), u: 6141710,
+      b: [L('Les mutations du Greenhouse sont rééquilibrées : l’Ashwreath rapporte deux fois moins, d’autres bien plus.', 'Greenhouse mutations are rebalanced: Ashwreath gives half as much, others much more.'), L('Les cultures de base finissent maintenant par pourrir.', 'Base crops now decay over time.')], f: [L('Ton Greenhouse tournait à l’Ashwreath ? Compare avec les mutations renforcées.', 'Was your Greenhouse built on Ashwreath? Compare it with the buffed mutations.')],
+      l: [
+        x('ferme', 'moins', 'Multiplicateurs en baisse : Ashwreath 0,3 → 0,15, Fleshtrap 4 → 1,7, Donoeatshroom 4 → 2,1.', 'Lower multipliers: Ashwreath 0.3 → 0.15, Fleshtrap 4 → 1.7, Donoeatshroom 4 → 2.1.'),
+        x('ferme', 'plus', 'Multiplicateurs en hausse : Stoplight Petal 8 → 25, PlantBoy Advance 6 → 23, Snoozling 4 → 21.', 'Higher multipliers: Stoplight Petal 8 → 25, PlantBoy Advance 6 → 23, Snoozling 4 → 21.'),
+        x('ferme', 'moins', 'Les cultures de base pourrissent après 72 heures : il faut replanter.', 'Base crops decay after 72 hours: you have to replant.'),
+      ] },
+    { v: 'aug-19', d: '2026-08-19', t: L('XP de Hunting', 'Hunting XP'), u: 6142057,
+      b: [L('Le Critter Safari devient la meilleure façon de monter Hunting, et la Fusion Machine donne beaucoup moins d’XP.', 'The Critter Safari becomes the best way to level Hunting, and the Fusion Machine gives far less XP.')], f: [L('Tu montais Hunting à la Fusion Machine ? Passe au Critter Safari.', 'Leveling Hunting at the Fusion Machine? Switch to the Critter Safari.')],
+      l: [
+        x('chasse', 'neuf', 'Critter Safari : +5 000 d’XP de Hunting pour chaque espèce différente attrapée, pour tout le groupe.', 'Critter Safari: +5,000 Hunting XP for each different critter caught, for the whole group.'),
+        x('chasse', 'plus', 'Charmer une créature donne 10 fois plus d’XP de Hunting.', 'Charming a mob gives 10 times more Hunting XP.'),
+        x('chasse', 'moins', 'Fusion Machine : 75 % d’XP de Hunting en moins. Ghosts et Glacite Walkers : 50 % en moins.', 'Fusion Machine: 75% less Hunting XP. Ghosts and Glacite Walkers: 50% less.'),
+        x('chasse', 'moins', 'Les tickets donnent moins de Hunting Wisdom : First-Class 100 → 25, Premium 50 → 15.', 'Tickets give less Hunting Wisdom: First-Class 100 → 25, Premium 50 → 15.'),
+      ] },
+    { v: 'aug-11', d: '2026-08-11', t: L('Une semaine après Torrhus Canyon', 'One week after Torrhus Canyon'), u: 6139155, aussi: [6139315],
+      b: [L('Le Critter Safari est moins long à terminer, et le Ruby Veilshroom plus généreux.', 'The Critter Safari takes less time to finish, and Ruby Veilshroom gives more.'), L('Les fusions spéciales passent avant les fusions simples.', 'Special fusions now come before ID fusions.')], f: [],
+      l: [
+        x('foret', 'plus', 'Un Ruby Veilshroom donne 4 à 8 exemplaires au lieu de 1. L’Accretion Artifact en demande 2 au lieu de 16.', 'A Ruby Veilshroom gives 4 to 8 instead of 1. The Accretion Artifact needs 2 instead of 16.'),
+        x('foret', 'plus', 'L’enchantement Karma tombe dix fois plus souvent : 0,02 % → 0,2 %.', 'The Karma enchantment drops ten times more often: 0.02% → 0.2%.'),
+        x('chasse', 'plus', 'Safari Milestones : 750 créatures par biome pour le dernier palier, au lieu de 1 500.', 'Safari Milestones: 750 critters per biome for the last tier, instead of 1,500.'),
+        x('chasse', 'change', 'La Power Dragon Shard ne s’obtient plus par une fusion simple : il faut M7, ou un Hellwisp avec une Chameleon Shard.', 'The Power Dragon Shard no longer comes from an ID fusion: you need M7, or a Hellwisp with a Chameleon Shard.'),
+        x('donjons', 'change', 'F7 et M7 : regarder vers le haut en sautant dans la lave fait rebondir 30 % plus haut. Minecraft 26.1 ou plus récent conseillé.', 'F7 and M7: looking up while jumping in lava bounces you 30% higher. Minecraft 26.1 or newer is recommended.'),
       ] },
     { v: '0.27', d: '2026-08-04', t: L('Torrhus Canyon et Critter Safari', 'Torrhus Canyon and Critter Safari'), u: 6132090,
       b: [L('Deux nouvelles îles : Torrhus Canyon pour le Foraging, et le Critter Safari pour la chasse.', 'Two new islands: Torrhus Canyon for Foraging, and the Critter Safari for Hunting.'), L('Environ 150 nouveaux attributs, et Hunting monte jusqu’au niveau 50.', 'About 150 new attributes, and Hunting goes up to level 50.'), L('Le Bestiary est beaucoup plus court à terminer.', 'The Bestiary is much shorter to finish.')],

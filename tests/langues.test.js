@@ -9,7 +9,7 @@ test('chaque page française (fr/) a la même structure que l’anglaise (racine
     assert.deepEqual(tous(fr, /<script src="\.\.\/([^"]+)"/g), tous(en, /<script src="([^"]+)"/g), p + ' : scripts');
   }
 });
-test('langue.js est chargé avant tout autre script', () => { for (const p of fs.readdirSync(R).filter(f => f.endsWith('.html') && f !== '404.html')) assert.equal(tous(lire(p), /<script src="([^"]+)"/g)[0], 'assets/langue.js', p); });
+test('langue.js est chargé avant tout autre script, sauf le décor (dans <head>)', () => { for (const p of fs.readdirSync(R).filter(f => f.endsWith('.html') && f !== '404.html')) assert.equal(tous(lire(p), /<script src="([^"]+)"/g).find(x => x !== 'assets/saison.js'), 'assets/langue.js', p); });
 test('vidéos des fairy souls : îles et positions connues, adresses bien formées', () => {
   global.window ||= {}; for (const f of ['fairy', 'fairy-videos']) require('../data/' + f + '.js');
   const iles = window.FAIRY.iles, V = window.FAIRY_VIDEOS;

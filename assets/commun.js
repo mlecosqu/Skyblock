@@ -39,6 +39,8 @@ function souvenir(cle, ids, change) {
 }
 // Charge à la demande un script du site.
 // Une fois par fichier, même demandé deux fois ou déjà dans la page. async = false : les fichiers demandés ensemble s'exécutent dans l'ordre.
+// Tout ce qu'il faut pour les fiches de assets/questions.js (réponses de l'accueil et wiki).
+const FICHES = [...'jeu prix flips hdv collections accessoires provenances obtentions descriptions paliers voyages pnj quetes chapitres rift reperes repetables slayers etages metiers fairy fairy-notes marches zones iles reperes creatures monstres lexique icones sources patchs recoltes ressources spots'.split(' ').map(x => `data/${x}.js`), ...'calc icones objets moyens stat-calc lieux-calc minions-calc ressources-calc ressources-dit spots-calc spots-dit questions-calc patchs questions'.split(' ').map(x => `assets/${x}.js`)];
 const injectes = {}, injecter = u => injectes[u] ||= [...document.scripts].some(s => s.getAttribute('src') === RACINE + u) ? Promise.resolve() : new Promise((ok, non) => { const s = document.createElement('script'); s.src = RACINE + u; s.async = false; s.onload = ok; s.onerror = e => { delete injectes[u]; s.remove(); non(e); }; document.head.append(s); });
 // Fichier tenu à jour par GitHub (branche « historique » du dépôt public). Lu comme des données, jamais exécuté ; null s'il est injoignable ou illisible.
 async function enLigne(fichier) {
@@ -162,6 +164,7 @@ const Prix = {
     ['collections.html', 'Collections', 'M2 5.5L8 2l6 3.5zM3.5 5.5v6M6.5 5.5v6M9.5 5.5v6M12.5 5.5v6M2 11.5h12v2H2z'],
     ['fairy-souls.html', 'Fairy souls', 'M8 14s-4.5-4.3-4.5-7.6a4.5 4.5 0 019 0C12.5 9.7 8 14 8 14zM8 5v3M6.5 6.5h3'],
     [L("S'informer", 'Learn')],
+    ['wiki.html', 'Wiki', 'M2 3h12v10H2zM4.5 5.5h3M4.5 8h3M4.5 10.5h3M9.5 5.5h2M9.5 8h2M9.5 10.5h2'],
     ['evenements.html', L('Évènements', 'Events'), 'M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3M8 8.5v2l1.5 1'],
     ['patchs.html', L('Mises à jour', 'Game updates'), 'M3 2h7l3 3v9H3zM10 2v3h3M5.5 8h5M5.5 10.5h5'],
     ['guides/index.html', 'Guides', 'M8 4c-2-1.5-4-1.5-6-1v10c2-.5 4-.5 6 1 2-1.5 4-1.5 6-1V3c-2-.5-4-.5-6 1zM8 4v10'],

@@ -1,6 +1,6 @@
 // Compte à rebours des évènements : page evenements.html (tout) et accueil (les prochains). Calculs dans assets/evenements-calc.js.
 {
-  const page = !!$('ev'), E = window.EVENEMENTS, WIKI = 'https://hypixelskyblock.minecraft.wiki/w/';
+  const page = !!$('ev'), E = window.EVENEMENTS;
   let avantages = null, suivis = memoire.lire('evenements', []); if (!Array.isArray(suivis)) suivis = [];
   const memeJour = t => new Date(t).toDateString() === new Date().toDateString(), heure = t => new Date(t).toLocaleString(LOCALE, { ...(memeJour(t) ? {} : { weekday: 'long', day: 'numeric', month: 'long' }), hour: '2-digit', minute: '2-digit' });
   const reste = t => `<b class="ev-t" data-t="${t}">${Evenements.duree(t - Date.now())}</b>`;
@@ -9,10 +9,11 @@
     const l = p.slice(1), long = p[0][1] - p[0][0];
     return `<div class="ev-d"><p>${esc(e.f)}</p>${e.r ? `<p><b>${L('À savoir', 'Good to know')}</b>${L(' : ', ': ')}${esc(e.r)}</p>` : ''}${e.maire ? `<p>${L('Lié au maire en place : il revient si cet avantage est élu à nouveau.', 'Tied to the current mayor: it comes back if this perk is elected again.')}</p>` : ''}${e.ou ? `<p>${esc(e.ou[2])}, ${esc(e.ou[0])}${L(' : ', ': ')}${Lieux.lien(e.ou[0], e.ou[1], e.ou[2], `X ${e.ou[1][0]}, Y ${e.ou[1][1]}, Z ${e.ou[1][2]}`)}</p>` : ''}
       ${e.instant || encours ? '' : `<p>${L('Durée : ', 'Length: ')}${Evenements.duree(long)}</p>`}${l.length ? `<p>${L('Ensuite : ', 'Then: ')}${l.map(x => heure(x[0])).join(L(' ; ', '; '))}</p>` : ''}
-      <p class="actions"><button type="button" data-suivre="${e.id}" aria-pressed="${suivis.includes(e.id)}">${suivis.includes(e.id) ? L('Ne plus suivre', 'Unfollow') : L('Suivre', 'Follow')}</button>${e.lien ? `<a class="bouton" href="${e.lien[0]}">${esc(e.lien[1])}</a>` : ''}<a class="bouton" href="${WIKI + encodeURIComponent(e.wiki)}">${L('Page du wiki', 'Wiki page')}</a></p></div>`;
+      <p class="actions"><button type="button" data-suivre="${e.id}" aria-pressed="${suivis.includes(e.id)}">${suivis.includes(e.id) ? L('Ne plus suivre', 'Unfollow') : L('Suivre', 'Follow')}</button>${e.lien ? `<a class="bouton" href="${e.lien[0]}">${esc(e.lien[1])}</a>` : ''}<a class="bouton" href="wiki.html#evenement/${e.id}">${L('Sa fiche', 'Its page')}</a></p></div>`;
   };
   function rendu() {
     const t = Date.now(), { encours, avenir } = Evenements.liste(E, t, avantages, suivis);
+    if (!page && !$('ev-l')) return; // wiki.html : seulement le maire
     if (!page) {
       // Accueil : trois évènements, ceux que le joueur suit d'abord. Les très longs (plusieurs mois du jeu) n'y prennent pas de place.
       const l = [...encours.filter(x => x.p[0][1] - x.p[0][0] < 864e5), ...avenir], s = x => suivis.includes(x.e.id) ? 0 : 1;

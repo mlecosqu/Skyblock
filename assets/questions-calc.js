@@ -81,6 +81,8 @@ const Questions = (() => {
     const crea = new Map(); for (const [i, b] of Object.entries(w.COLLECTIONS.butins)) for (const [m, c] of b) { if (!crea.has(m)) crea.set(m, []); crea.get(m).push([i, c]); }
     for (const x of X.betes) { ajouter('creature', x.n, x.n, x.autres, { b: crea.get(x.n) || [], ou: X.betes.filter(y => y.n === x.n), malus: 0.02 }); }
     for (const [m, b] of crea) if (!X.betes.some(x => x.n === m)) ajouter('creature', m, m, [], { b, malus: 0.03 });
+    const betes = new Set(l.filter(x => x.g === 'creature').map(x => x.id));
+    for (const [n, m] of Object.entries(w.MONSTRES?.m || {})) if (m.g === 'maire') ajouter('maire', n, n, [n + ' mayor', 'maire ' + n], { malus: 0.03 }); else if (!betes.has(n)) ajouter('creature', n, n, [], { b: [], malus: 0.03 });
     w.LEXIQUE.forEach((x, k) => ajouter('terme', k, x.n, x.a, { malus: -0.02 }));
     w.SUJETS.forEach((x, k) => ajouter('sujet', k, x.n, x.a, { malus: 0.02 }));
     const df = new Map(), sigles = new Map(); for (const s of l) for (const t of s.t) df.set(t, (df.get(t) || 0) + 1);

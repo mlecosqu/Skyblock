@@ -86,6 +86,14 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       for (const w of ['castle', 'hub', 'carnival']) { await pg.locator(`.vers[data-w="/warp ${w}"]`).focus(); await pg.keyboard.press('Enter'); await pg.waitForFunction(() => !/Loading/.test(document.getElementById('warp').textContent), null, { timeout: 20000 }); await lire('warp 1 ' + w); }
       await pg.click('#warp [data-ferme]'); await pg.click('#v3'); await pg.click('#b-voir'); await pg.waitForFunction(() => /map/.test(document.getElementById('p-texte').textContent), null, { timeout: 25000 }).catch(() => pb.push('en/fairy : image absente')); await lire('fiche');
     }
+    if (p === 'wiki') {
+      const u = pg.url().split('#')[0], corps = () => pg.innerText('#wiki'), aller = async h => { await pg.goto(u + '#' + h); await pg.waitForTimeout(150); };
+      if (await pg.locator('.w-cat li').count() !== 16) pb.push('wiki : catégories');
+      for (const [h, t] of [['creature/Zealot', /109[\s\S]*Ender Pearl/], ['creature/Sven Packmaster IV', /Maul[\s\S]*Critical VI/], ['objet/ENCHANTED_DIAMOND', /Enchanted Diamond Block/], ['pnj/Maddox the Slayer', /Hub/], ['maire/Aatrox', /SLASHED Pricing/], ['terme/Magic Find', /Magic Find/], ['evenement/jacob', /Jacob/], ['enchantement/SHARPNESS', /Sharpness/], ['etage/7', /Wither Lords/]]) { await aller(encodeURI(h)); const x = await corps(); if (!t.test(x) || /undefined|NaN/.test(x)) pb.push('wiki : ' + h); }
+      await aller('objets'); await pg.selectOption('#w-g', { index: 3 }); await pg.click('#w-plus').catch(() => {}); if (await pg.locator('.w-liste li').count() < 20) pb.push('wiki : liste');
+      await pg.fill('#w-q', 'hyperion'); await pg.waitForTimeout(300); if (!/^Hyperion/m.test(await corps())) pb.push('wiki : recherche'); await pg.press('#w-q', 'Enter'); await pg.waitForTimeout(200); if (!pg.url().includes('objet/HYPERION')) pb.push('wiki : Entrée');
+      if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('wiki : trop large');
+    }
     if (p === 'quetes') {
       const ouvrir = () => pg.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })), partie = async x => { await pg.click(`[data-partie="${x}"]`); await pg.waitForTimeout(100); };
       // Le texte replié est lu aussi ; on déplie seulement pour voir les débordements.
@@ -139,8 +147,8 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.goto('file://' + path.resolve(__dirname, '../fr', p + '.html'));
     if (await pg.$('#releve')) await pg.waitForFunction(() => !document.getElementById('releve').textContent.startsWith('Chargement'), null, { timeout: 20000 });
     if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push(`${p} ${nom} : déborde en largeur`);
-    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 21) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
-    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 21)) pb.push(`${p} ${nom} : menu inattendu`);
+    if (nom === 'tel') { await pg.click('#menu'); if (await pg.locator('#nav a:visible').count() !== 22) pb.push(`${p} : menu fermé`); await pg.keyboard.press('Escape'); }
+    if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 22)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p === 'evenements') {
       await pg.waitForSelector('#dark-auction summary'); await pg.click('#dark-auction summary'); await pg.click('#dark-auction [data-suivre]');
       if (await pg.locator('#dark-auction[open] [aria-pressed=true]').count() !== 1 || await pg.locator('#ev ul:last-of-type li').first().locator('#dark-auction').count() !== 1) pb.push('evenements : suivre');
@@ -591,6 +599,6 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     await pg.close();
   };
   // Cinq pages à la fois, un format après l'autre.
-  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'bestiaire', 'ressources', 'reforges', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
+  for (const f of [['tel', 390, 844, 'light'], ['pc', 1280, 860, 'dark']].filter(f => !process.env.FORMAT || process.env.FORMAT === f[0])) await Promise.all(['index', 'parcours', 'stats', 'niveau', 'bestiaire', 'ressources', 'reforges', 'metiers', 'donjons', 'collections', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'wiki', 'argent', 'quetes', 'minions', 'arbres', 'flips', 'objet', 'fairy-souls'].filter(p => !choix.length || choix.includes(p)).map(p => tester(p, f)).concat(!choix.length || choix.includes('guides') ? [guides(f)] : []).concat(['index', 'wiki', 'joueur', 'legal', 'avis', 'nouveautes', 'evenements', 'patchs', 'flips', 'objet', 'argent', 'metiers', 'minions', 'arbres', 'donjons', 'collections', 'quetes', 'fairy-souls', 'parcours'].filter(p => !choix.length || choix.includes('en') || choix.includes('en-' + p)).map(p => anglais(p, f))));
   await b.close(); console.log(pb.length ? pb.join('\n') : 'Pages OK'); process.exit(pb.length ? 1 : 0);
 })();

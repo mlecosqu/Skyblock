@@ -1,0 +1,34 @@
+const test = require('node:test'), assert = require('node:assert');
+global.window = {}; if (typeof L === 'undefined') require('../assets/langue.js');
+for (const f of ['metiers', 'mes-stats', 'stats', 'arbres', 'accessoires', 'slayers', 'descriptions', 'sources', 'lexique']) require(`../data/${f}.js`);
+const P = require('../assets/mes-stats-calc.js'), { ECLATS } = require('../assets/maxer-calc.js'), StatCalc = require('../assets/stat-calc.js'), W = window;
+const D = { M: W.MES_STATS, S: W.STATS, ARBRES: W.ARBRES, ACCESSOIRES: W.ACCESSOIRES, SLAYERS: W.SLAYERS.l, ECLATS, faits: { 'foraging/gifts': 3 } };
+const R = () => ({ niveaux: { COMBAT: 20, FORAGING: 23, MINING: 10 }, niveauSb: 101, slayers: { zombie: 5, spider: 0 }, hotm: 3, cata: 0, ap: 250, pouvoir: 'fortuitous', reglage: { strength: 10, health: 2 },
+  porte: [{ p: 'casque', id: 'HELIX_ARMOR_HELMET', ench: { growth: 5 }, l: ['§7Health: §c+175 §9(+15) §8(+434.29)', '§7Sweep: §2+20', '§7Crit Damage: §9+1,039.5%', '', '§9Growth V', 'Grants +75 Health.', '§6Full Set Bonus: Test §7(4/4)', '§7Grants §c+7 Strength§7.', '', '§6§lLEGENDARY HELMET'] }],
+  sac: [{ id: 'FARMING_TALISMAN', l: ['Speed: +1'] }, { id: 'WOLF_TALISMAN', l: ['Health: +3'] }, { id: 'WOLF_RING', l: ['Health: +5'] }],
+  familiers: [{ id: 'SLOTH', r: 4, n: 86, actif: true }], attributs: { nature_elemental: 4, forest_strength: 5 }, noeuds: { mining: {}, foraging: { sweep: 26, foraging_madness: 1, lottery: 1, iron_lungs: 5, toggle_iron_lungs: false } }, essence: { permanent_strength: 3, catacombs_strength: 5 }, scoreFamiliers: 60, cookie: true, gateaux: [['Strength', 2]] });
+const O = { M: W.MES_STATS, SOURCES: W.SOURCES, D: W.DESCRIPTIONS, StatCalc, familles: W.ACCESSOIRES.familles, ARBRES: W.ARBRES, ECLATS, SLAYERS: W.SLAYERS.l, possede: new Set(['FARMING_TALISMAN']), nomsStats: W.MES_STATS.stats, prix: () => 1000 };
+
+test('texte du jeu : premier nombre seulement, jamais la phrase d’un enchantement', () => {
+  assert.deepEqual(P.lireTexte(R().porte[0].l), { Health: 175, Sweep: 20, 'Crit Damage': 1039.5 }); assert.deepEqual(P.bonusSet(['Full Set Bonus: X (2/4)', 'Grants +7 Strength.']), null);
+  assert.deepEqual(P.fixe('Grants +10 Fig Fortune and +10 Mangrove Fortune.'), { 'Fig Fortune': 10, 'Mangrove Fortune': 10 }); assert.equal(P.fixe('Grants +5 Strength while on Foraging Islands.'), null);
+});
+test('stats : chaque source compte une fois', () => {
+  const c = P.calculer(R(), D), de = (s, o) => (c.s[s] || []).filter(x => x[0] === o).reduce((a, x) => a + x[1], 0);
+  assert.equal(de('Health', 'base'), 100); assert.equal(de('Health', 'sb'), 505); assert.equal(de('Strength', 'sb'), 20); assert.equal(de('Health', 'armure'), 175); assert.equal(de('Strength', 'set'), 7);
+  assert.equal(de('Health', 'slayer'), 2); assert.equal(de('Strength', 'reglage'), 10); assert.equal(de('Health', 'reglage'), 10); assert.equal(de('Strength', 'essence'), 3, 'un perk des Catacombs ne compte pas partout'); assert.equal(de('Strength', 'gateau'), 2);
+  assert.equal(de('Crit Damage', 'pouvoir'), W.STATS.pouvoirs.Fortuitous.s.dc, 'à 250 d’Accessory Power, les valeurs de la fiche'); assert.equal(de('Health', 'attribut'), 4, 'quatre éclats communs = niveau 2, +2 chacun');
+  assert.ok(Math.abs(de('Sweep', 'familier') - 21.25) < .3); assert.equal(de('Sweep', 'arbre'), 36, 'perk Sweep 26 et Foraging Madness, sans la loterie'); assert.equal(de('Respiration', 'arbre'), 0, 'perk désactivé'); assert.equal(de('Sweep', 'progres'), 3);
+  assert.equal(de('Combat Wisdom', 'cookie'), 25); assert.equal(de('Magic Find', 'score'), 3); assert.equal(de('Crit Chance', 'metier'), 10); assert.ok(c.cond.some(x => x[0] === 'Strength' && /Foraging Islands/.test(x[2])));
+  assert.equal(P.calculer({ ...R(), sac: null }, D).manque.includes('accessoires'), true); for (const s in c.s) assert.ok(P.TOUTES.includes(s), s);
+});
+test('accessoires : une seule version par famille', () => { const f = W.ACCESSOIRES.familles.find(x => x.length > 1), c = P.calculer({ ...R(), sac: [f[1], f[0], f[0]].map((id, i) => ({ id, l: [`Health: +${10 - i}`] })) }, D); assert.equal(c.s.Health.filter(x => x[0] === 'accessoire').length, 1); assert.equal(c.s.Health.find(x => x[0] === 'accessoire')[1], 10); });
+test('profil vide : aucune stat inventée, tout ce qui manque est dit', () => { const c = P.calculer({}, D); assert.equal(P.total(c, 'Strength'), 0); assert.equal(P.total(c, 'Health'), 100); assert.deepEqual(c.manque.sort(), ['accessoires', 'attributs', 'familier', 'metiers', 'pouvoir', 'sb', 'tenue']); });
+test('pistes : gain réel, rien de déjà possédé, rien d’interdit par le niveau', () => {
+  const r = R(), c = P.calculer(r, D);
+  for (const s of P.TOUTES) { const x = P.pistes(s, r, c, O); for (const y of [...x.sans, ...x.avec, ...x.jeu, ...x.bientot]) assert.ok(y.v > 0 && !Number.isNaN(y.v), s + JSON.stringify(y)); for (const y of [...x.sans, ...x.avec]) { assert.ok(y.i && y.c !== null && y.c !== undefined, s); assert.ok(!O.possede.has(y.i) || y.a); for (const t of W.DESCRIPTIONS.d[y.i]?.[1] || []) assert.notEqual(P.permis(t, r, c), false, y.i + ' ' + t); } assert.equal(new Set(x.avec.map(y => y.p)).size, x.avec.length); }
+  const h = P.pistes('Health', r, c, O); assert.ok(h.sans.some(y => /^ENCHANTMENT_GROWTH_[67]$/.test(y.i)), 'Growth'); assert.ok(P.pistes('Strength', r, c, O).jeu.some(y => y.n === 'FORAGING' && y.x === 24 && y.v === 2));
+  const sw = P.pistes('Sweep', r, c, O); assert.ok(sw.avec.every(y => y.i !== 'HELIX_ARMOR_HELMET')); assert.ok(sw.bientot.length || sw.avec.length);
+});
+test('sans profil : les pistes marchent quand même', () => { const x = P.pistes('Strength', {}, P.VIDE, O); assert.ok(x.sans.length > 3 && x.jeu.length); assert.equal(x.avec.length, 0); });
+test('condition : non lue ne vaut pas refusée', () => { const c = P.calculer(R(), D); assert.equal(P.permis('Foraging Skill 25', R(), c), false); assert.equal(P.permis('Combat Skill 20', R(), c), true); assert.equal(P.permis('Fishing Skill 5', R(), c), null); assert.equal(P.permis('Zombie Slayer 1', R(), c), true); assert.equal(P.permis('MVP+ to consume!', R(), c), null); });

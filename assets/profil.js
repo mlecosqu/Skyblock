@@ -21,10 +21,10 @@ const Profil = (() => {
   }
 
   // Objets d'un sac, dans un texte compressé. Un sac illisible est signalé, pas ignoré en silence.
-  async function sac(b64) {
+  async function sac(b64, entier) {
     const s = atob(b64), o = Uint8Array.from(s, c => c.charCodeAt(0)), H = typeof HDVLecture === 'undefined' ? require('./hdv.js') : HDVLecture;
     const x = new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    return (H.nbt(x).i || []).map(i => i?.tag?.ExtraAttributes).filter(e => e?.id);
+    return entier ? (H.nbt(x).i || []).map(i => i?.tag) : (H.nbt(x).i || []).map(i => i?.tag?.ExtraAttributes).filter(e => e?.id);
   }
 
   const liste = j => (Array.isArray(j?.profiles) ? j.profiles : []).map(p => ({ id: p.profile_id, nom: p.cute_name || '?', mode: p.game_mode || null, choisi: !!p.selected }));
@@ -39,7 +39,7 @@ const Profil = (() => {
     r.hotm = xpM === null ? null : niveau(xpM, MONTAGNE); r.hotf = xpF === null ? null : niveau(xpF, MONTAGNE.slice(0, 7).concat(200000));
     r.noeuds = { mining: objet(arbre.nodes?.mining), foraging: objet(arbre.nodes?.foraging) }; if (!arbre.nodes) manque.push('Heart of the Mountain et Heart of the Forest');
     r.attributs = m.attributes?.stacks ? { ...m.attributes.stacks } : null; if (!r.attributs) manque.push('attributs');
-    r.familiers = (m.pets_data?.pets || []).filter(x => x?.type && RARETES.includes(x.tier)).map(x => ({ id: x.type, r: Math.min(5, RARETES.indexOf(x.tier) + (x.heldItem === 'PET_ITEM_TIER_BOOST' ? 1 : 0)), n: niveauFamilier(x), tenu: x.heldItem || null }));
+    r.familiers = (m.pets_data?.pets || []).filter(x => x?.type && RARETES.includes(x.tier)).map(x => ({ id: x.type, r: Math.min(5, RARETES.indexOf(x.tier) + (x.heldItem === 'PET_ITEM_TIER_BOOST' ? 1 : 0)), n: niveauFamilier(x), tenu: x.heldItem || null, ...(x.active ? { actif: true } : {}) }));
     if (!m.pets_data) manque.push('familiers');
     r.objets = []; r.sacs = [];
     // Où peuvent se trouver les objets. [clé interne, contenu]
@@ -53,6 +53,15 @@ const Profil = (() => {
     } else manque.push('inventaire');
     for (const [n, d] of sacs) try { for (const e of await sac(d)) r.objets.push({ ...e, ou: n }); r.sacs.push(n); } catch { manque.push(n); }
     if (inv && !inv.bag_contents?.talisman_bag) manque.push('sac d\'accessoires');
+    // Pour « Mes stats » : texte des pièces portées et des accessoires, tel que le jeu l'écrit.
+    const lignes = t => (Array.isArray(t?.display?.Lore) ? t.display.Lore : []).map(String), b = objet(inv?.bag_contents), PLACE = { HELMET: 'casque', CHESTPLATE: 'plastron', LEGGINGS: 'jambieres', BOOTS: 'bottes', NECKLACE: 'collier', CLOAK: 'cape', BELT: 'ceinture', GLOVES: 'gants', BRACELET: 'gants' }; r.porte = []; r.sac = null;
+    for (const [x, places] of [[inv?.inv_armor, ['bottes', 'jambieres', 'plastron', 'casque']], [inv?.equipment_contents, ['collier', 'cape', 'ceinture', 'gants']]]) if (x?.data) try { (await sac(x.data, true)).forEach((t, i) => { const p = PLACE[/(HELMET|CHESTPLATE|LEGGINGS|BOOTS|NECKLACE|CLOAK|BELT|GLOVES|BRACELET)/.exec(lignes(t).at(-1) || '')?.[1]] || places[i]; if (t?.ExtraAttributes?.id && p) r.porte.push({ p, id: t.ExtraAttributes.id, ench: { ...objet(t.ExtraAttributes.enchantments) }, l: lignes(t) }); }); } catch { /* déjà signalé plus haut */ }
+    for (const x of [b.talisman_bag, inv?.inv_contents]) if (x?.data) try { const l = (await sac(x.data, true)).filter(t => t?.ExtraAttributes?.id && lignes(t).some(y => /ACCESSORY/.test(y))).map(t => ({ id: t.ExtraAttributes.id, l: lignes(t) })); if (x === b.talisman_bag || r.sac) r.sac = [...(r.sac || []), ...l]; } catch { /* idem */ }
+    // Noms vérifiés dans @zikeji/hypixel 4.2.0 (décembre 2026). Absents ou d'une autre forme : ignorés, la page le dit.
+    const chiffres = o => Object.fromEntries(Object.entries(objet(o)).filter(([, v]) => nombre(v) > 0));
+    r.pouvoir = typeof m.accessory_bag_storage?.selected_power === 'string' ? m.accessory_bag_storage.selected_power : null; r.reglage = chiffres(m.accessory_bag_storage?.tuning?.slot_0); r.essence = chiffres(m.player_data?.perks);
+    r.bestiaire = nombre(m.bestiary?.milestone?.last_claimed_milestone); r.scoreFamiliers = nombre(m.leveling?.highest_pet_score); r.cookie = m.profile?.cookie_buff_active === true;
+    r.gateaux = (Array.isArray(m.player_data?.temp_stat_buffs) ? m.player_data.temp_stat_buffs : []).filter(x => /^cake_/.test(x?.key) && nombre(x.amount) > 0 && x.expire_at > Date.now()).map(x => [String(x.key).slice(5).replace(/^walk_/, '').replace('pet_luck', 'pet_growth').split('_').map(y => y[0]?.toUpperCase() + y.slice(1)).join(' '), x.amount]);
     r.collection = m.collection ? { ...m.collection } : null; if (!r.collection) manque.push('collections');
     // Minions : ceux de toute la coopérative comptent pour les emplacements.
     const g = Object.values(objet(p.members)).flatMap(x => x?.player_data?.crafted_generators || []); r.minions = {};

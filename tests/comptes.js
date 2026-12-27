@@ -31,7 +31,9 @@ const profil = { profiles: [{ profile_id: 'b'.repeat(32), cute_name: 'Mango', se
   vu(/Testeur/.test(await A.innerText('#vue')) && await A.locator('#conseils article').count() === 4, 'tableau incomplet'); vu(await A.locator('#conseils .mx-suite li').count() > 3, 'pas de conseils');
   vu(await A.evaluate(() => memoire.lire('metiers-maxer', {})['foraging/moonglade'] === 1 && memoire.lire('collections', []).includes('v:essai') && memoire.lire('collections', []).includes('m:POWER_WITHER') && memoire.lire('metiers', {}).farming.garden === '7'), 'pages mal remplies : ' + await A.evaluate(() => JSON.stringify([memoire.lire('metiers-maxer'), memoire.lire('collections'), memoire.lire('metiers')])));
   const avant = await A.innerText('#conseils'); await A.fill('#budget', '100k'); await A.press('#budget', 'Enter'); await A.waitForTimeout(200); vu(await A.innerText('#conseils') !== avant, 'budget sans effet');
+  vu(await A.evaluate(() => { const p = memoire.lire('profil', {}), t = x => MesStats.total(p.s, x); return t('Health') > 800 && t('Foraging Fortune') > 0 && p.ids.includes('FIGSTONE_AXE'); }), 'stats non calculées');
   await A.selectOption('#choix', 'c'.repeat(32)); await dit(A, 'Profil lu'); vu(/Kiwi/.test(await A.innerText('#vue')), 'changement de profil'); await A.click('#lire'); await dit(A, 'Réessaie dans');
+  await A.goto(SITE + '/fr/stats.html'); await A.waitForSelector('.ms-famille'); vu(/lu le/.test(await A.innerText('#tete')) && /Non lu dans ton profil/.test(await A.innerText('#tete')), 'stats : profil vide non dit'); await A.photo('stats');
   await A.goto(SITE + '/fr/metiers.html#foraging/maxer'); await A.waitForTimeout(1500); vu(await A.locator('#nav a:has-text("Mon parcours")').count() === 1, 'menu sans Mon parcours'); vu(await A.innerText('#b-compte') === 'Mon compte', 'bouton du compte');
 
   // Second appareil : tout arrive, puis une case décochée d'un côté se décoche de l'autre.

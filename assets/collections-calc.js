@@ -49,6 +49,21 @@ const CollectionsCalc = (() => {
   }
   // Effet de l'Accessory Power (wiki, décembre 2026) : multiplicateur des stats du pouvoir choisi.
   const force = ap => 29.97 * Math.log(0.0019 * Math.max(0, ap) + 1) ** 1.2;
-  return { paliers, panier, etapes, plan, force };
+  // Identifiant d'un objet au musée. Deux écritures d'un même objet, d'après « mapped_ids » de NEU (constants/museum.json).
+  const nu = id => id === 'PUFFERFISH_HAT_CELEBRATION' ? 'PUFFERFISH_HAT' : id.replace(/^STARRED_/, '');
+  // Objets possédés que le musée accepte et qui n'ont jamais été donnés. faits : cases cochées (carnet.collections). ou : { identifiant: [emplacements] }.
+  // dons : identifiants donnés d'après le profil. pris : objets spéciaux déjà au musée d'après le profil, y compris ceux qu'on ne reconnaît pas.
+  // Un ensemble n'y est que complet. Un don plus avancé vaut pour ceux qu'il remplace. Rend { l, special, places: emplacements spéciaux libres }.
+  function donnables(C, faits, ou, dons = [], pris = 0) {
+    const a = {}, fait = new Set(), l = [], special = [];
+    for (const [i, x] of Object.entries(ou)) a[nu(i)] = [...new Set([...(a[nu(i)] || []), ...x])];
+    for (const id of [...faits.filter(k => k.startsWith('m:')).map(k => k.slice(2)), ...dons]) for (let i = id, n = 0; i && n < 20; i = C.suite[i], n++) fait.add(i);
+    for (const [cat, x] of Object.entries(C.musee)) for (const id of x) {
+      const pieces = C.sets[id] || [id]; if (fait.has(id) || !pieces.every(i => Object.hasOwn(a, i))) continue;
+      (cat === 'special' ? special : l).push({ id, cat, pieces, ou: pieces.map(i => a[i]), xp: C.xp[id] || 0 });
+    }
+    return { l, special, places: Math.max(0, C.max.special - Math.max(pris, C.musee.special.filter(i => fait.has(i)).length)) };
+  }
+  return { paliers, panier, etapes, plan, force, nu, donnables };
 })();
 if (typeof module !== 'undefined') module.exports = CollectionsCalc;

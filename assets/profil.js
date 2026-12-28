@@ -27,6 +27,7 @@ const Profil = (() => {
     return entier ? (H.nbt(x).i || []).map(i => i?.tag) : (H.nbt(x).i || []).map(i => i?.tag?.ExtraAttributes).filter(e => e?.id);
   }
 
+  const PLACES = ['inventaire', 'armure', 'équipement', 'Ender Chest', 'coffre personnel', 'garde-robe', 'accessoires', 'sac de pêche', 'sac à dos', 'tenues', 'trousse à outils'];
   const liste = j => (Array.isArray(j?.profiles) ? j.profiles : []).map(p => ({ id: p.profile_id, nom: p.cute_name || '?', mode: p.game_mode || null, choisi: !!p.selected }));
   // j : réponse de /skyblock/profiles. uuid sans tirets. Rend null si le joueur n'a pas ce profil.
   async function lire(j, uuid, id, NIVEAUX, jardin) {
@@ -55,6 +56,8 @@ const Profil = (() => {
     } else manque.push('inventaire');
     for (const [n, d] of sacs) try { for (const e of await sac(d)) r.objets.push({ ...e, ou: n }); r.sacs.push(n); } catch { manque.push(n); }
     if (inv && !inv.bag_contents?.talisman_bag) manque.push('sac d\'accessoires');
+    // Emplacements sans contenu lisible : cachés par le joueur, pas encore débloqués ou abîmés. On ne sait donc pas ce qu'il y a dedans.
+    r.nonLus = PLACES.filter(n => !r.sacs.includes(n) || manque.includes(n));
     // Pour « Mes stats » : texte des pièces portées et des accessoires, tel que le jeu l'écrit.
     const lignes = t => (Array.isArray(t?.display?.Lore) ? t.display.Lore : []).map(String), b = objet(inv?.bag_contents), PLACE = { HELMET: 'casque', CHESTPLATE: 'plastron', LEGGINGS: 'jambieres', BOOTS: 'bottes', NECKLACE: 'collier', CLOAK: 'cape', BELT: 'ceinture', GLOVES: 'gants', BRACELET: 'gants' }; r.porte = []; r.sac = null;
     for (const [x, places] of [[inv?.inv_armor, ['bottes', 'jambieres', 'plastron', 'casque']], [inv?.equipment_contents, ['collier', 'cape', 'ceinture', 'gants']]]) if (x?.data) try { (await sac(x.data, true)).forEach((t, i) => { const p = PLACE[/(HELMET|CHESTPLATE|LEGGINGS|BOOTS|NECKLACE|CLOAK|BELT|GLOVES|BRACELET)/.exec(lignes(t).at(-1) || '')?.[1]] || places[i]; if (t?.ExtraAttributes?.id && p) r.porte.push({ p, id: t.ExtraAttributes.id, ench: { ...objet(t.ExtraAttributes.enchantments) }, l: lignes(t) }); }); } catch { /* déjà signalé plus haut */ }
@@ -103,9 +106,16 @@ const Profil = (() => {
   }
   // Dons du profil retrouvés sur la page Collections, et ceux que nos listes ne connaissent pas.
   function classerMusee(x, C) {
+    const { nu } = typeof CollectionsCalc === 'undefined' ? require('./collections-calc.js') : CollectionsCalc;
     const connus = new Set(Object.values(C.musee).flat()), ok = new Set(), inconnus = [];
-    for (const i of [...x.dons, ...x.special]) { const k = [i, i.replace(/^STARRED_/, '')].find(k => connus.has(k)); if (k) ok.add(k); else inconnus.push(i); }
+    for (const i of [...x.dons, ...x.special]) { const k = [i, nu(i)].find(k => connus.has(k)); if (k) ok.add(k); else inconnus.push(i); }
     return { ok: [...ok], inconnus };
+  }
+  // Où se trouve chaque objet que le musée accepte : { identifiant: [emplacements, une fois chacun] }. Les autres objets n'y sont pas.
+  function emplacements(objets, C) {
+    const { nu } = typeof CollectionsCalc === 'undefined' ? require('./collections-calc.js') : CollectionsCalc, connus = new Set([...Object.values(C.musee), ...Object.values(C.sets)].flat()), ou = {};
+    for (const e of objets) { const i = nu(e.id); if (connus.has(i) && !(ou[i] ||= []).includes(e.ou)) ou[i].push(e.ou); }
+    return ou;
   }
 
   // Niveau d'un attribut d'après les éclats déjà absorbés.
@@ -200,6 +210,6 @@ const Profil = (() => {
     const sl = objets('slayers-xp'); for (const x of D.SLAYERS.l) { const v = r.slayers[x.id] ?? r.slayers[x.cle]; if (v !== undefined) sl[x.id] = Math.max(sl[x.id] || 0, Math.floor(v)); } s['slayers-xp'] = sl;
     return s;
   }
-  return { gemmesDe, liste, lire, musee, classerMusee, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
+  return { gemmesDe, liste, lire, musee, classerMusee, emplacements, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
 })();
 if (typeof module !== 'undefined') module.exports = Profil;

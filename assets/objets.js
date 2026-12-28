@@ -160,6 +160,36 @@ const Acces = (() => {
   const dire = c => { const e = etat(c); return !e ? '' : e[0] >= e[1] ? L(' (tu l’as)', ' (you have it)') : L(` (tu es à ${nf.format(e[0])})`, ` (you are at ${nf.format(e[0])})`); };
   return { etat, manque, recette, accessoire, dire };
 })();
+// Voies d'évolution des drills (demande de Moran, 28 décembre 2026), lues dans les recettes : un drill qui sert à en fabriquer un autre. Rien n'est recopié à la main.
+const Evolution = (() => {
+  const est = id => /(^|_)DRILL(_\d+)?$/.test(id);
+  // { avant, apres } : drills directement reliés ; voies : tous les chemins, du point de départ au dernier drill connu.
+  function lire(recettes) {
+    const ids = Object.keys(recettes).filter(est), avant = {}, apres = {}, voies = [];
+    for (const i of ids) for (const r of recettes[i]) for (const x of Object.keys(r.i)) if (est(x) && x !== i && !(avant[i] ||= []).includes(x)) { avant[i].push(x); (apres[x] ||= []).push(i); }
+    const suivre = l => { const s = (apres[l.at(-1)] || []).filter(x => !l.includes(x)); if (s.length) for (const x of s) suivre([...l, x]); else voies.push(l); };
+    for (const i of new Set([...ids, ...Object.keys(apres)])) if (!avant[i]) suivre([i]);
+    return { avant, apres, voies };
+  }
+  const lien = i => `<a href="${lieu(i)}">${esc(joli(i))}</a>`, ou = l => l.map(lien).join(L(' ou ', ' or '));
+  function demande(i) {
+    if (VERROUS[i]) return VERROUS[i]();
+    if (!window.FLIPS.recettes[i]?.length) return L('Recette inconnue.', 'Unknown recipe.');
+    const c = conditionsRecettes([i]);
+    return c.length ? `${L('Demande :', 'Requires:')} ${c.map(x => esc(x) + Acces.dire(x)).join(', ')}` : L('Aucune condition dans nos sources : à vérifier dans ton Recipe Book.', 'No requirement in our sources: check your Recipe Book.');
+  }
+  const voie = (l, id) => `<ol class="moyens">${l.map((i, k) => `<li${i === id ? ' class="top" aria-current="true"' : ''}>${dessin(i)}<div><b>${k + 1}. ${i === id ? esc(joli(i)) : lien(i)}</b><small>${demande(i)}</small></div>${i === id ? `<b>${L('Ce drill', 'This drill')}</b>` : ''}</li>`).join('')}</ol>`;
+  // Encadré de la page d'un drill ; vide pour tout autre objet.
+  function fiche(id) {
+    if (!est(id)) return '';
+    const R = window.FLIPS.recettes, { avant, apres, voies } = lire(R), a = avant[id], b = apres[id], miennes = voies.filter(v => v.includes(id)), autres = voies.filter(v => !v.includes(id));
+    const dit = [a ? `${L('Il vient de :', 'It comes from:')} ${ou(a)}.` : R[id]?.length ? L('C’est un point de départ : sa recette ne demande aucun autre drill.', 'This is a starting point: its recipe needs no other drill.') : L('Son origine est inconnue : sa recette n’est pas dans nos données.', 'Its origin is unknown: its recipe is not in our data.'),
+      b ? `${L('Il peut évoluer vers :', 'It can evolve into:')} ${ou(b)}.` : L('Aucune évolution connue après lui dans nos recettes.', 'No known evolution after it in our recipes.')];
+    const n = autres.length;
+    return `<h2>${L('Évolution', 'Evolution')}</h2><p>${dit.join(' ')}</p>${a || b ? miennes.map(v => voie(v, id)).join('') : ''}${n ? `<details class="mod"><summary>${n > 1 ? L(`Voir les ${n} autres voies de drills`, `See the ${n} other drill paths`) : L('Voir l’autre voie de drills', 'See the other drill path')}</summary>${autres.map(v => `<h3>${L('À partir de', 'Starting from')} ${esc(joli(v[0]))}</h3>${voie(v, id)}`).join('')}</details>` : ''}`;
+  }
+  return { est, lire, fiche };
+})();
 function ficheRecette(id, forge = null) {
   const F = window.FLIPS, l = F.recettes[id]; if (!l?.length) return '';
   const f = forge ?? l.every(r => r.f), r = Calc.arbre(Prix.p, { ...window.JEU, recettes: F.recettes }, id, 1, { H: window.HDV.p, achat: 'direct', forge: f, choix: {} }), base = r?.d.r || l.find(x => !x.f === !f) || l[0], req = F.req[id], avant = etapesAvant(r?.d);

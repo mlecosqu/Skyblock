@@ -11,8 +11,7 @@ const plein=l=>{const g=G();patch(g,0,0,l);return g};
 const arc=(g,creux,s,a=3,b=27)=>{for(let u=a;u<=b;u++){const c=creux(u);let v=Math.round(c);if((v+u)%2)v--;diag(g,u,v,s(u))}};
 const R={};const add=(n,p,g)=>R[n]=[p,g.map(r=>r.join(''))];
 let g;
-g=lignes(G(),{0:'k',1:'kk','2-6':'khk/gg',7:'kggk',8:'kghgk',9:'kggwwggk',10:'khgkekghk',11:'khk.oo.khk',12:'kgk.olo.kgk',13:'kk.olbo.kk',14:'lwb',15:'olbo',16:'olwbo',17:'owlbco',18:'wlObc',19:'olwbco',20:'wlObc',21:'olwbco',22:'wlObc',23:'olwbco',24:'olwbo',25:'olbo',26:'lwb',27:'owlo',28:'owo',29:'oo'});
-add('HYPERION',{k:'14151a',g:'30333b',h:'5d636f',w:'ffffff',e:'9fdcff',o:'0a3f5c',O:'0f6f9c',l:'a5e2ff',b:'55b4f8',c:'2f86d8'},g);
+add('HYPERION',{k:'101116',g:'2b2e36',h:'59606d',w:'ffffff',e:'9fdcff',o:'072f47',O:'0d6289',l:'9fe4ff',b:'4fb0f7',c:'2a7bcf'},lignes(G(),{0:'k',1:'kk','2-6':'khk/gg',7:'kggk',8:'khghk',9:'kgkwwkgk',10:'khgkwkghk',11:'kgk.ee.kgk',12:'kh..olo..hk'.replace('..o','k.o').replace('o..','o.k'),13:'kk.olbo.kk',14:'lwb',15:'olbo',16:'lwb',17:'oolboo',18:'owlwbco',19:'owlbco',20:'lwb','21-26':'lwb/olbo',27:'owlo',28:'owo',29:'oo'}));
 g=lignes(G(),{0:'y',1:'kk','2-6':'kpk/vp',7:'khgk',8:'khyhk',9:'khhgghgk',10:'khhkmkhgk',11:'khgkmvkhgk',12:'kg..lmv..gk',13:'k.k.kmvk.k.k','14-26':'lmv/kmvk',27:'klmk',28:'klk',29:'kk'});for(const u of[15,19,23]){diag(g,u,3,'pk');diag(g,u+1,4,'k')}
 add('ASPECT_OF_THE_DRAGON',{k:'1a1024',p:'4c2470',v:'8440bd',m:'c777f7',l:'f6d6ff',g:'3a3444',h:'6d6480',y:'ffc93a'},g);
 g=lignes(G(),{0:'c',1:'kk','2-6':'knk/tn',7:'kttk',8:'klctk',9:'klkkck',10:'kckctk'.slice(0,5),11:'kttk','12-17':'lct/klck',18:'kkk','20-23':'lct/klck',24:'kkk',26:'klk',27:'klck',28:'klk',29:'kk'});diag(g,16,8,'c');diag(g,21,-7,'c');diag(g,23,5,'t');diag(g,19,5,'l');

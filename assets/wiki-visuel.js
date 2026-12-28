@@ -62,9 +62,9 @@ const Visuel = (() => {
   }
   // Petite tête ou icône d'une vignette.
   function vignette(s) {
-    if (s.g === 'creature') { const v = Figures.decrire(s.n, monstre(s.n)?.t); return v ? Icones.tete(v) : ''; }
-    if (s.g === 'slayer') return Icones.tete(Figures.decrire(window.SLAYERS.l.find(y => y.id === s.id).nom));
-    if (s.g === 'pnj' || s.g === 'maire') return Icones.tete(Figures.personne(s.n));
+    if (s.g === 'creature') { const v = Figures.decrire(s.n, monstre(s.n)?.t); return v ? Figures.tete(v) : ''; }
+    if (s.g === 'slayer') return Figures.tete(Figures.decrire(window.SLAYERS.l.find(y => y.id === s.id).nom));
+    if (s.g === 'pnj' || s.g === 'maire') return Figures.tete(Figures.personne(s.n));
     return '';
   }
   return { encadre, bulle, cartes, vignette, image, nomRang, lieuDe, LIEU_DE };

@@ -17,5 +17,5 @@ test('icônes : chaque dessin tient dans sa grille, chaque visage a 64 cases', (
 });
 test('icônes : apparence du jeu respectée', () => {
   assert.match(s('ENCHANTED_DIAMOND'), /^diamant,4fe0d8,,,1$/); assert.match(s('DIAMOND'), /^diamant,4fe0d8$/); assert.match(s('HYPERION', 'LEGENDARY'), /^epee,d6dade/);
-  assert.match(s('SUPERIOR_DRAGON_CHESTPLATE'), /^plastron,f2df11/); assert.match(s('SOUL_STRING'), /^(ficelle|laisse)/); assert.match(s('WOLF;4'), /^tete:bete/); assert.match(s('ENCHANTMENT_SHARPNESS_5'), /^enchante.*1$/); assert.match(s('PERFECT_RUBY_GEM'), /^parfait,e8303c/); assert.match(s('COBBLESTONE_GENERATOR_11'), /^tete:minion/);
+  assert.match(s('SUPERIOR_DRAGON_CHESTPLATE'), /^plastron,f2df11/); assert.match(s('SOUL_STRING'), /^(ficelle|laisse)/); assert.match(s('WOLF;4'), /^tete:loup/); assert.match(s('ENCHANTMENT_SHARPNESS_5'), /^enchante.*1$/); assert.match(s('PERFECT_RUBY_GEM'), /^parfait,e8303c/); assert.match(s('COBBLESTONE_GENERATOR_11'), /^tete:minion/);
 });

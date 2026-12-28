@@ -7,8 +7,8 @@ const Perso = (() => {
   const nomRang = r => NOMS_RANGS[r] || r.split('_').map(x => x[0] + x.slice(1).toLowerCase()).join(' ');
   // Couleurs des pièces d'une armure, prises dans nos dessins d'objets.
   const tenue = l => Object.fromEntries(l.map(i => [cats[i], Icones.spec(i, window.APPARENCES, rang(i), cats[i]).split(',')[1]]).filter(([k, c]) => /^(casque|plastron|jambieres|bottes)$/.test(k) && /^[0-9a-f]{6}$/.test(c)));
-  const MANNEQUIN = 'humain,e0b088,3a4a6a,5a3a24';
-  const type = n => window.TYPES?.[n], bete = (n, t = type(n)) => Figures.image(Figures.decrire(n, t), n), tete = n => { const v = Figures.decrire(n, type(n)); return v ? Icones.tete(v) : ''; }, pnj = n => Figures.image(Figures.personne(n), n);
+  const MANNEQUIN = 'joueur';
+  const bete = (n, t) => Figures.image(Figures.decrire(n, t), n), tete = n => Figures.tete(Figures.decrire(n)), pnj = n => Figures.image(Figures.personne(n), n);
   // Un joueur qui porte ces pièces ; rien si aucune couleur n'est connue.
   const porte = l => { const t = tenue(l.filter(Boolean)); return Object.keys(t).length ? Figures.image(MANNEQUIN, 'joueur', t) : ''; };
   // Cadre d'illustration posé à droite d'un texte : dessin, légende, mini-carte.
@@ -47,15 +47,17 @@ const Perso = (() => {
   if (typeof document !== 'undefined' && matchMedia('(hover:hover)').matches) {
     const b = document.createElement('div'); let vise = null; b.className = 'w-survol'; b.hidden = true; b.setAttribute('aria-hidden', 'true'); document.body.append(b);
     const cacher = () => { vise = null; b.hidden = true; };
-    document.addEventListener('pointerover', e => {
-      const a = e.target.closest?.('a[href*="wiki.html#objet/"], a[href*="objet.html#"], #wiki a[href*="#objet/"]'); if (a === vise) return; cacher(); if (!a || typeof joli === 'undefined') return; vise = a;
+    let sx = -1, sy = -1, fin; const viser = cible => {
+      const a = cible?.closest?.('a[href*="wiki.html#objet/"], a[href*="objet.html#"], #wiki a[href*="#objet/"]'); if (a === vise) return; cacher(); if (!a || typeof joli === 'undefined') return; vise = a;
       setTimeout(async () => {
         if (vise !== a) return; if (!window.DESCRIPTIONS) try { await injecter('data/descriptions.js'); } catch { return; } if (vise !== a) return;
         let i; try { i = decodeURIComponent(a.getAttribute('href').split('#')[1]).replace(/^objet\//, ''); } catch { return; } const h = bulle(i); if (!h) return;
         b.innerHTML = h; b.hidden = false; const r = a.getBoundingClientRect(), k = b.getBoundingClientRect(); b.style.left = Math.max(8, Math.min(innerWidth - k.width - 8, r.left)) + 'px'; b.style.top = (r.bottom + k.height + 8 < innerHeight ? r.bottom + 4 : Math.max(8, r.top - k.height - 4)) + 'px';
       }, window.DESCRIPTIONS ? 0 : 200);
-    });
-    addEventListener('scroll', cacher, { passive: true }); addEventListener('hashchange', cacher);
+    };
+    document.addEventListener('pointerover', e => { sx = e.clientX; sy = e.clientY; viser(e.target); });
+    // Fin du défilement : la souris n'a pas bougé, mais elle est peut-être sur un lien.
+    addEventListener('scroll', () => { cacher(); clearTimeout(fin); fin = setTimeout(() => { if (sx >= 0) viser(document.elementFromPoint(sx, sy)); }, 150); }, { passive: true }); addEventListener('hashchange', cacher);
   }
   // Dessins faits seulement quand ils approchent de l'écran : <i data-bete="nom">.
   const vues = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { vues.unobserve(x.target); dessiner(x.target); } }, { rootMargin: '300px' });

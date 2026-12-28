@@ -3,7 +3,7 @@
 (async () => {
   const boite = $('wiki'), P = L(' :', ':'), PAS = 60, titrePage = document.title;
   boite.innerHTML = `<p>${L('Ouverture du wiki…', 'Opening the wiki…')}</p>`;
-  try { await Promise.all([...FICHES, 'assets/figures.js'].map(injecter)); await injecter('assets/perso.js'); await injecter('assets/wiki-visuel.js'); } catch { boite.innerHTML = `<p class="alerte" role="alert">${L("Les données n'ont pas pu être chargées. Vérifie ta connexion, puis recharge la page.", 'The data could not be loaded. Check your connection, then reload the page.')}</p>`; return; }
+  try { await Promise.all([...FICHES, 'assets/modeles-mobs.js', 'data/figures.js'].map(injecter)); await injecter('assets/figures.js'); await injecter('assets/perso.js'); await injecter('assets/wiki-visuel.js'); } catch { boite.innerHTML = `<p class="alerte" role="alert">${L("Les données n'ont pas pu être chargées. Vérifie ta connexion, puis recharge la page.", 'The data could not be loaded. Check your connection, then reload the page.')}</p>`; return; }
   const { I, R, TYPES, adresse, objets, titre, FAMILIERS } = window.Fiches, simple = Questions.simple, F = window.FLIPS;
   // Un sujet a plusieurs entrées dans la recherche (autres noms) : une seule fiche.
   const tous = new Map(); for (const s of I.l) if (!tous.has(s.cle)) tous.set(s.cle, s);

@@ -1,7 +1,7 @@
 // Dessine le décor en haut de chaque page : assets/scenes/<page>.png. À relancer après un changement ici ou dans assets/figures.js : node scripts/scenes.js
 // Dessins à nous, en cubes : aucune texture ni capture du jeu.
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), I = require('../assets/icones.js'), F = require('../assets/figures.js');
-global.window = global; require('../data/monstres.js');
+global.window = global; require('../data/monstres.js'); require('../data/figures.js');
 const DOSSIER = path.join(__dirname, '../assets/scenes'), W = 240, H = 216, E = 2, HAUT = 1.12, B = 16;
 const SOLS = { herbe: ['6fb050', '8a6242'], pierre: ['9aa1a8', '7c838b'], sable: ['e6d49a', 'cdb87c'], neige: ['f2f7fb', '8a6242'], bois: ['b98c56', '8f6a3e'], nether: ['8a3434', '5e2328'], end: ['e4e2a4', 'c0be82'], brique: ['8d939a', '6a7078'], profond: ['585c68', '42454f'], terre: ['7a5434', '6a4a30'], blé: ['e2b93c', '8a6242'], eau: ['4a90d8', '3a74b8'], or: ['f2c234', 'd09a20'], diamant: ['62dcd2', '46b0a8'], emeraude: ['3ccf6a', '2aa050'], rouge: ['d04038', 'a83028'], violet: ['a060d8', '7a40b0'], charbon: ['3a3e46', '2a2d34'], livre: ['b98c56', '9c4a34'], feuille: ['4f9a44', '3f8238'] };
 // sol : [blocs en X, blocs en Z, matière]. b : blocs posés [X, étage, Z, matière]. f : figures [description ou nom, X, Z, tenue]. o : objets [dessin, X, Z, taille].
@@ -17,7 +17,7 @@ const SCENES = {
   donjons: { sol: [4, 2, 'brique'], b: [[0, 0, 0, 'brique'], [0, 1, 0, 'brique'], [3, 0, 0, 'brique'], [3, 1, 0, 'brique']], f: [[bete('Necron'), 2.2, .9], [pj('Mage', SAGE), 1.1, 1.6]] },
   metiers: { sol: [4, 2, 'herbe'], b: [[0, 0, 0, 'bois'], [0, 1, 0, 'feuille'], [1, 0, 0, 'blé'], [2, 0, 0, 'pierre'], [3, 0, 0, 'eau']], f: [[pj('Miner', FER), 2, 1.5]], o: [['pioche,62dcd2,8a5f34', 3.2, 1.5, 3]] },
   reforges: { sol: [4, 2, 'brique'], b: [[0, 0, 0, 'nether'], [0, 1, 0, 'nether'], [2, 0, 0, 'charbon'], [3, 0, 0, 'violet']], f: [[pj('Blacksmith'), 1.3, 1.3]], o: [['epee,62dcd2,f2c234', 2.9, 1.5, 3]] },
-  bestiaire: { sol: [4, 2, 'end'], b: [], f: [[bete('Zombie'), .6, .9], [bete('Creeper'), 1.6, 1], [bete('Zealot'), 2.5, .8], [bete('Emerald Slime'), 3.4, 1.4]] },
+  bestiaire: { sol: [4, 2, 'end'], b: [], f: [[bete('Blaze'), .6, .8], [bete('Witch'), 1.6, 1], [bete('Zealot'), 2.5, .7], [bete('Creeper'), 3.3, 1.3]] },
   ressources: { sol: [4, 2, 'pierre'], b: [[0, 0, 0, 'or'], [0, 1, 0, 'pierre'], [1, 0, 0, 'diamant'], [2, 0, 0, 'charbon'], [2, 1, 0, 'emeraude'], [3, 0, 0, 'rouge']], f: [[pj('Digger', FER), 1.8, 1.5]] },
   arbres: { sol: [3, 3, 'profond'], b: [[0, 0, 0, 'emeraude'], [1, 0, 0, 'diamant'], [1, 1, 0, 'emeraude'], [2, 0, 0, 'violet'], [0, 0, 1, 'diamant']], f: [[pj('Dwarf King', OR), 1.9, 1.8]] },
   collections: { sol: [4, 2, 'bois'], b: [[0, 0, 0, 'pierre'], [1, 0, 0, 'or'], [2, 0, 0, 'pierre'], [3, 0, 0, 'diamant']], f: [[pj('Curator'), 2, 1.5]], o: [['coffre,a5713a,6b4726', 3.2, 1.5, 1.3]] },
@@ -32,6 +32,7 @@ const SCENES = {
 };
 function dessiner(s) {
   const d = new Uint8ClampedArray(W * H * 4), [nx, nz, sol] = s.sol, px = (x, y, c) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+  const fond = (x, y, c, a) => { const i = ((y | 0) * W + (x | 0)) * 4; px(x, y, a < 1 && d[i + 3] ? c.map((v, e) => v * a + d[i + e] * (1 - a)) : c); };
   // Même vue que figures.js : X vers la droite, Z vers la gauche. Le bas du sol touche le bas de l'image.
   const X0 = W / 2 - (nx - nz) * B * E / 2, Y0 = H - 2 - ((nx + nz) * B / 2 + B * .7 * HAUT) * E, proj = (X, Y, Z) => [X0 + (X - Z) * E, Y0 + ((X + Z) / 2 - Y * HAUT) * E];
   const bloc = (bx, by, bz, m, h = B) => {
@@ -47,7 +48,7 @@ function dessiner(s) {
   const l = [...s.b.map(b => [b[0] + b[2] + 1 + b[1] * .01, () => bloc(...b)]),
     ...s.f.map(([q, x, z]) => [x + z, () => { if (!q.v) throw new Error('sans forme : ' + q.n); const [cx, cy] = proj(x * B, 0, z * B), f = F.peindre(q.v, q.n, E * 2, q.tenue);
       for (let j = -5; j <= 5; j++) for (let i = -20; i <= 20; i++) if (i * i / 400 + j * j / 26 < 1) { const k = ((cy + j | 0) * W + (cx + i | 0)) * 4; if (d[k + 3]) for (let e = 0; e < 3; e++) d[k + e] *= .72; }
-      for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const k = (j * f.w + i) * 4; if (f.d[k + 3]) px(cx - f.ox + i, cy - f.oy + j, [f.d[k], f.d[k + 1], f.d[k + 2]]); } }]),
+      for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const k = (j * f.w + i) * 4; if (f.d[k + 3]) fond(cx - f.ox + i, cy - f.oy + j, [f.d[k], f.d[k + 1], f.d[k + 2]], f.d[k + 3] / 255); } }]),
     ...(s.o || []).map(([spec, x, z, t]) => [x + z, () => { const [cx, cy] = proj(x * B, 0, z * B), { n, d: q } = I.peindre(spec), w = n * t | 0; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const k = ((j / t | 0) * n + (i / t | 0)) * 4; if (q[k + 3]) px(cx - w / 2 + i, cy - w + 4 + j, [q[k], q[k + 1], q[k + 2]]); } }])];
   for (const [, f] of l.sort((a, b) => a[0] - b[0])) f();
   return d;

@@ -1,0 +1,289 @@
+# Lu par scripts/figures.py. Nom=description (format en tête de assets/figures.js). « + » au début : garde l'arme et l'armure trouvées dans NEU.
+# Personnages à skin : dans le jeu, ce sont tous des corps de joueur. Couleurs relevées d'un coup d'œil, dessin à nous.
+Abyssal Miner=+joueur,6a9a5a,b8b4a8,4a4a44,5a4a3a,2a2622
+Alligator=joueur,4a7a3a,3a5a2a,b8a44a,3a5a2a,c8d8b0;p=museau
+Angry Archaeologist=joueur,f0c49a,1a1a1e,2a7ad8,7aa8e8,e8ecee;t=4fd8d0.4fd8d0.4fd8d0.4fd8d0;m=epee.4fd8d0
+Banshee=joueur,a8c4cc,5a7a88,4a6a7a,3a5564,a8c4cc;a=.85
+Barbarian Duke X=joueur,e8a078,e8a078,e8a078,1e2630,4a4a4e
+Blue Shark=joueur,7a9aa8,5a7a88,f4f6f8,6a9298,6a9298;p=aileron
+Great White Shark=joueur,d8e4ea,6a7a9a,e4ecf0,5a6a94,4a4a74;p=aileron
+Nurse Shark=joueur,a4b0c8,8a98b4,f2f4f8,8a98b4,8a98b4;p=aileron
+Tiger Shark=joueur,98a4b4,6a7888,d4dae0,7a8898,7a8898;p=aileron
+Bonzo=joueur,e8dcc4,b03a2a,d8c4a0,d8c4a0,5a1a1a;p=nez;m=baton.d23b32
+Boss Corleone=+joueur,e0a888,4a2a24,1e2026,22242c,b02a26
+Executive Sebastian=+joueur,e0a888,5ab8f0,dce0f0,1e2230,b03434
+Executive Viper=+joueur,e0a888,5ab8f0,dce0f0,1e2230,b03434
+Executive Wendy=+joueur,e0a888,f07a3a,dce0f0,1e2230,b03434
+Grunt=+joueur,e0a888,5a5470,6a7088,1e2230,b03434
+Chickzilla=joueur,f4f2ee,f4f2ee,e0d8d0,f0b820,e0a010;p=bec
+Crypt Dreadlord=joueur,b08a78,141416,1a1a1e,1a1a1e,0e0e10
+Crypt Souleater=joueur,b08a78,141416,1a1a1e,1a1a1e,0e0e10;p=capuche
+Deadgehog=joueur,7a6a50,3a3428,3a3a38,7a6a50,4a4030;p=museau+oreilles
+Ent=joueur,8ab83a,4aa82a,6a4424,5a3a1e,4a8a2a;p=barbe
+Fledgling=joueur,e8e4e4,1e1c20,2e2c30,1e1e22,141416
+Frog Man=joueur,8ab83a,5a8a1e,7aa82a,2a5a7a,6a9a24;p=oreilles
+Frozen Adventurer=joueur,8ad8e0,f0fafa,e4f6f6,e4f6f6,a8e4e4;p=barbe
+Frozen Steve=joueur,a0a8d8,f0f2f8,3aa8d8,5a68d0,8a98a8
+Glacite Bowman=+joueur,e0a080,b03a14,1e1c1e,1e1c1e,2a2a2c;p=barbe
+Glacite Caver=joueur,d8a080,d8a080,5a4632,3a4a2e,5a3420;p=barbe
+Glacite Mage=+joueur,d8a888,c8ccc8,2c3230,2a4a2e,1a1a1c;p=barbe
+Glacite Walker=+joueur,e0b090,4a3020,3a2a34,4a3a34,6a6a70
+Goblin=joueur,5a8a44,3a6a2c,4a7a3a,5a8a4a,4a7a3a;p=nez
+Goblin Raiders=joueur,5a8a44,3a6a2c,4a7a3a,5a8a4a,4a7a3a;p=nez;m=epee.d8dce0
+Creeperlobber=joueur,5a8a44,3a6a2c,4a7a3a,5a8a4a,4a7a3a;p=nez;m=bloc.62b850
+Fireslinger=joueur,5a8a44,3a6a2c,a84a24,5a8a4a,4a7a3a;p=nez;m=arc.8a5f34
+Goblin Flamethrower=joueur,5a8a44,3a6a2c,c8641e,5a8a4a,4a7a3a;p=nez;m=baton.f0a020
+Knifethrower=joueur,5a8a44,3a6a2c,4a4a50,5a8a4a,4a7a3a;p=nez;m=dague.d8dce0
+Murderlover=joueur,5a8a44,3a6a2c,8a2424,5a8a4a,4a7a3a;p=nez;m=epee.d8dce0
+Diamond Goblin=+joueur,5a8a44,3a6a2c,4a7a3a,5a8a4a,4a7a3a;p=nez
+Golden Goblin=+joueur,5a8a44,3a6a2c,4a7a3a,5a8a4a,4a7a3a;p=nez
+Grim Reaper=joueur,e0dccc,4a2a78,4a2a78,3a1e60,1a1a1e;p=capuche;m=faux.c8d0d8
+Grinch=joueur,7ab82a,5a9a1a,c8383a,4a5470,c83a4a;p=bonnet
+Grizzly Bear=joueur,6a4026,5a3420,6a4026,6a4026,4a2a18;p=museau+oreilles
+Harpy=joueur,f0b088,4a1a78,1e2a48,7a4424,c08a5a;p=ailes
+Key Guardian=joueur,c8d0d4,3a4a50,5a6a70,3a7a34,3a4a4a;p=cornes;m=os.e8e6d6
+King Midas=+joueur,f0b890,e4e2e0,f0b030,e8ecf0,b06a24;p=barbe+couronne
+King Minos=joueur,b87c50,e8e4dc,8a5a34,7a2430,5a3420;p=barbe+couronne
+Minos Champion=joueur,6a9080,3a5a54,4a5a54,8a3a2a,3a4a44;p=cornes
+Minos Inquisitor=joueur,4a8a88,2a5a5e,5a2a44,3a4a50,3a8a88;p=cornes;m=epee.d8dce0
+Minotaur=joueur,5a3a30,3a2620,8a8684,7a2a24,3a2620;p=cornes+museau
+Leech Supreme=joueur,4a4a2a,2a2a1a,5a5a34,6a6a3a,2a2a1a;p=museau
+Littlefoot=joueur,8abce8,5a9ad8,3a74b8,8abce8,1e4a98;p=oreilles
+Livid=joueur,5a4234,f2f2f2,4a2418,1e222e,b89048;m=dague.d8dce0
+Mage Outlaw=joueur,6a6e80,5a5e70,2a1e44,1e2230,b89048;m=etoile.e6f0d8
+Manticore=joueur,d8a068,2a2420,b87a1e,6a3a24,a8742c;p=ailes+barbe
+Matcho=joueur,a81e14,7a1410,c8a070,c8a070,b08a5a;m=baton.c84a24
+Phantom Fisher=joueur,2a2624,141210,3a3230,3a3230,6a4a2c;p=capuche;m=canne
+Phantom Spirit=joueur,1a1a1e,3a2a4a,2a2a30,2a2a30,6a1ea8;p=capuche;a=.88
+Ragnarok=chevalos;s=joueur_c81e2a_6a0e14_c81e2a_a81a26_8a1420
+Riftstalker Bloodfiend=joueur,c0c8e0,14161e,1a1c26,1a1a1e,0e0e12;p=cape
+Sadan=joueur,e8b898,3a2418,2a1e44,1a1c28,14141a;p=cape
+Scarecrow=joueur,e0801e,e0801e,b09a5a,5a4a2c,4a3a24;p=courge;m=faux.c8d0d8
+Scarf=joueur,f0c4a8,f0f0f0,2a2838,1e2230,14141a;p=echarpe;m=etoile.e6f0d8
+Scary Jerry=villageois,d0743a,7a5a50,5a443c,2a1a10,5a443c;p=courge
+Shadow Assassin=joueur,3a3c3e,3a3c3e,4a4e50,3c4a40,4a4c4e;p=capuche;m=epee.d8dce0
+Skeletor Prime=squelette,f0f4f6,2a2c30;t=.2a2c30;m=os.e8e6d6
+Sphinx=joueur,e0a878,7a4a24,c87a24,3a3430,c8862c;p=ailes
+Star Sentry=joueur,c8dcf0,e8eef6,5a2aa0,6a5ac8,c8dcf0;p=barbe;m=epee.4fd8d0
+Stranded Nymph=joueur,8ac8ec,2a3ab8,3a62d0,2ac0b8,c8f0ec
+Sun Gecko=joueur,c84a1e,7a2414,f0a024,e8902a,2a4a6a;p=museau
+Taurus=cochon;s=joueur_7a2a14_5a1c0c_8a3214_5a1408_4a1008!p:cornes!m:epee.f5cf3a
+The Professor=joueur,f0c4a8,1a1a26,2a2438,1a1c26,2a1e4a;m=livre.8a4a2c
+Treasure Hoarder=joueur,c88a68,e0a020,8a2a20,5a2a34,1e1c1e;p=barbe+cornes;m=pioche.d8dce0
+Werewolf=joueur,3a2c1e,2a1e14,3a2c1e,4a5a70,2a1e14;p=museau+oreilles
+Wither Husk=squelette,ece4c8,8a8474
+Yeti=joueur,f0f4f6,e4eaee,a8bcc8,f0f4f6,7ab0c0;p=barbe
+Timestalk Clone=joueur,8ad86a,4a9a3a,6ac04a,4a8a34,3a6a24;a=.85
+Holy Lost Adventurer=+joueur,f0c49a,5a3a24
+Superior Lost Adventurer=+joueur,f0c49a,5a3a24
+Unstable Lost Adventurer=+joueur,f0c49a,5a3a24
+Young Lost Adventurer=+joueur,f0c49a,5a3a24
+Lost Adventurer=joueur,f0c49a,5a3a24,3a6ab0;t=f2df11.f2df11.f2df11.f2df11;m=epee.4fd8d0
+Autonull=joueur,b88468,3a2418,1eaaa8,4a3ab0,5a5a5e
+Goldor=wither
+Maxor=wither
+Storm=wither
+Necron=wither
+Vanquisher=wither
+Wither Sentry=wither
+Crypt Lurker=zombie,6a8a5a,4a6a3a,3a3a40,2a2a30;m=os.e8e6d6
+Terracotta=joueur,b0704a,9a5a38,a8643e,a8643e,8a4e30
+# Mobs de Minecraft : dans le jeu, seules les stats changent d'un blaze à l'autre, le dessin est donc le même. Couleurs à part seulement pour les espèces qui en ont plusieurs dans Minecraft (grenouilles, axolotls, perroquets…), choisies d'après le nom.
+Ashfang=blaze
+Burningsoul Demon=blaze
+Kindleheart Demon=blaze
+Millennia-Aged Blaze=blaze
+Mutated Blaze=blaze
+Smoldering Blaze=blaze
+Wandering Blaze=blaze
+Blazing Golem=golem
+Automaton=golem
+Superprotectron=golem
+End Stone Protector=golem
+Outpost Protector=golem
+Lord Jawbus=golem
+Deep Sea Protector=golem
+Lotus Guardian=golem
+Gaia Construct=golem
+Guardian Defender=gardien
+Thunder=gardien
+The Loch Emperor=gardien;s=squelette!t:.540202.540202.540202!m:arc.8a5f34
+Sven Packmaster=loup
+Pack Enforcer=loup
+Old Wolf=loup
+Glacite Mutt=loup
+Howling Spirit=loup
+Pack Spirit=loup
+Park Spirits=loup
+Soul of the Alpha=loup
+Poochtergeist=loup
+Siamese Lynx=chat,e4d8c4,5a4434,3a2a22,3a2a22,4aa0e0
+Siamese Lynxes=chat,e4d8c4,5a4434,3a2a22,3a2a22,4aa0e0
+Catfish=chat,8a98a4,4a5a68,d8e0e4
+Emerald Slime=gelee
+Bacte=gelee
+Bayou Sludge=gelee
+Sludge=gelee
+Rain Slime=gelee
+Toxic Rain Slime=gelee
+Lava Leech=mite
+Flaming Worm=argent
+Water Worm=argent
+Poisoned Water Worm=mite
+Sea Leech=argent
+Mithril Grubber=argent
+Thyst=mite
+Trash Gobbler=mite
+Honeymite=mite
+Tarantula Broodfather=araignee
+Tarantula Vermin=araignee
+Tarantula Beast=araignee
+Mutant Tarantula=araignee
+Arachne=araignee
+Broodmother=araignee
+Flaming Spider=araignee
+Spider Jockey=araignee;s=squelette!m:arc.8a5f34
+Primordial Jockey=araignee2;s=squelette
+Primordial Viscount=araignee2
+Dive Ghast=ghast
+Hivethief=ghast
+Hellwisp=ghast
+Powder Ghast=ghast
+Murkbat=chauve
+Bloodbat=chauve,7a1e24,c85a5a,5a1418
+Phanflare=phantom
+Phanpyre=phantom
+Dreadwing=phantom
+Manta Ray=phantom
+Sprawl=phantom
+Azure=tropical,3a7ae0,c8e0f8,2a5ab0
+Verdant=tropical,4ab04a,d8f0c0,2a7a34
+Ember=tropical,e84a24,f8c040,a82a14
+Solar=tropical,f8c82a,f8f0c0,e08a1e
+Timil=tropical,b85ad8,f0d8f8,7a3aa0
+Lotusfish=tropical,f08ab8,f8e4f0,4a9a5a
+Cavernfish=morue,8a90a0,c8ccd8,5a6070
+Chicken=poulet
+Fried Chicken=poulet
+Mushroom Bull=champivache
+Moogma=champivache
+Agarimoo=champivache
+Cretan Bull=vache
+Rabbit=lapin
+Bunbun=lapin,f4f4f2,f8d8d8,e0dcd8
+Carrot King=lapin,f0f0ec,f8e8e0,d8d4cc;p=couronne2
+Oasis Rabbit=lapin,e8c88a,f4e8cc,b8945a
+Shiny Pig=cochon
+Nightmare=chevalzombie
+Groundhog=hoglin
+Honeyhog=hoglin;b=1
+Mountain Goat=chevre
+Billygoat=chevre,d8ecf4,a8c8d8,7a98a8
+Pangolin=tatou
+Nessie=renifleur
+Hewver=renifleur;b=1
+Hideonleaf=shulker,6a9a4a,3a6a2a,e8e0b0
+Hideonsun=shulker,e8b83a,b87a1a,f8f0c0
+Hideonfloor=shulker,8a6a44,5a4028,e8e0b0
+Hideonwall=shulker,6a6a74,44444e,e8e0b0
+Tewtil=tortue
+Shellwise=tortue,6a9a8a,2a6a6a,d8e0c0,1a4a4e
+Coralot=axolotl
+Sepialot=axolotl,8a6a4a,5a3e28,a88a68
+Birries=tetard
+Mossybit=grenouille,6a9a3a,d8dca0,3a6a1e
+Puddle Jumper=grenouille,5a9ab0,d8ecf0,2a6a80
+Dustybit=grenouille
+Lotum=grenouille,e08ab0,f8e4ec,a84a7a
+Atoll Croaker=grenouille,3aa88a,e0f0d0,1a7a64
+Tadgang=grenouille,7ab84a,e8ecc0,4a8a24
+Treefrog=grenouille,5ac03a,f0e880,2a8a1e
+gorF=grenouille,8a4ac0,d8b8f0,5a2a8a
+Lumisquid=pieuvre,1f7a78,6af0d8
+Seashine=pieuvre,1f7a78,6af0d8
+Inkling=joueur,2a3a5a,1e2a48,3a5a8a,2a3a5a,1e2a48;p=barbe
+Shuddersquid=pieuvre,8ab8d8,d8f0f8
+Joydive=dauphin
+Flipflopper=dauphin
+Bluebird=perroquet,3a8ae0,2a5ab0,8ac8f8,4a4a4e
+Blue Jay=perroquet,3a8ae0,2a5ab0,e8f0f8,3a3a3e
+Macaw=perroquet
+Parakeet=perroquet,5ac03a,3a9a2a,f8e03a,d8a040
+Torrid=allay
+Puck=vex
+Foxtrot=renard
+Firefox=renard,f05a1e,f8d060,8a2a10
+Honeybug=abeille
+Honeybuzz=abeille
+Beeheemoth=abeille
+Pollendart=abeille
+Silkbreeze=brise
+Drybark=grincheux
+Mochibear=panda
+Bambuleaf=panda
+Brineling=nautile
+Kada Knight=poulet;s=piglin!b:1!m:epee.f5cf3a
+Wetwing=poulet;s=noye!b:1
+Dragon=dragon
+Superior Ender Dragon=dragon
+Strong Ender Dragon=dragon
+Wise Ender Dragon=dragon
+Young Ender Dragon=dragon
+Old Ender Dragon=dragon
+Protector Ender Dragon=dragon
+Unstable Ender Dragon=dragon
+Reindrake=dragon
+Kuudra Berserker=zombie,8a4a34,5a2a1e,6a2a1a,3a2420
+Magma Follower=magma
+Inferno Magma Cube=magma
+Kuudra Landmine=magma
+Bal=magma
+Magma Slug=magma
+Yog=magma
+# Têtes posées sur un support : le jeu ne montre que la tête, nous dessinons l'animal que dit le nom.
+Butterfly=papillon
+Stoneworm=verdur
+Scatha=verdur,2a2e44,1a1c2c,c8d8f0
+Shyworm=ver,b89a8a,8a6a5a,d8c0b0
+Earthworm=ver,b86a4a,8a4a30,d89078
+Stag Beetle=cerfvolant
+Woodlouse=cloporte
+Giant Isopod=cloporte,c8b8a8,a08c78,6a5a4c
+Rockmite=cloporte,8a8680,6a6660,4a4640
+Beetle=coleoptere,2a5a8a,1a1e28,2a2e34
+Litterbug=coleoptere,6a8a4a,3a3a2a,3a3024
+Cricket=sauterelle,6a4a34,4a3020,3a2418,a88a60
+Locust=sauterelle,b8904a,8a6428,5a4018,e0c888
+Dragonfly=libellule,e8501e,f8d020,5a2010
+Fly=mouche
+Mosquito=moustique
+Moth=papillon,8a5a34,c89a6a,4a2a18,e8d0a8
+Lunar Moth=papillon,8ab8d8,b8e0f4,3a6a98,f4fafc
+Firefly=papillon,f0901e,f8c83a,3a2418,f8f0a0
+Flitter=papillon,6a6a7a,a8a8c0,3a3a4a,e0e0f0
+Praying Mantis=mante
+Mantis Shrimp=crabe,3aa87a,1a6a5a,f07a3a
+Mite=coleoptere,d8402c,3a1c18,4a2018
+Ant=fourmi
+Queen Ant=fourmi,a84a24,6a2a16,3a1a10
+Slug=limace
+Volcanic Snail=escargot,8a4a34,4a1e14,f07a20
+Rat=rat
+Field Mouse=rat,a8a098,e0b0a8,8a8278
+Woodchucker=rat,8a5a34,c89a70,5a3a20
+Snapping Turtle=tortue,6a7a3a,4a5a24,c8b87a,2a3a14
+Blue Ringed Octopus=pieuvrette
+Jumpin' Jack=citrouille
+Titanoboa=serpent,6a7a3a,3a4a1e,d8c070
+Water Snake=serpent,3a8aa8,1e5a74,c8e8f0
+Fire Eel=serpent,e0601a,8a2a10,f8d050,f8f0a0
+Fiery Scuttler=crabe,e0701e,7a2410,f8d050
+Tiki=tiki
+Wiki Tiki=tiki,8a5a34,3ac0a8,f0a030,d0402c
+Cheeky Tiki=tiki,a8703a,f0c030,e0502c,4ab04a
+Shrieky Tiki=tiki,8a5a3a,f08ac0,8a3ad0,f0c030
+Sneaky Tiki=tiki,5a4a3a,8ad04a,3a5a2a,c8d040
+Chuckwalla=crocodile,8a5a3a,5a3420,d8b080
+Troodon=dino
+Wraith=spectre,b8b0d8,6a5aa0
+Tentacle=pieuvre

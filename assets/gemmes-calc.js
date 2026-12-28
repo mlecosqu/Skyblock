@@ -57,7 +57,9 @@ const GemmesCalc = (() => {
   // La reforge à viser : la plus forte qu'on peut payer, comparée à celle qui est posée. null si elle n'apporte pas au moins `seuil`.
   function reforge(t, but, { limite = 1 / 0, seuil = 0, refuse = () => false } = {}) {
     const moi = t.moi?.v ?? 0, l = t.l.filter(y => !refuse(y)).map(y => ({ y, v: ecart(y.v, moi, but) })).filter(o => o.v > seuil), y = l.find(o => o.y.c !== null && o.y.c <= limite) || null, fort = l[0] || null;
-    return { choix: y, fort: fort && fort.y !== y?.y ? fort : null };
+    // Presque aussi bien, moins cher : la moins chère qui donne au moins 80 % du gain pour la moitié du prix au plus (même règle que ReforgesCalc.classer).
+    const malin = y && l.filter(o => o !== y && o.y.c !== null && o.v >= .8 * y.v && o.y.c <= y.y.c / 2).sort((a, z) => a.y.c - z.y.c)[0] || null;
+    return { choix: y, malin, fort: fort && fort.y !== y?.y ? fort : null };
   }
   return { QUALITES, emplacements, lire, valeur, stat, objet, choisir, metier, reforge, ecart, butGemme };
 })();

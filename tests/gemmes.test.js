@@ -29,5 +29,6 @@ test('choix : prix inconnu écarté, niveau d’outil', () => {
 test('métier d’une pièce et reforge à viser', () => {
   const de = n => R.l.find(x => x.n === n); assert.equal(C.metier(R, G, { g: 'plastron', id: 'HELIX_ARMOR_CHESTPLATE', r: 4, x: null }), 'Foraging Fortune'); assert.equal(C.metier(R, G, { g: 'plastron', id: 'WISE_WITHER_CHESTPLATE', r: 4, x: de('Necrotic') }), null);
   const t = RC.classer(R, { g: 'plastron', r: 4, but: 'degats', base: B, prix: () => 1e6, actuelle: de('Pure') }), tout = C.reforge(t, 'degats', { seuil: .5 }), pauvre = C.reforge(t, 'degats', { seuil: .5, limite: 5000 });
-  assert.equal(tout.choix.y, t.haut); assert.equal(tout.fort, null); assert.ok(!pauvre.choix || !pauvre.choix.y.x.i); assert.equal(pauvre.fort.y, t.haut); assert.notEqual(C.reforge(t, 'degats', { refuse: y => y === t.haut }).choix.y, t.haut);
+  assert.equal(tout.choix.y, t.haut); assert.equal(tout.fort, null); if (tout.malin) assert.ok(tout.malin.v >= .8 * tout.choix.v && tout.malin.y.c <= tout.choix.y.c / 2);
+  const s = C.reforge(RC.classer(R, { g: 'jambieres', r: 4, but: 'sorts', base: B, prix: () => 7000, actuelle: de('Fierce') }), 'sorts', { seuil: .5 }); assert.equal(s.choix.y.x.n, 'Necrotic'); assert.equal(s.malin.y.x.n, 'Wise'); assert.ok(!pauvre.choix || !pauvre.choix.y.x.i); assert.equal(pauvre.fort.y, t.haut); assert.notEqual(C.reforge(t, 'degats', { refuse: y => y === t.haut }).choix.y, t.haut);
 });

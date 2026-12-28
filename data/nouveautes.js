@@ -3,7 +3,7 @@
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
   { d: '2026-12-28', l: [
-    ['ajout', L('Reforges et gemmes : quoi changer, pièce par pièce', 'Reforges and gems: what to change, piece by piece'), L('Avec ton profil, la page montre « avant → après » pour chaque reforge et chaque gemme, avec le gain et le prix. Choisis ton but et ta dépense maximale. Les emplacements à ouvrir sont comptés.', 'With your profile, the page shows “before → after” for every reforge and gem, with the gain and the price. Pick your goal and the most you want to spend. Slots to unlock are counted.'), 'reforges.html'],
+    ['ajout', L('Reforges et gemmes : quoi changer, pièce par pièce', 'Reforges and gems: what to change, piece by piece'), L('Avec ton profil, la page montre « avant → après » pour chaque reforge et chaque gemme, avec le gain et le prix. Choisis ton but et ta dépense maximale. Les emplacements à ouvrir sont comptés, et une option presque aussi bien mais moins chère est signalée.', 'With your profile, the page shows “before → after” for every reforge and gem, with the gain and the price. Pick your goal and the most you want to spend. Slots to unlock are counted, and an almost-as-good cheaper option is pointed out.'), 'reforges.html'],
   ] },
   { d: '2026-12-27', l: [
     ['mieux', L('Les crafts en toutes lettres', 'Crafting recipes spelled out'), L('Sous chaque grille : le nom, la quantité et la répartition de chaque ingrédient, puis ce qu’il faut fabriquer avant, dans l’ordre.', 'Under every grid: the name, amount and placement of each ingredient, then what to craft first, in order.'), 'objet.html#MEDIUM_FISHING_NET'],

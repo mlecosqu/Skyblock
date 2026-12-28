@@ -36,3 +36,22 @@ test('données : paliers de collection croissants', () => {
   const { PALIERS: P } = lire('paliers');
   for (const l of Object.values(P.col)) for (const [id, nom, p] of l) { assert.ok(nom && p.length, id); p.forEach((x, i) => assert.ok(!i || x[0] > p[i - 1][0], id)); }
 });
+// « Donnable maintenant » : possédé, accepté par le musée et jamais donné.
+const W = lire('collections').COLLECTIONS, noms = r => r.l.map(x => x.id).sort(), M = W.musee;
+test('donnables : exactement les objets possédés et non donnés, une seule fois', () => {
+  const ou = { ROGUE_SWORD: ['inventaire', 'Ender Chest'], SPIDER_SWORD: ['inventaire'], STARRED_BAT_WAND: ['sac à dos'], BAT_WAND: ['inventaire'], PAS_UN_DON: ['inventaire'] };
+  const r = C.donnables(W, ['m:SPIDER_SWORD'], ou); assert.deepEqual(noms(r), ['BAT_WAND', 'ROGUE_SWORD']);
+  assert.deepEqual(r.l.find(x => x.id === 'ROGUE_SWORD').ou, [['inventaire', 'Ender Chest']]); assert.deepEqual(r.l.find(x => x.id === 'BAT_WAND').ou, [['sac à dos', 'inventaire']], 'version étoilée réunie avec l’autre');
+  assert.deepEqual(noms(C.donnables(W, [], ou, ['ROGUE_SWORD', 'BAT_WAND', 'SPIDER_SWORD'])), [], 'don lu dans le profil, même décoché à la main'); assert.deepEqual(noms(C.donnables(W, [], {})), []);
+});
+test('donnables : musée vide, puis entièrement rempli', () => {
+  const tout = Object.fromEntries([...Object.values(M).flat(), ...Object.values(W.sets).flat()].map(i => [i, ['inventaire']])), normaux = Object.entries(M).filter(([c]) => c !== 'special').flatMap(([, l]) => l);
+  const vide = C.donnables(W, [], tout); assert.equal(vide.l.length, W.max.total); assert.equal(vide.special.length, M.special.length); assert.equal(vide.places, 48);
+  const plein = C.donnables(W, [], tout, [...normaux, ...M.special.slice(0, 48)], 48); assert.equal(plein.l.length, 0); assert.equal(plein.places, 0);
+});
+test('donnables : ensemble complet seulement, don plus avancé, objets spéciaux à part', () => {
+  const [set, p] = Object.entries(W.sets).find(([k, l]) => l.length > 2 && !W.musee.special.includes(k)), de = l => Object.fromEntries(l.map(i => [i, ['garde-robe']]));
+  assert.ok(!noms(C.donnables(W, [], de(p.slice(1)))).includes(set)); assert.ok(noms(C.donnables(W, [], de(p))).includes(set));
+  const [haut, bas] = Object.entries(W.suite).find(([a, b]) => W.xp[b] && !W.sets[a] && !W.sets[b]); assert.ok(!noms(C.donnables(W, [], de([bas]), [haut])).includes(bas));
+  const s = C.donnables(W, [], de(['BEDROCK']), [], 47); assert.deepEqual([s.l.length, s.special.map(x => x.id), s.places], [0, ['BEDROCK'], 1]);
+});

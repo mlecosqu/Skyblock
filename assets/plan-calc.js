@@ -12,16 +12,12 @@ const Plan = (() => {
     const vus = new Set();
     return ACCES.map(([id, k, n]) => ({ id, k, n, a: compteur(r, k) })).filter(x => x.a != null && x.a < x.n && !(x.k === 'cata' && !x.a) && !vus.has(x.k) && vus.add(x.k)).map(x => ({ ...x, reste: x.n - x.a })).filter(x => x.reste <= PRES(x.k)).sort((a, b) => a.reste - b.reste);
   }
-  // Objets possédés jamais donnés au musée : ce qu'on perd à les donner le moins cher par SkyBlock XP d'abord. portes : pièces sur le joueur, laissées de côté.
-  function dons(C, faits, ids, portes, prix) {
-    const a = new Set(ids), p = new Set(portes), fait = new Set(), l = [], nu = i => i.replace(/^STARRED_/, '');
-    for (const i of ids) a.add(nu(i)); for (const i of portes) p.add(nu(i));
-    const avant = (id, f) => { for (let i = id, n = 0; i && n < 20; i = C.suite[i], n++) f(i); };
-    for (const k of faits) if (k.startsWith('m:')) avant(k.slice(2), i => fait.add(i));
-    for (const [cat, x] of Object.entries(C.musee)) if (cat !== 'special') for (const id of x) {
-      const pieces = C.sets[id] || [id]; if (fait.has(id) || !C.xp[id] || !pieces.every(i => a.has(i)) || pieces.some(i => p.has(i))) continue;
-      const c = pieces.map(prix); l.push({ id, pieces, xp: C.xp[id], c: c.every(Number.isFinite) ? c.reduce((s, v) => s + v, 0) : null });
-    }
+  // Objets possédés jamais donnés au musée : ce qu'on perd à les donner le moins cher par SkyBlock XP d'abord. portes : pièces sur le joueur, laissées de côté. donnes : dons lus dans le profil.
+  function dons(C, faits, ids, portes, prix, donnes = []) {
+    const K = typeof CollectionsCalc === 'undefined' ? require('./collections-calc.js') : CollectionsCalc, p = new Set(portes.map(K.nu));
+    const l = K.donnables(C, faits, Object.fromEntries(ids.map(i => [i, []])), donnes).l.filter(x => x.xp && !x.pieces.some(i => p.has(i))).map(({ id, pieces, xp }) => {
+      const c = pieces.map(prix); return { id, pieces, xp, c: c.every(Number.isFinite) ? c.reduce((s, v) => s + v, 0) : null };
+    });
     // Rend { l: à donner, autres: objets sans prix ou qui valent plus de CHER coins par XP, laissés au joueur }.
     const bon = l.filter(x => x.c !== null && x.c / x.xp <= CHER); return { l: bon.sort((x, y) => x.c / x.xp - y.c / y.xp), autres: l.length - bon.length };
   }

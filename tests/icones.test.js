@@ -21,10 +21,16 @@ test('icônes : apparence du jeu respectée', () => {
 });
 test('icônes : ni faux papier, ni faux meuble, et peu de dessins neutres', () => {
   assert.match(s('PAPER'), /^papier/); assert.match(s('ENCHANTED_PAPER'), /^papier,,,,1$/);
-  for (const [i, f] of Object.entries({ COPPER_INGOT: 'lingot,d8774a', HONEYCOMB: 'alveole', MELON_JUICE: 'fiole', COPPER_BLOCK: 'metal', VINYL_BEETLE: 'disque', EXPORTABLE_CARROTS: 'carotte', UNSTABLE_FRAGMENT: 'eclat', CHILI_PEPPER: 'piment', LAMP_GREEN: 'lanterne_or', HUB_PORTAL: 'portail', CHEF_PERSONALITY: 'tete:minion', DIAMOND_ORE: 'minerai' })) assert.ok(s(i).startsWith(f), `${i} : ${s(i)}`);
+  for (const [i, f] of Object.entries({ COPPER_INGOT: 'lingot,d8774a', HONEYCOMB: 'alveole', MELON_JUICE: 'fiole', COPPER_BLOCK: 'metal', VINYL_BEETLE: 'disque', EXPORTABLE_CARROTS: 'caisse_carottes', UNSTABLE_FRAGMENT: 'frag_dragon', DUNGEON_BOSS_KEY: 'cle_ornee', LARGE_FISH_BOWL: 'bocal', BRONZE_BOWL: 'bol', REAPER_MASK: 'masque_crane', REAPER_SCYTHE: 'faux', KUUDRA_BURNING_TIER_KEY: 'cle_ornee', SYNTHESIS_GARDEN_CHIP: 'puce_jardin', CHILI_PEPPER: 'piment', LAMP_GREEN: 'lanterne_or', HUB_PORTAL: 'portail', CHEF_PERSONALITY: 'tete:minion', DIAMOND_ORE: 'minerai' })) assert.ok(s(i).startsWith(f), `${i} : ${s(i)}`);
   const noms = [...new Set([...Object.keys(window.JEU.noms), ...Object.keys(window.FLIPS.noms), ...Object.keys(window.COLLECTIONS.noms), ...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])], papiers = noms.filter(i => /^papier/.test(s(i)));
   assert.deepEqual(papiers.sort(), ['ENCHANTED_PAPER', 'PAPER']);
   const cats = {}; for (const [k, l] of Object.entries(window.FLIPS.cats)) for (const i of l.split(',')) cats[i] = k;
   const neutres = noms.filter(i => /^(brut|tete:simple),/.test(I.spec(i, A, 'COMMON', cats[i])) && !/^ROUGH_/.test(i)); assert.ok(neutres.length <= 70, `${neutres.length} objets au dessin neutre : ${neutres.join(' ')}`);
 });
 test('icônes : un objet inconnu garde un dessin neutre, sans rien inventer', () => { assert.equal(s('OBJET_XYZQ', 'COMMON'), 'brut,b8c0c8'); assert.equal(I.spec('OBJET_XYZQ', undefined, 'COMMON'), 'brut,b8c0c8'); assert.ok(I.peindre('forme_absente,4fd0cc').d.some(Boolean)); });
+test('icônes : aucune forme dessinée sans objet pour la montrer', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../assets/icones.js'), 'utf8').split('// </formes>')[1];
+  assert.deepEqual(I.formes.filter(f => !new RegExp(`['\\x60=;]${f}\\b|\\b${f}: \\[`).test(src)), []);
+  for (const e of ['CROWN_OF_AVARICE', 'FIRST_MASTER_STAR', 'GIANTS_SWORD']) assert.notEqual(s(e), s('HYPERION'), e);
+  assert.equal(new Set(['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH'].map(n => s(n + '_MASTER_STAR'))).size, 5);
+});

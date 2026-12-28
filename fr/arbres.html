@@ -29,6 +29,7 @@
 <section class="bande" id="outil"><div class="haut"><div><h1>Optimiseur HotM et HotF</h1>
 <p>Choisis ce que tu veux farmer. La page trouve les perks à prendre, dans quel ordre et à quel niveau, avec tes tokens et ta poudre.</p></div><img src="../assets/scenes/arbres.png" width="240" height="216" alt=""></div>
 <div class="d-modes" id="parties" role="group" aria-label="Arbre"><button type="button" data-partie="hotm">Heart of the Mountain</button><button type="button" data-partie="hotf">Heart of the Forest</button></div>
+<div id="finir"></div>
 <div class="outil"><form class="champs" id="form"></form><div id="res"></div></div>
 <details id="reglages"><summary>Comment c’est calculé</summary><ul><li>Les arbres possibles sont comparés pour garder celui qui rapporte le plus pour ton but. Avec un budget de poudre, la recherche est très bonne mais pas toujours parfaite.</li><li>Un perk s'ouvre s'il touche un perk déjà pris. Nous supposons que le cœur de l'arbre sert de passage sans prendre de token : le wiki ne le dit pas clairement.</li><li>Le gain est estimé : vitesse, fortune et autres bonus sont multipliés entre eux. Nous supposons que 100 de Spread donnent un bloc de plus, et les seuils de vitesse du jeu ne sont pas comptés.</li><li>Le niveau en plus du Blue Cheese Goblin Omelette n'est pas compté.</li><li>Coûts et tokens viennent du wiki, effets et places du projet NotEnoughUpdates. Quand ils se contredisent, la fiche du perk le dit.</li></ul></details>
 </section>

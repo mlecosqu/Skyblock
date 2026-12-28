@@ -477,6 +477,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.goto(pg.url().split('#')[0] + '#slayers/blaze'); if (!await pg.waitForSelector('[data-slayer="blaze"][aria-pressed="true"]', { timeout: 3000 }).catch(() => null)) pb.push('quêtes : lien vers un slayer');
     }
     if (p === 'arbres') {
+      if (!/4\s?023\s?088[\s\S]*13\s?476\s?732[\s\S]*7\s?705\s?857/.test(await pg.innerText('.ar-poudres')) || !/depuis zéro/.test(await pg.innerText('#finir'))) pb.push('arbres : poudre à gagner');
       const voir = async quoi => { const t = await pg.innerText('body'); if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push('arbres : valeur invalide, ' + quoi); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('arbres : déborde, ' + quoi); };
       await pg.selectOption('[data-k=palier]', '7'); await pg.selectOption('[data-k=but]', 'gemmes'); await pg.fill('[data-m=mithril]', '500k'); await pg.fill('[data-m=gemme]', '500k'); await pg.waitForTimeout(900); await voir('gemmes'); if (!/Mithril Powder : 4\d\d/.test(await pg.innerText('#res'))) pb.push('arbres : budget'); if (!/Au palier 8/.test(await pg.innerText('#suite'))) pb.push('arbres : palier suivant');
       // Un perk exigé et noté comme possédé, puis un perk refusé.
@@ -484,7 +485,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       await pg.click('.ar-case[data-p=gem_lover]'); await pg.selectOption('#f-choix', 'non'); await pg.click('#f-ok'); await pg.waitForTimeout(300); if (!/pas pris.*jamais pris/.test(await pg.getAttribute('.ar-case[data-p=gem_lover]', 'aria-label'))) pb.push('arbres : perk refusé');
       if (!/Ce qui change/.test(await pg.innerText('#res'))) pb.push('arbres : écart'); if (out) await pg.screenshot({ path: `${out}/arbres-${nom}.png`, fullPage: true });
       await pg.click('[data-vue=moi]'); await voir('mon arbre'); if (await pg.locator('.ar-case.pris:not(.coeur)').count() !== 1) pb.push('arbres : mon arbre'); await pg.reload(); await pg.waitForTimeout(500); if (await pg.inputValue('[data-m=mithril]') !== '500k') pb.push('arbres : réglages perdus');
-      await pg.fill('[data-m=mithril]', 'zz'); await pg.waitForTimeout(300); if (!/illisible/.test(await pg.innerText('#form'))) pb.push('arbres : montant illisible'); await pg.click('[data-partie=hotf]'); await pg.waitForTimeout(600); await voir('hotf'); await pg.selectOption('[data-k=palier]', '1'); await pg.waitForTimeout(300); await voir('palier 1');
+      await pg.fill('[data-m=mithril]', 'zz'); await pg.waitForTimeout(300); if (!/illisible/.test(await pg.innerText('#form'))) pb.push('arbres : montant illisible'); await pg.click('[data-partie=hotf]'); await pg.waitForTimeout(600); await voir('hotf'); if (await pg.isVisible('#finir')) pb.push('arbres : poudre du HotM sur le HotF'); await pg.selectOption('[data-k=palier]', '1'); await pg.waitForTimeout(300); await voir('palier 1');
     }
     if (p === 'minions') {
       const voir = async quoi => { const t = await pg.innerText('body'); if (/NaN|undefined|Infinity|null|\[object/.test(t)) pb.push('minions : valeur invalide, ' + quoi); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) pb.push('minions : déborde, ' + quoi); };

@@ -12,10 +12,19 @@ test('icônes : tout objet connu a un dessin valide et non vide', () => {
   }
 });
 test('icônes : chaque dessin tient dans sa grille, chaque visage a 64 cases', () => {
-  for (const f of I.formes) { const { d } = I.peindre(f + ',4fd0cc'); let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k]) n++; assert.ok(n > 25 && n < 235, `${f} : ${n}`); }
+  for (const f of I.formes) { const { d } = I.peindre(f + ',4fd0cc'); assert.equal(d.length, 32 * 32 * 4, f); let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k]) n++; assert.ok(n > 90 && n < 940, `${f} : ${n}`); }
   for (const [n, v] of Object.entries(I.visages)) assert.equal(v.length, 64, n);
 });
 test('icônes : apparence du jeu respectée', () => {
-  assert.match(s('ENCHANTED_DIAMOND'), /^diamant,4fe0d8,,,1$/); assert.match(s('DIAMOND'), /^diamant,4fe0d8$/); assert.match(s('HYPERION', 'LEGENDARY'), /^epee,d6dade/);
-  assert.match(s('SUPERIOR_DRAGON_CHESTPLATE'), /^plastron,f2df11/); assert.match(s('SOUL_STRING'), /^(ficelle|laisse)/); assert.match(s('WOLF;4'), /^tete:loup/); assert.match(s('ENCHANTMENT_SHARPNESS_5'), /^enchante.*1$/); assert.match(s('PERFECT_RUBY_GEM'), /^parfait,e8303c/); assert.match(s('COBBLESTONE_GENERATOR_11'), /^tete:minion/);
+  assert.match(s('ENCHANTED_DIAMOND'), /^diamant,4fe0d8,,,1$/); assert.match(s('DIAMOND'), /^diamant,4fe0d8$/); assert.match(s('HYPERION', 'LEGENDARY'), /^necron,2fa8f0/); assert.equal(s('STARRED_HYPERION'), s('HYPERION')); assert.match(s('IRON_SWORD'), /^epee,d6dade/);
+  assert.match(s('SUPERIOR_DRAGON_CHESTPLATE'), /^ecailles,f2df11/); assert.match(s('SOUL_STRING'), /^(ficelle|laisse)/); assert.match(s('WOLF;4'), /^tete:loup/); assert.match(s('ENCHANTMENT_SHARPNESS_5'), /^enchante.*1$/); assert.match(s('PERFECT_RUBY_GEM'), /^parfait,e8303c/); assert.match(s('COBBLESTONE_GENERATOR_11'), /^tete:minion/);
 });
+test('icônes : ni faux papier, ni faux meuble, et peu de dessins neutres', () => {
+  assert.match(s('PAPER'), /^papier/); assert.match(s('ENCHANTED_PAPER'), /^papier,,,,1$/);
+  for (const [i, f] of Object.entries({ COPPER_INGOT: 'lingot,d8774a', HONEYCOMB: 'alveole', MELON_JUICE: 'fiole', COPPER_BLOCK: 'metal', VINYL_BEETLE: 'disque', EXPORTABLE_CARROTS: 'carotte', UNSTABLE_FRAGMENT: 'eclat', CHILI_PEPPER: 'piment', LAMP_GREEN: 'lanterne_or', HUB_PORTAL: 'portail', CHEF_PERSONALITY: 'tete:minion', DIAMOND_ORE: 'minerai' })) assert.ok(s(i).startsWith(f), `${i} : ${s(i)}`);
+  const noms = [...new Set([...Object.keys(window.JEU.noms), ...Object.keys(window.FLIPS.noms), ...Object.keys(window.COLLECTIONS.noms), ...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p)])], papiers = noms.filter(i => /^papier/.test(s(i)));
+  assert.deepEqual(papiers.sort(), ['ENCHANTED_PAPER', 'PAPER']);
+  const cats = {}; for (const [k, l] of Object.entries(window.FLIPS.cats)) for (const i of l.split(',')) cats[i] = k;
+  const neutres = noms.filter(i => /^(brut|tete:simple),/.test(I.spec(i, A, 'COMMON', cats[i])) && !/^ROUGH_/.test(i)); assert.ok(neutres.length <= 70, `${neutres.length} objets au dessin neutre : ${neutres.join(' ')}`);
+});
+test('icônes : un objet inconnu garde un dessin neutre, sans rien inventer', () => { assert.equal(s('OBJET_XYZQ', 'COMMON'), 'brut,b8c0c8'); assert.equal(I.spec('OBJET_XYZQ', undefined, 'COMMON'), 'brut,b8c0c8'); assert.ok(I.peindre('forme_absente,4fd0cc').d.some(Boolean)); });

@@ -49,7 +49,7 @@ function dessiner(s) {
     ...s.f.map(([q, x, z]) => [x + z, () => { if (!q.v) throw new Error('sans forme : ' + q.n); const [cx, cy] = proj(x * B, 0, z * B), f = F.peindre(q.v, q.n, E * 2, q.tenue);
       for (let j = -5; j <= 5; j++) for (let i = -20; i <= 20; i++) if (i * i / 400 + j * j / 26 < 1) { const k = ((cy + j | 0) * W + (cx + i | 0)) * 4; if (d[k + 3]) for (let e = 0; e < 3; e++) d[k + e] *= .72; }
       for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const k = (j * f.w + i) * 4; if (f.d[k + 3]) fond(cx - f.ox + i, cy - f.oy + j, [f.d[k], f.d[k + 1], f.d[k + 2]], f.d[k + 3] / 255); } }]),
-    ...(s.o || []).map(([spec, x, z, t]) => [x + z, () => { const [cx, cy] = proj(x * B, 0, z * B), { n, d: q } = I.peindre(spec), w = n * t | 0; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const k = ((j / t | 0) * n + (i / t | 0)) * 4; if (q[k + 3]) px(cx - w / 2 + i, cy - w + 4 + j, [q[k], q[k + 1], q[k + 2]]); } }])];
+    ...(s.o || []).map(([spec, x, z, taille]) => [x + z, () => { const [cx, cy] = proj(x * B, 0, z * B), { n, d: q } = I.peindre(spec), t = n === 32 ? taille / 2 : taille, w = n * t | 0; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const k = ((j / t | 0) * n + (i / t | 0)) * 4; if (q[k + 3]) px(cx - w / 2 + i, cy - w + 4 + j, [q[k], q[k + 1], q[k + 2]]); } }])];
   for (const [, f] of l.sort((a, b) => a[0] - b[0])) f();
   return d;
 }

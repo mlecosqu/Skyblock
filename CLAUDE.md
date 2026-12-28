@@ -133,7 +133,7 @@ Un site complet pour aider dans le gameplay : carte des fairy souls, explication
 - Pas de textures de Mojang ou d'Hypixel : illustrations originales.
 - Politique de l'API Hypixel (https://developer.hypixel.net/policies, version du 18 novembre 2026, relue le 25 décembre 2026) : gagner de l'argent est permis (publicité, dons, abonnements). Conditions : version gratuite pour tous, contenu payant « transformé » (analyses, pas les données brutes), rien d'abusif, aucun pari, non-affiliation affichée. Sans clé d'API, comme ici, pas d'inscription. L'ancienne note « usage commercial interdit » était dépassée. Relire cette page avant toute monétisation.
 - Le site reste gratuit et sans publicité tant que Moran n'a pas décidé autre chose. Si cela change : `legal.html` à refaire (éditeur nommé, conditions de vente), hébergement hors GitHub Pages à étudier, et prudence avec les faits du wiki (licence non commerciale).
-- Téléphone d'abord (390 px), thèmes clair et sombre.
+- Ordinateur d'abord (1 440 px) : la plupart des joueurs consultent le site sur PC, à côté du jeu (choix de Moran, 28 décembre 2026). Vérifier aussi une fenêtre étroite (environ 900 px). Le téléphone (390 px) doit rester utilisable. Thèmes clair et sombre.
 
 ## Mise en ligne
 

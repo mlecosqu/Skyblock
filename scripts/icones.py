@@ -1,10 +1,21 @@
 """Apparence de chaque objet : type d'objet Minecraft, couleur du cuir et reflet d'enchantement, d'après NotEnoughUpdates-REPO.
 
     python3 scripts/icones.py <dossier de NotEnoughUpdates-REPO>
+    python3 scripts/icones.py        sans dossier : seulement les dessins choisis, après une modification de scripts/dessins.txt
 
 Aucune image n'est reprise : assets/icones.js dessine tout à partir de ces trois faits. À lancer après les autres scripts de données."""
 import collections, glob, json, os, re, sys
-R, ICI = sys.argv[1] + '/items/', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+ICI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+TETE = '// Généré par scripts/icones.py, ne pas modifier à la main. m : type Minecraft, c : couleur, g : reflet d’enchantement, x : dessin propre à Hypixel (le nôtre est alors libre), p : familiers, o : dessin choisi dans scripts/dessins.txt.\nwindow.APPARENCES='
+def choisis():
+    return dict(l.rstrip('\n').split(' = ') for l in open(ICI + '/scripts/dessins.txt', encoding='utf8') if ' = ' in l and l[0] != '#')
+def ecrire(v):
+    v['o'] = {k: l.replace(' ', ',') for k, l in choisis().items()}
+    with open(ICI + '/data/icones.js', 'w', encoding='utf8') as f: f.write(TETE + json.dumps(v, ensure_ascii=False, separators=(',', ':')) + ';\n')
+if len(sys.argv) < 2:
+    ecrire(json.loads(open(ICI + '/data/icones.js', encoding='utf8').read().split('window.APPARENCES=', 1)[1].rstrip().rstrip(';')))
+    sys.exit()
+R = sys.argv[1] + '/items/'
 textes = ''.join(open(f, encoding='utf8').read() for f in glob.glob(ICI + '/data/*.js') if not f.endswith('icones.js'))
 connus = set(re.findall(r"[A-Z0-9_]{3,}(?::\d+)?", textes))
 # Déjà reconnus à leur identifiant par assets/icones.js.
@@ -31,6 +42,5 @@ for i in sorted(lu):
     if 'ench:[' in nbt: reflet.append(i)
     if 'ItemModel:"hypixel' in nbt: propre.append(i)
 v = {'m': {k: ','.join(l) for k, l in sorted(types.items())}, 'c': {k: ','.join(l) for k, l in sorted(couleurs.items())}, 'g': ','.join(reflet), 'x': ','.join(propre), 'p': ','.join(sorted(familiers))}
-with open(ICI + '/data/icones.js', 'w', encoding='utf8') as f:
-    f.write('// Généré par scripts/icones.py, ne pas modifier à la main. m : type Minecraft, c : couleur, g : reflet d’enchantement, x : dessin propre à Hypixel (le nôtre est alors libre), p : familiers.\nwindow.APPARENCES=' + json.dumps(v, ensure_ascii=False, separators=(',', ':')) + ';\n')
+ecrire(v)
 print(sum(map(len, types.values())), 'objets,', len(types), 'types,', len(reflet), 'reflets')

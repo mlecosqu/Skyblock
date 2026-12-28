@@ -1,6 +1,7 @@
 // Icônes des objets : dessins originaux de 32 x 32 pixels, écrits par scripts/formes.py, blocs et têtes en cubes vus comme dans l'inventaire.
 // Aucune texture de Mojang ou d'Hypixel : seuls le type d'objet, la couleur du cuir et le reflet viennent de data/icones.js.
-// Partie pure (spec, peindre) testée par tests/icones.test.js. Une « spec » est un texte : « dessin,couleur A,couleur B,couleur C,reflet ».
+// Partie pure (spec, peindre) testée par tests/icones.test.js. Une « spec » est un texte : « dessin,couleur A,couleur B,couleur C,reflet ». Un dessin plat peut porter un emblème, un visage ou un autre dessin réduit : « dessin:emblème,A,B,C,reflet,couleur A de l'emblème,sa couleur B ».
+// Une partie des dessins est dans icones-plus.js, chargé la première fois qu'une page en montre un.
 const Icones = (() => {
   // A B C : couleurs de l'objet. M bois, S acier, Y or, W blanc, K noir, R rouge, V vert, P bleu. Chacune a six tons, du contour à l'éclat.
   // <formes> Écrit par scripts/formes.py, ne pas modifier à la main : palette (matière et ton), puis suites de cases.
@@ -321,12 +322,24 @@ const Icones = (() => {
       for (const [f, s, t, l] of pres) { const c = T[nom](s * 16 | 0, t * 16 | 0, f, coul, visage); if (c) { const arete = f ? (f === 1 ? s > 0.94 : s < 0.05) || t < 0.05 : s > 0.95 || t > 0.95; px(i, j, vers(c.map(z => (z + (z < 80 ? (80 - z) * 0.35 : 0)) * l), [255, 252, 235], arete ? 0.2 : 0)); } else if (nom === 'verre') px(i, j, coul.A, 70); }
     }
   }
+  // Où se pose l'emblème : centre, dans la grille de 32. Ailleurs, au milieu.
+  const ANCRES = { medaille: [16, 19], chevaliere: [16, 12], relique: [16, 15], sacoche: [16, 20], borne: [16, 21], socle: [16, 14], maison: [16, 22], serre: [16, 20], plan: [16, 17], flacon: [16, 21], gateau_nappe: [16, 23], caissette: [16, 20], plomb: [16, 21], collier: [16, 23], livre: [14, 14], portail: [16, 18], cape: [16, 18], telephone: [16, 10], clapet: [16, 8], canne: [10, 10], houe: [23, 22] };
+  function embleme(nom, motif, A, B, px) {
+    const a = rvb(A || 'f0ece4'), coul = { A: a, B: B ? rvb(B) : ton(a, -1), C: ton(B ? rvb(B) : a, -2) }, [cx, cy] = ANCRES[nom] || [16, 16], vu = new Map();
+    if (D[motif]) { // le dessin réduit de moitié : la couleur la plus fréquente de chaque carré de quatre cases
+      const g = []; plat(motif, coul, (x, y, c) => { (g[(y >> 1) * 16 + (x >> 1)] ??= []).push(c); });
+      g.forEach((l, k) => { if (l.length > 1) vu.set((cy - 8 + (k >> 4)) * 32 + cx - 8 + k % 16, l.sort((x, y) => y[0] + y[1] + y[2] - x[0] - x[1] - x[2])[l.length > 2 ? 1 : 0]); });
+    } else if (F[motif]) { const K = [26, 22, 32]; [...F[motif]].forEach((c, k) => { for (const [u, v] of [[0, 0]]) vu.set((cy - 4 + (k >> 3) + v) * 32 + cx - 4 + k % 8 + u, { A: ton(coul.A, k < 16 ? 1 : 0), B: coul.B, C: coul.C, K, W: [246, 246, 248], R: [205, 40, 45] }[c] || coul.A); }); }
+    for (const k of vu.keys()) for (const q of [k - 1, k + 1, k - 32, k + 32]) if (!vu.has(q) && q >= 0 && q < 1024) px(q % 32, q >> 5, [22, 18, 30]);
+    vu.forEach((c, k) => px(k % 32, k >> 5, c));
+  }
   // Rend { n: côté en pixels, d: octets RVBA }.
   function peindre(spec) {
-    const [forme, A, B, C, reflet] = spec.split(','), [nom, visage] = forme.split(':'), plein = !!T[nom], n = plein ? 48 : 32, d = new Uint8ClampedArray(n * n * 4);
+    const [forme, A, B, C, reflet, D2, E2] = spec.split(','), [nom, visage] = forme.split(':'), plein = !!T[nom], n = plein ? 48 : 32, d = new Uint8ClampedArray(n * n * 4);
     const coul = { A: rvb(A || 'c3c9d1') }; coul.B = B ? rvb(B) : nom === 'minerai' ? rvb('7f7f7f') : ton(coul.A, -1); coul.C = C ? rvb(C) : ton(coul.A, -2);
     const px = (x, y, c, a = 255) => { const i = (y * n + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = a; };
     plein ? cube(nom, coul, nom === 'tete' ? 0.9 : 1, visage, px) : plat(nom, coul, px);
+    if (!plein && visage) embleme(nom, visage, D2, E2, px);
     // Contour sombre, violet pour un objet enchanté, avec quelques étincelles.
     const vide = (x, y) => x < 0 || y < 0 || x >= n || y >= n || !d[(y * n + x) * 4 + 3], bord = [];
     if (plein || reflet) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!vide(x, y) && (vide(x - 1, y) || vide(x + 1, y) || vide(x, y - 1) || vide(x, y + 1))) bord.push([x, y]);
@@ -432,8 +445,10 @@ ANGLER_DEEP_SEA|BIOHAZARD_CONTROL|BIOHAZARD_SPACE_RED|BIOHAZARD_SPACE_TEAL|BIOHA
   const RARE = { COMMON: 0, UNCOMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4, MYTHIC: 5, DIVINE: 6 }, BLOCS = new Set(['buche', 'coffre', 'livraison', 'tnt', 'metal', 'etabli']);
   // apparences : window.APPARENCES. rang : rareté de l'objet, qui colore ce dont on ignore la couleur. cat : catégorie de data/flips.js.
   function spec(i, apparences, rang, cat) {
-    if (source !== apparences) { source = apparences; lu = { m: eclater(apparences?.m), c: eclater(apparences?.c), g: new Set((apparences?.g || '').split(',')), x: new Set((apparences?.x || '').split(',')), p: new Set((apparences?.p || '').split(',')) }; }
+    if (source !== apparences) { source = apparences; lu = { m: eclater(apparences?.m), c: eclater(apparences?.c), g: new Set((apparences?.g || '').split(',')), x: new Set((apparences?.x || '').split(',')), p: new Set((apparences?.p || '').split(',')), o: eclater(apparences?.o) }; }
     const R = RARETES[RARE[rang] || 0], gemme = i.match(/^(ROUGH|FLAWED|FINE|FLAWLESS|PERFECT)_(\w+)_GEM$/), nu = i.replace(/^STARRED_/, '');
+    const fin = s => { const l = s.split(','); while (l.length < 4) l.push(''); l[4] = l[4] || (lu.g.has(i) ? '1' : ''); return l.join(',').replace(/,+$/, ''); };
+    const voulu = lu.o[i] || lu.o[nu] || /_RUNE;/.test(i) && lu.o[i.split(';')[0]]; if (voulu) return fin(voulu);
     // Son nom affiché est « Necklace » : l'identifiant du jeu dit « Gloves ».
     if (nu === 'VENGEFUL_MONARCH_GLOVES') return 'collier,c8ced6,f2c234';
     if (/^ENCHANTMENT_/.test(i)) return `enchante,8a4a2c,${/ULTIMATE/.test(i) ? 'f07ae0' : 'f2b824'},,1`;
@@ -445,8 +460,7 @@ ANGLER_DEEP_SEA|BIOHAZARD_CONTROL|BIOHAZARD_SPACE_RED|BIOHAZARD_SPACE_TEAL|BIOHA
     if (/;\d+$/.test(i) && lu.p.size > 1 && !lu.p.has(i.split(';')[0])) return `enchante,8a4a2c,${/^ULTIMATE/.test(i) ? 'f07ae0' : 'f2b824'},,1`;
     if (PROPRES[i] && /^PET_SKIN_/.test(i)) return PROPRES[i];
     if (/;\d$/.test(i) || /^PET_SKIN_/.test(i)) return visage(creature(i.replace(/^PET_SKIN_|;\d$/g, '')) || `simple,${R}`);
-    const mat = lu.m[i] || lu.m[nu], c = lu.c[i] || lu.c[nu], libre = !mat || mat === 'tete' || mat === 'paper' || lu.x.has(i) || lu.x.has(nu), g = lu.g.has(i) ? '1' : '';
-    const fin = s => { const l = s.split(','); while (l.length < 4) l.push(''); l[4] = l[4] || g; return l.join(',').replace(/,+$/, ''); };
+    const mat = lu.m[i] || lu.m[nu], c = lu.c[i] || lu.c[nu], libre = !mat || mat === 'tete' || mat === 'paper' || lu.x.has(i) || lu.x.has(nu);
     const propre = PROPRES[i] || PROPRES[nu], dragon = nu.match(/^(\w+)_DRAGON_CHESTPLATE$/);
     if (propre && /,|^(papier|potion_dieu)$/.test(propre)) return fin(propre);
     if (dragon && c) return fin(`ecailles,${c},e4d09a,d8401c`);
@@ -457,10 +471,11 @@ ANGLER_DEEP_SEA|BIOHAZARD_CONTROL|BIOHAZARD_SPACE_RED|BIOHAZARD_SPACE_TEAL|BIOHA
       if (/_stairs$|_fence$|_fence_gate$|_door$/.test(mat)) s = `planches,${{ birch: 'd0bc85', spruce: '6b4c2a', jungle: 'ab7a50', acacia: 'b85d32', dark: '45301a' }[mat.split('_')[0]] || 'a5824e'}`;
       if (s) { if (c && /^leather/.test(mat)) s = s.split(',')[0] + ',' + c; if (/^potion/.test(mat)) s = `fiole,${TEINTES.find(x => x[0].test(i))?.[1] || 'd050c8'}`; return fin(s); }
     }
-    if (/^(DYE_|.*_DYE$)/.test(i)) return `tas,${c || R}`;
+    if (/^DYE_/.test(i)) return `teinture,${c || R}`;
+    if (/_DYE$/.test(i)) return `tas,${c || R}`;
     const base = nu.replace(/^ENCHANTED_/, ''), t = c || TEINTES.find(x => x[0].test(base))?.[1] || R;
     // Une version enchantée d'un objet connu garde son dessin.
-    if (libre && !propre && base !== nu && (PROPRES[base] || lu.m[base] && !lu.x.has(base) && lu.m[base] !== 'tete')) { const l = spec(base, apparences, rang, cat).split(','); while (l.length < 4) l.push(''); l[4] = '1'; return l.join(','); }
+    if (libre && !propre && base !== nu && (PROPRES[base] || lu.o[base] || lu.m[base] && !lu.x.has(base) && lu.m[base] !== 'tete')) { const l = spec(base, apparences, rang, cat).split(','); while (l.length < 4) l.push(''); l[4] = '1'; return l.join(','); }
     if (mat === 'tete' && /_HELMET$|_HOOD$/.test(i)) return fin(`tete:casque,${t}`);
     let f = propre || FORMES.find(x => x[0].test(base))?.[1] || FORME_CAT[cat];
     if (f === 'tete:casque') return fin(`${f},${t}`);
@@ -474,10 +489,20 @@ ANGLER_DEEP_SEA|BIOHAZARD_CONTROL|BIOHAZARD_SPACE_RED|BIOHAZARD_SPACE_TEAL|BIOHA
     const deux = { alveole: ['ffb828', 'b0500c'], machine: ['8a8f98', t], talisman: ['f2b824', t], anneau: ['f2b824', t], artefact: [t, 'f2b824'], ceinture: ['7a4a2c', t], collier: ['c8ced6', t], sceptre: [t, 'f2b824'], perceuse: ['c8ced6', t, '34373d'], canne: ['8a5f34', t], sac: [t, 'e8d8b0'], parchemin: [t, 'ead9ae'], telephone: [t, '9aa4ae'], livraison: [t, 'f2c234'], buche: [t === R ? '6b5232' : t, 'c89a62'], epee: [t, 'f2b824'], puce: ['3a7a4a', t], bol: ['8a6234', t], engrenage: ['a8b0ba', t], orbe: [t, '4c515a'], chalumeau: ['ee7a24', 'f8dc4a'], livre: [t, 'f2b824'], bouquet: [t, 'f2c234'], fleur: [t, 'f8e070'], champignon: [t, 'f0ece4'], os: ['e8e6d6'], corne: ['d8cca8', '9a8a64'], plume: [t], pain: ['c08a3a', '8a5a22'], viande: ['c4504a', 'e8a098', 'f0c8bc'], etabli: ['a8783e'], coffre: ['b07a2e'] }[f] || [t];
     return fin(f + ',' + deux.join(','));
   }
+  // Suite des dessins : demandée une fois, puis chaque icône en attente est remplie. Sans elle (fichier injoignable), le dessin neutre.
+  const ajouter = d => { Object.assign(D, d); }, ICI = typeof document === 'object' && document.currentScript?.src;
+  let etat = 0;
+  const remplir = () => { for (const e of document.querySelectorAll('svg[data-dessin]')) e.outerHTML = image(e.dataset.dessin); };
+  function suite() {
+    if (!ICI || etat === 2) return false;
+    if (!etat) { etat = 1; const s = document.createElement('script'), fini = () => { etat = 2; for (const t of [0, 300, 2000]) setTimeout(remplir, t); }; s.src = ICI.replace('icones.js', 'icones-plus.js'); s.onload = s.onerror = fini; document.head.append(s); }
+    return true;
+  }
   // Navigateur : une image par spec, gardée en mémoire.
   const images = new Map(), COTE = 96; let toile = null;
   function image(s) {
     let u = images.get(s);
+    if (!u && s.split(',')[0].split(':').some(f => f && !D[f] && !T[f] && !F[f]) && suite()) return `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true" data-dessin="${s.replace(/[^\w:,]/g, '')}"></svg>`;
     if (!u) { // chaque case agrandie avant d'être affichée : nette à toutes les tailles. Une seule toile, relue sans passer par la carte graphique.
       const { n, d } = peindre(s), e = COTE / n, g = new Uint32Array(COTE * COTE), q = new Uint32Array(d.buffer); for (let y = 0, i = 0; y < COTE; y++) for (let x = 0; x < COTE; x++) g[i++] = q[(y / e | 0) * n + (x / e | 0)];
       toile ??= Object.assign(document.createElement('canvas'), { width: COTE, height: COTE }).getContext('2d', { willReadFrequently: true }); toile.putImageData(new ImageData(new Uint8ClampedArray(g.buffer), COTE, COTE), 0, 0); images.set(s, u = toile.canvas.toDataURL());
@@ -485,6 +510,6 @@ ANGLER_DEEP_SEA|BIOHAZARD_CONTROL|BIOHAZARD_SPACE_RED|BIOHAZARD_SPACE_TEAL|BIOHA
     return `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><image href="${u}" width="16" height="16"/></svg>`;
   }
   const objet = (i, rang, cat) => image(spec(i, window.APPARENCES, rang, cat));
-  return { raretes: RARE, spec, peindre, image, objet, creature: n => image(visage(creature(n) || 'simple,b8c0c8')), creatureDe: creature, tete: v => image(visage(v)), couleur: rvb, ton, bruit: h2, formes: Object.keys(D), cubes: Object.keys(T), visages: F, types: MAT, creatures: CREATURES };
+  return { raretes: RARE, spec, peindre, image, objet, creature: n => image(visage(creature(n) || 'simple,b8c0c8')), creatureDe: creature, tete: v => image(visage(v)), couleur: rvb, ton, bruit: h2, ajouter, get formes() { return Object.keys(D); }, cubes: Object.keys(T), visages: F, types: MAT, creatures: CREATURES };
 })();
-if (typeof module === 'object') module.exports = Icones;
+if (typeof module === 'object') { module.exports = Icones; Icones.ajouter(require('./icones-plus.js')); }

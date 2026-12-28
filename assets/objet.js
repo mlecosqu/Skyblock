@@ -101,6 +101,7 @@
     document.title = F.recettes[id] ? L(`${n} : craft et prix SkyBlock`, `${n}: SkyBlock recipe and price`) : L(`${n} : prix SkyBlock`, `${n}: SkyBlock price`);
     $('titre').innerHTML = `${dessin(id)}<span class="r-${rang(id)}">${esc(n)}</span>`;
     $('liens').innerHTML = `${Favoris.bouton('objet/' + id, n)}<a class="bouton" href="wiki.html#objet/${encodeURIComponent(id)}">${L('Sa fiche complète', 'Full item page')}</a>${/^(epee|arc|canne|casque|plastron|jambieres|bottes|outil)$/.test(cats[id]) ? `<a class="bouton" href="reforges.html#${encodeURIComponent(id)}">Reforges</a>` : ''}${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">${L('Historique sur SkyCofl', 'History on SkyCofl')}</a>` : ''}<button type="button" id="export">${L('Exporter', 'Export')}</button><button type="button" id="partage">${L('Copier le lien', 'Copy link')}</button>`;
+    $('evolution').innerHTML = Evolution.fiche(id);
     $('export').onclick = () => { const a = document.createElement('a'), s = SERIES[genre()]; a.href = URL.createObjectURL(new Blob([['date', ...s.map(x => x[1])].join(L(';', ',')) + '\n' + points.map(p => [new Date(p[0]).toISOString(), ...s.map((_, i) => p[i + 1] ?? '')].join(L(';', ','))).join('\n')], { type: 'text/csv' })); a.download = id.replace(/\W+/g, '_') + '.csv'; a.click(); };
     $('partage').onclick = e => copier(e.target, location.href);
     const [, g] = await Promise.all([Histo.charger(Calc.tranche(id)), Releves.lire(id)]);

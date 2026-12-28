@@ -137,7 +137,7 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 @media(max-width:860px){.collections{grid-template-columns:repeat(2,minmax(0,1fr))}}.col-nom>span:first-child,.col-liste a>span:first-child{flex:none}
 @media(max-width:600px){#outil .col-liste li,.col-liste li{grid-template-columns:36px minmax(0,1fr);padding:8px 0}.col-prix{grid-column:2;text-align:left;padding-left:42px}.col-prix small{display:inline;margin-left:8px}#outil .col-liste li.quatre{grid-template-columns:minmax(0,1fr)}.col-niveaux{justify-content:space-between;gap:6px;padding-left:4px}.col-niveaux label{font-size:14px;gap:5px}}
 .warp.ferme{stroke:#d3202f;stroke-width:3}.vers{cursor:pointer;pointer-events:all}.vers:focus-visible{outline:3px solid var(--fee)}.infowarp{padding:16px;margin-bottom:14px;background:var(--champ);border-radius:4px}.infowarp h2{font-size:24px;margin:0 0 6px}.infowarp .moyens{max-width:640px}.voyage{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.voyage code{font-size:18px;font-weight:700}
-.moyens li>div{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.moyens li>b{flex:none}
+#evolution li{align-items:center;gap:12px}#evolution li svg{width:36px;height:36px;display:block}.moyens li>div{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.moyens li>b{flex:none}
 /* Donjons */
 .classes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}.classes button{min-height:48px;padding:8px 6px}
 .d-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}.d-modes button{min-height:48px}

@@ -1,5 +1,5 @@
 // ESSAI, pas encore utilisé par le site (demande de Moran, 28 décembre 2026) : objets dessinés à la main, 16 x 16, une silhouette par objet.
-// Dessins à nous, faits d'après le nom, le texte du jeu et l'objet Minecraft de base. Ne pas ouvrir la texture d'un pack pour dessiner le même objet.
+// Dessins à nous, faits d'après le nom, le texte du jeu et l'objet Minecraft de base. Ne pas ouvrir la texture d'un pack pour dessiner le même objet. Une capture donnée par Moran sert à connaître couleurs et forme générale, jamais à recopier des pixels.
 // Planche : node scripts/objets-dessines.js <image.png> [zoom]. Exporte { ID: [palette, 16 lignes] }.
 // Vue en biais : u le long de la diagonale (0 = bas à gauche), v en travers (négatif = haut à gauche).
 const G=()=>Array.from({length:16},()=>Array(16).fill('.'));
@@ -11,7 +11,8 @@ const plein=l=>{const g=G();patch(g,0,0,l);return g};
 const arc=(g,creux,s,a=3,b=27)=>{for(let u=a;u<=b;u++){const c=creux(u);let v=Math.round(c);if((v+u)%2)v--;diag(g,u,v,s(u))}};
 const R={};const add=(n,p,g)=>R[n]=[p,g.map(r=>r.join(''))];
 let g;
-add('HYPERION',{k:'15131c',g:'35323e',h:'6a6676',e:'8ff4ff',o:'26324d',s:'7f95b5',l:'cfe0f2',w:'ffffff',b:'62d2ff',c:'2f8fdc'},lignes(G(),{0:'e',1:'kk','2-6':'kgk/hg',7:'kghk',8:'kghgk',9:'kgeghegk'.replace('gh','hh'),10:'kghkbkhgk',11:'hk.kbck.kh',12:'k..lbs..k','13-26':'lbs/obco',27:'owbo',28:'owo',29:'oo'}));
+g=lignes(G(),{0:'k',1:'kk','2-6':'khk/gg',7:'kggk',8:'kghgk',9:'kggwwggk',10:'khgkekghk',11:'khk.oo.khk',12:'kgk.olo.kgk',13:'kk.olbo.kk',14:'lwb',15:'olbo',16:'olwbo',17:'owlbco',18:'wlObc',19:'olwbco',20:'wlObc',21:'olwbco',22:'wlObc',23:'olwbco',24:'olwbo',25:'olbo',26:'lwb',27:'owlo',28:'owo',29:'oo'});
+add('HYPERION',{k:'14151a',g:'30333b',h:'5d636f',w:'ffffff',e:'9fdcff',o:'0a3f5c',O:'0f6f9c',l:'a5e2ff',b:'55b4f8',c:'2f86d8'},g);
 g=lignes(G(),{0:'y',1:'kk','2-6':'kpk/vp',7:'khgk',8:'khyhk',9:'khhgghgk',10:'khhkmkhgk',11:'khgkmvkhgk',12:'kg..lmv..gk',13:'k.k.kmvk.k.k','14-26':'lmv/kmvk',27:'klmk',28:'klk',29:'kk'});for(const u of[15,19,23]){diag(g,u,3,'pk');diag(g,u+1,4,'k')}
 add('ASPECT_OF_THE_DRAGON',{k:'1a1024',p:'4c2470',v:'8440bd',m:'c777f7',l:'f6d6ff',g:'3a3444',h:'6d6480',y:'ffc93a'},g);
 g=lignes(G(),{0:'c',1:'kk','2-6':'knk/tn',7:'kttk',8:'klctk',9:'klkkck',10:'kckctk'.slice(0,5),11:'kttk','12-17':'lct/klck',18:'kkk','20-23':'lct/klck',24:'kkk',26:'klk',27:'klck',28:'klk',29:'kk'});diag(g,16,8,'c');diag(g,21,-7,'c');diag(g,23,5,'t');diag(g,19,5,'l');

@@ -187,7 +187,7 @@ dialog#fiche .tuiles .neutre b{color:var(--ink)}#reglages{margin:0 0 10px}#regla
 .suivi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;margin:0 0 14px}.suivi a{display:block;padding:14px 16px;background:var(--champ);border:2px solid var(--trait);border-radius:14px;text-decoration:none}.suivi a:hover{border-color:var(--fee)}.suivi b,.suivi span{display:block}.suivi span{font-size:15px;color:var(--doux)}.suivi progress{width:100%;height:8px;margin-top:8px;accent-color:var(--fee)}
 .budgets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.plan .m{min-width:0}#s-texte{width:100%;min-height:90px;box-sizing:border-box}#moment{margin-bottom:34px}.nouveautes+details{margin:-22px 0 34px}
 #suivi{margin-bottom:34px}
-.ic image{image-rendering:pixelated}.ic.cube image{image-rendering:auto}.mini-ic{display:inline-block;vertical-align:middle;margin-right:8px;font-style:normal}.mini-ic svg{width:32px;height:32px;display:block}
+.mini-ic{display:inline-block;vertical-align:middle;margin-right:8px;font-style:normal}.mini-ic svg{width:32px;height:32px;display:block}
 .avec-ic{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:center}.avec-ic i{grid-row:1/3;align-self:start}.avec-ic i svg{width:48px;height:48px;display:block}.avec-ic p{margin-top:4px}.plan .m b,.plan .m small{display:block}.plan li>a{display:flex;align-items:center;gap:10px}
 .dessin,.ic{flex:none}
 .d-modes.trois{grid-template-columns:repeat(3,1fr)}.mx-stats{margin-bottom:12px}.mx-options{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 14px}.mx-options label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}

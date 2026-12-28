@@ -22,6 +22,8 @@ test('icônes : apparence du jeu respectée', () => {
 test('icônes : les légendaires dessinés à la main sont ceux du générateur, et existent dans le jeu', () => {
   const D = require('../scripts/dessins.js'), faits = Object.keys(D);
   assert.deepEqual(I.legendes, faits);
+  assert.deepEqual(faits.filter(i => !(D.ROLES[i]?.length > 20)), [], 'fonction de l’objet non écrite');
+  assert.deepEqual(Object.keys(D.ROLES).filter(i => !D[i]), []);
   for (const i of faits) {
     assert.ok(window.JEU.noms[i] || window.FLIPS.noms[i] || window.COLLECTIONS.noms[i], i);
     const { n, d } = I.peindre(s(i, 'LEGENDARY')); let vues = 0; assert.equal(n, 96);

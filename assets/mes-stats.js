@@ -26,7 +26,8 @@
   }
   function vue() {
     const J = jeu();
-    $('vue').innerHTML = P.FAMILLES.map(([k, n, l]) => `<article class="objet ms-famille"><h2>${dessin(ICONE[k])}${n}</h2><ul>${l.map(s => { const v = J[s], t = P.total(c, s); return `<li><button type="button" data-s="${slug(s)}"${!lu && v === undefined || !(v ?? t) ? ' class="zero"' : ''}><span>${s.replace(/ Wisdom$/, k === 'wisdom' ? '' : '$&')}</span><b>${v !== undefined ? val(v, s) : lu ? val(t, s) : `<span aria-label="${L('à noter', 'not entered')}">–</span>`}</b>${v !== undefined ? `<small>${L('noté du jeu', 'from the game')}${lu ? L(`, calculé ${val(t, s)}`, `, calculated ${val(t, s)}`) : ''}</small>` : ''}</button></li>`; }).join('')}</ul></article>`).join('');
+    const porte = (garde?.refs || []).filter(x => x.p).map(x => x.id), perso = porte.length ? Perso.cadre(Perso.porte(porte), L('Ce que tu portes, dessiné par le site', 'What you wear, drawn by this site')) : '';
+    $('vue').innerHTML = perso + P.FAMILLES.map(([k, n, l]) => `<article class="objet ms-famille"><h2>${dessin(ICONE[k])}${n}</h2><ul>${l.map(s => { const v = J[s], t = P.total(c, s); return `<li><button type="button" data-s="${slug(s)}"${!lu && v === undefined || !(v ?? t) ? ' class="zero"' : ''}><span>${s.replace(/ Wisdom$/, k === 'wisdom' ? '' : '$&')}</span><b>${v !== undefined ? val(v, s) : lu ? val(t, s) : `<span aria-label="${L('à noter', 'not entered')}">–</span>`}</b>${v !== undefined ? `<small>${L('noté du jeu', 'from the game')}${lu ? L(`, calculé ${val(t, s)}`, `, calculated ${val(t, s)}`) : ''}</small>` : ''}</button></li>`; }).join('')}</ul></article>`).join('');
   }
 
   // Origine de chaque point, regroupée.

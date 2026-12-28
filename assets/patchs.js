@@ -11,9 +11,10 @@
   window.Patchs = { THEMES, GENRES, pour, nouvelles, officiel, nomme };
 
   if (typeof document !== 'undefined' && document.getElementById('p-liste')) {
+    const IC = { minage: 'pioche,62dcd2,8a5f34', combat: 'epee,c8d0d8,8a5f34', peche: 'canne,8a5f34,46b0e8', ferme: 'ble,e2b93c', foret: 'hache,c8d0d8,8a5f34', chasse: 'arc,8a5f34', donjons: 'tete:crane,e8e4d8', familiers: 'tete:bete,d8d4cc', objets: 'coffre,a5713a,6b4726', eco: 'pepite,f2c234', monde: 'boussole,c8ced6,d23b32', chocolat: 'biscuit,8a5a30' };
     let theme = '', genre = '', tout5 = false;
     const jour = d => new Date(d + 'T12:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }), garde = x => (!theme || x[0] === theme) && (!genre || x[1] === genre);
-    const boutons = (id, o, choix, nb) => { $(id).innerHTML = [['', L('Tout', 'All')], ...Object.entries(o)].filter(([k]) => !k || nb(k)).map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === choix}">${n} (${nb(k)})</button>`).join(''); };
+    const boutons = (id, o, choix, nb) => { $(id).innerHTML = [['', L('Tout', 'All')], ...Object.entries(o)].filter(([k]) => !k || nb(k)).map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === choix}">${IC[k] ? `<i>${Icones.image(IC[k])}</i>` : ''}${n} (${nb(k)})</button>`).join(''); };
     const ligne = ([t, g, d, u]) => `<li><span class="genre ${g}">${GENRES[g]}</span><div>${theme ? '' : `<b>${THEMES[t]}</b>`}<p>${esc(d)}${u ? ` <a href="${esc(encodeURI(u))}">${L('Voir sur le site', 'See on this site')}</a>` : ''}</p></div></li>`;
     const rendu = () => {
       const tout = P.flatMap(p => p.l);

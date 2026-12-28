@@ -26,10 +26,11 @@
 </head>
 <body data-page="minions.html">
 <main>
-<section class="bande" id="outil"><h1>Minions</h1>
+<section class="bande" id="outil"><div class="haut"><div><h1>Minions</h1></div><img src="../assets/scenes/minions.png" width="240" height="216" alt=""></div>
 <div class="d-parties" id="parties" role="group" aria-label="Partie"><button type="button" data-partie="cout">Coût</button><button type="button" data-partie="gains">Gains</button><button type="button" data-partie="places">Emplacements</button></div>
 <p id="releve" class="releve" role="status"></p>
 <div id="p-cout"><p>Ce qu'il faut réunir pour fabriquer un minion ou le monter de niveau, au meilleur prix.</p>
+<details class="filtres" open><summary>Choisir en images</summary><div class="choix-img" id="mi-img" role="group" aria-label="Minion"></div></details>
 <div class="outil"><form class="champs" id="form">
 <label class="large">Minion<select id="mi"></select></label>
 <label>Niveau actuel<select id="de"></select></label>
@@ -86,6 +87,9 @@
 <script src="../data/icones.js"></script>
 <script src="../assets/icones.js"></script>
 <script src="../assets/objets.js"></script>
+<script src="../assets/lieux-calc.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/perso.js"></script>
 <script src="../assets/minions.js"></script>
 <script src="../assets/minions-gains.js"></script>
 </body>

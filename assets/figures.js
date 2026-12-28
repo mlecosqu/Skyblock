@@ -60,7 +60,7 @@ const Figures = (() => {
       }
       if (q) { const o = (j * w + i) * 4; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
     }
-    return { w, h: t, d };
+    return { w, h: t, d, ox: -x0 * P / 2, oy: -y0 * P / 2 }; // ox, oy : point du sol entre les pieds
   }
   const images = new Map();
   // Navigateur : une balise img, ou rien si aucune forme ne convient.

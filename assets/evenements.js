@@ -21,7 +21,7 @@
     }
     const ouverts = new Set([...document.querySelectorAll('#ev details[open]')].map(d => d.id)), foyer = document.activeElement?.closest?.('#ev details')?.id, bouton = document.activeElement?.dataset?.suivre;
     const bloc = (titre, l) => l.length ? `<h2>${titre}</h2><ul class="ev">${l.map(x => `<li${x.encours ? ' class="encours"' : ''}><details id="${x.e.id}"${ouverts.has(x.e.id) ? ' open' : ''}><summary>${tete(x)}</summary>${detail(x)}</details></li>`).join('')}</ul>` : '';
-    $('ev').innerHTML = bloc(L('En ce moment', 'Right now'), encours) + bloc(L('À venir', 'Coming up'), avenir);
+    const une = encours[0] || avenir[0]; $('ev').innerHTML = (une ? `<details id="${une.e.id}" class="ev-gros"${ouverts.has(une.e.id) ? ' open' : ''}><summary class="ev-une${une.encours ? ' encours' : ''}"><i>${Icones.image(une.e.ic)}</i><span><small>${une.encours ? L('En ce moment', 'Right now') : L('Le prochain', 'Next up')}</small><b>${esc(une.e.n)}</b><small>${une.encours ? L('Jusqu’à ', 'Until ') : ''}${heure(une.p[0][une.encours ? 1 : 0])}</small></span>${reste(une.p[0][une.encours ? 1 : 0])}</summary>${detail(une)}</details>` : '') + bloc(L('Aussi en ce moment', 'Also right now'), encours.slice(1)) + bloc(L('À venir', 'Coming up'), encours.length ? avenir : avenir.slice(1));
     if (foyer && $(foyer)) (bouton ? $(foyer).querySelector('[data-suivre]') : $(foyer).querySelector('summary')).focus({ preventScroll: true });
     dater();
   }

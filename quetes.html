@@ -26,10 +26,9 @@
 </head>
 <body data-page="quetes.html">
 <main>
-<section class="bande"><h1>Quests and slayers</h1>
+<section class="bande"><div class="haut"><div><h1>Quests and slayers</h1></div><img src="assets/scenes/quetes.png" width="240" height="216" alt=""></div>
 <div class="d-parties quatre" id="parties" role="group" aria-label="Section"><button type="button" data-partie="quetes">Quests</button><button type="button" data-partie="slayers">Slayers</button><button type="button" data-partie="jour">Daily factions</button><button type="button" data-partie="echanges">One-time trades</button></div>
-<div id="p-quetes"><p class="d-note" id="du-profil" hidden></p><div class="outil"><div class="colonne">
-<label>Area<select id="dom"></select></label>
+<div id="p-quetes"><p class="d-note" id="du-profil" hidden></p><div class="s-choix domaines" id="dom-img" role="group" aria-label="Area"></div><label class="cachee" aria-hidden="true">Area<select id="dom" tabindex="-1"></select></label><div class="outil"><div class="colonne">
 <label id="l-camp">Your faction<select id="camp"><option value="">Not chosen yet</option><option value="Mage">Mage</option><option value="Barbarian">Barbarian</option></select></label>
 <label>Search for a quest, a place or an NPC<input id="q" type="search" autocomplete="off"></label>
 <label class="coche"><input id="cache" type="checkbox">Hide what is done</label>
@@ -83,6 +82,9 @@
 <script src="assets/commun.js"></script>
 <script src="assets/spots-calc.js"></script>
 <script src="assets/spots-dit.js"></script>
+<script src="assets/figures.js"></script>
+<script src="data/types.js"></script>
+<script src="assets/perso.js"></script>
 <script src="assets/quetes-parties.js"></script>
 <script src="assets/quetes.js"></script>
 </body>

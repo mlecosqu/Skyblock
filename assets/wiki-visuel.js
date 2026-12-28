@@ -1,23 +1,11 @@
 // Partie illustrée des fiches du wiki : encadré à droite, bulle d'objet comme en jeu, mini-carte, vignettes. Chargé par wiki.js après les données.
 const Visuel = (() => {
   const { R, STAT, SECONDAIRE, conditions, LX, monstre, situer, FAMILIERS } = window.Fiches, P = L(' :', ':'), F = window.FLIPS, M = window.MONSTRES, non = x => x === null || x === undefined || x === '' || x === false;
+  const { bulle, cartes, mini, tenue, nomRang, MANNEQUIN } = Perso;
   const GENRE = L({ epee: 'Épée', arc: 'Arc', baton: 'Bâton', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bottes: 'Bottes', bijou: 'Accessoire ou équipement', canne: 'Canne à pêche', outil: 'Outil', gemme: 'Gemme ou éclat', parchemin: 'Parchemin', sac: 'Sac' }, { epee: 'Sword', arc: 'Bow', baton: 'Wand', casque: 'Helmet', plastron: 'Chestplate', jambieres: 'Leggings', bottes: 'Boots', bijou: 'Accessory or equipment', canne: 'Fishing rod', outil: 'Tool', gemme: 'Gemstone or shard', parchemin: 'Scroll', sac: 'Sack' });
-  const EN_JEU = { epee: 'SWORD', arc: 'BOW', casque: 'HELMET', plastron: 'CHESTPLATE', jambieres: 'LEGGINGS', bottes: 'BOOTS', canne: 'FISHING ROD' };
   const BETE = L({ monstre: 'Monstre', boss: 'Boss', miniboss: 'Mini-boss', mer: 'Créature marine', evenement: "Créature d'évènement" }, { monstre: 'Monster', boss: 'Boss', miniboss: 'Miniboss', mer: 'Sea creature', evenement: 'Event mob' });
-  // Raretés hors de la liste habituelle (Special, Supreme…) : le nom du jeu, tel quel.
-  const nomRang = r => NOMS_RANGS[r] || r.split('_').map(x => x[0] + x.slice(1).toLowerCase()).join(' ');
   const ile = id => window.FAIRY.iles.find(i => i.id === id), voir = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`;
   const familier = i => FAMILIERS(i) ? Figures.decrire(i.replace(/;\d$/, '')) : null;
-  // Couleurs des pièces d'une armure, prises dans nos dessins d'objets.
-  const tenue = l => Object.fromEntries(l.map(i => [cats[i], Icones.spec(i, window.APPARENCES, rang(i), cats[i]).split(',')[1]]).filter(([k, c]) => /^(casque|plastron|jambieres|bottes)$/.test(k) && /^[0-9a-f]{6}$/.test(c)));
-  const MANNEQUIN = 'humain,e0b088,3a4a6a,5a3a24';
-
-  // Bulle affichée en jeu au survol d'un objet : nom, stats, effets, conditions, rareté.
-  function bulle(i, nom) {
-    const d = window.DESCRIPTIONS.d[i], r = rang(i); if (!d) return '';
-    const st = d[0].map(x => STAT.exec(x)).filter(Boolean), ef = [...d[0].filter(x => !STAT.test(x) && !SECONDAIRE.test(x)), ...d[0].filter(x => SECONDAIRE.test(x))], c = conditions(i);
-    return `<div class="bulle" lang="en"><b class="b-${r}">${esc(nom || joli(i))}</b>${st.length ? `<p>${st.map(([, n, v]) => `${esc(n)}: <i class="${/^(Damage|Strength|Crit|Ferocity|Bonus Attack)/.test(n) ? 'rouge' : 'vert'}">${esc(v)}</i>`).join('<br>')}</p>` : ''}${ef.map(x => `<p>${esc(x).replace(/^((?:Full Set Bonus|Ability|Item Ability|Tiered Bonus|Piece Bonus)[^.:]*:?[^.:]{0,40}?)(?=[A-Z][a-z]+ |$)/, '<i class="or">$1</i>').replace(/([+-]?\d[\d.,]*%?)/g, '<i class="vert">$1</i>')}</p>`).join('')}${c.length ? `<p class="rouge">${c.map(x => `Requires ${esc(x)}`).join('<br>')}</p>` : ''}<b class="b-${r}">${nomRang(r).toUpperCase()}${FAMILIERS(i) ? ' PET' : EN_JEU[cats[i]] ? ' ' + EN_JEU[cats[i]] : ''}</b></div>`;
-  }
 
   // Point de la carte d'une fiche : [île, position ou null, nom].
   function lieuDe(s) {
@@ -30,20 +18,6 @@ const Visuel = (() => {
     if (s.g === 'slayer' && s.id !== 'vampire') return pnj('Maddox the Slayer');
     return null;
   }
-  const mini = p => p && window.ILES[p[0]] ? `<a class="w-carte" href="${esc(p[1] ? Lieux.adresse(p[0], p[1], p[2]) : `fairy-souls.html#${p[0]}`)}"><canvas width="150" height="100" data-carte="${esc(JSON.stringify([p[0], p[1]]))}"></canvas>${p[1] ? '<span class="epingle" aria-hidden="true"></span>' : ''}<small>${esc(p[2])}${L(', ouvrir la carte', ', open the map')}</small></a>` : '';
-  // Peint les mini-cartes d'une fiche ; le dessin des îles n'est chargé qu'ici.
-  async function cartes(boite) {
-    const l = [...boite.querySelectorAll('[data-carte]')]; if (!l.length) return;
-    try { await injecter('assets/terrain.js'); } catch { return l.forEach(c => c.parentNode.remove()); }
-    for (const cv of l) {
-      const [id, p] = JSON.parse(cv.dataset.carte), i = ile(id), [x0, x1, z0, z1] = Terrain.cadre(i), W = cv.width, H = cv.height, tout = Math.min((W - 8) / (x1 - x0), (H - 12) / (z1 - z0)), e = p ? Math.max(tout, Math.min(.8, tout * 2.4)) : tout;
-      // Centrée sur le point, sans sortir de l'île ; l'épingle suit.
-      const place = (v, a, b, T) => { const c = T / 2 / e; return b - a <= 2 * c ? (a + b) / 2 : Math.min(b - c, Math.max(a + c, v)); }, cx = p ? place(p[0], x0, x1, W) : (x0 + x1) / 2, cz = p ? place(p[2], z0, z1, H) : (z0 + z1) / 2, ox = W / 2 - cx * e, oy = H / 2 - cz * e;
-      Terrain.peindre(cv, i, W, H, ox, oy, e);
-      const g = cv.parentNode.querySelector('.epingle'); if (g) { g.style.left = Math.min(97, Math.max(3, (p[0] * e + ox) / W * 100)) + '%'; g.style.top = Math.min(100, Math.max(8, (p[2] * e + oy) / H * 100)) + '%'; }
-    }
-  }
-
   // Dessin principal d'une fiche. figure : créature ou personnage entier, sinon l'icône en grand.
   function image(s, x) {
     if (s.g === 'creature') return Figures.image(Figures.decrire(s.n, monstre(s.n)?.t), s.n);

@@ -25,8 +25,8 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="ressources.html">
-<main><section class="bande" id="outil"><h1>Resources</h1>
-<p>Pick a resource: the page tells you the fastest way to gather it, and how long it takes.</p>
+<main><section class="bande" id="outil"><div class="haut"><div><h1>Resources</h1>
+<p>Pick a resource: the page tells you the fastest way to gather it, and how long it takes.</p></div><img src="assets/scenes/ressources.png" width="240" height="216" alt=""></div>
 <form id="f-rs"><div class="champs filtre"><label>Resource<select id="res-id"></select></label><label>Amount wanted<input id="quantite" inputmode="numeric" autocomplete="off"></label></div>
 <details id="reglages" class="mod"><summary>Your stats and minions</summary><p>With a linked account, your stats are already filled in.</p><div class="champs">
 <label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000"></label>
@@ -38,6 +38,7 @@
 <label>Minion tier<select id="niveau"></select></label>
 <label>Fuel<select id="carburant"></select></label></div></details>
 <p id="err" role="alert"></p></form>
+<details class="filtres" open><summary>Pick from pictures</summary><div class="choix-img" id="res-img" role="group" aria-label="Resource"></div></details>
 <div id="res"></div>
 <p class="releve" id="releve"></p>
 <details class="aide"><summary>How is this worked out?</summary><p>By hand: how long a block takes for its strength and your Mining Speed, times the amount per block and your Fortune. It is a maximum: the page does not know how far apart blocks are, nor how fast they come back. Blocks per second and time spent breaking are our guesses, change them in your settings.</p><p>When the wiki gives no amount for a block that drops itself (Ice, Sand, Cobblestone…), we count 1. Ore, Block and Gemstone Fortune are not counted. For mobs, we do not know your pace: the page gives the amount per kill.</p><p>Sources: <a href="https://hypixelskyblock.minecraft.wiki/w/Collections">wiki, Collections page</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Block_Strength">Block Strength</a> and the page of each resource, read on December 27, 2026. Nothing was checked in game.</p></details>
@@ -62,6 +63,8 @@
 <script src="assets/minions-calc.js"></script>
 <script src="assets/ressources-calc.js"></script>
 <script src="assets/ressources-dit.js"></script>
+<script src="assets/figures.js"></script>
+<script src="assets/perso.js"></script>
 <script src="assets/ressources.js"></script>
 </body>
 </html>

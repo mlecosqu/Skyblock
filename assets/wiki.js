@@ -3,7 +3,7 @@
 (async () => {
   const boite = $('wiki'), P = L(' :', ':'), PAS = 60, titrePage = document.title;
   boite.innerHTML = `<p>${L('Ouverture du wiki…', 'Opening the wiki…')}</p>`;
-  try { await Promise.all([...FICHES, 'assets/figures.js'].map(injecter)); await injecter('assets/wiki-visuel.js'); } catch { boite.innerHTML = `<p class="alerte" role="alert">${L("Les données n'ont pas pu être chargées. Vérifie ta connexion, puis recharge la page.", 'The data could not be loaded. Check your connection, then reload the page.')}</p>`; return; }
+  try { await Promise.all([...FICHES, 'assets/figures.js'].map(injecter)); await injecter('assets/perso.js'); await injecter('assets/wiki-visuel.js'); } catch { boite.innerHTML = `<p class="alerte" role="alert">${L("Les données n'ont pas pu être chargées. Vérifie ta connexion, puis recharge la page.", 'The data could not be loaded. Check your connection, then reload the page.')}</p>`; return; }
   const { I, R, TYPES, adresse, objets, titre, FAMILIERS } = window.Fiches, simple = Questions.simple, F = window.FLIPS;
   // Un sujet a plusieurs entrées dans la recherche (autres noms) : une seule fiche.
   const tous = new Map(); for (const s of I.l) if (!tous.has(s.cle)) tous.set(s.cle, s);
@@ -94,12 +94,6 @@
   const aller = () => { venir(); scrollTo(0, 0); boite.focus({ preventScroll: true }); };
   boite.addEventListener('click', e => { const v = e.target.closest('[data-vers]'); if (v) { const h = boite.querySelectorAll('.w-fiche > h3:not(:has(+ h3))')[v.dataset.vers]; h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); return; } if (e.target.id === 'w-plus') { const n = nombre; nombre += PAS * 4; rendu(); boite.querySelectorAll('.w-liste a')[n]?.focus(); } });
   boite.addEventListener('change', e => { if (e.target.id === 'w-g') { groupe = e.target.value; nombre = PAS; rendu(); $('w-g').focus(); } });
-  // Bulle d'objet au survol d'un lien, comme en jeu (souris seulement).
-  const survol = document.createElement('div'); survol.className = 'w-survol'; survol.hidden = true; survol.setAttribute('aria-hidden', 'true'); document.body.append(survol);
-  if (matchMedia('(hover:hover)').matches) {
-    boite.addEventListener('pointerover', e => { const a = e.target.closest('a[href*="#objet/"]'); if (!a) { survol.hidden = true; return; } const i = decodeURIComponent(a.getAttribute('href').split('#objet/')[1]), h = Visuel.bulle(i); survol.hidden = !h; if (h) { survol.innerHTML = h; const b = a.getBoundingClientRect(), k = survol.getBoundingClientRect(); survol.style.left = Math.max(8, Math.min(innerWidth - k.width - 8, b.left)) + 'px'; survol.style.top = (b.bottom + k.height + 8 < innerHeight ? b.bottom + 4 : Math.max(8, b.top - k.height - 4)) + 'px'; } });
-    boite.addEventListener('pointerleave', () => { survol.hidden = true; }); addEventListener('scroll', () => { survol.hidden = true; }, { passive: true }); addEventListener('hashchange', () => { survol.hidden = true; });
-  }
   $('w-form').onsubmit = e => { e.preventDefault(); const a = boite.querySelector('.w-liste a'); if ($('w-q').value.trim() && a) location.href = a.href; };
   let delai; $('w-q').oninput = () => { clearTimeout(delai); delai = setTimeout(rendu, 120); };
   addEventListener('hashchange', aller); venir(); if (vue) scrollTo(0, 0);

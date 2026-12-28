@@ -51,11 +51,20 @@
     return `<div class="bloc"><h3>${r.ou ? L('Un seul suffit', 'Only one is needed') : r.i.length > 1 ? L('Objets utiles', 'Useful items') : L('Objet utile', 'Useful item')}</h3>${[...g].map(([s, l]) => `<div class="objet"><b class="nom">${l.map(nomObj).join(', ')}${l.length > 1 ? L(' (prix pour un)', ' (price for one)') : ''}</b>${s}</div>`).join('')}${total}</div>`;
   }
   const reperes = (r, l) => r || l.length ? `${r?.n ? `<p>${esc(r.n)}</p>` : ''}${lieux([...l, ...(r?.l || [])])}${equipement(r || {}, [...l, ...(r?.l || [])])}` : '';
-  $('dom').innerHTML = Object.keys(DOM).map(d => `<option value="${d}"></option>`).join('');
+  $('dom').innerHTML = Object.keys(DOM).map(d => `<option value="${d}">${DOM[d]}</option>`).join('');
+  // Personnage et mini-carte d'une quête ouverte.
+  function illustrer(d) {
+    const q = d.dataset.o && journal.find(x => x.id === d.dataset.o), c = q && d.querySelector('.corps'); if (!c || c.querySelector('.vu')) return;
+    // Le premier endroit connu : un personnage de la quête, sinon un lieu.
+    const pnj = q.pnj || [], l = [...pnj, ...(R['q:' + q.id]?.l || [])].filter(x => typeof x === 'string'), n = l.find(x => pnj.includes(x) && lieu(x)) || l.find(x => window.PNJ[x]) || l.find(lieu) || pnj[0]; if (!n) return;
+    const qui = pnj.includes(n) || window.PNJ[n], z = lieu(n), ile = z && Lieux.CARTES[z[3]], nu = pnjNom(n);
+    const h = Perso.cadre(qui ? Perso.pnj(n) : '', qui && (window.PNJ[n] ? `<a href="wiki.html#pnj/${encodeURIComponent(n)}">${nu}</a>` : nu), ile ? [ile, z.slice(0, 3), nu] : null); if (h) c.insertAdjacentHTML('afterbegin', h); Perso.cartes(c);
+  }
 
   const actives = journal.filter(q => !q.retiree), duCamp = q => !q.branche || !$('camp').value || q.branche === $('camp').value;
   const cles = d => [...actives.filter(q => (!d || q.d === d) && duCamp(q)).map(q => q.k), ...groupes.filter(g => !d || g.d === d).flatMap(g => g.t.map(t => t.k))];
   const compte = d => { const l = cles(d); return `${l.filter(k => fait.has(k)).length}/${l.length}`; };
+  const DESSINS = { debuts: 'BOOK', minage: 'DIAMOND_PICKAXE', agriculture: 'WHEAT', peche: 'FISHING_ROD', foraging: 'IRON_AXE', combat: 'IRON_SWORD', factions: 'BLAZE_ROD', rift: 'ENDER_PEARL' }, domaines = Perso.choisir($('dom-img'), $('dom'), d => Icones.objet(DESSINS[d]), compte, o => DOM[o.value]);
   const prete = q => !q.avant || fait.has('j:' + q.avant);
 
   function objets(q) {
@@ -69,7 +78,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
 <ol>${q.etapes.map(e => `<li>${Lieux.lier(esc(e), q.nom, q.carte)}</li>`).join('')}</ol>${reperes(R['q:' + q.id], q.pnj || [])}<dl>${ligne(L('À apporter', 'To bring'), q.items && objets(q))}${ligne(L('Avant', 'Before'), av && `<a href="#${av.id}">${esc(av.nom)}</a>`)}${ligne(L('Condition', 'Requirement'), q.cond && esc(q.cond))}${ligne(L('Récompenses', 'Rewards'), q.gain && esc(q.gain))}${ligne(L('Outil', 'Tool'), q.lien && `<a href="${q.lien[0]}">${esc(q.lien[1])}</a>`)}</dl></div></details></div>`;
   }
   function groupe(g, t, ouvrir) {
-    return `<details class="chap" id="${g.id}" data-o="${g.id}"${ouvrir || ouverts.has(g.id) ? ' open' : ''}><summary>${esc(g.nom)}<small>${g.t.filter(x => fait.has(x.k)).length}/${g.t.length} ${L('faits', 'done')}${g.gain ? `. ${L('Récompense :', 'Reward:')} ${esc(g.gain)}` : ''}</small></summary><ul class="taches">${t.map(x => `<li><label><input type="checkbox" data-k="${esc(x.k)}"${fait.has(x.k) ? ' checked' : ''}><span class="${fait.has(x.k) ? 'fait' : ''}">${esc(x.nom)}</span></label><div class="corps"><p>${esc(x.aide)}</p>${fait.has(x.k) ? '' : reperes(R[x.nom], x.pnj ? [x.pnj] : [])}</div></li>`).join('')}</ul></details>`;
+    return `<details class="chap" id="${g.id}" data-o="${g.id}"${ouvrir || ouverts.has(g.id) ? ' open' : ''}><summary>${esc(g.nom)}<small>${g.t.filter(x => fait.has(x.k)).length}/${g.t.length} ${L('faits', 'done')}${g.gain ? `. ${L('Récompense :', 'Reward:')} ${esc(g.gain)}` : ''}</small></summary><ul class="taches">${t.map(x => `<li><label><input type="checkbox" data-k="${esc(x.k)}"${fait.has(x.k) ? ' checked' : ''}>${window.PNJ[x.pnj] ? `<i class="tete-pnj">${Icones.tete(Figures.personne(x.pnj))}</i>` : ''}<span class="${fait.has(x.k) ? 'fait' : ''}">${esc(x.nom)}</span></label><div class="corps"><p>${esc(x.aide)}</p>${fait.has(x.k) ? '' : reperes(R[x.nom], x.pnj ? [x.pnj] : [])}</div></li>`).join('')}</ul></details>`;
   }
   // Chapitres déjà finis : un clic coche ce chapitre et ceux d'avant, car le jeu les demande dans l'ordre (wiki, page Chapters). Annulable.
   let dernier = null; // { ile, n, cles } : cases ajoutées par le dernier clic
@@ -82,7 +91,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
   const ligne = k => document.querySelector(`#res [data-k="${CSS.escape(k)}"]`)?.closest('li');
   function rendu() {
     const d = $('dom').value, q = sansAccent($('q').value.trim()), cache = $('cache').checked, montre = k => !cache || !fait.has(k);
-    [...$('dom').options].forEach(o => { o.textContent = `${DOM[o.value]} (${compte(o.value)})`; });
+    [...$('dom').options].forEach(o => { o.textContent = `${DOM[o.value]} (${compte(o.value)})`; }); domaines();
     $('l-camp').style.display = d === 'factions' ? '' : 'none';
     $('c-dom').textContent = compte(d); $('n-dom').textContent = L('dans ce domaine', 'in this area'); $('c-tot').textContent = compte(); memoire.resumer({ quetes: compte().split('/').map(Number) });
     const jd = actives.filter(x => x.d === d && duCamp(x)), s = jd.find(x => !fait.has(x.k) && prete(x)), gs = groupes.find(g => g.d === d && g.t.some(t => !fait.has(t.k))), ts = gs?.t.find(t => !fait.has(t.k));
@@ -101,6 +110,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
     if (vieilles.length) h += `<details class="chap" data-o="retirees"${q || ouverts.has('retirees') ? ' open' : ''}><summary>${L('Quêtes retirées du jeu', 'Quests removed from the game')}<small>${L('Elles ne comptent plus dans ta progression', 'They no longer count toward your progress')}</small></summary>${vieilles.map(quete).join('')}</details>`;
     if (dernier && !dit) h = annuler() + h; // île entièrement finie et masquée
     $('res').innerHTML = h || (q ? `<p>${L('Rien ne correspond à cette recherche.', 'Nothing matches this search.')}</p>` : `<p>${L('Tout est fait ici.', 'Everything is done here.')}</p>`);
+    document.querySelectorAll('#res .quete details[open]').forEach(illustrer);
     if (visee) ligne(visee)?.classList.add('visee');
   }
   $('res').addEventListener('change', e => {
@@ -114,7 +124,7 @@ ${q.retiree ? `<p class="alerte">${esc(q.retiree)}</p>` : ''}${q.vieux ? `<p cla
     else if (e.target.closest('[data-annuler]')) { dernier.cles.forEach(k => fait.delete(k)); dernier = null; } else return;
     memoire.ecrire('quetes', [...fait]); rendu(); $('res').querySelector('[data-annuler], [data-fini]')?.focus({ preventScroll: true });
   });
-  $('res').addEventListener('toggle', e => { const o = e.target.dataset?.o; if (o) ouverts[e.target.open ? 'add' : 'delete'](o); }, true);
+  $('res').addEventListener('toggle', e => { const o = e.target.dataset?.o; if (o) ouverts[e.target.open ? 'add' : 'delete'](o); if (e.target.open && e.target.closest('.quete')) illustrer(e.target); }, true);
   // Un lien comme quetes.html#rift-wyld-woods/2 vise une tâche précise, surlignée ; quetes.html#into-the-woods ouvre directement la quête.
   function viser() {
     const [id, n] = location.hash.slice(1).split('/'), x = $('p-quetes').hidden ? null : journal.find(q => q.id === id) || groupes.find(g => g.id === id);

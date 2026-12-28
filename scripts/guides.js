@@ -28,9 +28,10 @@ function ecrire(require, R, SITE) {
   const slug = s => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const ROMAIN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   const ic = i => `<i class="mini-ic" data-ic="${esc(Icones.spec(i, window.APPARENCES, rang(i), cats[i]))}"></i>`, bouton = (u, n, x = '') => `<a class="bouton" href="${esc(u)}"${x}>${esc(n)}</a>`, actions = l => `<p class="actions">${l.filter(Boolean).join('')}</p>`;
-  const puces = l => `<ul class="q-liste">${l.map(x => `<li>${x}</li>`).join('')}</ul>`, voisins = l => `<p class="g-liens">${l.map(([f, n]) => `<a href="${f}">${esc(n)}</a>`).join('')}</p>`;
+  const puces = l => `<ul class="q-liste">${l.map(x => `<li>${x}</li>`).join('')}</ul>`, voisins = l => `<p class="g-liens">${l.map(([f, n, s]) => `<a href="${f}">${s ? `<i class="mini-ic" data-ic="${s}"></i>` : ''}${esc(n)}</a>`).join('')}</p>`;
   const pages = [];
 
+  const ICONES_ILES = { combat_1: 'tete:arai,3a2a22,d02828', crimson_isle: 'brique,8a3434', combat_3: 'pave,e4e2a4', foraging_1: 'buche,6b5232,c89a62', foraging_2: 'feuilles,3f8a7a', farming_1: 'foin,e2b93c', mining_1: 'metal,f2c234', mining_2: 'minerai,8a9098,62dcd2', mining_3: 'metal,46b0a8', winter: 'glace,8ac0f0', dungeon_hub: 'tete:crane,e8e4d8', fishing_1: 'poisson,6aa0c8', lotus_atoll: 'nenuphar,3f9a4a', foraging_3: 'bruit,c87a3c', safari: 'tete:bete,c89a5a' };
   function page(f, { titre, resume, h1, corps, js }) {
     const url = l => SITE + DOSSIERS[l] + 'guides/' + (f === 'index.html' ? '' : f), ici = url(LANGUE), h = EN ? '../' : '../../', t = esc(titre), d = esc(resume);
     if (titre.length < 20 || titre.length > 65) throw new Error(`${f} : titre de ${titre.length} signes`);
@@ -64,7 +65,7 @@ ${ariane}<link rel="icon" href="${h}assets/favicon.svg" type="image/svg+xml">
 <!-- Écrit par scripts/guides.js, ne pas modifier à la main. -->
 <body data-page="guides/${f}">
 <main>
-<section class="bande guide">${fil}<h1>${esc(h1)}</h1>
+<section class="bande guide">${fil}${f === 'index.html' ? `<div class="haut"><h1>${esc(h1)}</h1><img src="${h}assets/scenes/guides.png" width="240" height="216" alt=""></div>` : `<h1>${esc(h1)}</h1>`}
 ${corps}
 </section>
 </main>
@@ -162,9 +163,9 @@ ${actions([bouton(`../minions.html#cout/${c}`, L('Calculer le coût aujourd’hu
     titre: L('Guides Hypixel SkyBlock : fairy souls, stats et minions', 'Hypixel SkyBlock guides: fairy souls, stats and minions'), h1: 'Guides',
     resume: L(`Tous les guides SkyMentor pour Hypixel SkyBlock : fairy souls de ${iles.length} îles, ${stats.length} stats à maxer et ${codes.length} minions, avec recettes et coordonnées.`, `Every SkyMentor guide for Hypixel SkyBlock: fairy souls on ${iles.length} islands, ${stats.length} stats to max and ${codes.length} minions, with recipes and coordinates.`),
     corps: `<p>${L('Choisis une île, une stat ou un minion. Chaque guide renvoie vers l’outil du site qui va avec.', 'Pick an island, a stat or a minion. Each guide links to the matching tool on this site.')}</p>
-<h2>${L('Fairy souls, île par île', 'Fairy souls, island by island')}</h2>${voisins(iles.map(i => [fIle(i), `${i.nom} (${i.souls.length})`]))}
+<h2>${L('Fairy souls, île par île', 'Fairy souls, island by island')}</h2>${voisins(iles.map(i => [fIle(i), `${i.nom} (${i.souls.length})`, ICONES_ILES[i.id] || 'herbe,6fb050,8a6242']))}
 <h2>${L('Maxer une stat', 'Max a stat')}</h2>${voisins(lStats)}
-${Object.entries(groupes).map(([g, l]) => `<h2>Minions${P} ${esc(CAT[g] || g)}</h2>${voisins(l.map(c => [fMin(c), J.minions[c].nom]))}`).join('\n')}`,
+${Object.entries(groupes).map(([g, l]) => `<h2>Minions${P} ${esc(CAT[g] || g)}</h2>${voisins(l.map(c => [fMin(c), J.minions[c].nom, Icones.spec(c + '_GENERATOR_1', window.APPARENCES)]))}`).join('\n')}`, js: 1,
   });
   if (new Set(pages).size !== pages.length) throw new Error('deux guides de même nom');
 }

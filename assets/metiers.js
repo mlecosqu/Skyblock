@@ -135,7 +135,7 @@
       return `<article class="d-ligne"><header><h3>${nom}</h3><b>${o.length ? plein(o.reduce((s, x) => s + x.c, 0)) : ''}</b></header>${o.length ? `<ul class="col-liste">${o.map(x => ligne(x) + `<li class="pq-li">${pq(x.place)}</li>`).join('')}</ul>` : ''}${ps[0] === 'casque' && t.set ? `<p class="d-note">${L('Bonus du set complet compté :', 'Full set bonus counted:')} +${nf.format(t.set.b.ff ?? t.set.b.msNiveau * j.niveau)} ${t.set.b.ff ? 'Farming Fortune' : 'Mining Speed'}.</p>` : ''}${rien.length ? `<p class="d-note">${o.length ? `${L("Rien d'utile à acheter pour :", 'Nothing useful to buy for:')} ${rien.join(', ')}.` : L("Rien d'utile à acheter à ce niveau et dans ce budget.", 'Nothing useful to buy at this level and within this budget.')}</p>${o.length ? '' : ps.map(p => pq(p) && (ps.length > 1 ? `<p class="pq-nom">${PLACES[p]}</p>` : '') + pq(p)).join('')}` : ''}${ps[0] === 'familier' && o.length ? `<p class="d-note">${L('Stats comptées au niveau 100. Le prix est celui du familier le moins cher, souvent à bas niveau.', 'Stats counted at level 100. The price is for the cheapest pet, often at a low level.')}</p>` : ''}</article>`;
     };
     const nomCoup = x => { const o = Object.values(x); return o.length > 1 ? L('Set complet ', 'Full set: ') + n(o[0].id).replace(/ (Helmet|Hat|Cap)$/, '') : titre(o[0]); };
-    return `${bloque}<p>${phrase(m.but)}</p><div class="tuiles">${tuiles(t, r, j)}</div>
+    return `${bloque}<div class="avec-vu"><div><p>${phrase(m.but)}</p><div class="tuiles">${tuiles(t, r, j)}</div></div>${Perso.cadre(Perso.porte(Object.values(r.choix).map(x => x?.id)), L('Ton armure, dessinée par le site', 'Your armor, drawn by this site'))}</div>
       <div class="d-lignes">${CARTES.map(carte).join('')}</div>
       ${suite.length ? `<h2>${L('À viser ensuite', 'What to aim for next')}</h2><p>${L('Un achat à la fois, du plus rentable au moins rentable pour tes coins.', 'One purchase at a time, from best to worst value for your coins.')}</p><ul class="d-autres" id="suite">${suite.map(({ x, g, d }) => `<li><div><b>${esc(nomCoup(x))}</b><small>${pct(g)} ${L('de résultat', 'output')}, ${L('soit', 'or')} ${coins(d / (g / r.note * 100))} ${L('coins pour 1 %', 'coins per 1%')}</small></div><b>+${L(' ', '')}${plein(d)}</b></li>`).join('')}</ul>` : ''}
       ${gagner.size ? `<h2>${L('À gagner en jeu', 'Earned in game')}</h2><p>${L('Aucun prix connu pour ces pièces, donc hors du calcul. Coche-les si tu les as.', 'No known price for these pieces, so they are left out of the calculation. Check them if you have them.')}</p><ul class="col-liste m-gagner">${[...gagner.values()].sort((a, b) => b.g - a.g).slice(0, 6).map(({ o }) => ligne(o)).join('')}</ul>` : ''}
@@ -167,19 +167,20 @@
     $('res').innerHTML = (mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j)) + (metier === 'mining' || metier === 'foraging' ? `<p><a href="arbres.html#${metier === 'mining' ? 'hotm' : 'hotf'}">${L(`Trouver le meilleur arbre Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'}`, `Find the best Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'} tree`)}</a></p>` : '');
     if (ouvert) $('res').querySelector(`[data-p="${CSS.escape(ouvert)}"]`)?.focus({ preventScroll: true });
   }
+  const IC = { farming: 'GOLD_HOE', mining: 'DIAMOND_PICKAXE', fishing: 'FISHING_ROD', foraging: 'IRON_AXE', autres: 'ENCHANTED_BOOK', COMBAT: 'IRON_SWORD', ENCHANTING: 'ENCHANTED_BOOK', ALCHEMY: 'POTION', CARPENTRY: 'WORKBENCH', TAMING: 'WOLF;4', HUNTING: 'LEASH', RUNECRAFTING: 'MAGMA_CREAM', SOCIAL: 'CAKE' };
   function page() {
     const [a, b] = location.hash.slice(1).split('/');
     metier = NOMS[a] ? a : 'farming'; if (metier === 'autres') { if (T.autres[b?.toUpperCase()]) autre = b.toUpperCase(); } else mode = b === 'niveau' || b === 'maxer' ? b : 'stuff';
-    $('metiers').innerHTML = Object.entries(NOMS).map(([k, v]) => `<button type="button" data-metier="${k}" aria-pressed="${k === metier}">${v}</button>`).join('');
+    $('metiers').innerHTML = Object.entries(NOMS).map(([k, v]) => `<button type="button" data-metier="${k}" aria-pressed="${k === metier}"><i>${dessin(IC[k])}</i><span>${v}</span></button>`).join('');
     $('modes').hidden = metier === 'autres'; for (const e of $('modes').children) e.setAttribute('aria-pressed', e.dataset.mode === mode);
-    $('autres').hidden = metier !== 'autres'; $('autres').innerHTML = AUTRES.map(k => `<button type="button" data-autre="${k}" aria-pressed="${k === autre}">${D.niveaux[k].n}</button>`).join('');
+    $('autres').hidden = metier !== 'autres'; $('autres').innerHTML = AUTRES.map(k => `<button type="button" data-autre="${k}" aria-pressed="${k === autre}"><i>${dessin(IC[k] || 'BOOK')}</i><span>${D.niveaux[k].n}</span></button>`).join('');
     $('releve').hidden = metier === 'autres' || mode === 'niveau';
     $('m-form').hidden = mode === 'maxer' && metier !== 'autres'; formulaire(); rendu();
   }
   const aller = h => { history.replaceState(null, '', '#' + h); page(); };
-  $('metiers').addEventListener('click', e => { const k = e.target.dataset.metier; if (k) { aller(k + (k !== 'autres' && mode !== 'stuff' ? '/' + mode : '')); $('metiers').querySelector(`[data-metier="${k}"]`).focus(); } });
+  $('metiers').addEventListener('click', e => { const k = e.target.closest('[data-metier]')?.dataset.metier; if (k) { aller(k + (k !== 'autres' && mode !== 'stuff' ? '/' + mode : '')); $('metiers').querySelector(`[data-metier="${k}"]`).focus(); } });
   $('modes').addEventListener('click', e => { const k = e.target.dataset.mode; if (k) aller(metier + (k === 'stuff' ? '' : '/' + k)); });
-  $('autres').addEventListener('click', e => { const k = e.target.dataset.autre; if (k) { aller('autres/' + k.toLowerCase()); $('autres').querySelector(`[data-autre="${k}"]`).focus(); } });
+  $('autres').addEventListener('click', e => { const k = e.target.closest('[data-autre]')?.dataset.autre; if (k) { aller('autres/' + k.toLowerCase()); $('autres').querySelector(`[data-autre="${k}"]`).focus(); } });
   $('m-form').addEventListener('submit', e => e.preventDefault());
   $('m-form').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; (reg[cle()] ||= {})[k] = e.target.value; memoire.ecrire('metiers', reg); rendu(); });
   $('res').addEventListener('change', e => { const p = e.target.dataset.p; if (!p) return; possede[e.target.checked ? 'add' : 'delete'](p); memoire.ecrire('metiers-pieces', [...possede]); rendu(); });

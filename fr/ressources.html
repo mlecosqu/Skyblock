@@ -25,8 +25,8 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body data-page="ressources.html">
-<main><section class="bande" id="outil"><h1>Ressources</h1>
-<p>Choisis une ressource : la page te dit comment la récolter le plus vite, et combien de temps il te faut.</p>
+<main><section class="bande" id="outil"><div class="haut"><div><h1>Ressources</h1>
+<p>Choisis une ressource : la page te dit comment la récolter le plus vite, et combien de temps il te faut.</p></div><img src="../assets/scenes/ressources.png" width="240" height="216" alt=""></div>
 <form id="f-rs"><div class="champs filtre"><label>Ressource<select id="res-id"></select></label><label>Quantité voulue<input id="quantite" inputmode="numeric" autocomplete="off"></label></div>
 <details id="reglages" class="mod"><summary>Tes stats et tes minions</summary><p>Avec un compte relié, tes stats sont déjà remplies.</p><div class="champs">
 <label>Mining Speed<input id="vitesse" type="number" inputmode="numeric" min="1" max="100000"></label>
@@ -38,6 +38,7 @@
 <label>Niveau des minions<select id="niveau"></select></label>
 <label>Carburant<select id="carburant"></select></label></div></details>
 <p id="err" role="alert"></p></form>
+<details class="filtres" open><summary>Choisir en images</summary><div class="choix-img" id="res-img" role="group" aria-label="Ressource"></div></details>
 <div id="res"></div>
 <p class="releve" id="releve"></p>
 <details class="aide"><summary>Comment c’est calculé ?</summary><p>À la main : durée d’un bloc selon sa solidité et ta Mining Speed, fois la quantité par bloc et ta Fortune. C’est un maximum : la page ne connaît ni la distance entre les blocs, ni le temps qu’ils mettent à revenir. Les blocs par seconde et le temps passé à casser sont nos suppositions, change-les dans tes réglages.</p><p>Quand le wiki ne donne pas la quantité par bloc d’un bloc qui se donne lui-même (Ice, Sand, Cobblestone…), nous comptons 1. Les Ore, Block et Gemstone Fortune ne sont pas comptées. Pour les créatures, nous ne connaissons pas ton rythme : la page donne la quantité par kill.</p><p>Sources : <a href="https://hypixelskyblock.minecraft.wiki/w/Collections">wiki, page Collections</a>, <a href="https://hypixelskyblock.minecraft.wiki/w/Block_Strength">Block Strength</a> et la page de chaque ressource, lues le 27 décembre 2026. Rien n’a été vérifié en jeu.</p></details>
@@ -62,6 +63,8 @@
 <script src="../assets/minions-calc.js"></script>
 <script src="../assets/ressources-calc.js"></script>
 <script src="../assets/ressources-dit.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/perso.js"></script>
 <script src="../assets/ressources.js"></script>
 </body>
 </html>

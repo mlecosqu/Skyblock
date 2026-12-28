@@ -21,7 +21,7 @@
     if (!j.coup) $('s-stats').open = true;
   }
   const joli = id => id.toLowerCase().split('_').map(x => x[0]?.toUpperCase() + x.slice(1)).join(' ');
-  function spot() { const x = Spots.reponse(choix.id); $('s-spot').innerHTML = `<h2>${L('Meilleur spot pour appeler le boss', 'Best spot to spawn the boss')}</h2>${x.tete}${x.h}`; }
+  function spot() { const x = Spots.reponse(choix.id), m = x.m; $('s-spot').innerHTML = `${Perso.cadre(Perso.bete(choix.nom), `<a href="wiki.html#slayer/${choix.id}">${esc(choix.nom)}</a>`, m?.i ? [m.i, m.p || null, m.n] : null)}<h2>${L('Meilleur spot pour appeler le boss', 'Best spot to spawn the boss')}</h2>${x.tete}${x.h}`; Perso.cartes($('s-spot')); }
   function noter(ev) {
     const k = ev.target.id.slice(2), t = ev.target.value.trim(), e = memoire.lire('slayers-spot', {}), v = !t ? null : k === 'coup' ? lireMontant(t) : ev.target.valueAsNumber, ok = !t && !ev.target.validity.badInput || v > 0 && k === 'coup' && v <= 1e12 || k !== 'coup' && v >= +ev.target.min && v <= +ev.target.max;
     ev.target.setAttribute('aria-invalid', !ok); $('s-err').textContent = ok ? '' : L('Ce nombre ne va pas. Exemple : 45000 ou 45k.', 'This number does not work. Example: 45000 or 45k.'); if (!ok) return;

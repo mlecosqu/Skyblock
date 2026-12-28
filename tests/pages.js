@@ -153,7 +153,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     if (await pg.locator('#nav a:visible').count() !== (nom === 'tel' ? 0 : 22)) pb.push(`${p} ${nom} : menu inattendu`);
     if (p === 'evenements') {
       await pg.waitForSelector('#dark-auction summary'); await pg.click('#dark-auction summary'); await pg.click('#dark-auction [data-suivre]');
-      if (await pg.locator('#dark-auction[open] [aria-pressed=true]').count() !== 1 || await pg.locator('#ev ul:last-of-type li').first().locator('#dark-auction').count() !== 1) pb.push('evenements : suivre');
+      if (await pg.locator('#dark-auction[open] [aria-pressed=true]').count() !== 1 || await pg.locator('#ev ul:last-of-type li:first-child #dark-auction, #dark-auction.ev-gros').count() !== 1) pb.push('evenements : suivre');
       const lu = await pg.innerText('#jacob .ev-t'); await pg.waitForFunction(x => document.querySelector('#jacob .ev-t').innerText !== x, lu, { timeout: 8000 }).catch(() => { if (!/h/.test(lu)) pb.push('evenements : compte à rebours figé'); });
     }
     if (p !== 'parcours' && await pg.locator('#nav [aria-current]').count() !== (/^(legal|avis|nouveautes)$/.test(p) ? 0 : 1)) pb.push(`${p} : page en cours non signalée`);

@@ -61,13 +61,16 @@
       <p class="d-note">${L("« Voir » l'objet veut dire qu'il est dans un coffre proposé. Tu dois encore payer l'ouverture, et ce coffre est ton seul choix du run sans Dungeon Chest Key.", "\"Seeing\" the item means it is in an offered chest. You still have to pay to open it, and without a Dungeon Chest Key that chest is your only pick of the run.")}</p>`;
   }
 
+  // Un bouton par étage, avec le dessin de son boss ; le Master Mode sur une deuxième rangée.
+  const tuiles = e => `<div class="s-choix e-tuiles" role="group" aria-label="${L('Étage', 'Floor')}">${K.etages.map(x => `<button type="button" data-etage="${x.id}" aria-pressed="${x === e}"><i>${x.id === 'E' ? dessin('IRON_DOOR') : Perso.tete(window.ETAGES[x.id[1]].b) || Icones.image('tete:crane,e8e4d8')}</i><b>${x.id}</b><small>${esc(x.id === 'E' ? L('Entrée', 'Entrance') : window.ETAGES[x.id[1]].b)}</small></button>`).join('')}</div>`;
   function vueEtage() {
     const e = etage();
-    if (e.id === 'E') return L('<h2>Entrée</h2><p>Il faut Combat 15. La terminer te donne tes premiers niveaux de Catacombs et ouvre le premier étage dès Catacombs 1.</p>', '<h2>Entrance</h2><p>You need Combat 15. Finishing it gives your first Catacombs levels and opens floor 1 from Catacombs 1.</p>');
+    if (e.id === 'E') return tuiles(e) + L('<h2>Entrée</h2><p>Il faut Combat 15. La terminer te donne tes premiers niveaux de Catacombs et ouvre le premier étage dès Catacombs 1.</p>', '<h2>Entrance</h2><p>You need Combat 15. Finishing it gives your first Catacombs levels and opens floor 1 from Catacombs 1.</p>');
     const f = window.ETAGES[e.id[1]], maitre = e.id[0] === 'M', n = +e.id[1], v = maitre ? f.vm : f.v, liste = l => `<ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     const pages = [...f.w, ...(maitre && f.wm || [])];
-    return `<h2>${e.nom}${L(' :', ':')} ${n === 7 ? L('les Wither Lords', 'the Wither Lords') : f.b}</h2><p>${esc(f.r)}</p>
-      <dl class="d-stats"><div><dt>${L('Pour entrer', 'To enter')}</dt><dd>Catacombs ${e.cata}</dd></div>${n > 1 || maitre ? `<div><dt>${L('À terminer avant', 'Finish first')}</dt><dd>${maitre ? n === 1 ? L('Étage 7', 'Floor 7') : 'Master ' + (n - 1) : L('Étage ', 'Floor ') + (n - 1)}</dd></div>` : ''}${e.conseil > e.cata ? `<div><dt>${L('Niveau conseillé', 'Recommended level')}</dt><dd>Catacombs ${e.conseil}</dd></div>` : ''}${v ? `<div><dt>${L('Vie du boss', 'Boss health')}</dt><dd>${v}</dd></div>` : ''}</dl>
+    return `${tuiles(e)}<aside class="w-info"><p class="w-nom">${esc(f.b)}</p><div class="w-image">${Perso.bete(f.b)}<small>${L('Dessin du site', 'Drawn by this site')}</small></div>
+      <dl><div><dt>${L('Pour entrer', 'To enter')}</dt><dd>Catacombs ${e.cata}</dd></div>${n > 1 || maitre ? `<div><dt>${L('À terminer avant', 'Finish first')}</dt><dd>${maitre ? n === 1 ? L('Étage 7', 'Floor 7') : 'Master ' + (n - 1) : L('Étage ', 'Floor ') + (n - 1)}</dd></div>` : ''}${e.conseil > e.cata ? `<div><dt>${L('Niveau conseillé', 'Recommended level')}</dt><dd>Catacombs ${e.conseil}</dd></div>` : ''}${v ? `<div><dt>${L('Vie du boss', 'Boss health')}</dt><dd>${v}</dd></div>` : ''}</dl></aside>
+      <h2>${e.nom}${L(' :', ':')} ${n === 7 ? L('les Wither Lords', 'the Wither Lords') : f.b}</h2><p>${esc(f.r)}</p>
       ${maitre ? `<h3>${L('Ce qui change en Master Mode', 'What changes in Master Mode')}</h3>${liste(f.m)}` : ''}
       <h3>${L('Le combat', 'The fight')}</h3><ol class="e-phases">${f.p.map(([a, t]) => `<li><b>${esc(a)}</b><p>${esc(t)}</p></li>`).join('')}</ol>
       <h3>${L('Ce qui tue', 'What kills you')}</h3>${liste(f.x)}
@@ -79,7 +82,8 @@
 
   function rendu() {
     document.querySelectorAll('#parties [data-partie]').forEach(b => b.setAttribute('aria-pressed', b.dataset.partie === partie));
-    $('p-stuff').hidden = partie !== 'stuff'; $('p-autres').hidden = partie === 'stuff'; $('c-champs').hidden = partie !== 'coffres';
+    $('p-stuff').hidden = partie !== 'stuff'; $('p-autres').hidden = partie === 'stuff'; $('c-champs').hidden = partie !== 'coffres'; $('etage').closest('label').classList.toggle('cachee', partie === 'etages'); // les étages ont leurs boutons
+   
     document.querySelectorAll('[data-pour="stuff"]').forEach(x => { x.hidden = partie !== 'stuff'; });
     document.dispatchEvent(new Event('partie'));
     if (partie !== 'stuff') $('p-autres').innerHTML = partie === 'coffres' ? vueCoffres() : vueEtage();

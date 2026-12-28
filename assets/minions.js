@@ -4,6 +4,7 @@
   const opt = (v, t) => `<option value="${v}">${t}</option>`;
   $('mi').innerHTML = liste.map(([k, m]) => opt(esc(k), esc(m.nom.replace(/ Minion$/, '')))).join('');
   $('mi').value = 'WHEAT';
+  const vMinion = c => Icones.spec(c + '_GENERATOR_1', window.APPARENCES), images = Perso.choisir($('mi-img'), $('mi'), c => dessin(c + '_GENERATOR_1'));
   let dernier;
   // Certains minions ne se fabriquent pas au niveau 1 (il faut l'obtenir autrement).
   function niveaux() {
@@ -29,7 +30,8 @@
     dernier = r;
     const items = r.bruts[0], [ta, st] = m.t[a], [t0] = m.t[de] || [], sans = r.sansPrix.map(x => esc(nom(x.id))).join(', ');
     const minces = r.liste.filter(x => !x.profond && x.cout !== null).map(x => esc(nom(x.id)));
-    $('res').innerHTML = `<div class="chiffres"><div><b>${coins(r.total)}</b>coins${n > 1 ? L(` pour ${n} minions`, ` for ${n} minions`) : ''}${sans ? L(', total partiel', ', partial total') : ''}</div><div><b>${nf.format(items.q)}</b>${esc(nom(items.id))}${L(' en ressource de base', ' as base resource')}</div>${ta ? `<div><b>${nf1.format(ta)} s</b>${L('par action au niveau', 'per action at level')} ${a}${t0 ? `${L(', contre', ', down from')} ${nf1.format(t0)} s` : ''}</div>` : ''}</div>
+    images();
+    $('res').innerHTML = `${Perso.cadre(Figures.image(vMinion(code).replace(/^tete:/, ''), m.nom), `<a href="wiki.html#minion/${code}">${esc(m.nom)}</a>`)}<div class="chiffres"><div><b>${coins(r.total)}</b>coins${n > 1 ? L(` pour ${n} minions`, ` for ${n} minions`) : ''}${sans ? L(', total partiel', ', partial total') : ''}</div><div><b>${nf.format(items.q)}</b>${esc(nom(items.id))}${L(' en ressource de base', ' as base resource')}</div>${ta ? `<div><b>${nf1.format(ta)} s</b>${L('par action au niveau', 'per action at level')} ${a}${t0 ? `${L(', contre', ', down from')} ${nf1.format(t0)} s` : ''}</div>` : ''}</div>
 ${sans ? `<p class="alerte">${L('Sans prix au bazar, donc non compté :', 'No Bazaar price, so not counted:')} ${sans}.</p>` : ''}${a === 12 && window.MINIONS.xii[code] ? `<p>${L(`Le niveau XII s'achète chez ${window.MINIONS.xii[code].pnj.join(' ou ')}, en échange du niveau XI.`, `Level XII is bought from ${window.MINIONS.xii[code].pnj.join(' or ')}, in exchange for level XI.`)}</p>` : ''}${de > 0 && min(m) > 1 && de === 1 ? L('<p>Le niveau 1 de ce minion ne se fabrique pas : le calcul part du niveau 1 déjà obtenu.</p>', '<p>Level 1 of this minion cannot be crafted: the calculation starts from a level 1 you already own.</p>') : ''}${minces.length ? `<p class="alerte">${L("Pas assez d'offres visibles au bazar pour cette quantité : le vrai coût sera plus haut", 'Not enough visible Bazaar offers for this amount: the real cost will be higher')} (${minces.join(', ')}).</p>` : ''}
 <table class="stack"><thead><tr><th>${L('À réunir', 'To gather')}</th><th class="n">${L('Quantité', 'Amount')}</th><th class="n">${L('Coût', 'Cost')}</th></tr></thead><tbody>${r.liste.map(x => `<tr><td><i class="mini-ic">${dessin(x.id)}</i><b>${esc(nom(x.id))}</b><small>${moyen(x)}</small></td><td class="n">${nf.format(x.q)}<small>${piles(x.q)}</small></td><td class="n">${coins(x.cout)}</td></tr>`).join('')}</tbody></table>
 <div class="actions"><button type="button" id="cop" class="fort">${L('Copier la liste', 'Copy the list')}</button></div>`;

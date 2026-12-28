@@ -137,6 +137,9 @@
     };
     etape(0);
   }
+  // Personnage qui porte les pièces retenues, à côté du total.
+  const porte = l => Perso.cadre(Perso.porte(l), L('Ton armure, dessinée par le site', 'Your armor, drawn by this site'));
+  const habille = (l, h, avant) => { const i = h.indexOf(avant); return i < 0 ? h + '</div></div>' : h.slice(0, i) + `</div>${porte(l)}</div>` + h.slice(i); };
   function vueCalcul(j, retenus) {
     const x = garde.r;
     if (!x || !x.r[but]) return `<p>${L('Aucune arme de ta classe ne rentre dans ce budget avec un prix connu. Augmente le budget, ou regarde le stuff des guides.', 'No weapon for your class fits this budget with a known price. Raise the budget, or look at the guide gear.')}</p>`;
@@ -199,7 +202,7 @@
     if (mode === 'calcul') {
       // Le calcul prend un instant : la page affiche d'abord un message.
       if (!pret(j)) { $('res').innerHTML = L('<p role="status">Calcul des sets en cours…</p>', '<p role="status">Calculating sets…</p>'); minuteur = setTimeout(() => calcul(j, retenus, rendu), 120); return; }
-      $('res').innerHTML = `${avis.length ? `<ul class="d-avis">${avis.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}<h2>${C.nom}, ${e.nom.toLowerCase()}</h2>${vueCalcul(j, retenus)}`; return;
+      $('res').innerHTML = `${avis.length ? `<ul class="d-avis">${avis.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}<div class="avec-vu"><div><h2>${C.nom}, ${e.nom.toLowerCase()}</h2>${habille(garde.r?.r[but] ? Object.values(garde.r.r[but].choix).map(o => o?.id) : [], vueCalcul(j, retenus), '<div class="d-lignes">')}`; return;
     }
     // Prochains achats : pour chaque ligne, le choix suivant au-dessus de celui retenu.
     const suite = tout.flatMap((l, k) => {
@@ -223,9 +226,9 @@
         ${autres.length ? `<details data-d="${k}"${ouverts.has(k) ? ' open' : ''}><summary>${L('Autres choix', 'Other choices')} (${autres.length})</summary><ul class="d-autres">${autres.map(x => `<li><div><b>${esc(titre(x))}</b><small>${esc(x.op.t)}</small>${x.bloque.length ? `<small class="d-bloque">${L('Il te manque :', 'You are missing:')} ${esc(x.bloque.join(', '))}</small>` : ''}<small>${L("D'après : ", 'Sources: ')}${sources(x.op.s)}</small></div><b>${montant(x)}</b></li>`).join('')}</ul></details>` : ''}</article>`;
     };
     $('res').innerHTML = `${avis.length ? `<ul class="d-avis">${avis.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-      <h2>${C.nom}, ${e.nom.toLowerCase()}</h2>
+      <div class="avec-vu"><div><h2>${C.nom}, ${e.nom.toLowerCase()}</h2>
       <div class="tuiles"><div><span>${L('À acheter', 'To buy')}</span><b>${trous.length ? L('Au moins ', 'At least ') : ''}${plein(cout)}</b></div>${j.budget !== null && cout <= j.budget ? `<div><span>${L('Reste du budget', 'Budget left')}</span><b>${plein(j.budget - cout)}</b></div>` : ''}${trous.length ? `<div><span>${L('Sans prix', 'No price')}</span><b>${trous.length} ${L('pièce', 'piece')}${trous.length > 1 ? 's' : ''}</b></div>` : ''}</div>
-      ${trous.length ? `<p class="d-note">${L('Non compté dans le total :', 'Not counted in the total:')} ${esc([...new Set(trous.map(x => nomPiece(x.id)))].join(', '))}.</p>` : ''}
+      ${trous.length ? `<p class="d-note">${L('Non compté dans le total :', 'Not counted in the total:')} ${esc([...new Set(trous.map(x => nomPiece(x.id)))].join(', '))}.</p>` : ''}</div>${porte(retenus.flatMap(c => c ? c.pieces.map(x => x.id) : []))}</div>
       <div class="d-lignes">${noms.map(bloc).join('')}</div>
       ${suite.length ? `<h2>${L('À viser ensuite', 'What to aim for next')}</h2><ul class="d-autres">${suite.map(({ k, s, plus }) => `<li><div><b>${esc(titre(s))}</b><small>${K.noms[k]}${s.bloque.length ? `. ${L('Il te manque :', 'You are missing:')} ${esc(s.bloque.join(', '))}` : ''}</small><small>${esc(s.op.t)}</small></div><b>${s.pieces.every(x => x.c === null) ? L('Prix inconnu', 'Unknown price') : s.trou ? L('Au moins ', 'At least ') + plein(s.c) : plus > 0 ? L('+ ', '+') + plein(plus) : plein(s.c)}</b></li>`).join('')}</ul>` : ''}
       <p class="d-note">${L('Conseils tirés de guides, pas encore relus par un joueur.', 'Tips taken from guides, not reviewed by a player yet.')}</p>

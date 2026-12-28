@@ -20,6 +20,8 @@
   const appeler = i => window.MONSTRES.noms[i] && !F.noms[i] && !window.JEU.noms[i] ? window.MONSTRES.noms[i] : joli(i);
   const adresseObjet = i => { const e = i.split(';')[0]; return D.e[e] && !F.noms[i] ? adresse('enchantement', e) : connu(i) ? adresse('objet', i) : null; };
   const objets = l => `<ul class="q-objets">${l.map(([brut, x]) => { const i = canon(brut), u = adresseObjet(i), t = `${dessin(i)}<span class="r-${rang(i)}">${esc(appeler(i))}</span>`; return `<li>${u ? `<a href="${u}">${t}</a>` : `<span class="w-nu">${t}</span>`}${x ? `<small>${esc(x)}</small>` : ''}</li>`; }).join('')}</ul>`;
+  // Butins en tableau : objet, quantité, chance, valeur au prix du moment (vente immédiate au bazar, sinon annonce la moins chère).
+  const butinsEnTableau = l => `<div class="q-duel w-butins"><table><thead><tr><th scope="col">${L('Objet', 'Item')}</th><th scope="col">${L('Chance', 'Chance')}</th><th scope="col">${L('Valeur', 'Value')}</th></tr></thead><tbody>${l.map(([brut, q, c, e]) => { const i = canon(brut), u = adresseObjet(i), t = `${dessin(i)}<span class="r-${rang(i)}">${esc(appeler(i))}</span>`, v = Prix.p[i]?.[1] || window.HDV.p[i]?.[0]; return `<tr><th scope="row">${u ? `<a href="${u}">${t}</a>` : `<span class="w-nu">${t}</span>`}${q.length || e ? `<small>${esc([q.length && `x${q.join(L(' ou x', ' or x'))}`, e].filter(Boolean).join(', '))}</small>` : ''}</th><td>${c ? esc(chance(c)) : L('Pas donnée', 'Not listed')}</td><td>${v > 0 ? coins(v) : L('Inconnue', 'Unknown')}</td></tr>`; }).join('')}</tbody></table></div>`;
   const chance = c => EN ? c : c.replace(/%/, ' %').replace('.', ',');
 
   // Prix en une phrase. Bazar : [achat immédiat, vente immédiate, …] ; hôtel des ventes : annonce la moins chère.
@@ -46,7 +48,7 @@
 
   const M = window.MONSTRES, VERSIONS = new Map(Object.entries(M.m).flatMap(([n, m]) => (m.v || []).filter(v => v[4]).map(v => [v[4], n]))), monstre = n => M.m[n] || M.m[VERSIONS.get(n)];
   const R = {
-    objet(s, but) {
+    objet(s, but, n, r) {
       const i = s.id, d = D.d[i] || [[], []], stats = d[0].filter(x => STAT.test(x)), effets = [...d[0].filter(x => !STAT.test(x) && !SECONDAIRE.test(x)), ...d[0].filter(x => SECONDAIRE.test(x))], cond = conditions(i), m = Moyens.meilleur(i), l = Moyens.moyens(i), prix = prixDit(i);
       const dit = {
         prix: prix || (m ? L(`Pas en vente en ce moment. Au moins cher${P} ${plein(m.c)}, ${m.n}.`, `Not for sale right now. Cheapest way: ${plein(m.c)}, ${m.n}.`) : L('Prix inconnu : ni le bazar ni l’hôtel des ventes ne le donnent en ce moment.', 'Unknown price: neither the Bazaar nor the Auction House gives one right now.')),
@@ -59,13 +61,15 @@
       const farme = Moyens.farme(i), haut = C.butins[i]?.[0], aLaMain = window.OBTENTIONS.find(x => x[0].includes(i));
       if (farme === 'oui') dit.obtenir += ` ${L('En le farmant', 'By farming it')}${P} ${haut ? `${haut[0]}${haut[1] ? ` (${Moyens.chance(haut[1])})` : ''}` : aLaMain[2][0][0]}.`; else if (farme === 'non') dit.obtenir += L(' Il ne se farme pas.', ' It cannot be farmed.');
       dit.ou = dit.obtenir;
+      if (r?.wiki) return { icone: dessin(i), rang: rang(i), nom: FAMILIERS(i) ? s.n : joli(i), dit: dit.obtenir.trim(), h: '<!--bulle-->' + suite() };
       const phrase = dit[but] || dit[effets.length ? 'effet' : 'obtenir'], enTexte = !dit[but] && effets.length || but === 'effet' && effets.length;
       return { icone: dessin(i), rang: rang(i), nom: FAMILIERS(i) ? s.n : joli(i), dit: phrase, jeu: enTexte, h:
         (effets.length > (enTexte ? 1 : 0) || stats.length && phrase !== stats.join(', ') + '.' ? titre(FAMILIERS(i) ? L(`Effets, au niveau 100 en ${NOMS_RANGS[rang(i)]}`, `Effects, at level 100 in ${NOMS_RANGS[rang(i)]}`) : L('Effets et stats, texte du jeu', 'Effects and stats, in-game text')) + (stats.length ? `<p class="q-stats" lang="en">${stats.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : '') + (effets.length ? `<div lang="en">${liste(effets.slice(enTexte ? 1 : 0).map(esc))}</div>` : '') : '')
         + (cond.length && but !== 'condition' ? titre(L('Ce qu’il demande', 'What it requires')) + liste(cond.map(esc)) : '')
         + (prix && but !== 'prix' ? titre(L('Prix', 'Price')) + `<p>${esc(prix)}</p>` : '')
-        + titre(L("Comment l'obtenir", 'How to get it')) + (Ressources.cols.has(i) ? actions([bouton('ressources.html#' + encodeURIComponent(i), L('Meilleure façon de la farmer', 'Best way to farm it'))]) : '') + Moyens.bloc(i)
-        + ((x => x.length ? titre(L('Dans les mises à jour récentes', 'In recent updates')) + liste(x.slice(0, 3).map(({ p, x }) => `<a href="patchs.html#${p.v}">${esc(Patchs.nomme(p))}</a>${P} ${esc(x[2])}`)) : '')(Patchs.pour(joli(i)))) };
+        + suite() };
+      function suite() { return titre(L("Comment l'obtenir", 'How to get it')) + (Ressources.cols.has(i) ? actions([bouton('ressources.html#' + encodeURIComponent(i), L('Meilleure façon de la farmer', 'Best way to farm it'))]) : '') + Moyens.bloc(i)
+        + ((x => x.length ? titre(L('Dans les mises à jour récentes', 'In recent updates')) + liste(x.slice(0, 3).map(({ p, x }) => `<a href="patchs.html#${p.v}">${esc(Patchs.nomme(p))}</a>${P} ${esc(x[2])}`)) : '')(Patchs.pour(joli(i)))); }
     },
     enchantement(s, but) {
       const [n, max, effets, cond, sources, sur] = D.e[s.id], ids = Array.from({ length: max }, (_, k) => [k + 1, `ENCHANTMENT_${s.id}_${k + 1}`]).filter(x => Prix.p[x[1]]?.[0] > 0), haut = ids.at(-1);
@@ -86,7 +90,7 @@
     },
     minion(s) {
       const m = window.JEU.minions[s.id], t = Object.entries(m.t), [k, [a, b]] = t.at(-1), un = t[0], r = F.recettes[`${s.id}_GENERATOR_1`] || window.JEU.recettes[`${s.id}_GENERATOR_1`], req = window.JEU.req[`${s.id}_GENERATOR_1`];
-      return { icone: dessin(`${s.id}_GENERATOR_1`), nom: m.nom, dit: L(`Une action toutes les ${nf1.format(un[1][0])} s au niveau ${un[0]}, toutes les ${nf1.format(a)} s au niveau ${k}.`, `One action every ${nf1.format(un[1][0])} s at tier ${un[0]}, every ${nf1.format(a)} s at tier ${k}.`), h: (req ? titre(L('Recette du niveau 1', 'Tier 1 recipe')) + `<p>${L('Demande', 'Requires')}${P} <b>${esc(req)}</b></p>` : '') + (r ? liste(Object.entries(r[0].i).map(([i, q]) => `${nf.format(q)} ${esc(joli(i))}`)) : `<p>${L("Le niveau 1 ne se fabrique pas, d'après nos données.", 'Tier 1 cannot be crafted, according to our data.')}</p>`) + actions([bouton('minions.html#cout', L('Son coût jusqu’au niveau 11', 'Its cost up to tier 11')), bouton('minions.html#gains', L('Ce qu’il rapporte', 'What it earns'))]) };
+      return { icone: dessin(`${s.id}_GENERATOR_1`), nom: m.nom,  dit: L(`Une action toutes les ${nf1.format(un[1][0])} s au niveau ${un[0]}, toutes les ${nf1.format(a)} s au niveau ${k}.`, `One action every ${nf1.format(un[1][0])} s at tier ${un[0]}, every ${nf1.format(a)} s at tier ${k}.`), h: (req ? titre(L('Recette du niveau 1', 'Tier 1 recipe')) + `<p>${L('Demande', 'Requires')}${P} <b>${esc(req)}</b></p>` : '') + (r ? liste(Object.entries(r[0].i).map(([i, q]) => `${nf.format(q)} ${esc(joli(i))}`)) : `<p>${L("Le niveau 1 ne se fabrique pas, d'après nos données.", 'Tier 1 cannot be crafted, according to our data.')}</p>`) + titre(L('Tous les niveaux', 'Every tier')) + tableau([[L('Niveau', 'Tier'), L('Une action toutes les', 'One action every'), L('Stockage', 'Storage')], ...t.map(([k, [a, b]]) => [ROMAIN[k] || (+k === 11 ? 'XI' : +k === 12 ? 'XII' : k), `${nf1.format(a)} s`, b ? nf.format(b) : L('Pas donné', 'Not listed')])]) + actions([bouton('minions.html#cout', L('Son coût jusqu’au niveau 11', 'Its cost up to tier 11')), bouton('minions.html#gains', L('Ce qu’il rapporte', 'What it earns'))]) };
     },
     pnj(s) {
       const p = window.PNJ[s.id], n = s.id.replace(/ \(Rift\)$/, ''), vend = F.boutiques.filter(b => b[3] === n || b[3] === s.id), q = window.QUETES.journal.filter(x => !x.retiree && x.pnj?.includes(s.id)), c = window.ECHANGES.contacts.find(x => (x.pnj || x.nom) === s.id);
@@ -105,7 +109,7 @@
     slayer(s, but, n) {
       const x = window.SLAYERS.l.find(y => y.id === s.id), k = n.find(v => v >= 1 && v <= x.n.length), vise = x.n[(k || 1) - 1], l = Calc.slayer(x.t, 0, vise[0]);
       const dit = k ? L(`${x.type} ${k} demande ${nf.format(vise[0])} XP en tout, par exemple ${l.map(y => `${nf.format(y.n)} boss ${ROMAIN[y.t]}`).join(' ou ')}.`, `${x.type} ${k} takes ${nf.format(vise[0])} XP in total, for example ${l.map(y => `${nf.format(y.n)} tier ${ROMAIN[y.t]} ${y.n > 1 ? 'bosses' : 'boss'}`).join(' or ')}.`) : x.motes ? L('Ce boss se lance dans le Rift.', 'This boss starts in the Rift.') : L('La quête se lance chez Maddox the Slayer, sous la taverne du Hub, en X -84, Y 68, Z -130.', 'The quest starts at Maddox the Slayer, under the Hub tavern, at X -84, Y 68, Z -130.');
-      const sp = Spots.reponse(x.id), spot = titre(L('Meilleur spot pour appeler le boss', 'Best spot to spawn the boss')) + (sp.tete || `<p>${esc(sp.court)}</p>`) + actions([bouton('quetes.html#slayers/' + x.id, sp.tete && sp.m ? L('Comparer les lieux', 'Compare the places') : L('Calculer avec mes dégâts', 'Work it out with my damage'))]);
+      const sp = Spots.reponse(x.id), spot = titre(L('Meilleur spot pour appeler le boss', 'Best spot to spawn the boss')) + (sp.tete || `<p>${L('Avec tes dégâts et ta vie, le site dit quel lieu est le plus rapide pour toi.', 'With your damage and health, the site tells which place is fastest for you.')}</p>`) + actions([bouton('quetes.html#slayers/' + x.id, sp.tete && sp.m ? L('Comparer les lieux', 'Compare the places') : L('Calculer avec mes dégâts', 'Work it out with my damage'))]);
       if (but === 'ou') return { nom: `${x.nom} (${x.type})`, dit: sp.court, h: spot };
       return { nom: `${x.nom} (${x.type})`, dit, h: `<p>${esc(x.acces)}</p>` + spot + titre(L('Ce que débloque chaque niveau', 'What each level unlocks')) + liste(x.n.map((y, j) => `<b>${L('Niveau', 'Level')} ${j + 1}</b>, ${nf.format(y[0])} XP${P} ${esc([y[2], y[1]].filter(Boolean).join(', '))}`)) + titre(L('Ses attaques', 'Its attacks')) + liste(x.a.map(a => `<b>${esc(a[1])}</b> (${L('dès le niveau', 'from tier')} ${ROMAIN[a[0]]})${P} ${esc(a[2])}${a[3] ? ` <b>${esc(a[3])}</b>` : ''}`)) + actions([bouton('quetes.html#slayers/' + x.id, L('Coût et boss selon mon XP', 'Cost and bosses for my XP'))]) };
     },
@@ -124,7 +128,7 @@
     },
     collection(s, but, n) {
       const [i, nom, p] = Object.values(window.PALIERS.col).flat().find(x => x[0] === s.id), k = n.find(v => v >= 1 && v <= p.length), x = p[(k || p.length) - 1];
-      return { nom: `${nom} Collection`, dit: L(`Le palier ${k || p.length} demande ${nf.format(x[0])} ${nom}.`, `Tier ${k || p.length} takes ${nf.format(x[0])} ${nom}.`), h: titre(L('Tous les paliers', 'Every tier')) + `<ol class="q-liste">${p.map(y => `<li><b>${nf.format(y[0])}</b>${P} <span lang="en">${esc(y[1].join(', '))}</span></li>`).join('')}</ol>` + actions([bouton('ressources.html#' + encodeURIComponent(i), L('Meilleure façon de la farmer', 'Best way to farm it')), bouton('collections.html#objets/' + encodeURIComponent(i), L('Voir la collection', 'See the collection'))]) };
+      return { nom: `${nom} Collection`, dit: L(`Le palier ${k || p.length} demande ${nf.format(x[0])} ${nom}.`, `Tier ${k || p.length} takes ${nf.format(x[0])} ${nom}.`), h: titre(L('Tous les paliers', 'Every tier')) + tableau([[L('Palier', 'Tier'), L('Quantité', 'Amount'), L('Débloque', 'Unlocks')], ...p.map((y, j) => [ROMAIN[j + 1] || j + 1, nf.format(y[0]), `<span lang="en">${esc(y[1].join(', '))}</span>`])]) + actions([bouton('ressources.html#' + encodeURIComponent(i), L('Meilleure façon de la farmer', 'Best way to farm it')), bouton('collections.html#objets/' + encodeURIComponent(i), L('Voir la collection', 'See the collection'))]) };
     },
     lieu(s) {
       const ile = nomIle(s.ile), p = s.lieu, mene = Object.entries(window.POINTS).flatMap(([id, o]) => (o.portails || []).filter(y => y[3].split(' et ').includes(ile)).map(y => [nomIle(id), y]));
@@ -134,16 +138,16 @@
     maire(s) {
       return { nom: s.n, dit: L(`Quand ${s.n} est maire, ses avantages comptent pour tout le serveur.`, `While ${s.n} is mayor, their perks apply to the whole server.`), h: titre(L('Ses avantages, texte de NotEnoughUpdates', 'Their perks, text from NotEnoughUpdates')) + `<div lang="en">${liste(window.MONSTRES.m[s.id].p.map(([a, t]) => `<b>${esc(a)}</b>: ${esc(t)}`))}</div>` + actions([bouton('flips.html#maire', L('Le maire du moment et les élections', 'Current mayor and elections'))]) };
     },
-    creature(s) {
+    creature(s, but, n, r) {
       const x = R.lieuDe(s), m = monstre(s.n); if (!m) return x;
       const v = (m.v || []).filter(y => y.length), non = L('Pas donné', 'Not listed'), col = [[L('Niveau', 'Level'), 0], ['Combat XP', 1], ['Fishing XP', 2], ['Coins', 3]].filter(([, k]) => v.some(y => y[k])), noms = v.some(y => y[4]);
       const butins = new Map(); for (const [i, q, c, e] of m.b || []) { const k = i + '|' + (c || '') + '|' + (e || ''), y = butins.get(k); if (!y) butins.set(k, [i, q ? [q] : [], c, e]); else if (q && !y[1].includes(q)) y[1].push(q); }
-      const l = [...butins.values()].sort((a, b) => (parseFloat(b[2]) || 0) - (parseFloat(a[2]) || 0)).map(([i, q, c, e]) => [i, [q.length && `x${q.join(L(' ou x', ' or x'))}`, e && e.replace(/^Drop Count: /, ''), c && chance(c)].filter(Boolean).join(', ')]);
+      const l = [...butins.values()].sort((a, b) => (parseFloat(b[2]) || 0) - (parseFloat(a[2]) || 0)).map(([i, q, c, e]) => [i, q, c, e && e.replace(/^Drop Count: /, '')]);
       const ile = Moyens.ILES[m.i], perdu = ile && !s.ou?.length && !x.h.includes('slayers/') && !x.situe;
-      return { ...x, dit: perdu ? ile + '.' : x.dit, h: (m.d ? `<p lang="en">${m.d.map(esc).join('<br>')}</p>` : '') + (m.t ? `<p>${L('Type', 'Type')}${P} <b lang="en">${esc(m.t)}</b></p>` : '')
-        + (col.length ? titre(L('En chiffres', 'Numbers')) + `<div class="q-duel"><table><thead><tr>${noms ? `<th scope="col">${L('Version', 'Version')}</th>` : ''}${col.map(([n]) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${v.map(y => `<tr>${noms ? `<th scope="row">${esc(y[4] || s.n)}</th>` : ''}${col.map(([, k]) => `<td>${y[k] ? nf.format(y[k]) : non}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '')
+      return { ...x, dit: perdu ? ile + '.' : x.dit, h: (m.d ? `<p lang="en">${m.d.map(esc).join('<br>')}</p>` : '') + (m.t && !r?.wiki ? `<p>${L('Type', 'Type')}${P} <b lang="en">${esc(m.t)}</b></p>` : '')
+        + (col.length && !(r?.wiki && v.length === 1) ? titre(L('En chiffres', 'Numbers')) + `<div class="q-duel"><table><thead><tr>${noms ? `<th scope="col">${L('Version', 'Version')}</th>` : ''}${col.map(([n]) => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody>${v.map(y => `<tr>${noms ? `<th scope="row">${esc(y[4] || s.n)}</th>` : ''}${col.map(([, k]) => `<td>${y[k] ? nf.format(y[k]) : non}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '')
         + (m.a ? titre(L('Ses attaques', 'Its attacks')) + `<div lang="en">${liste(m.a.map(([n, t, e]) => `<b>${esc(n)}</b>${e ? ` (${esc(e)})` : ''}: ${esc(t)}`))}</div>` : '')
-        + (l.length ? x.h.replace(/<!--b-->[\s\S]*<!--\/b-->/, () => titre(L('Butins', 'Drops')) + objets(l) + `<p class="releve">${L('Chances de base, sans Magic Find, d’après NotEnoughUpdates.', 'Base chances, without Magic Find, from NotEnoughUpdates.')}</p>`) : x.h) };
+        + (l.length ? x.h.replace(/<!--b-->[\s\S]*<!--\/b-->/, () => titre(L('Butins', 'Drops')) + butinsEnTableau(l) + `<p class="releve">${L('Chances de base, sans Magic Find, d’après NotEnoughUpdates. Valeur d’un exemplaire, au prix du moment.', 'Base chances, without Magic Find, from NotEnoughUpdates. Value of one item, at current prices.')}</p>`) : x.h) };
     },
     lieuDe(s) {
       const x = s.ou?.[0], p = x?.z[0], quand = Moyens.condition(window.PROVENANCES.m[s.n] ?? window.PROVENANCES.m[x?.n]), butins = (quand ? `<p><b>${L('Condition :', 'Condition:')}</b> ${esc(quand)}.</p>` : '') + '<!--b-->' + (s.b.length ? titre(L('Butins connus', 'Known drops')) + objets(s.b.slice(0, 40).map(([i, c]) => [i, c ? chance(c) : ''])) + `<p class="releve">${L("Butins des objets suivis par le site seulement : la liste peut être incomplète.", 'Only drops of items this site follows: the list may be incomplete.')}</p>` : '') + '<!--/b-->';
@@ -233,7 +237,7 @@
       + `<p class="releve">${L("Valeurs lues dans le texte du jeu, objets sans amélioration. Non comptés : étoiles, niveaux de Skills, arbres de compétences, boutiques d'essence, maires. Un prix est celui du moment, un objet sans prix ne se vend pas ou n'est pas en vente en ce moment.", 'Values come from the in-game text, for items with no upgrades. Not included: stars, Skill levels, skill trees, essence shops and mayors. Prices are current; an item with no price is not tradable or not for sale right now.')}</p>` + boutons };
   }
 
-  window.Fiches = { I, R, TYPES, adresse, objets, titre, liste, FAMILIERS };
+  window.Fiches = { I, R, TYPES, adresse, objets, titre, liste, FAMILIERS, STAT, SECONDAIRE, conditions, LX, monstre, situer: co };
   if (!$('s-reponse')) return; // wiki.html : seulement les fiches
   const puces = (l, t) => l.length ? `${titre(t)}<p class="q-autres">${l.map((s, k) => `<button type="button" class="mini" data-autre="${k}">${esc(s.n)} <small>${TYPES[s.g]}</small></button>`).join('')}</p>` : '';
   let courant = null, autres = [];

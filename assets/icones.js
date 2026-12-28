@@ -318,6 +318,6 @@ PHOENIX=oiseau,f0802a,f8d850,d23b22;AMMONITE=ver,b88a68,f0d8b8,8a5a3c;EERIE=espr
     return `<svg class="ic${n16(s)}" viewBox="0 0 16 16" aria-hidden="true"><image href="${u}" width="16" height="16"/></svg>`;
   }
   const objet = (i, rang, cat) => image(spec(i, window.APPARENCES, rang, cat));
-  return { raretes: RARE, spec, peindre, image, objet, creature: n => image(visage(creature(n) || 'simple,b8c0c8')), formes: Object.keys(D), cubes: Object.keys(T), visages: F, types: MAT, creatures: CREATURES };
+  return { raretes: RARE, spec, peindre, image, objet, creature: n => image(visage(creature(n) || 'simple,b8c0c8')), creatureDe: creature, tete: v => image(visage(v)), couleur: rvb, ton, bruit: h2, formes: Object.keys(D), cubes: Object.keys(T), visages: F, types: MAT, creatures: CREATURES };
 })();
 if (typeof module === 'object') module.exports = Icones;

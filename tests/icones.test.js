@@ -6,8 +6,8 @@ test('icônes : tout objet connu a un dessin valide et non vide', () => {
   for (const i of new Set([...Object.keys(window.JEU.noms), ...Object.keys(window.FLIPS.noms), ...Object.keys(window.COLLECTIONS.noms), ...Object.keys(window.PRIX.p), ...Object.keys(window.HDV.p), ...window.FLIPS.eclats.map(e => e.b)])) vus.set(s(i, 'RARE'), i);
   for (const [x, i] of vus) {
     const [f, ...c] = x.split(','), [n, v] = f.split(':');
-    assert.ok(connus.has(n), `${i} : ${x}`); if (v) assert.ok(I.visages[v], `${i} : ${x}`);
-    c.slice(0, 3).forEach(k => assert.match(k, /^([0-9a-f]{6})?$/, `${i} : ${x}`));
+    assert.ok(connus.has(n), `${i} : ${x}`); if (v) assert.ok(I.visages[v] || n !== 'tete' && I.formes.includes(v), `${i} : ${x}`);
+    c.filter((_, k) => k !== 3).forEach(k => assert.match(k, /^([0-9a-f]{6})?$/, `${i} : ${x}`));
     assert.ok(I.peindre(x).d.some((o, k) => k % 4 === 3 && o), `${i} vide`);
   }
 });
@@ -28,9 +28,18 @@ test('icônes : ni faux papier, ni faux meuble, et peu de dessins neutres', () =
   const neutres = noms.filter(i => /^(brut|tete:simple),/.test(I.spec(i, A, 'COMMON', cats[i])) && !/^ROUGH_/.test(i)); assert.ok(neutres.length <= 70, `${neutres.length} objets au dessin neutre : ${neutres.join(' ')}`);
 });
 test('icônes : un objet inconnu garde un dessin neutre, sans rien inventer', () => { assert.equal(s('OBJET_XYZQ', 'COMMON'), 'brut,b8c0c8'); assert.equal(I.spec('OBJET_XYZQ', undefined, 'COMMON'), 'brut,b8c0c8'); assert.ok(I.peindre('forme_absente,4fd0cc').d.some(Boolean)); });
+test('icônes : le tableau scripts/dessins.txt est bien recopié dans data/icones.js, un seul dessin par objet', () => {
+  const l = require('node:fs').readFileSync(require.resolve('../scripts/dessins.txt'), 'utf8').split('\n').filter(x => x && x[0] !== '#').map(x => x.split(' = '));
+  assert.deepEqual(A.o, Object.fromEntries(l.map(([d, i]) => [d, i.replaceAll(' ', ',')])));
+  const ids = l.flatMap(x => x[1].split(' ')); assert.equal(new Set(ids).size, ids.length); assert.ok(ids.length > 2200);
+});
+test('icônes : emblèmes, runes et teintures', () => {
+  assert.match(s('BAT_TALISMAN'), /^medaille:chauve/); assert.match(s('MUSIC_RUNE;2'), /^rune:disque/); assert.match(s('DYE_CARMINE'), /^teinture,[0-9a-f]{6}$/);
+  const px = x => Buffer.from(I.peindre(x).d).toString('base64'); assert.notEqual(px('medaille:chauve,c8ced6'), px('medaille:loup,c8ced6')); assert.notEqual(px('medaille,c8ced6'), px('medaille:epee,c8ced6'));
+});
 test('icônes : aucune forme dessinée sans objet pour la montrer', () => {
-  const src = require('node:fs').readFileSync(require.resolve('../assets/icones.js'), 'utf8').split('// </formes>')[1];
-  assert.deepEqual(I.formes.filter(f => !new RegExp(`['\\x60=;]${f}\\b|\\b${f}: \\[`).test(src)), []);
+  const src = require('node:fs').readFileSync(require.resolve('../assets/icones.js'), 'utf8').split('// </formes>')[1], posees = new Set(Object.keys(A.o).flatMap(x => x.split(',')[0].split(':')));
+  assert.deepEqual(I.formes.filter(f => !posees.has(f) && !new RegExp(`['\\x60=;]${f}\\b|\\b${f}: \\[`).test(src)), []);
   for (const e of ['CROWN_OF_AVARICE', 'FIRST_MASTER_STAR', 'GIANTS_SWORD']) assert.notEqual(s(e), s('HYPERION'), e);
   assert.equal(new Set(['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH'].map(n => s(n + '_MASTER_STAR'))).size, 5);
 });

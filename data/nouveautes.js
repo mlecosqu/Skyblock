@@ -2,6 +2,9 @@
 // À compléter à chaque mise en ligne qui change quelque chose pour un joueur, avec des mots de joueur. Pas de travail interne.
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
+  { d: '2026-12-28', l: [
+    ['ajout', L('Reforges et gemmes : quoi changer, pièce par pièce', 'Reforges and gems: what to change, piece by piece'), L('Avec ton profil, la page montre « avant → après » pour chaque reforge et chaque gemme, avec le gain et le prix. Choisis ton but et ta dépense maximale. Les emplacements à ouvrir sont comptés.', 'With your profile, the page shows “before → after” for every reforge and gem, with the gain and the price. Pick your goal and the most you want to spend. Slots to unlock are counted.'), 'reforges.html'],
+  ] },
   { d: '2026-12-27', l: [
     ['mieux', L('Les crafts en toutes lettres', 'Crafting recipes spelled out'), L('Sous chaque grille : le nom, la quantité et la répartition de chaque ingrédient, puis ce qu’il faut fabriquer avant, dans l’ordre.', 'Under every grid: the name, amount and placement of each ingredient, then what to craft first, in order.'), 'objet.html#MEDIUM_FISHING_NET'],
     ['corrige', L('Boosters de Foraging : vrai prix', 'Foraging boosters: the real price'), L('Dans « Tout maxer », le coût pour les poser à l’enclume est compté : 250 000 coins pour un Sweep Booster, 10 000 pour un Foraging Fortune Booster. Les valeurs du booster de fortune simple suivent la version 0.27 du jeu.', 'In “Max everything”, the anvil cost to apply them is now counted: 250,000 coins for a Sweep Booster, 10,000 for a Foraging Fortune Booster. The basic fortune booster now uses its 0.27 values.'), 'metiers.html#foraging/maxer'],

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Reforges : la meilleure pour chaque objet : SkyMentor</title>
-<meta name="description" content="Choisis un objet et ce que tu veux améliorer : la reforge la plus forte, la moins chère qui fait presque aussi bien, et pourquoi.">
-<meta property="og:title" content="Reforges : la meilleure pour chaque objet : SkyMentor">
-<meta property="og:description" content="Choisis un objet et ce que tu veux améliorer : la reforge la plus forte, la moins chère qui fait presque aussi bien, et pourquoi.">
+<title>Reforges et gemmes : quoi changer sur ton stuff : SkyMentor</title>
+<meta name="description" content="Ce que tu peux changer sur chaque pièce : la meilleure reforge et les meilleures gemmes selon ton but, tes stats et ton budget, avec le prix.">
+<meta property="og:title" content="Reforges et gemmes : quoi changer sur ton stuff : SkyMentor">
+<meta property="og:description" content="Ce que tu peux changer sur chaque pièce : la meilleure reforge et les meilleures gemmes selon ton but, tes stats et ton budget, avec le prix.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://skymentor.app/fr/reforges.html">
 <link rel="alternate" hreflang="en" href="https://skymentor.app/reforges.html">
@@ -25,14 +25,15 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body data-page="reforges.html">
-<main><section class="bande" id="outil"><h1>Reforges</h1>
-<p>La meilleure reforge dépend de l’objet, de tes stats et de ton but.</p>
+<main><section class="bande" id="outil"><h1>Reforges et gemmes</h1>
+<p>La meilleure reforge et les meilleures gemmes dépendent de l’objet, de tes stats et de ton but.</p>
 <div id="miens"></div>
+<h2 id="autre" tabindex="-1">Choisir un objet</h2>
 <form id="f-rf"><div class="champs filtre"><label>Objet<input id="objet" list="noms" autocomplete="off" aria-describedby="o-dit" placeholder="Hyperion, Necron's Helmet…"></label><label>Ou son type<select id="genre"></select></label><label>Rareté<select id="rarete"></select></label><label>Ce que tu veux améliorer<select id="but"></select></label></div>
 <datalist id="noms"></datalist><p id="o-dit" role="status"></p>
 <details class="mod" id="stats"><summary>Tes stats</summary><div class="champs filtre" id="stats-c"></div><p class="d-note" id="stats-d"></p></details></form>
 <div id="res"></div>
-<details class="aide"><summary>Comment c’est calculé ?</summary><p>Dégâts : Damage, Strength, Crit Chance (100 % au plus), Crit Damage, Attack Speed et Ferocity réunis, coups en continu. Sorts : Intelligence et Ability Damage, en supposant que le sort profite de toute ton Intelligence. Le jeu arrondit la vitesse des coups d’épée : un petit gain d’Attack Speed peut ne rien changer.</p><p>Seuls les effets sans condition sont comptés (Ancient, Withered, Loving, Renowned, Perfect). Les autres sont affichés avec le texte du jeu, en anglais.</p><p>Au forgeron, une reforge simple coûte 500 coins et sort au hasard, avec la même chance pour toutes : le prix affiché est une moyenne, tu peux avoir plus ou moins de chance. Poser une pierre coûte selon la rareté de la pierre. Une nouvelle reforge remplace l’ancienne.</p><p>Règles : <a href="https://hypixelskyblock.minecraft.wiki/w/Reforging">wiki, page Reforging</a>, lue le 27 décembre 2026. Rien n’a été vérifié en jeu.</p></details>
+<details class="aide"><summary>Comment c’est calculé ?</summary><p>Dégâts : Damage, Strength, Crit Chance (100 % au plus), Crit Damage, Attack Speed et Ferocity réunis, coups en continu. Sorts : Intelligence et Ability Damage, en supposant que le sort profite de toute ton Intelligence. Le jeu arrondit la vitesse des coups d’épée : un petit gain d’Attack Speed peut ne rien changer.</p><p>Seuls les effets sans condition sont comptés (Ancient, Withered, Loving, Renowned, Perfect). Les autres sont affichés avec le texte du jeu, en anglais.</p><p>Au forgeron, une reforge simple coûte 500 coins et sort au hasard, avec la même chance pour toutes : le prix affiché est une moyenne, tu peux avoir plus ou moins de chance. Poser une pierre coûte selon la rareté de la pierre. Une nouvelle reforge remplace l’ancienne.</p><p>Règles : <a href="https://hypixelskyblock.minecraft.wiki/w/Reforging">wiki, page Reforging</a>, lue le 27 décembre 2026. Rien n’a été vérifié en jeu.</p><p>Gemmes : chaque emplacement n’accepte que certaines gemmes, et la valeur monte avec la rareté de l’objet. Le prix compte la gemme, l’ouverture de l’emplacement et le retrait de l’ancienne gemme. True Defense n’est pas comptée dans « Survie ». Les gemmes sont choisies l’une après l’autre : un mélange un peu meilleur peut exister. Règles : <a href="https://hypixelskyblock.minecraft.wiki/w/Gemstone_Slot">wiki, page Gemstone Slot</a>, lue le 28 décembre 2026.</p></details>
 <p id="releve" class="releve" role="status"></p>
 </section></main>
 <script src="../assets/langue.js"></script>
@@ -43,11 +44,13 @@
 <script src="../data/collections.js"></script>
 <script src="../data/icones.js"></script>
 <script src="../data/reforges.js"></script>
+<script src="../data/gemmes.js"></script>
 <script src="../assets/calc.js"></script>
 <script src="../assets/commun.js"></script>
 <script src="../assets/icones.js"></script>
 <script src="../assets/objets.js"></script>
 <script src="../assets/reforges-calc.js"></script>
+<script src="../assets/gemmes-calc.js"></script>
 <script src="../assets/reforges.js"></script>
 </body>
 </html>

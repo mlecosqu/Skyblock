@@ -323,7 +323,8 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 /* SkyBlock Level. */
 #outil .nv-l,#outil .nv-s{list-style:none;margin:10px 0;padding:0}#outil .nv-l li{display:flex;justify-content:space-between;gap:12px;max-width:640px;margin:0;padding:8px 0;border-bottom:1px solid var(--trait)}.nv-l b{white-space:nowrap}
 #outil .nv-s li{max-width:none;margin:0;padding:10px 0;border-bottom:1px solid var(--trait)}.nv-n{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.nv-s small{display:block;font-size:14px}.nv-g summary small{font-weight:400}.nv-c{display:flex;flex-wrap:wrap;gap:4px 20px}
-/* Reforges. */
+/* Reforges et gemmes : une carte par pièce, « avant → après » en clair. */
+.rf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;margin:0 0 16px;align-items:start}.rf-p{border:1px solid var(--trait);border-radius:10px;padding:14px 16px}.rf-p header{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 12px;align-items:center}.rf-p header>.dessin{grid-row:1/3}.rf-p header>:not(.dessin){grid-column:2}.rf-p header svg,.rf-p header img{display:block;width:36px;height:36px}.rf-p h3{margin:0;font-size:18px}#outil .rf-p .mx-suite li:last-child{border-bottom:0}.rf-v{display:block}.rf-v s{color:var(--doux)}.rf-t{font-size:18px}
 .rf-m{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin:0 0 16px}.rf-m button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}.rf-m button small{color:inherit}.rf-m svg,.rf-m img{display:block;width:32px;height:32px}.rf-m small,.rf-l small{display:block;font-weight:400}.rf-l li>b{text-align:right}.rf-l li>div{min-width:0}
 
 /* Bestiary : une ligne par famille, le détail au clic. */

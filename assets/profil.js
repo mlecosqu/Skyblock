@@ -111,6 +111,8 @@ const Profil = (() => {
   // Niveau d'un attribut d'après les éclats déjà absorbés.
   const niveauAttribut = (n, eclats) => niveau(n, eclats);
   const cleAttribut = nom => nom.replace(/ \(.*/, '').toLowerCase().replace(/[^a-z]+/g, '_');
+  // Gemmes posées et emplacements ouverts, pour la page Reforges. Même lecture que GemmesCalc.lire.
+  const gemmesDe = e => { const x = objet(e.gems), p = {}; for (const [k, v] of Object.entries(x)) if (/^[A-Z]+_\d+$/.test(k) && typeof (v?.quality || v) === 'string') { p[k] = v?.quality || v; if (typeof x[k + '_gem'] === 'string') p[k + '_gem'] = x[k + '_gem']; } if (Array.isArray(x.unlocked_slots)) p.unlocked_slots = x.unlocked_slots.map(String); return p; };
   const gemmes = (e, sorte) => Object.entries(objet(e.gems)).filter(([k, v]) => k.startsWith(sorte + '_') && (v?.quality || v) === 'PERFECT').length;
 
   // Règles de « Tout maxer » : ligne → niveau trouvé dans le profil. Types :
@@ -198,6 +200,6 @@ const Profil = (() => {
     const sl = objets('slayers-xp'); for (const x of D.SLAYERS.l) { const v = r.slayers[x.id] ?? r.slayers[x.cle]; if (v !== undefined) sl[x.id] = Math.max(sl[x.id] || 0, Math.floor(v)); } s['slayers-xp'] = sl;
     return s;
   }
-  return { liste, lire, musee, classerMusee, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
+  return { gemmesDe, liste, lire, musee, classerMusee, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
 })();
 if (typeof module !== 'undefined') module.exports = Profil;

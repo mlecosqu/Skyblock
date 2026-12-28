@@ -73,15 +73,14 @@ const dessins=Object.fromEntries(Object.entries(V).map(([k,o])=>{const g=lame(o)
  b([[2,11],[5,6],[11.5,1],[11.9,13],[9.5,10.5],[8.5,16],[6,12.5],[4.5,18],[2,15]],A);b([[1,7],[2,1.5],[4.5,4],[4.5,8]],A);b([[0,5],[4,5.5],[5,9],[4.5,16],[2,20],[0,21]],A);
  for(const s of[-1,1]){t.P(s<0?17:22,9,'ffffff');t.P(s<0?17:22,10,'ffffff');t.P(s<0?18:21,10,'ffffff');t.P(s<0?18:21,13,'ffffff');}for(const x of[18,19,20,21])t.P(x,12,'0b2436');
  for(const[x,y]of[[10,20],[29,19],[26,22],[14,2],[25,1]])t.P(x,y,'6fe0ff');dessins.BAT_WAND=t.g}
-// Terminator : arc de métal noir, trois flèches, corde rouge.
-{const t=toile(),M=['0b0b10','2a2833','4c4959','8d89a0'],c=u=>-22+Math.pow(Math.abs(u-31)/26,2)*22;
- t.couche((u,v)=>u>=6&&u<=56&&(Math.abs(v-2)<=.6),(u)=>u%6<2?'ffd0c0':'ff3b3b','6e0f18');
- for(const[a,k]of[[31,0],[21,-.35],[41,.35]]){t.couche((u,v)=>v<=1&&v>=-19&&Math.abs(u-(a+k*-(v-2)*.6))<=1,(u,v)=>v>-3?'ff3b3b':v<-14?'ff8a8a':'8d89a0',null)}
- t.couche((u,v)=>u>=5&&u<=57&&Math.abs(v-c(u))<=7-Math.abs(u-31)/7,M);
- for(const p of[[[13,-10],[7,-25],[21,-17]],[[49,-10],[55,-25],[41,-17]]])t.couche((u,v)=>dans(p,u+.01,v+.01),M);
- for(const u0 of[15,23,39,47])t.couche((u,v)=>Math.abs(u-u0)<=1&&Math.abs(v-c(u0))<=3,'ff3b3b','6e0f18');
- joyau(t,5.5,5.5,3.2,['a3122c','ff3b3b','ffd0c0'],'0b0b10');
- dessins.TERMINATOR=t.g}
+// Terminator : un grand arc à cornes, bandé, trois flèches parallèles posées sur la corde.
+{const t=toile(),M=['0b0b10','2a2833','4c4959','9a96ae'],c=u=>-13+Math.pow(Math.abs(u-31)/27,2)*15;
+ t.couche((u,v)=>u>=4&&u<=58&&Math.abs(v-c(u))<=5.8-Math.abs(u-31)/9,M);
+ for(const p of[[[12,-4],[6,-14],[18,-10]],[[50,-4],[56,-14],[44,-10]]])t.couche((u,v)=>dans(p,u+.01,v+.01),M);
+ for(const u0 of[17,45])t.couche((u,v)=>Math.abs(u-u0)<=1.5&&Math.abs(v-c(u0))<=3.5,'ff3b3b','6e0f18');
+ const corde=u=>5+(1-Math.abs(u-31)/27)*9;t.couche((u,v)=>u>=5&&u<=57&&Math.abs(v-corde(u))<=1,'ff5a5a',null);
+ for(const[u0,a,b]of[[21,-19,11],[41,-19,11],[31,-27,15]]){t.couche((u,v)=>Math.abs(u-u0)<=1&&v>=a+4&&v<=b,(u,v)=>v>b-4?'ff3b3b':u<u0+1?'f4ead0':'c9b285',null);t.couche((u,v)=>v>=a&&v<=a+5&&Math.abs(u-u0)<=(v-a)*.7+.5,(u)=>u<=u0?'ffffff':'aab4c4','0b0b10')}
+ joyau(t,(31-6)/2-.0,31-(31+6)/2,2.4,['a3122c','ff3b3b','ffd0c0'],'0b0b10');dessins.TERMINATOR=t.g}
 // Plastrons, vus de face.
 const plastron=(M,suite)=>{const t=toile();t.face([[0,9],[6,8],[10,11],[9.2,20],[10,29],[0,29]],M);suite(t);t.couche((u,v,x,y)=>dans([[0,5],[4.6,5],[3.6,10],[0,12]],Math.abs(x-15.5),y+.5),()=>null,M[0]);return t.g};
 dessins.POWER_WITHER_CHESTPLATE=plastron(['2a070c','7d141d','c62f2b','ff7a5c'],t=>{const K=['100d14','2c2834','4f495c','8f879e'];

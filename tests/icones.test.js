@@ -30,3 +30,7 @@ test('icônes : les légendaires dessinés à la main sont ceux du générateur,
   }
   assert.equal(s('STARRED_HYPERION').split(',')[0], 'legende:HYPERION');
 });
+test('icônes : la forme suit le type du jeu, pas le nom', () => {
+  for (const [f, l] of Object.entries({ arc: 'BINGBOW SOULS_REBOUND SPIDER_QUEENS_STINGER STARRED_SPIDER_QUEENS_STINGER JUJU_SHORTBOW', epee: 'BONE_REAVER EARTH_SHARD WITHER_CLOAK BINGOLIBUR', dague: 'SILVERTWIST_KARAMBIT SILVER_LACED_KARAMBIT', pioche: 'BINGONIMBUS_2000', baton: 'TRIBAL_SPEAR', collier: 'MAGMA_LORD_GAUNTLET', ceinture: 'MANGROVE_VINE THE_PRIMORDIAL STARRED_THE_PRIMORDIAL', cape: 'PEST_VEST GOLDEN_FLEECE' })) for (const i of l.split(' ')) assert.equal(s(i, 'LEGENDARY').split(/[,:]/)[0], f, i);
+  assert.match(s('REAPER_MASK', 'LEGENDARY'), /masque/);
+});

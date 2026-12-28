@@ -45,7 +45,7 @@
     }
     if (veut('musee')) {
       const C = window.COLLECTIONS, fait = new Set(); for (const k of collections) if (k.startsWith('m:')) for (let i = k.slice(2), n = 0; i && n < 20; i = C.suite[i], n++) fait.add(i);
-      const miens = new Set(Plan.dons(C, collections, garde?.ids || [], Object.values(garde?.s?.tenue || {}).map(x => x.id), i => Moyens.meilleur(i)?.c).l.map(x => x.id)), dons = [];
+      const miens = new Set(Plan.dons(C, collections, garde?.ids || [], Object.values(garde?.s?.tenue || {}).map(x => x.id), i => Moyens.meilleur(i)?.c, garde?.dons || []).l.map(x => x.id)), dons = [];
       for (const [cat, x] of Object.entries(C.musee)) if (cat !== 'special') for (const id of x) if (!fait.has(id) && C.xp[id]) { const p = (C.sets[id] || [id]), c = miens.has(id) ? 0 : p.map(i => Moyens.meilleur(i)?.c).reduce((a, y) => a === null || !fini(y) ? null : a + y, 0), avec = []; for (let i = C.suite[id], n = 0; i && n < 20; i = C.suite[i], n++) avec.push(i); dons.push({ id, c, g: C.xp[id], avec, p }); }
       for (const x of K.panier(dons, v).pris) l.push({ c: x.c, g: x.g, i: x.p[0], n: esc(x.p.length > 1 ? L(`${joli(x.p[0])} et le reste du set`, `${joli(x.p[0])} and the rest of the set`) : joli(x.id)), d: miens.has(x.id) ? L('Musée, tu l’as déjà', 'Museum, you already have it') : L('Musée', 'Museum'), h: 'collections.html#musee/' + encodeURIComponent(x.id), s: 'musee' });
     }

@@ -87,3 +87,13 @@ test('armes : texte lu dans l’inventaire et l’Ender Chest, puis dégâts cal
   assert.deepEqual(r.armes.map(a => a.id), ['VOIDEDGE_KATANA']); const a = S.arme(r.armes[0].id, r.armes[0].l, r.armes[0].ench, (global.window || global).FRAPPE);
   assert.deepEqual([a.x, a.e, a.s], [{ enderman: 3 }, { enderman: 40 }, { deg: 155, force: 60 }]); assert.equal(Math.round(S.meilleure({}, [a], 'enderman', { combat: 10 }).coup), Math.round(160 * 1.6 * 1.8 * 3));
 });
+test('donnables : emplacement de chaque objet, et « non lu » au lieu de « tu n’en as pas »', async () => {
+  global.L = L; require('../data/collections.js'); const C = W.COLLECTIONS, K = require('../assets/collections-calc.js');
+  const lis = inventory => P.lire(rep({ ...membre, inventory }), UUID, null, W.METIERS.niveaux);
+  const r = await lis({ inv_contents: sac([{ id: 'ROGUE_SWORD', modifier: 'sharp' }, { id: 'ROGUE_SWORD' }, { id: 'PAS_UN_DON' }]), ender_chest_contents: sac([{ id: 'ROGUE_SWORD' }, { id: 'STARRED_BAT_WAND', upgrade_level: 5 }]), backpack_contents: { 0: sac([{ id: 'SPIDER_SWORD' }]), 1: { data: 'abîmé' } } }), ou = P.emplacements(r.objets, C);
+  assert.deepEqual(ou, { ROGUE_SWORD: ['inventaire', 'Ender Chest'], BAT_WAND: ['Ender Chest'], SPIDER_SWORD: ['sac à dos'] });
+  assert.ok(!r.nonLus.includes('inventaire') && !r.nonLus.includes('Ender Chest')); for (const x of ['coffre personnel', 'garde-robe', 'accessoires', 'sac à dos']) assert.ok(r.nonLus.includes(x), x);
+  const m = await P.musee({ members: { [UUID]: { items: { SPIDER_SWORD: {}, PUFFERFISH_HAT_CELEBRATION: {} } } } }, UUID), d = P.classerMusee(m, C); assert.deepEqual(d, { ok: ['SPIDER_SWORD', 'PUFFERFISH_HAT'], inconnus: [] });
+  assert.deepEqual(K.donnables(C, [], ou, d.ok).l.map(x => x.id).sort(), ['BAT_WAND', 'ROGUE_SWORD']);
+  const ferme = await lis(undefined); assert.deepEqual(ferme.sacs, []); assert.equal(ferme.nonLus.length, 11, 'inventaires fermés : tout est non lu'); assert.deepEqual(P.emplacements(ferme.objets, C), {});
+});

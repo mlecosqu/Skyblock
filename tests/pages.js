@@ -272,6 +272,10 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       const total = parseInt((await pg.innerText('#c-panier p')).match(/pour ([\d\s]+) coins/)[1].replace(/\s/g, ''), 10); if (!(total > 0 && total <= 20e6)) pb.push('collections : budget dépassé ' + total);
       await pg.fill('#c-q', 'speed'); await pg.selectOption('#c-liste [data-a]', '1'); if (parseInt((await pg.innerText('#c-tuiles b')).replace(/\s/g, ''), 10) !== e0 + 5) pb.push('collections : Accessory Power mal compté');
       await pg.fill('#c-budget', 'abc'); if (!/non compris/.test(await pg.innerText('#c-panier'))) pb.push('collections : budget invalide accepté'); await pg.fill('#c-budget', '');
+      await pg.fill('#c-q', ''); await pg.check('#a-quete'); await saine('accessoires de quêtes');
+      { const tx = await pg.innerText('#c-liste'); if (await pg.locator('#c-liste li').count() !== 12 || !/Quête : Dungeon Hub Racing/.test(tx) || !/Quête : Romero and Juliette/.test(tx) || /Speed/.test(tx)) pb.push('collections : filtre des quêtes'); }
+      if (out) await pg.screenshot({ path: `${out}/collections-quetes-${nom}.png`, fullPage: true });
+      await pg.uncheck('#a-quete'); for (const id of ['LYNX_TALISMAN', 'SOUL_CAMPFIRE_TALISMAN_3']) { await aller('accessoires/' + id); await saine(id); if (!/Dungeon Hub Racing|Trial of Blue Flames/.test(await pg.innerText('#fiche .moyens'))) pb.push('collections : quête absente de la fiche ' + id); }
       for (const id of ['SPEED_RELIC', 'HEGEMONY_ARTIFACT', 'ABICASE_REZAR', 'TINY_DANCER', 'POWDER_OF_THE_PEOPLE']) { await aller('accessoires/' + id); await saine(id); }
       await aller('musee'); await pg.fill('#c-budget', '50M'); await saine('panier du musée'); if (!/SkyBlock XP/.test(await pg.innerText('#c-panier'))) pb.push('collections : panier du musée absent'); if (out) await pg.screenshot({ path: `${out}/collections-panier-${nom}.png`, fullPage: true });
       await aller('poissons/SHRIMP_THE_FISH'); await saine('poisson');

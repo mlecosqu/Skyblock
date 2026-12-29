@@ -3,6 +3,7 @@
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
   { d: '2026-12-29', l: [
+    ['ajout', L('Les accessoires donnés par les quêtes', 'Accessories given by quests'), L('Dans l’onglet Accessoires, un filtre montre ceux qu’une quête ou une épreuve donne, avec son nom. La fiche de chaque accessoire le dit aussi : Cat Talisman, Campfire Badge, Ring of Love, King Talisman et d’autres.', 'In the Accessories tab, a filter shows the ones a quest or challenge gives, with its name. Each accessory’s page says so too: Cat Talisman, Campfire Badge, Ring of Love, King Talisman and more.'), 'collections.html#accessoires'],
     ['corrige', L('Donjons : le bon familier pour le mage', 'Dungeons: the right pet for mages'), L('L’Ender Dragon passait devant le Sheep, à tort. Le stuff des guides remet le Sheep en premier de Master 1 à Master 3, et les sets calculés jugent le mage au clic droit sur 10 secondes au lieu de 5 : les sorts moins chers comptent enfin. D’autres pièces conseillées au mage peuvent changer.', 'The Ender Dragon wrongly ranked above the Sheep. The guide gear puts the Sheep first again from Master 1 to Master 3, and calculated sets now judge right-click mages over 10 seconds instead of 5, so cheaper spells finally count. Other suggested mage pieces may change.'), 'donjons.html#stuff'],
   ] },
   { d: '2026-12-28', l: [

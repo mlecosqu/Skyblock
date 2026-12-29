@@ -17,7 +17,8 @@
     if (!page) {
       // Accueil : trois évènements, ceux que le joueur suit d'abord. Les très longs (plusieurs mois du jeu) n'y prennent pas de place.
       const l = [...encours.filter(x => x.p[0][1] - x.p[0][0] < 864e5), ...avenir], s = x => suivis.includes(x.e.id) ? 0 : 1;
-      $('ev-l').innerHTML = l.sort((a, b) => s(a) - s(b)).slice(0, 3).map(x => `<li${x.encours ? ' class="encours"' : ''}><a href="evenements.html#${x.e.id}">${tete(x)}</a></li>`).join(''); return;
+      const [une, ...apres] = l.sort((a, b) => s(a) - s(b)).slice(0, 3), quand = x => x.p[0][x.encours ? 1 : 0], dit = x => (x.encours ? L('Jusqu’à ', 'Until ') : '') + heure(quand(x)); if (!une) return;
+      $('ev-l').innerHTML = `<a class="w-image${une.encours ? ' encours' : ''}" href="evenements.html#${une.e.id}">${Icones.image(une.e.ic)}<b>${esc(une.e.n)}</b><span>${une.encours ? L('Encore ', 'Ends in ') : L('Dans ', 'In ')}${reste(quand(une))}</span><small>${dit(une)}</small></a>${apres.length ? `<h3 class="w-inter">${L('À suivre', 'Coming up')}</h3><ul>${apres.map(x => `<li${x.encours ? ' class="encours"' : ''}><a href="evenements.html#${x.e.id}"><span>${esc(x.e.n)}<small>${dit(x)}</small></span>${reste(quand(x))}</a></li>`).join('')}</ul>` : ''}`; return;
     }
     const ouverts = new Set([...document.querySelectorAll('#ev details[open]')].map(d => d.id)), foyer = document.activeElement?.closest?.('#ev details')?.id, bouton = document.activeElement?.dataset?.suivre;
     const bloc = (titre, l) => l.length ? `<h2>${titre}</h2><ul class="ev">${l.map(x => `<li${x.encours ? ' class="encours"' : ''}><details id="${x.e.id}"${ouverts.has(x.e.id) ? ' open' : ''}><summary>${tete(x)}</summary>${detail(x)}</details></li>`).join('')}</ul>` : '';

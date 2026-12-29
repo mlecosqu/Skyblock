@@ -181,6 +181,27 @@ const ArbresCalc = (() => {
   const apport = (A, c, niv, id) => { const s = { ...niv }; delete s[id]; return Math.exp(score(A, c, niv) - score(A, c, s)) - 1; };
   // Ce qu'il faut changer entre l'arbre du joueur et l'arbre conseillé.
   const ecart = (A, moi, niv) => ({ retirer: A.perks.filter(p => moi[p[0]] && !niv[p[0]]).map(p => p[0]), ajouter: Object.keys(niv).filter(i => !moi[i]), monter: Object.keys(niv).filter(i => moi[i] && moi[i] < niv[i]), baisser: Object.keys(niv).filter(i => moi[i] > niv[i]) });
-  return { cout, total, effet, coeur, jetons, but, reglage, cases, relie, ensemble, optimiser, ordre, ouvre, apport, suivants, score, facteurs, utile, niveaux, ecart, apports };
+  // Poudre pour finir : cible = { id: niveau }, ou rien pour tous les perks au maximum ; le cœur va jusqu'à son dernier niveau.
+  // Une réinitialisation rend la poudre des perks, pas celle du cœur : celle déjà mise dans n'importe quel perk compte donc pour la cible. Jamais d'addition entre monnaies ; un coût inconnu rend le total inconnu (null).
+  const coutConnu = p => p[4] < 2 || !!p[6] || !!opt(p).lin;
+  function reste(A, c, moi, cible) {
+    const r = {}, k = borne(c.coeur || 1, 1, A.coeurs.couts.length);
+    for (const m in A.monnaies) {
+      const l = A.perks.filter(p => p[5] === m), vise = p => cible ? cible[p[0]] || 0 : p[4], flou = l.filter(p => !coutConnu(p) && (vise(p) > 1 || moi[p[0]] > 1)).map(p => p[0]), somme = f => l.reduce((s, p) => s + total(p, f(p)), 0);
+      const perks = somme(vise), mis = Math.min(perks, somme(p => moi[p[0]] || 0)), coeurs = f => A.coeurs.couts.reduce((s, [x, n], i) => s + (x === m && f(i) ? n : 0), 0), tout = perks + coeurs(() => true), fait = mis + coeurs(i => i < k);
+      r[m] = flou.length ? { total: null, fait: null, reste: null, perks: null, inconnus: flou } : { total: tout, fait, reste: tout - fait, perks: perks - mis, inconnus: [] };
+    }
+    return r;
+  }
+  // Le plus court vers l'arbre fini du but choisi : d'abord les perks qui font gagner plus de poudre, sans jamais y mettre plus que l'arbre fini ne demandera, puisque cette poudre est rendue.
+  function finir(A, c, moi) {
+    const fin = optimiser(A, { ...c, palier: A.paliers.length, coeur: A.coeurs.couts.length, budget: {} }), manque = reste(A, c, moi, fin.niv), tout = reste(A, c, moi), achats = {}; let arbre = null;
+    if (A.buts.some(b => b[0] === 'poudre') && Object.values(manque).some(x => x.reste)) {
+      const k = { ...c, but: 'poudre', budget: fin.depense, garder: {} }; arbre = optimiser(A, k); const M = moteur(A, k), d = M.pentes(arbre.niv);
+      for (const m in A.monnaies) achats[m] = Object.keys(arbre.niv).map(i => { const p = M.P[i], a = Math.max(1, moi[i] || 0), n = arbre.niv[i], prix = total(p, n) - total(p, a); return { id: i, de: a, n, cout: prix, r: M.poids(p, d)[1] * (n - a) / prix }; }).filter(x => M.P[x.id][5] === m && x.n > x.de && x.r > 1e-12).sort((a, b) => b.r - a.r);
+    }
+    return { fin, manque, tout, arbre, achats };
+  }
+  return { cout, total, effet, coeur, jetons, but, reglage, cases, relie, ensemble, optimiser, ordre, ouvre, apport, suivants, score, facteurs, utile, niveaux, ecart, apports, coutConnu, reste, finir };
 })();
 if (typeof module !== 'undefined') module.exports = ArbresCalc;

@@ -35,3 +35,12 @@ test('règles du jeu : mêmes chiffres que les autres données du site', () => {
   assert.deepEqual(F.PERFECT_RUBY_GEM[0], { q: 1, i: { RUBY_CRYSTAL: 1, FLAWLESS_RUBY_GEM: 5 }, f: 72000 });
   const K = JSON.stringify(G.kuudra.s); for (const x of [1000, 3000, 7000, 12000]) assert.ok(K.includes(x.toLocaleString(LOCALE)) || K.includes(x.toLocaleString('fr').replace(/\s/g, ' ')), x);
 });
+// Demande de Moran, 29 décembre 2026 : tous les pouvoirs du Thaumaturgist sur la fiche des accessoires.
+test('pouvoirs de Maxwell : les 33 sont sur la fiche, avec les chiffres des calculs de donjon', () => {
+  require('../data/stats.js'); const S = global.window.STATS.pouvoirs, G = global.window.REGLES, s = JSON.stringify(G.find(x => x.id === 'accessoires').s);
+  assert.deepEqual(G.pouvoirs.map(p => p[0]).sort(), Object.keys(S).sort());
+  for (const [n, c, i, nom, st, u] of G.pouvoirs) {
+    const { cw, ...bonus } = u; assert.deepEqual([c, i, st, bonus], [S[n].c, S[n].i ?? null, S[n].s, S[n].u], n); assert.equal(cw, n === 'Bubba' ? 2 : undefined, n);
+    if (i) { assert.equal(nom, (global.window.FLIPS.noms[i] || global.window.JEU.noms[i]).replace(/^[^\x20-\x7e]+ +/, ''), n); assert.ok(s.includes('#objet/' + i), n); } else assert.ok(s.includes('["' + n + '"'), n);
+  }
+});

@@ -48,3 +48,7 @@ test('Infiltrer le bastion : trouvable, avec trajet, falaise et recherches', () 
   assert.equal(q.carte, 'Crimson Isle'); for (const e of q.trajets.flatMap(t => t.l)) assert.match(e, /X -\d+, Y \d+, Z -\d+/);
   for (const p of ['X -612, Y 154, Z -893', 'X -684, Y 124, Z -1048']) assert.ok(q.etapes.some(e => e.includes(p)), p);
 });
+test('apprenti du Dean : position donnée avant l’appel à Captain Ahone', () => {
+  const e = Q.journal.find(q => q.id === 'find-apprentice').etapes, n = e.findIndex(x => x.includes('X -521, Y 104, Z -916'));
+  assert.ok(n >= 0 && /Abiphone/.test(e[n + 1]));
+});

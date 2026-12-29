@@ -27,6 +27,12 @@ test('chaque conseil a une raison, des sources connues et des étages valides', 
 test("aucun conseil avant l'étage qui débloque la pièce", () => {
   for (const { c, o } of options) for (const p of o.p) for (const [t, a] of D[p]?.c || []) if (t === 'etage') assert.ok(RANG[a] <= RANG[o.de], `${c} : ${p} demande ${a}, conseillé dès ${o.de}`);
 });
+test('mage : le Sheep est au-dessus de l\'Ender Dragon, à acheter ou déjà possédé', () => {
+  const f = K.classes.mage.lignes.familier.map(o => o.p[0]), s = f.indexOf('SHEEP;4'), d = f.indexOf('ENDER_DRAGON;4');
+  assert.ok(d >= 0 && s > d);
+  // Lignes de la page : rien, Ender Dragon, Sheep. Sans budget, puis Ender Dragon possédé, puis Ender Dragon possédé et budget trop petit.
+  assert.deepEqual([Calc.stuff([[0, 425e6, 4.3e6]], null), Calc.stuff([[0, 0, 4.3e6]], null), Calc.stuff([[0, 0, 4.3e6]], 1e6)], [[2], [2], [1]]);
+});
 test('aucun stuff déclaré vérifié sans relecteur', () => assert.ok(K.statut === 'a_verifier' || (K.relu_par && K.verifie_le)));
 test('le budget est réparti par priorité et jamais dépassé', () => {
   assert.deepEqual(Calc.stuff([[0, 10, 50], [0, 20]], 35), [1, 1]);

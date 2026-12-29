@@ -5,6 +5,8 @@ const Sets = (() => {
   const K = ['pv', 'def', 'force', 'dc', 'cc', 'int', 'va', 'dcap', 'fero', 'deg', 'base', 'add'], N = K.length, I = Object.fromEntries(K.map((k, i) => [k, i]));
   const API = { HEALTH: 'pv', DEFENSE: 'def', STRENGTH: 'force', CRITICAL_DAMAGE: 'dc', CRITICAL_CHANCE: 'cc', INTELLIGENCE: 'int', ATTACK_SPEED: 'va', ABILITY_DAMAGE_PERCENT: 'dcap', FEROCITY: 'fero', DAMAGE: 'deg', WEAPON_ABILITY_DAMAGE: 'base' };
   const SANS_CATA = new Set(['cc', 'va', 'dcap', 'fero']);
+  // Durée d'un combat au clic droit, notre choix. À 5 secondes, la mana ne manquait jamais : le Sheep ne servait à rien.
+  const DUREE = 10;
   const vec = (o = {}) => { const v = new Float64Array(N); for (const k in o) if (k in I) v[I[k]] += o[k]; return v; };
 
   // Bonus d'un objet de donjon selon le niveau Catacombs : 10 % au niveau 0, 485 % au niveau 50.
@@ -90,8 +92,8 @@ const Sets = (() => {
     let coup = 0, degats = 0;
     if (a && c === 'mage' && j.jeu !== 'gauche') {
       coup = s[I.base] * (1 + s[I.int] / 100 * a.x) * (1 + s[I.dcap] / 100);
-      // Sorts lancés en 5 secondes, en partant d'une barre de mana pleine : limités par la mana, par l'attente entre deux sorts et par cinq clics par seconde (notre choix).
-      degats = coup * Math.min((100 + s[I.int]) * (1 + s[J.reserve] / 100) / (a.m * Math.exp(s[J.lnMana])), 5 / Math.max(a.t || 0, .2));
+      // Sorts lancés en DUREE secondes, en partant d'une barre de mana pleine : limités par la mana, par l'attente entre deux sorts et par cinq clics par seconde (notre choix).
+      degats = coup * Math.min((100 + s[I.int]) * (1 + s[J.reserve] / 100) / (a.m * Math.exp(s[J.lnMana])), DUREE / Math.max(a.t || 0, .2));
     } else if (a) {
       const brut = (5 + s[I.deg]) * (1 + s[I.force] / 100) * (1 + s[I.add] / 100) * (c === 'archer' ? 2.5 + .016 * n : c === 'berserk' ? 1.4 + .008 * n : c === 'mage' ? .3 + .9 * s[I.int] / 1000 : 1);
       coup = brut * (1 + s[I.dc] / 100);
@@ -215,6 +217,6 @@ const Sets = (() => {
     return r;
   }
   const ensemble = id => { const m = /^(?:STARRED_)?(.+)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)$/.exec(id); return m && ENSEMBLES[m[1]] ? m[1] : null; };
-  return { K, vec, bonusCata, multAP, pouvoir, piece, familier, reforge, depart, bilan, evaluer, chercher, reduire, ensemble };
+  return { DUREE, K, vec, bonusCata, multAP, pouvoir, piece, familier, reforge, depart, bilan, evaluer, chercher, reduire, ensemble };
 })();
 if (typeof module !== 'undefined') module.exports = Sets;

@@ -26,7 +26,14 @@ test("cadence des arcs courts selon la vitesse d'attaque", () => {
 test('mage : mana, attente entre deux sorts, Wise Dragon', () => {
   const m = { ...J, classe: 'mage' }, sort = (t, ens = []) => Sets.bilan([{ v: Sets.vec({ base: 1000 }), arme: { x: .3, m: 100, t } }], ens, m).degats;
   // 250 d'Intelligence, 350 de mana, 5 % de dégâts de capacité : 3,5 sorts.
-  proche(sort(0), 1000 * 1.75 * 1.05 * 3.5); proche(sort(0, [{ mana: .01 }]), 1000 * 1.75 * 1.05 * 25); proche(sort(0, [{ mana: .5 }]), 1000 * 1.75 * 1.05 * 7); proche(sort(5), 1000 * 1.75 * 1.05);
+  proche(sort(0), 1000 * 1.75 * 1.05 * 3.5); proche(sort(0, [{ mana: .01 }]), 1000 * 1.75 * 1.05 * 50); proche(sort(0, [{ mana: .5 }]), 1000 * 1.75 * 1.05 * 7); proche(sort(5), 1000 * 1.75 * 1.05 * 2);
+});
+test("mage au clic droit : le Sheep passe devant l'Ender Dragon, le clic gauche garde l'inverse", () => {
+  const W = 'WISE_WITHER_', pieces = ['WITHER_GOGGLES', W + 'CHESTPLATE', W + 'LEGGINGS', W + 'BOOTS', 'STARRED_BONE_NECKLACE', 'STARRED_SHADOW_ASSASSIN_CLOAK'];
+  const tenue = (fam, arme, jeu) => { const j = { ...J, classe: 'mage', cata: 26, niveauClasse: 26, combat: 35, jeu }; return Sets.bilan([...[...pieces, arme].map(i => ({ ...Sets.piece(i, D[i], j), ...(i === arme && { arme: T.armes[i] || {} }) })), { v: Sets.pouvoir(T.pouvoirs.Sighted, 700) }, Sets.familier(fam, T.familiers[fam], j)], [], j); };
+  const s = tenue('SHEEP', 'BAT_WAND'), d = tenue('ENDER_DRAGON', 'BAT_WAND');
+  assert.ok(s.degats > d.degats * 1.3, `${s.degats} contre ${d.degats}`); assert.ok(d.survie > s.survie);
+  assert.ok(tenue('ENDER_DRAGON', 'HYPERION', 'gauche').degats > tenue('SHEEP', 'HYPERION', 'gauche').degats);
 });
 test('objet de donjon : le bonus suit le niveau Catacombs, les étoiles et la transformation', () => {
   const pv = (id, j) => Sets.piece(id, D[id], { ...J, ...j }).v[Sets.K.indexOf('pv')], b = D.SHADOW_ASSASSIN_CHESTPLATE.s.HEALTH;

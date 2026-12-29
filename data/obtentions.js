@@ -61,4 +61,23 @@
     [['JACOBS_PARTICIPATION_MEDAL'], 0, [[L('Objet ancien', 'Legacy item'), L("Il ne s'obtient plus en jeu : il faut l'acheter à un joueur.", 'It can no longer be obtained in game: buy it from another player.')]]],
     [['CHYME'], 0, [['Aranya', L('Une fois tous les sept jours, en lui donnant à manger un joueur sans armure.', 'Once every seven days, by feeding Aranya a player without armor.')]]],
   ];
+  // Accessoires donnés par une quête ou une épreuve, d'après le wiki lu le 29 décembre 2026 : pages Quests, Accessories/Quests and Trials, Ring of Love, Romero and Juliette, King Talisman, Melody's Hair, Soul Campfire Badge.
+  // Une ligne : [quête du journal (id de data/quetes.js) ou null, nom affiché hors journal, [accessoires], précision, personnage à trouver]. Seulement ce qui est donné, jamais ce qui se fabrique ou s'achète pendant une quête.
+  const suite = (p, de, a) => Array.from({ length: a - de + 1 }, (_, k) => `${p}_${de + k}`);
+  const HORS = L('Hors du journal de quêtes.', 'Not in the Quest Log.');
+  window.QUETES_ACCESSOIRES = [
+    ['safety-first', null, ['SAFETY_BADGE']],
+    ['chicken-racing', null, ['FROZEN_CHICKEN']],
+    ['dungeon-hub-racing', null, ['CAT_TALISMAN', 'LYNX_TALISMAN', 'CHEETAH_TALISMAN']],
+    ['shady-jake', null, ['JAKE_PLUSHIE']],
+    ['the-campfire-cult', null, ['CAMPFIRE_TALISMAN_1']],
+    ['the-campfire-trials', null, suite('CAMPFIRE_TALISMAN', 2, 29)],
+    ['woods-racing', null, ['WOLF_PAW']],
+    ['the-end-race', null, ['PIGS_FOOT']],
+    ['relic-hunting', null, ['ARCHAEOLOGIST_COMPASS']],
+    [null, L('Quête : Romero and Juliette', 'Quest: Romero and Juliette'), suite('WEDDING_RING', 0, 9), L(`${HORS} Parle d'abord à Juliette : Romero n'apparaît pas sans cela. Chaque étape donne la version suivante.`, `${HORS} Talk to Juliette first: Romero does not appear otherwise. Each step gives the next version.`)],
+    [null, L('Épreuve : les sept rois des Dwarven Mines', 'Challenge: the seven Kings of the Dwarven Mines'), ['KING_TALISMAN'], L(`${HORS} Parle à chacun des sept rois pendant son règne. Le roi change chaque jour SkyBlock.`, `${HORS} Talk to each of the seven Kings while they reign. The King changes every SkyBlock day.`)],
+    [null, L('Épreuve : la harpe de Melody', "Challenge: Melody's Harp"), ['MELODY_HAIR'], L(`${HORS} Joue les chansons principales jusqu'à La Vie en Rose, avec 90 % ou mieux.`, `${HORS} Play the main songs up to La Vie en Rose, with 90% or better.`), 'Melody'],
+    [null, L('Épreuve : Trial of Blue Flames', 'Challenge: Trial of Blue Flames'), suite('SOUL_CAMPFIRE_TALISMAN', 1, 29), L(`${HORS} Tiens 10 secondes dans le feu de camp de Brian. Chaque niveau réussi améliore le badge, et certains demandent aussi du bois.`, `${HORS} Survive 10 seconds in Brian's campfire. Each level you pass upgrades the badge, and some also require logs.`), 'Brian'],
+  ];
 }

@@ -55,3 +55,15 @@ test('donnables : ensemble complet seulement, don plus avancé, objets spéciaux
   const [haut, bas] = Object.entries(W.suite).find(([a, b]) => W.xp[b] && !W.sets[a] && !W.sets[b]); assert.ok(!noms(C.donnables(W, [], de([bas]), [haut])).includes(bas));
   const s = C.donnables(W, [], de(['BEDROCK']), [], 47); assert.deepEqual([s.l.length, s.special.map(x => x.id), s.places], [0, ['BEDROCK'], 1]);
 });
+test('accessoires de quêtes : chaque quête existe, chaque accessoire aussi, une seule ligne par accessoire', () => {
+  const charger = en => { const c = { window: {}, L: (f, e) => en ? e : f }; for (const f of ['quetes', 'accessoires', 'obtentions']) vm.runInNewContext(fs.readFileSync(`${__dirname}/../data/${f}.js`, 'utf8'), c); return c.window; };
+  const w = charger(false), w2 = charger(true), ids = new Set(w.ACCESSOIRES.familles.flat()), vus = new Set();
+  assert.equal(w.QUETES_ACCESSOIRES.length, 13);
+  w.QUETES_ACCESSOIRES.forEach(([q, nom, l, d], i) => {
+    if (q) { const x = w.QUETES.journal.find(y => y.id === q); assert.ok(x && !x.retiree, q); assert.equal(nom, null, q); }
+    else { const [, n2, , d2] = w2.QUETES_ACCESSOIRES[i]; assert.ok(nom && d && n2 && d2 && nom !== n2 && d !== d2, nom); }
+    assert.ok(l.length); for (const id of l) { assert.ok(ids.has(id), id); assert.ok(!vus.has(id), id); vus.add(id); }
+  });
+  // Le journal nomme ses accessoires dans ses récompenses : aucun ne doit manquer à la liste.
+  for (const x of w.QUETES.journal) for (const id of ids) { const n = w.ACCESSOIRES.noms[id]; if (n.length > 5 && x.gain?.includes(n)) assert.ok(w.QUETES_ACCESSOIRES.some(y => y[0] === x.id && y[2].includes(id)), `${x.id} ${id}`); }
+});

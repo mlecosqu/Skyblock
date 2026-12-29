@@ -41,6 +41,7 @@
 <label data-o="objets">Trier par<select id="o-tri"><option value="jeu">Ordre du jeu</option><option value="proche">Palier le plus proche</option><option value="nom">Nom</option></select></label>
 <label data-o="accessoires">Trier par<select id="a-tri"><option value="ratio">Moins cher par point</option><option value="prix">Moins cher d'abord</option><option value="points">Plus de points</option><option value="nom">Nom</option></select></label>
 <label data-o="musee accessoires">Budget<input id="c-budget" inputmode="decimal" autocomplete="off" placeholder="Exemple : 20M"></label>
+<label class="coche large" data-o="accessoires"><input type="checkbox" id="a-quete">Seulement les accessoires donnés par une quête ou une épreuve</label>
 <label class="coche large"><input type="checkbox" id="c-cache">Cacher ce qui est fait</label></div></details></form>
 <div id="c-panier" role="status"></div>
 <ul class="col-liste" id="c-liste"></ul><p class="actions"><button type="button" id="c-plus" hidden></button></p>
@@ -48,6 +49,7 @@
 <li><b>Objets « soulbound » :</b> ils ne s'échangent pas entre joueurs. Il faut les fabriquer ou les gagner toi-même.</li>
 <li><b>Sans prix :</b> le site l'affiche comme inconnu et ne le compte pas dans le total.</li>
 <li><b>Collections et accessoires :</b> paliers, raretés et façons d'obtenir de l'API publique d'Hypixel ; points d'Accessory Power et versions de NotEnoughUpdates-REPO ; règles du wiki. Les collections de boss des donjons ne sont pas dans l'API, donc pas ici.</li>
+<li><b>Accessoires donnés par une quête :</b> d'après le <a href="https://hypixelskyblock.minecraft.wiki/w/Accessories/Quests_and_Trials">wiki</a>, lu le 29 décembre 2026. Ceux qui se fabriquent ou s'achètent pendant une quête n'y sont pas.</li>
 <li><b>Sources :</b> liste du musée, recettes et butins de NotEnoughUpdates-REPO ; poissons et trophées d'après le <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, qui signale ses pages sur les trophées comme à revoir. Rien n'a été vérifié en jeu.</li></ul></details>
 </section></main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>

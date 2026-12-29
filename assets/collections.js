@@ -197,7 +197,7 @@
   $('c-form').addEventListener('submit', e => e.preventDefault());
   $('c-q').addEventListener('input', () => { visibles = PAS; rendu(); });
   $('c-cat').innerHTML = `<option value="">${L('Toutes, sauf objets spéciaux', 'All, except special items')}</option>` + Object.entries(CATS).map(([k, n]) => `<option value="${k}">${n} (${C.musee[k].length})</option>`).join('');
-  souvenir('collections.vue', ['c-cat', 'c-moyen', 'c-tri', 'c-cache', 'o-cat', 'o-tri', 'a-tri', 'c-budget'], () => { visibles = PAS; rendu(); });
+  souvenir('collections.vue', ['c-cat', 'c-moyen', 'c-tri', 'c-cache', 'o-cat', 'o-tri', 'a-tri', 'c-budget', 'a-quete'], () => { visibles = PAS; rendu(); });
   addEventListener('hashchange', ouvrir);
   let pret = false; // un seul premier affichage, sur le bon onglet
   const relire = () => { if (!pret) return; Moyens.vider(); plus.vider(); rendu(); if (ouvert) detail(); };

@@ -15,6 +15,14 @@ const Moyens = (() => {
   let index = null; const idx = () => index ||= { boutiques: indexer(F.boutiques, x => [x[0]]), voyages: indexer(window.VOYAGES, x => [x.id]), quetes: (window.QUETES?.journal || []).filter(x => x.gain) };
   let fiches = null;
   const vider = () => { prix = new Map(); verrou.clear(); };
+  // Quêtes qui donnent un objet : la liste vérifiée des accessoires (data/obtentions.js), sinon le nom de l'objet dans les récompenses du journal. Une quête disparue ou retirée du jeu est laissée de côté.
+  let donnees = null;
+  function quetes(id) {
+    const ligne = x => ({ t: 'quete', n: `${L('Quête :', 'Quest:')} ${x.nom}`, c: null, q: x.id }), journal = window.QUETES?.journal || [];
+    donnees ||= indexer(window.QUETES_ACCESSOIRES, x => x[2]);
+    if (donnees.has(id)) return donnees.get(id).flatMap(([q, n, , d, pnj]) => { if (!q) return [{ t: 'quete', n, c: null, d: d + (pnj && ou(pnj) ? ` ${pnj}${L(' :', ':')} ${ou(pnj).slice(2)}` : '') }]; const x = journal.find(y => y.id === q && !y.retiree); return x ? [ligne(x)] : []; });
+    const nomme = joli(id); return nomme.length > 5 ? idx().quetes.filter(x => x.gain.includes(nomme)).map(ligne) : [];
+  }
   function moyens(id, vus = []) {
     if (prix.has(id)) return prix.get(id);
     const v = idx().voyages.get(id)?.[0];
@@ -33,8 +41,7 @@ const Moyens = (() => {
     if (o?.[3]) { const [lot, q] = o[3], u = vus.includes(lot) ? null : meilleur(lot, [...vus, id])?.c; if (fini(u)) l.push({ t: 'hdv', n: L(`Ouvrir un ${joli(lot)}`, `Open an ${joli(lot)}`), c: u / q, d: L(`${plein(u)} le lot de ${q}.`, `${plein(u)} for ${q} of them.`) }); }
     if (C.butins[id] || o?.[1]) l.push({ t: 'butin', n: L('Butin', 'Drop'), c: null, b: C.butins[id], o });
     else if (o) for (const [n, d] of o[2]) l.push({ t: 'pnj', n, d, c: null });
-    const nomme = joli(id), q = nomme.length > 5 ? idx().quetes.filter(x => x.gain.includes(nomme)) : [];
-    for (const x of q) l.push({ t: 'quete', n: `${L('Quête :', 'Quest:')} ${x.nom}`, c: null, q: x.id });
+    l.push(...quetes(id));
     // Une fabrication verrouillée n'est pas « le moins cher » pour tout le monde : sa condition est rappelée.
     if (F.req[id] || VERROUS[id]) for (const x of l) if (x.t === 'craft') x.d = [F.req[id] ? `${L('Demande :', 'Requires:')} ${F.req[id].split(' & ').map(y => y + Acces.dire(y)).join(' & ')}` : L('Recette à débloquer.', 'Recipe to unlock.'), x.d].filter(Boolean).join('. ');
     if (EN) for (const x of l) x.n = nomFacon(x.n);
@@ -120,5 +127,5 @@ const Moyens = (() => {
   const francais = u => EN ? u.replace(/[\ue000-\uf8ff]/g, '') : u.replace(/^(.+) Recipes?$/, 'Recette : $1').replace(/^(.+) Trade$/, 'Échange : $1').replace(/^(.+) Exp Discount \(-25%\)$/, 'Enchantement $1 : 25 % d\'XP en moins à payer')
     .replace(/^\+([\d,]+) (\w+) Experience$/, (_, n, m) => `+${milliers(n)} XP de ${m}`).replace(/^\+(\d+) (.+) Slots$/, '+$1 emplacements : $2').replace(/^\+(\d+) (\w+) Level Cap$/, 'Niveau maximum de $2 +$1')
     .replace(/^Access to the Personal Bank \(and \/bank with Cookie Buff\)$/, 'Banque personnelle (et /bank avec un Booster Cookie)').replace(/[\ue000-\uf8ff]/g, '');
-  return { condition, passeur, francais, moyens, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
+  return { condition, passeur, francais, moyens, quetes, meilleur, bloc, farme, chance, ILES, vider, options, recettes, capital, NOM_MOYEN };
 })();

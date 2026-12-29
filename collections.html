@@ -41,6 +41,7 @@
 <label data-o="objets">Sort by<select id="o-tri"><option value="jeu">Game order</option><option value="proche">Closest tier</option><option value="nom">Name</option></select></label>
 <label data-o="accessoires">Sort by<select id="a-tri"><option value="ratio">Cheapest per point</option><option value="prix">Cheapest first</option><option value="points">Most points</option><option value="nom">Name</option></select></label>
 <label data-o="musee accessoires">Budget<input id="c-budget" inputmode="decimal" autocomplete="off" placeholder="Example: 20M"></label>
+<label class="coche large" data-o="accessoires"><input type="checkbox" id="a-quete">Only accessories given by a quest or challenge</label>
 <label class="coche large"><input type="checkbox" id="c-cache">Hide what is done</label></div></details></form>
 <div id="c-panier" role="status"></div>
 <ul class="col-liste" id="c-liste"></ul><p class="actions"><button type="button" id="c-plus" hidden></button></p>
@@ -48,6 +49,7 @@
 <li><b>Soulbound items:</b> they cannot be traded between players. You must craft or earn them yourself.</li>
 <li><b>No price:</b> the site shows it as unknown and does not count it in the total.</li>
 <li><b>Collections and accessories:</b> tiers, rarities and ways to get them from the public Hypixel API; Accessory Power points and versions from NotEnoughUpdates-REPO; rules from the wiki. Dungeon boss collections are not in the API, so they are not here.</li>
+<li><b>Accessories given by a quest:</b> from the <a href="https://hypixelskyblock.minecraft.wiki/w/Accessories/Quests_and_Trials">wiki</a>, read on December 29, 2026. Accessories you craft or buy during a quest are not in this list.</li>
 <li><b>Sources:</b> museum list, recipes and drops from NotEnoughUpdates-REPO; fish and trophies from the <a href="https://hypixelskyblock.minecraft.wiki">Hypixel SkyBlock Wiki</a>, which marks its trophy pages as needing review. Nothing has been checked in game.</li></ul></details>
 </section></main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>

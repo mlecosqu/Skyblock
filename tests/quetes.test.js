@@ -45,6 +45,6 @@ test('repères : parler, acheter, fabriquer ou entrer donne toujours un lieu ou 
 test('Infiltrer le bastion : trouvable, avec trajet, falaise et recherches', () => {
   const l = Q.journal.filter(q => q.alias?.includes('Infiltrate the Bastion')), q = l[0];
   assert.deepEqual(l.map(x => x.id), ['recover-lost-research']); assert.ok(q.alias.includes('Infiltrer le bastion'));
-  assert.equal(q.carte, 'Crimson Isle'); for (const e of q.trajet.l) assert.match(e, /X -\d+, Y \d+, Z -\d+/);
+  assert.equal(q.carte, 'Crimson Isle'); for (const e of q.trajets.flatMap(t => t.l)) assert.match(e, /X -\d+, Y \d+, Z -\d+/);
   for (const p of ['X -612, Y 154, Z -893', 'X -684, Y 124, Z -1048']) assert.ok(q.etapes.some(e => e.includes(p)), p);
 });

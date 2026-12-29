@@ -31,7 +31,7 @@
 <p id="releve" class="releve" role="status"></p>
 <div id="p-cout"><p>Ce qu'il faut réunir pour fabriquer un minion ou le monter de niveau, au meilleur prix.</p>
 <details class="filtres" open><summary>Choisir en images</summary><div class="choix-img" id="mi-img" role="group" aria-label="Minion"></div></details>
-<div class="outil"><form class="champs" id="form">
+<div class="cote-duo"><form class="champs" id="form">
 <label class="large">Minion<select id="mi"></select></label>
 <label>Niveau actuel<select id="de"></select></label>
 <label>Niveau voulu<select id="a"></select></label>
@@ -39,9 +39,11 @@
 <label>Achat au bazar<select id="mode"><option value="direct">Immédiat</option><option value="ordre">Par ordre</option></select></label>
 <label class="coche large"><input id="craft" type="checkbox" checked>Fabriquer moi-même si c'est moins cher</label>
 </form>
-<div id="res" aria-live="polite"></div></div>
+<aside class="w-info en-cote" id="mi-resume" aria-live="polite"></aside>
+<div class="cote-corps"><nav class="w-sommaire" id="mi-som" aria-label="Sommaire"></nav>
+<div id="res"></div>
 <h2>Coût de chaque niveau</h2><div id="niv" class="barres"></div>
-<h2>Si tu farmes tout toi-même</h2><p>Toutes les matières compressées sont ramenées à la ressource de base.</p><div class="scroll" id="brut"></div></div>
+<h2>Si tu farmes tout toi-même</h2><p>Toutes les matières compressées sont ramenées à la ressource de base.</p><div class="scroll" id="brut"></div></div></div></div>
 <div id="p-gains" hidden><p>Ce que rapporte chaque minion par jour, et le temps qu'il met à se rembourser. Clique sur un minion pour voir le détail.</p>
 <form class="champs" id="g-form">
 <label>Niveau des minions<select id="g-niveau"></select></label>

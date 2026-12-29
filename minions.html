@@ -31,7 +31,7 @@
 <p id="releve" class="releve" role="status"></p>
 <div id="p-cout"><p>What you need to craft a minion or level it up, at the best price.</p>
 <details class="filtres" open><summary>Pick from pictures</summary><div class="choix-img" id="mi-img" role="group" aria-label="Minion"></div></details>
-<div class="outil"><form class="champs" id="form">
+<div class="cote-duo"><form class="champs" id="form">
 <label class="large">Minion<select id="mi"></select></label>
 <label>Current level<select id="de"></select></label>
 <label>Target level<select id="a"></select></label>
@@ -39,9 +39,11 @@
 <label>Buying at the Bazaar<select id="mode"><option value="direct">Instant buy</option><option value="ordre">Buy order</option></select></label>
 <label class="coche large"><input id="craft" type="checkbox" checked>Craft it myself if it is cheaper</label>
 </form>
-<div id="res" aria-live="polite"></div></div>
+<aside class="w-info en-cote" id="mi-resume" aria-live="polite"></aside>
+<div class="cote-corps"><nav class="w-sommaire" id="mi-som" aria-label="Contents"></nav>
+<div id="res"></div>
 <h2>Cost of each level</h2><div id="niv" class="barres"></div>
-<h2>If you farm everything yourself</h2><p>All compressed materials are converted back to the base resource.</p><div class="scroll" id="brut"></div></div>
+<h2>If you farm everything yourself</h2><p>All compressed materials are converted back to the base resource.</p><div class="scroll" id="brut"></div></div></div></div>
 <div id="p-gains" hidden><p>What each minion earns per day, and how long it takes to pay for itself. Click a minion for details.</p>
 <form class="champs" id="g-form">
 <label>Minion level<select id="g-niveau"></select></label>

@@ -99,7 +99,7 @@
     id = k; caches = new Set(); montree = ''; $('fabriquer').innerHTML = $('o-moyens').innerHTML = $('o-moyens').dataset.h = '';
     const n = joli(id), fam = id.match(/^(.+);\d$/), tag = fam ? (/_RUNE$/.test(fam[1]) ? null : 'PET_' + fam[1]) : id;
     document.title = F.recettes[id] ? L(`${n} : craft et prix SkyBlock`, `${n}: SkyBlock recipe and price`) : L(`${n} : prix SkyBlock`, `${n}: SkyBlock price`);
-    $('titre').innerHTML = `${dessin(id)}<span class="r-${rang(id)}">${esc(n)}</span>`;
+    $('titre').innerHTML = $('o-nom').innerHTML = `<span class="r-${rang(id)}">${esc(n)}</span>`; $('o-image').innerHTML = dessin(id);
     $('liens').innerHTML = `${Favoris.bouton('objet/' + id, n)}<a class="bouton" href="wiki.html#objet/${encodeURIComponent(id)}">${L('Sa fiche complète', 'Full item page')}</a>${/^(epee|arc|canne|casque|plastron|jambieres|bottes|outil)$/.test(cats[id]) ? `<a class="bouton" href="reforges.html#${encodeURIComponent(id)}">Reforges</a>` : ''}${tag ? `<a class="bouton" href="https://sky.coflnet.com/item/${encodeURIComponent(tag)}">${L('Historique sur SkyCofl', 'History on SkyCofl')}</a>` : ''}<button type="button" id="export">${L('Exporter', 'Export')}</button><button type="button" id="partage">${L('Copier le lien', 'Copy link')}</button>`;
     $('evolution').innerHTML = Evolution.fiche(id);
     $('export').onclick = () => { const a = document.createElement('a'), s = SERIES[genre()]; a.href = URL.createObjectURL(new Blob([['date', ...s.map(x => x[1])].join(L(';', ',')) + '\n' + points.map(p => [new Date(p[0]).toISOString(), ...s.map((_, i) => p[i + 1] ?? '')].join(L(';', ','))).join('\n')], { type: 'text/csv' })); a.download = id.replace(/\W+/g, '_') + '.csv'; a.click(); };

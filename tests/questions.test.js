@@ -47,3 +47,8 @@ test('une version du jeu ouvre son résumé', () => {
   for (const [q, v] of [['what changed in 0.28', '0.28'], ['patch 0.27.3', '0.27.3'], ['0.27', '0.27']]) { const x = r(q); assert.equal(x.g, 'patch', q); assert.equal(x.version, v); }
   for (const q of ['patch notes', 'quoi de neuf', 'latest update']) assert.equal(r(q).s.n, L('Mises à jour du jeu', 'Game updates'), q);
 });
+test('pouvoirs du Thaumaturgist : trouvés par leur nom, sans voler les autres sujets', () => {
+  const n = 'Accessoires et pouvoirs de Maxwell';
+  for (const q of ['classes du thaumaturgist', 'pouvoirs du thaumaturgist', 'thaumaturge', 'bloody power', 'pouvoir silky', 'warrior power', 'pouvoir sighted', 'maxwell']) { const x = r(q); assert.deepEqual([x?.g, x?.s?.n], ['regle', n], q); }
+  for (const [q, g, m] of [['où est le thaumaturgist', 'lieu', 'Thaumaturgist'], ['thaumaturgist', 'lieu', 'Thaumaturgist'], ['accessory power', 'sujet', 'Accessory Power'], ['beating heart', 'objet', 'Beating Heart'], ['talisman of power', 'objet', 'Talisman of Power']]) { const x = r(q); assert.deepEqual([x?.g, x?.s?.n], [g, m], q); }
+});

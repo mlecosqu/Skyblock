@@ -1,4 +1,3 @@
-# Compte aussi les ventes du bazar heure par heure (scripts/ventes-heure.js) quand la tâche démarre entre les minutes 30 et 53.
 # Relève les prix du bazar tous les quarts d'heure (l'hôtel des ventes une fois par heure) et les range sur la branche « historique ».
 # GitHub ne lance une tâche programmée que si ce fichier est sur la branche principale.
 # La branche ne garde qu'un seul commit, remplacé à chaque relevé, pour ne pas faire grossir le dépôt.
@@ -13,7 +12,7 @@ concurrency: historique
 jobs:
   relever:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,22 +28,10 @@ jobs:
             test $? -eq 2
           fi
       - run: node scripts/historique.js
-      - name: Enregistrer les prix
+      - name: Enregistrer
         run: |
           cd data/historique
-          rm -rf .git
           git init -q -b historique
           git add .
           git -c user.name=historique -c user.email=actions@users.noreply.github.com commit -qm "Relevé des prix"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" historique
-      # Attend la minute 51 si la tâche a démarré entre les minutes 30 et 53, puis observe dix minutes. Un échec ici ne perd pas les prix, déjà enregistrés.
-      - name: Compter les ventes de l'heure
-        run: node scripts/ventes-heure.js
-      - name: Enregistrer les ventes
-        run: |
-          cd data/historique
-          rm -rf .git
-          git init -q -b historique
-          git add .
-          git -c user.name=historique -c user.email=actions@users.noreply.github.com commit -qm "Ventes de l'heure"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" historique

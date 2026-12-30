@@ -163,12 +163,12 @@ const FlipsCalc = (() => {
     const l = fiabilite({ id, ou: 'bazar', volume: heure(x[3]), vente: x[1] }, cx).l.filter(s => s[1] !== 'offres');
     return { l, niveau: l.some(s => s[0] === 2) ? 'risque' : l.length ? 'moyen' : 'bon' };
   }
-  // Classement des ventes immédiates de tous les joueurs. n = vendus par heure (moyenne des sept derniers jours, ou l'heure archivée o.heure = { v, p }), coins = n x prix, avant taxe.
+  // Classement des ventes immédiates de tous les joueurs. n = total vendu sur sept jours glissants, coins = n x prix, avant taxe.
   // lot = ce que rapporte la vente immédiate de o.q unités (Calc.vendre). Inconnu = null, classé en dernier.
   function topVentes(P, familles, o) {
     const cle = { nombre: x => x.n, lot: x => x.lot?.net }[o.tri] || (x => x.coins);
     return Object.entries(familles).filter(([id]) => P[id]).map(([id, res]) => {
-      const x = P[id], n = (o.heure ? o.heure.v[id] : fini(x[3]) ? heure(x[3]) : null) ?? null, pu = (o.heure ? o.heure.p[id] : x[1]) ?? null;
+      const x = P[id], n = fini(x[3]) ? x[3] : null, pu = x[1] ?? null;
       return { id, res, n, pu, coins: n === null || pu === null ? null : n * pu, lot: C.vendre(P, id, o.q, o.taxe) };
     }).sort((a, b) => (cle(b) ?? -1) - (cle(a) ?? -1));
   }

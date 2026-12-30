@@ -68,15 +68,12 @@ test('ressources farmables : la ressource, ses versions enchantées et ses gemme
   const prix = Object.fromEntries(['UMBER', 'AUTRE', 'RED_MUSHROOM', 'ROUGH_RUBY_GEM', 'BOOSTER_COOKIE', ...Object.keys(rec)].map(i => [i, x(2, 1)]));
   assert.deepEqual(F.farmables(R, rec, prix), { UMBER: 'UMBER', RED_MUSHROOM: 'MUSHROOM_COLLECTION', ROUGH_RUBY_GEM: 'GEMSTONE_COLLECTION', ENCHANTED_UMBER_BLOCK: 'UMBER', ENCHANTED_UMBER: 'UMBER', FLAWED_RUBY_GEM: 'GEMSTONE_COLLECTION' });
 });
-test('top des ventes : classé par coins ou par quantité, prix inconnu en dernier et jamais 0', () => {
+test('top des ventes : total de sept jours, classé par coins ou par quantité, prix inconnu en dernier et jamais 0', () => {
   const v = (prix, sem) => [prix && prix + 1, prix, 0, sem, [], [0, 0, 0, 0], prix ? [[1e6, prix]] : []];
-  const prix = { CHER: v(100, 1680), COURANT: v(2, 168000), SANS: v(null, 16800) }, fam = { CHER: 'A', COURANT: 'B', SANS: 'C' }, f = (tri, plus) => F.topVentes(prix, fam, { q: 10, taxe: 1, tri, ...plus });
+  const prix = { CHER: v(100, 1680), COURANT: v(2, 168000), SANS: v(null, 16800) }, fam = { CHER: 'A', COURANT: 'B', SANS: 'C' }, f = tri => F.topVentes(prix, fam, { q: 10, taxe: 1, tri });
   const l = f('coins'); assert.deepEqual(l.map(y => y.id), ['COURANT', 'CHER', 'SANS']);
-  assert.deepEqual([l[0].n, l[0].coins, l[0].lot.net, l[0].res], [1000, 2000, 19.8, 'B']); assert.deepEqual([l[2].n, l[2].coins, l[2].lot], [100, null, null]);
+  assert.deepEqual([l[0].n, l[0].coins, l[0].lot.net, l[0].res], [168000, 336000, 19.8, 'B']); assert.deepEqual([l[2].n, l[2].coins, l[2].lot], [16800, null, null]);
   assert.deepEqual(f('nombre').map(y => y.id), ['COURANT', 'SANS', 'CHER']);
-  // Heure choisie dans l'archive : quantité et prix de cette heure ; heure inconnue = null.
-  const h = f('coins', { heure: { v: { CHER: 50, COURANT: 200 }, p: { CHER: 90, COURANT: 2 } } });
-  assert.deepEqual(h.map(y => [y.id, y.n, y.coins]), [['CHER', 50, 4500], ['COURANT', 200, 400], ['SANS', null, null]]);
 });
 test('fiabilité d’une vente immédiate : volume et prix comptent, pas les offres des autres vendeurs', () => {
   const v = (sem, offres) => [100, 90, 168000, sem, [], [offres, 100, 5, 5], []], n = (sem, offres, avant) => F.fiabiliteVente('Z', { P: { Z: v(sem, offres) }, V: vide, avant });

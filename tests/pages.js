@@ -572,7 +572,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
           if (out) await pg.screenshot({ path: `${out}/maire-${nom}.png`, fullPage: true });
         }
         if (i === 'ventes') {
-          const l = () => pg.$$eval('#res .v-top tbody tr', l => l.map(r => r.innerText)); await pg.waitForSelector('#res .v-top tbody tr'); if ((await l()).length < 8) pb.push('ventes : lignes manquantes');
+          const l = () => pg.$$eval('#res .v-top tbody tr', l => l.map(r => r.innerText)); await pg.waitForSelector('#res .v-top tbody tr'); if ((await l()).length < 8) pb.push('ventes : lignes manquantes'); if (!/Vendues en 7 jours/.test(await pg.textContent('#res .v-top thead'))) pb.push('ventes : pas sur sept jours au départ');
           await pg.click('[data-lot="10000"]'); if (!/Vendre 10\s000/.test(await pg.textContent('#res .v-top thead'))) pb.push('ventes : quantité ignorée');
           for (const x of ['0', '-5', 'zz', '']) { await pg.fill('#v-lot', x); if (!/Quantité illisible/.test(await pg.innerText('#err')) || (await l()).some(r => /coins/.test(r))) pb.push('ventes : quantité invalide acceptée ' + x); }
           await pg.fill('#v-lot', '1000000000'); for (const r of await l()) if (!/Carnet insuffisant|Inconnu|coins/.test(r)) pb.push('ventes : carnet trop court non dit'); await pg.click('[data-lot="71680"]');

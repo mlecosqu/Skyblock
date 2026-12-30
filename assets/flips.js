@@ -231,12 +231,14 @@
       <h2>${L('Tous les flips, si tu mises tout sur un seul', 'All flips, if you put everything on one')}</h2><p class="releve">${L(`${nf.format(r.l.length)} flips tiennent dans ton budget et ta durée. ${nf.format(r.ecartes)} jugés risqués sont écartés. C'est une estimation : les prix bougent, et d'autres joueurs visent les mêmes objets.`, `${nf.format(r.l.length)} flips fit your budget and your time. ${nf.format(r.ecartes)} rated risky are left out. This is an estimate: prices move, and other players want the same items.`)}</p>${grille(r.l.slice(0, vus).map(une))}`;
   }
   // Top des ventes : ressources à farmer les plus vendues par tous les joueurs, et vente immédiate de la quantité du joueur.
-  let familles = null, sansListe = false, archive = null;
+  let familles = null, sansListe = false, archive = null, heureVoulue = null;
   function heures() {
-    const s = $('v-heure'), avant = s.value, l = archive ? archive.l.map((x, i) => [x, i]).reverse().slice(0, 24) : [];
+    const s = $('v-heure'), l = archive ? archive.l.map((x, i) => [x, i]).reverse().slice(0, 24) : [];
     const h = t => new Date(t).toLocaleString(LOCALE, { hour: '2-digit', minute: '2-digit' });
-    s.innerHTML = `<option value="">${L('Moyenne des 7 derniers jours', 'Average of the last 7 days')}</option>` + l.map(([[a, b]]) => `<option value="${b}">${L('Du', 'From')} ${quand(a)} ${L('à', 'to')} ${h(b)}</option>`).join('');
-    s.value = l.some(([x]) => String(x[1]) === avant) ? avant : '';
+    s.innerHTML = `<option value="">${L('Moyenne des 7 derniers jours', 'Average of the last 7 days')}</option>` + l.map(([[a, b]]) => `<option value="${b}">${h(a)} ${L('à', 'to')} ${h(b)}, ${new Date(a).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}</option>`).join('');
+    // Sans choix du joueur : la dernière heure comptée, si elle est récente ; sinon la moyenne.
+    const [a] = l[0] || [], defaut = a && Date.now() - a[1] < 3 * 36e5 ? String(a[1]) : '';
+    s.value = heureVoulue !== null && (!heureVoulue || l.some(([x]) => String(x[1]) === heureVoulue)) ? heureVoulue : defaut;
   }
   function topDesVentes() {
     if (!window.RESSOURCES) { if (sansListe) return `<p class="alerte">${L('La liste des ressources n’a pas pu être chargée. Recharge la page.', 'The resource list could not be loaded. Reload the page.')}</p>`; injecter('data/ressources.js').catch(() => { sansListe = true; }).then(() => { if (actif?.id === 'ventes') rendu(); }); return null; }
@@ -251,9 +253,9 @@
     const lot = x => !ok ? '' : !x.lot ? inconnu() : !x.lot.profond ? `<span class="alerte">${L('Carnet insuffisant pour cette quantité', 'Order book too short for this quantity')}</span><small>${L(`${nf.format(x.lot.visible)} vendables aux prix visibles`, `${nf.format(x.lot.visible)} can be sold at the visible prices`)}</small>`
       : `<b class="gain">${plein(x.lot.net)}</b><small>${L(`${prixUn(x.lot.moyen)} pièce avant taxe`, `${prixUn(x.lot.moyen)} each before tax`)}, ${x.lot.baisse < 0.0005 ? L('le prix ne baisse pas', 'the price does not drop') : L(`${pct(x.lot.baisse)} sous le meilleur prix`, `${pct(x.lot.baisse)} below the best price`)}</small>`;
     const une = x => `<tr><td><div class="v-nom"><b>${x.no}.</b>${dessin(x.id)}<div><a class="r-${rang(x.id)}" href="${lieu(x.id)}"><b>${esc(joli(x.id))}</b></a><small><a href="ressources.html#${encodeURIComponent(x.res)}">${L('Comment la farmer', 'How to farm it')}</a></small>${x.s.niveau === 'bon' ? '' : badge(x.s) + (x.s.l.length ? `<small>${esc(raisons(x.s)[0])}</small>` : '')}</div></div></td><td class="n">${x.n === null ? inconnu() : x.n < 100 ? nf1.format(x.n) : nf.format(x.n)}</td><td class="n">${x.coins === null ? inconnu() : `<b>${coins(x.coins)}</b>`}</td><td class="n">${lot(x)}</td></tr>`;
-    return `<p><b>${L('Les coins par heure sont le total vendu par tous les joueurs, pas ce que tu peux gagner seul.', 'Coins per hour is the total sold by all players, not what you can earn alone.')}</b> ${heure ? L('Quantités estimées pour la période choisie, au prix relevé à la fin de cette période.', 'Quantities are estimated for the chosen period, at the price recorded when it ended.') : L('Ventes immédiates, en moyenne sur les sept derniers jours, au prix du moment et avant taxe.', 'Instant sells, averaged over the last seven days, at the current price and before tax.')}</p>
+    return `<p><b>${L('Les coins par heure sont le total vendu par tous les joueurs, pas ce que tu peux gagner seul.', 'Coins per hour is the total sold by all players, not what you can earn alone.')}</b> ${heure ? L('Ventes immédiates comptées pendant l’heure choisie, au prix relevé à la fin de cette heure et avant taxe.', 'Instant sells counted during the chosen hour, at the price recorded when it ended and before tax.') : L('Ventes immédiates, en moyenne sur les sept derniers jours, au prix du moment et avant taxe.', 'Instant sells, averaged over the last seven days, at the current price and before tax.')}</p>
       ${archive?.l.length ? '' : `<p class="releve">${L('Le classement heure par heure arrivera ici dès que nos premiers relevés seront enregistrés.', 'The hour-by-hour ranking will show up here once our first records are saved.')}</p>`}
-      ${l.length ? `<table class="stack v-top"><thead><tr><th>${L('Ressource', 'Resource')}</th><th class="n">${L('Vendues par heure', 'Sold per hour')}</th><th class="n">${L('Coins par heure, tous joueurs', 'Coins per hour, all players')}</th><th class="n">${ok ? L(`Vendre ${nf.format(n)} d’un coup, après taxe`, `Sell ${nf.format(n)} at once, after tax`) : L('Ta vente', 'Your sale')}</th></tr></thead><tbody>${l.slice(0, vus).map(une).join('')}</tbody></table>` : `<p>${L('Aucune ressource ne correspond.', 'No resource matches.')}</p>`}
+      ${l.length ? `<table class="stack v-top"><thead><tr><th>${L('Ressource', 'Resource')}</th><th class="n">${heure ? L('Vendues cette heure', 'Sold this hour') : L('Vendues par heure', 'Sold per hour')}</th><th class="n">${heure ? L('Coins cette heure, tous joueurs', 'Coins this hour, all players') : L('Coins par heure, tous joueurs', 'Coins per hour, all players')}</th><th class="n">${ok ? L(`Vendre ${nf.format(n)} d’un coup, après taxe`, `Sell ${nf.format(n)} at once, after tax`) : L('Ta vente', 'Your sale')}</th></tr></thead><tbody>${l.slice(0, vus).map(une).join('')}</tbody></table>` : `<p>${L('Aucune ressource ne correspond.', 'No resource matches.')}</p>`}
       ${caches ? `<p class="releve">${L(`${nf.format(caches)} ressource${caches > 1 ? 's' : ''} cachée${caches > 1 ? 's' : ''} par le réglage « Fiabilité ».`, `${nf.format(caches)} resource${caches > 1 ? 's' : ''} hidden by the "Reliability" setting.`)}</p>` : ''}`;
   }
   // Favoris, en haut de la grille des méthodes.
@@ -392,8 +394,10 @@
   enLigne('hdv.js').then(h => { if (h?.p && h.t > H.t) { H = window.HDV = h; if (h.e?.t > election.t) election = h.e; rendu(); } });
   // Ventes conclues les plus récentes : elles servent à juger la fiabilité.
   enLigne('ventes.js').then(v => { if (v?.s && (v.o?.at(-1) || 0) > (window.VENTES?.o?.at(-1) || 0)) { window.VENTES = v; rendu(); } });
-  // Ventes heure par heure, relevées par GitHub : absentes tant que rien n'est archivé.
-  enLigne('ventes-heure.js').then(v => { if (v?.l?.length && v.v && v.p) { archive = v; heures(); if (actif?.id === 'ventes') rendu(); } });
+  // Ventes heure par heure, comptées par GitHub (scripts/ventes-heure.js) : absentes tant que rien n'est archivé. Relues toutes les dix minutes.
+  const lireArchive = () => enLigne('ventes-heure.js').then(v => { if (!v?.l?.length || !v.v || !v.p || v.l.at(-1)[1] === archive?.l.at(-1)[1]) return; archive = v; heures(); if (actif?.id === 'ventes') rendu(); });
+  $('v-heure').addEventListener('input', e => { heureVoulue = e.target.value; }, true);
+  lireArchive(); setInterval(() => { if (!document.hidden && actif?.id === 'ventes') lireArchive(); }, 6e5);
   Prix.suivre(() => {
     // Un relevé toutes les 6 heures, cinq au plus : c'est tout l'historique disponible.
     if (Prix.direct && Prix.t - (releves.at(-1)?.t || 0) > 6 * 3600e3) { releves.push({ t: Prix.t, p: Calc.milieux(Prix.p) }); while (releves.length > 5) releves.shift(); memoire.ecrire('flips.releves', releves); }

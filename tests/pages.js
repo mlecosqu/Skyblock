@@ -559,7 +559,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       if (liens.length < 15 || morts.length) pb.push('flips : liens de conseils ' + morts);
       for (const h of liens.filter(x => x.startsWith('#guides/'))) { await pg.click(`#conseils a[href="${h}"]`); await pg.waitForFunction(i => document.activeElement?.id === i, 'g-' + h.split('/')[1], { timeout: 4000 }).catch(() => pb.push('guide introuvable : ' + h)); await pg.goBack(); await pg.waitForFunction(() => !document.getElementById('accueil').hidden); }
       if (out) await pg.screenshot({ path: `${out}/hub-${nom}.png`, fullPage: true });
-      if (ids.length !== 18) pb.push('flips : ' + ids.length + ' méthodes');
+      if (ids.length !== 19) pb.push('flips : ' + ids.length + ' méthodes');
       for (const i of ids) {
         await pg.click(`#cartes a[href="#${i}"]`); await pg.waitForFunction(() => document.getElementById('accueil').hidden && (document.getElementById('res').innerHTML || !document.getElementById('ah').hidden));
         const t = await pg.innerText('main');
@@ -570,6 +570,13 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
           if (await pg.locator('#m-choix').count()) { await pg.selectOption('#m-choix', { index: 1 }); if (await pg.$eval('#m-choix', s => s.selectedIndex) !== 1) pb.push('maire : choix perdu'); }
           if (await pg.locator('#m-flips .objet', { hasText: 'Ministre possible' }).filter({ hasText: 'SLASHED' }).count()) pb.push('maire : avantage impossible pour un ministre');
           if (out) await pg.screenshot({ path: `${out}/maire-${nom}.png`, fullPage: true });
+        }
+        if (i === 'ventes') {
+          const l = () => pg.$$eval('#res .v-top tbody tr', l => l.map(r => r.innerText)); await pg.waitForSelector('#res .v-top tbody tr'); if ((await l()).length < 8) pb.push('ventes : lignes manquantes');
+          await pg.click('[data-lot="10000"]'); if (!/Vendre 10\s000/.test(await pg.textContent('#res .v-top thead'))) pb.push('ventes : quantité ignorée');
+          for (const x of ['0', '-5', 'zz', '']) { await pg.fill('#v-lot', x); if (!/Quantité illisible/.test(await pg.innerText('#err')) || (await l()).some(r => /coins/.test(r))) pb.push('ventes : quantité invalide acceptée ' + x); }
+          await pg.fill('#v-lot', '1000000000'); for (const r of await l()) if (!/Carnet insuffisant|Inconnu|coins/.test(r)) pb.push('ventes : carnet trop court non dit'); await pg.click('[data-lot="71680"]');
+          await pg.selectOption('#v-tri', 'nombre'); await pg.fill('#q', 'umber'); if (!(await l()).every(r => /umber/i.test(r))) pb.push('ventes : recherche'); await pg.fill('#q', ''); await pg.selectOption('#v-tri', 'coins');
         }
         if (i === 'hdv') {
           await pg.waitForSelector('#a-cartes [data-a]', { timeout: 25000 }).catch(() => pb.push('hdv : aucune annonce'));

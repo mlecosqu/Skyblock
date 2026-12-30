@@ -30,6 +30,6 @@ test('factions et échanges : identifiants uniques, PNJ et objets connus', () =>
 });
 test('quêtes retirées du jeu : aucune quête active n’en dépend', () => {
   const J = window.QUETES.journal, r = new Set(J.filter(q => q.retiree).map(q => q.id));
-  assert.deepEqual([...r], ['lost-and-found', 'helpful-miner', 'there-are-dwarves']);
+  assert.deepEqual([...r], ['time-to-mine', 'lost-and-found', 'going-deeper', 'helpful-miner', 'there-are-dwarves']);
   for (const q of J) assert.ok(!r.has(q.avant), q.id);
 });

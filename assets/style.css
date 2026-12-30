@@ -381,3 +381,6 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 .mc ul{list-style:none;margin:0 0 12px;padding:0}.mc-l li{display:flex;gap:10px;padding:8px 0}.mc-l li>div{min-width:0}.mc-a li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px;border-bottom:1px solid var(--trait)}.mc-a span{min-width:0;overflow-wrap:anywhere}.mc-a b{white-space:nowrap}.mc-r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin:0 0 10px}
 @media(min-width:900px){.champs.mc-form{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:600px){.mc .mc-d{min-height:0}.mc-r{grid-template-columns:1fr 1fr}}
 #m-auto:disabled{opacity:.5;cursor:default}
+/* Shards conseillées (Skills). */
+.sh{margin:0 0 22px;table-layout:fixed}.sh th:first-child{width:19%}.sh th:nth-child(2){width:33%}.sh td:first-child a{display:flex;align-items:center;gap:10px;min-height:40px}.sh td:first-child svg{width:30px;height:30px;flex:none}.sh td{overflow-wrap:anywhere}.sh .sh-cas th{width:auto;padding-top:14px;border-bottom:1px solid var(--trait);color:var(--ink)}#shards h3{margin-top:18px}#shards h2{scroll-margin-top:76px}
+@media(max-width:600px){.sh .sh-cas{display:block}.sh .sh-cas th{display:block;border:0}}

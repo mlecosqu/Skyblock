@@ -49,6 +49,22 @@ const MetiersCalc = (() => {
   // XP qui manque entre deux niveaux ; totaux[n - 1] = XP totale du niveau n.
   const manque = (totaux, de, a, deja = 0) => Math.max(0, (totaux[a - 1] || 0) - (de ? totaux[de - 1] : 0) - deja);
   const actions = (xp, unite, sagesse = 0) => Math.ceil(xp / (unite * (1 + sagesse / 100)) - 1e-9);
-  return { mult, ticksBloc, attente, buches, casse, choisir, suivants, manque, actions };
+  // Shards conseillées : groupes de data/metiers-textes.js complétés. o = { attributs, eclats (listes), pas (shards par niveau et rareté), ecarts, prix(id, quantité) → { cout, profond } ou null }.
+  // Tri dans chaque groupe : valeur au niveau 10, de la plus haute à la plus basse ; pourcentages, autres unités et effets sans chiffre ensuite, dans l'ordre écrit.
+  // Numéro sans effet connu = écarté. Prix introuvable = null, jamais 0.
+  const RARETES = { C: 'COMMON', U: 'UNCOMMON', R: 'RARE', E: 'EPIC', L: 'LEGENDARY' };
+  function shards(groupes, o) {
+    const A = new Map(o.attributs.map(a => [a.id, a])), E = new Map(o.eclats.map(e => [e.id, e]));
+    const fiche = x => {
+      const id = x.replace('*', ''), a = A.get(id), e = E.get(id), d = o.ecarts?.[id]; if (!a || !e) return null;
+      const bas = i => { const l = d.v.map(v => v[i]).filter(Number.isFinite); return l.length ? Math.min(...l) : null; };
+      const n = d ? bas(1) : a.v && !/[^\d.]/.test(a.v) ? a.v * 10 : null, q = o.pas[RARETES[id[0]]].reduce((s, y) => s + y, 0), un = o.prix(e.b, 1), tout = un && o.prix(e.b, q);
+      const dire = v => v === null ? null : '+' + v;
+      return { id, objet: e.b, nom: e.n, attribut: a.n, t: d?.t || a.t, a: d ? dire(bas(0)) : a.a ?? null, b: d ? dire(bas(1)) : a.b ?? null, note: d?.note || a.note || '', q, un: un ? un.cout : null, tout: tout ? tout.cout : null, profond: !!tout?.profond, rang: x.endsWith('*') ? null : n };
+    };
+    const liste = s => s.split(' ').filter(Boolean).map(fiche).filter(Boolean).map((f, i) => [f, i]).sort(([a, i], [b, j]) => (b.rang ?? -1) - (a.rang ?? -1) || i - j).map(x => x[0]);
+    return (groupes || []).map(([titre, toujours, cas, replie]) => ({ titre, toujours: liste(toujours), cas: liste(cas), replie: !!replie })).filter(g => g.toujours.length || g.cas.length);
+  }
+  return { shards, mult, ticksBloc, attente, buches, casse, choisir, suivants, manque, actions };
 })();
 if (typeof module !== 'undefined') module.exports = MetiersCalc;

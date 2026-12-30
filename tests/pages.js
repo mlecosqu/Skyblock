@@ -314,6 +314,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
           if (v && await pg.locator('.tuiles').count() && await achat() > (parseFloat(v) * 1e6)) pb.push(`metiers : budget dépassé ${m} ${c} ${n}`);
         }
         if (out) await pg.screenshot({ path: `${out}/metiers-${m}-${nom}.png`, fullPage: true });
+        if (await pg.locator('#shards tbody tr').count() < 8) pb.push('metiers : shards absentes ' + m); await pg.evaluate(() => document.querySelectorAll('#shards details').forEach(d => { d.open = true; })); await voir(m + ' shards'); if (await pg.locator('[data-shards]').count()) await pg.click('[data-shards]'); else await pg.locator('#shards h2').scrollIntoViewIfNeeded(); const haut = (await pg.locator('#shards h2').boundingBox()).y; if (haut < 0 || haut > pg.viewportSize().height) pb.push('metiers : bouton shards ' + m);
         await pg.click('[data-mode="niveau"]'); await voir(m + ' niveau'); await pg.fill('[data-k="niveau"]', '12'); await pg.fill('[data-k="but"]', '20'); await voir(m + ' 12 à 20');
         if (nom === 'tel' && await pg.locator('#res thead:visible').count() && (await pg.locator('#res thead').boundingBox()).height > 2) pb.push('metiers : titres de tableau visibles');
         if (await pg.locator('.m-phases [aria-current]').count() !== 1 || await pg.locator('#res table tr').count() < 4) pb.push('metiers : montée incomplète ' + m);
@@ -329,7 +330,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
       const sweep = () => pg.innerText('.tuiles b'); await pg.click('[data-mxs="sw"]'); await pg.selectOption('[data-mxc]', 'fig'); if (await sweep() !== '0') pb.push('maxer : départ différent de 0');
       await pg.check('[data-mx="helix"]'); await pg.fill('[data-mx="frenzy"]', '99'); await pg.press('[data-mx="frenzy"]', 'Tab'); if (await sweep() !== '90') pb.push('maxer : total faux, ' + await sweep());
       await pg.reload(); if (await sweep() !== '90') pb.push('maxer : progression perdue'); await pg.click('[data-mode="stuff"]');
-      await pg.click('[data-metier="autres"]'); for (const a of await pg.$$eval('[data-autre]', l => l.map(b => b.dataset.autre))) { await pg.click(`[data-autre="${a}"]`); await voir(a); if (!/XP qu/.test(await pg.innerText('#res'))) pb.push('metiers : fiche vide ' + a); }
+      await pg.click('[data-metier="autres"]'); for (const a of await pg.$$eval('[data-autre]', l => l.map(b => b.dataset.autre))) { await pg.click(`[data-autre="${a}"]`); await voir(a); if (!/XP qu/.test(await pg.innerText('#res'))) pb.push('metiers : fiche vide ' + a); if (a === 'CARPENTRY' ? !/Aucune shard connue/.test(await pg.innerText('#shards')) : !await pg.locator('#shards tbody tr').count()) pb.push('metiers : shards ' + a); }
       if (out) await pg.screenshot({ path: `${out}/metiers-autres-${nom}.png`, fullPage: true });
       await pg.click('[data-metier="foraging"]'); await pg.fill('[data-k="niveau"]', '20'); await pg.fill('[data-k="budget"]', '20M'); await pg.locator('.d-lignes [data-p]').first().check(); if (!await pg.locator('.d-lignes [data-p]:checked').count()) pb.push('metiers : pièce possédée perdue');
       await pg.reload(); if (await pg.inputValue('[data-k="niveau"]') !== '20' || !await pg.locator('.d-lignes [data-p]:checked').count()) pb.push('metiers : réglages perdus');

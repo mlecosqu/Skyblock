@@ -15,8 +15,8 @@ test('attributs : trouvés par leur nom, sans prendre la place d’une stat ou d
 });
 test('recherches corrigées : le bon sujet, ou « je ne sais pas »', () => {
   for (const q of ['commandes', 'commands', 'command', 'commande']) assert.ok(!r(q)?.g, q);
-  for (const [q, id] of [['great spook', 'great-spook'], ['quand est le great spook', 'great-spook'], ['year of the pig', 'annees'], ['year of the seal', 'annees'], ['année de la sorcière', 'annees'], ['galatea', 'galatea'], ['comment aller à galatea', 'galatea']]) { const x = r(q); assert.deepEqual([x?.g, x?.s?.id], ['regle', id], q); }
-  for (const [q, n] of [['great spook staff', 'Great Spook Staff'], ['pig pet', 'Pig Pet']]) assert.equal(r(q).s.n, n, q);
+  for (const [q, id] of [['great spook', 'great-spook'], ['quand est le great spook', 'great-spook'], ['year of the pig', 'annees'], ['year of the seal', 'annees'], ['année de la sorcière', 'annees'], ['galatea', 'galatea'], ['dungeon puzzle', 'enigmes'], ['énigme donjon', 'enigmes'], ['water board', 'enigmes'], ['quiz', 'enigmes'], ['terminaux f7', 'terminaux'], ['simon says', 'terminaux'], ['comment aller à galatea', 'galatea']]) { const x = r(q); assert.deepEqual([x?.g, x?.s?.id], ['regle', id], q); }
+  for (const [q, n] of [['great spook staff', 'Great Spook Staff'], ['pig pet', 'Pig Pet'], ['terminator', 'Terminator'], ['puzzler', 'Puzzler'], ['ice', 'Ice']]) assert.equal(r(q).s.n, n, q);
 });
 test('potions et anciens éclats ne sont pas des familiers', () => {
   for (const f of ['questions', 'objets', 'perso']) assert.ok(fs.readFileSync(`${R}/assets/${f}.js`, 'utf8').includes('^POTION_|^ATTRIBUTE_SHARD_'), f);

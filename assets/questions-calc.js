@@ -60,6 +60,9 @@ const Questions = (() => {
       const x = vus.get(n); if (/ \((livre|book)\)$|;\d+$/.test(n)) continue; if (!x || !prix(x.id) && prix(i)) vus.set(n, { g: 'objet', id: i, n });
     }
     for (const x of vus.values()) ajouter(x.g, x.id, x.n, [], / (Skin|Dye|Rune [IVX]+)$/.test(x.n) ? { malus: 0.12 } : prix(x.id) ? {} : { malus: 0.02 });
+    // Éclat trouvé aussi par le nom de son attribut. Un attribut au nom d'une stat (« Speed ») ne se demande qu'avec le mot « attribute ».
+    const eclats = new Map((w.FLIPS.eclats || []).map(e => [e.id, e])); // le nom d'un enchantement ou d'une règle garde son sens courant
+    const pris = new Set([...w.LEXIQUE.map(y => y.n), ...Object.values(w.DESCRIPTIONS.e).map(y => y[0]), ...(w.REGLES || []).flatMap(y => y.a || [])].map(simple)); for (const a of w.ATTRIBUTS || []) { const e = eclats.get(a.id), x = e && [...vus.values()].find(y => y.id === e.b); if (x) ajouter('objet', x.id, x.n, [a.n + ' attribute', ...(/ /.test(a.n) && !pris.has(simple(a.n)) ? [a.n] : [])], { malus: 0.02 }); }
     for (const [i, [n]] of Object.entries(w.DESCRIPTIONS.e)) ajouter('enchantement', i, n, [n + ' enchantment'], { malus: 0.03 });
     for (const [i, p] of Object.entries(w.COLLECTIONS.sets)) {
       const m = p.map(x => net(noms[x] || x).split(' ')); let k = 0; while (m.length > 1 && m.every(x => x[k] && x[k] === m[0][k])) k++;
@@ -94,9 +97,12 @@ const Questions = (() => {
   }
 
   // Mots connus correspondant à un mot tapé : lui-même, sinon le début d'un nom ou une faute de frappe.
+  // « commandes » n'est pas une faute de frappe pour Commando ou Zombie Commander : ces mots ne valent que tels quels.
+  const EXACTS = new Set(['commande', 'command']);
   function proches(t, I) {
     if (I.df.has(t)) return new Map([[t, 1]]);
-    const m = new Map(), max = t.length >= 8 ? 2 : t.length >= 5 ? 1 : 0;
+    const m = new Map(); if (EXACTS.has(t)) return m;
+    const max = t.length >= 8 ? 2 : t.length >= 5 ? 1 : 0;
     if (/^\d+$/.test(t)) return m;
     for (const v of I.mots) { if (t.length >= 4 && v.startsWith(t)) m.set(v, 0.85); else if (max && v.length >= 4 && v[0] === t[0] && lettres(t, v, max) <= max) m.set(v, 0.85); else if (t.length > 5 && v.length >= 5 && t.startsWith(v) && t.length - v.length < 3) m.set(v, 0.75); }
     return m;

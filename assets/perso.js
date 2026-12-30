@@ -1,6 +1,6 @@
 // Personnages, mini-cartes et bulles d'objets, partagés par toutes les pages illustrées. À charger après icones.js ; figures.js pour les personnages, lieux-calc.js pour les cartes, objets.js pour les tenues et les bulles.
 const Perso = (() => {
-  const ILES_PEINTES = new Set(typeof Lieux === 'undefined' ? [] : Object.values(Lieux.CARTES)), estFamilier = i => /;\d$/.test(i) && !/_RUNE;/.test(i);
+  const ILES_PEINTES = new Set(typeof Lieux === 'undefined' ? [] : Object.values(Lieux.CARTES)), estFamilier = i => /;\d$/.test(i) && !/_RUNE;|^POTION_|^ATTRIBUTE_SHARD_/.test(i);
   const STAT = /^([A-Z][\w' ]{2,28}): ([+-][\d.,]+%?)$/, SECONDAIRE = /^(Works while|Soulflow costs|Right-click|Breaking Power)/;
   const EN_JEU = { epee: 'SWORD', arc: 'BOW', casque: 'HELMET', plastron: 'CHESTPLATE', jambieres: 'LEGGINGS', bottes: 'BOOTS', canne: 'FISHING ROD' };
   // Raretés hors de la liste habituelle (Special, Supreme…) : le nom du jeu, tel quel.

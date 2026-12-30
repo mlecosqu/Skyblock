@@ -11,7 +11,9 @@ const eclater = (d, o = {}) => { for (const k in d) for (const i of d[k].split('
 const RANGS = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'], NOMS_RANGS = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', EPIC: 'Epic', LEGENDARY: 'Legendary', MYTHIC: 'Mythic', DIVINE: 'Divine' };
 const rangs = eclater(window.FLIPS.rangs, eclater(window.COLLECTIONS?.rangs || {})), cats = eclater(window.FLIPS.cats);
 for (const e of window.FLIPS.eclats) { rangs[e.b] = RANGS['CUREL'.indexOf(e.id[0])]; cats[e.b] = 'gemme'; }
-const rang = i => /;\d$/.test(i) && !/_RUNE;/.test(i) ? RANGS[+i.at(-1)] || 'COMMON' : rangs[i] || 'COMMON';
+// Mêmes éclats sous leur ancien identifiant (ATTRIBUTE_SHARD_…;1) : reconnus à leur nom.
+for (const [i, n] of Object.entries({ ...window.JEU?.noms, ...window.FLIPS?.noms })) if (/^ATTRIBUTE_SHARD_/.test(i)) { const e = window.FLIPS.eclats.find(e => e.n + ' Shard' === n); if (e) { rangs[i] = rangs[e.b]; cats[i] = 'gemme'; } }
+const rang = i => /;\d$/.test(i) && !/_RUNE;|^POTION_|^ATTRIBUTE_SHARD_/.test(i) ? RANGS[+i.at(-1)] || 'COMMON' : rangs[i] || 'COMMON';
 // Montant en toutes lettres sur les cartes : 2 000 000 coins.
 const plein = x => `${Math.abs(x) < 100 ? nf1.format(x) : nf.format(x)} coins`;
 // Noms donnés par Calc.comparer : clés en français dans les calculs, traduites à l'affichage.

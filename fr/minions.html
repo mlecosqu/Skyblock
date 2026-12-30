@@ -27,7 +27,7 @@
 <body data-page="minions.html">
 <main>
 <section class="bande" id="outil"><div class="haut"><div><h1>Minions</h1></div><img src="../assets/scenes/minions.png" width="240" height="216" alt=""></div>
-<div class="d-parties" id="parties" role="group" aria-label="Partie"><button type="button" data-partie="cout">Coût</button><button type="button" data-partie="gains">Gains</button><button type="button" data-partie="places">Emplacements</button></div>
+<div class="d-parties quatre" id="parties" role="group" aria-label="Partie"><button type="button" data-partie="cout">Coût</button><button type="button" data-partie="gains">Gains</button><button type="button" data-partie="places">Emplacements</button><button type="button" data-partie="choix">Que poser ?</button></div>
 <p id="releve" class="releve" role="status"></p>
 <div id="p-cout"><p>Ce qu'il faut réunir pour fabriquer un minion ou le monter de niveau, au meilleur prix.</p>
 <details class="filtres" open><summary>Choisir en images</summary><div class="choix-img" id="mi-img" role="group" aria-label="Minion"></div></details>
@@ -72,6 +72,27 @@
 <h2>Tes minions déjà fabriqués</h2><p>Pour chacun, le plus haut niveau que toi ou ta coop avez fabriqué. En jeu : menu SkyBlock, « Crafted Minions ».</p>
 <form class="champs filtre" id="e-form"><label>Chercher un minion<input id="e-q" type="search" autocomplete="off"></label><label>Tout mettre au niveau<select id="e-tous"><option value="">Choisir</option></select></label><label class="coche large"><input id="e-xii" type="checkbox" checked>Proposer aussi les niveaux XII (ils comptent : le total affiché en jeu, 798, ne s'explique pas sans eux)</label></form>
 <div id="e-liste" class="m-niveaux"></div></div>
+<div id="p-choix" hidden><p>Quels minions poser sur ton île, avec quelles améliorations, selon ta place et ton argent. Remplis à la main, ou laisse le site reprendre ce qu'il sait déjà.</p>
+<div class="etat"><button type="button" id="m-auto">Remplir automatiquement</button><p id="m-source" role="status"></p></div>
+<form class="champs mc-form" id="m-form">
+<label>Emplacements au total<input id="m-total" type="number" inputmode="numeric" min="1" max="33" aria-describedby="m-err"></label>
+<label>Dont déjà occupés<input id="m-pris" type="number" inputmode="numeric" min="0" max="33" placeholder="0" aria-describedby="m-err"></label>
+<label>Carburants proposés<select id="m-carburant"><option value="illimite">Illimités seulement</option><option value="tous">Tous, même à renouveler</option></select></label>
+<label>Taxe du bazar, en %<input id="m-taxe" type="number" inputmode="decimal" min="0" max="10" step="0.01" value="1.25" aria-describedby="m-err"></label>
+<label>Argent sur toi<input id="m-bourse" inputmode="text" autocomplete="off" placeholder="1,5M, 200k…" aria-describedby="m-err"></label>
+<label>Argent en banque<input id="m-banque" inputmode="text" autocomplete="off" aria-describedby="m-err"></label>
+<label>Autre argent<input id="m-autre" inputmode="text" autocomplete="off" aria-describedby="m-err"></label>
+<label>Budget maximum<input id="m-plafond" inputmode="text" autocomplete="off" placeholder="Sinon, la somme" aria-describedby="m-err"></label>
+<details class="large" id="m-stock"><summary>Minions que tu as déjà, pas encore posés</summary><p>Ils ne sont pas payés une seconde fois. Ajoute-les à la main : ton profil dit quels minions tu as fabriqués, pas ceux que tu possèdes encore.</p><div id="m-reserve"></div><button type="button" id="m-ajout">Ajouter un minion</button></details>
+</form>
+<p id="m-err" class="alerte" role="alert"></p><div id="m-res"></div>
+<details class="mod"><summary>Comment c'est calculé ?</summary><ul>
+<li><b>Coût et gain :</b> les mêmes calculs que les onglets Coût et Gains. Tous les achats sont réunis : le prix au bazar monte avec la quantité.</li>
+<li><b>Le même minion plusieurs fois :</b> c'est permis en jeu et souvent le plus rentable, donc le site le propose.</li>
+<li><b>Vente et bonus de vitesse :</b> ceux que tu as réglés dans l'onglet Gains.</li>
+<li><b>Revente :</b> prix du bazar ou d'un PNJ seulement, jamais l'hôtel des ventes.</li>
+<li><b>Selon ton budget :</b> la recherche est rapide, elle peut manquer un ensemble un peu meilleur.</li>
+<li><b>Non compté :</b> l'XP, le temps passé à vider les minions, les pertes si le stock déborde et les minions déjà posés.</li></ul></details></div>
 <p>Chaque minion a aussi <a href="guides/index.html">sa page</a>, avec toutes ses recettes et tous ses niveaux.</p></section>
 </main>
 <dialog id="fiche" aria-labelledby="f-titre"><div id="f-corps"></div></dialog>

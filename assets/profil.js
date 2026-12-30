@@ -27,6 +27,24 @@ const Profil = (() => {
     return entier ? (H.nbt(x).i || []).map(i => i?.tag) : (H.nbt(x).i || []).map(i => i?.tag?.ExtraAttributes).filter(e => e?.id);
   }
 
+  // Shards. Hypixel garde l'ancien nom de certains attributs : nom du profil → nom du jeu, comme dans nos données (NEU, attribute_shards : internalName et abilityName ; même lecture que SkyCrypt et skyblock-pv, décembre 2026).
+  const NOMS_SHARDS = { hunter: 'creature_fisher', arachno_resistance: 'arthropod_resistance', visitor_bait: 'visitor_speed', hunters_suppress: 'hunter_s_suppress', blazing: 'infernal_ruler', fishing_experience: 'sea_wisdom', big_game_hunter: 'mythological_tracker', foragers_fortune: 'forager_s_fortune', fishers_fortune: 'fisher_s_fortune', fortitude: 'unlimited_fortitude', mending: 'vitality', maximal_torment: 'unlimited_torment', life_regeneration: 'help_from_above', double_hook: 'crimson_hook', hunter_karma: 'hunter_s_karma', rare_bird: 'tracking', almighty: 'almighty_echo', bayou_biter: 'bayou_hook', flora: 'unique_bonus', ice_essence: 'essence_of_ice', hunters_pressure: 'hunter_s_pressure', catacomb_box: 'catacombs_box', humanoid_ruler: 'undead_fortune', kuudra_box: 'kuudra_s_box', spider_essence: 'essence_of_arthropods', crimson_essence: 'essence_of_crimson', undead_essence: 'essence_of_unliving', winter_serendipity: 'winter_s_serendipity', pretty_clothes: 'visitor_brass', forest_essence: 'essence_of_the_forest', hunters_grasp: 'hunter_s_grasp', dragon_essence: 'essence_of_dragons', wither_essence: 'essence_of_wither', humanoid_ruler_new: 'humanoid_ruler', witchs_fortune: 'witch_s_fortune', hunters_fangs: 'hunter_s_fang', insect_power: 'pest_ruler', undead: 'undead_ruler', spirit_axe: 'woodland_ruler', arachno: 'arthropod_ruler', kat_favorite: 'kat_s_favorite', ender: 'ender_ruler', forest_felling: 'helix_timber' };
+  // Attribut d'une shard citée par nos pages : { SHARD_ID: nom de l'attribut }.
+  function idsShards() {
+    const W = typeof window === 'undefined' ? global.window : window, ids = {};
+    for (const [k, x] of Object.entries({ ...W.MES_STATS?.attributs, ...W.MES_STATS?.cond })) ids[x[0]] = k;
+    for (const m in W.MAXER) for (const l of W.MAXER[m].lignes) if (typeof l[5] === 'string' && l[5][0] === '~') ids[l[5].split(':')[1]] = cleAttribut(l[2]);
+    return ids;
+  }
+  // attributes.stacks : shards absorbées. shards.owned : celles de la Hunting Box, pas encore absorbées. Rend { t: [absorbées, Hunting Box], l: { SHARD_ID: idem } } ; null = non lu, jamais zéro.
+  function lireShards(attributs, boite) {
+    if (!attributs && !boite) return null;
+    const b = {}, somme = o => Object.values(o).reduce((s, n) => s + n, 0), l = {}, ids = idsShards();
+    for (const x of boite || []) if (typeof x?.type === 'string' && nombre(x.amount_owned) !== null) { const i = 'SHARD_' + x.type.toUpperCase().replace(/^SHARD_/, ''); b[i] = (b[i] || 0) + x.amount_owned; }
+    for (const i of new Set([...Object.keys(ids), ...Object.keys(b)])) { const a = attributs && ids[i] ? attributs[ids[i]] || 0 : null, n = boite ? b[i] || 0 : null; if (a || n) l[i] = [a, n]; }
+    return { t: [attributs ? somme(attributs) : null, boite ? somme(b) : null], l };
+  }
+
   const PLACES = ['inventaire', 'armure', 'équipement', 'Ender Chest', 'coffre personnel', 'garde-robe', 'accessoires', 'sac de pêche', 'sac à dos', 'tenues', 'trousse à outils'];
   const liste = j => (Array.isArray(j?.profiles) ? j.profiles : []).map(p => ({ id: p.profile_id, nom: p.cute_name || '?', mode: p.game_mode || null, choisi: !!p.selected }));
   // j : réponse de /skyblock/profiles. uuid sans tirets. Rend null si le joueur n'a pas ce profil.
@@ -41,7 +59,9 @@ const Profil = (() => {
     const arbre = objet(m.skill_tree), xpM = nombre(arbre.experience?.mining) ?? nombre(m.mining_core?.experience), xpF = nombre(arbre.experience?.foraging);
     r.hotm = xpM === null ? null : niveau(xpM, MONTAGNE); r.hotf = xpF === null ? null : niveau(xpF, MONTAGNE.slice(0, 7).concat(200000));
     r.noeuds = { mining: objet(arbre.nodes?.mining), foraging: objet(arbre.nodes?.foraging) }; if (!arbre.nodes) manque.push('Heart of the Mountain et Heart of the Forest');
-    r.attributs = m.attributes?.stacks ? { ...m.attributes.stacks } : null; if (!r.attributs) manque.push('attributs');
+    r.attributs = m.attributes?.stacks ? Object.fromEntries(Object.entries(m.attributes.stacks).filter(x => nombre(x[1]) !== null).map(([k, n]) => [NOMS_SHARDS[k] || k, n])) : null; if (!r.attributs) manque.push('attributs');
+    const boite = Array.isArray(m.shards?.owned) ? m.shards.owned : null; if (!boite) manque.push('Hunting Box');
+    r.shards = lireShards(r.attributs, boite);
     r.familiers = (m.pets_data?.pets || []).filter(x => x?.type && RARETES.includes(x.tier)).map(x => ({ id: x.type, r: Math.min(5, RARETES.indexOf(x.tier) + (x.heldItem === 'PET_ITEM_TIER_BOOST' ? 1 : 0)), n: niveauFamilier(x), tenu: x.heldItem || null, ...(x.active ? { actif: true } : {}) }));
     if (!m.pets_data) manque.push('familiers');
     r.objets = []; r.sacs = [];
@@ -210,6 +230,6 @@ const Profil = (() => {
     const sl = objets('slayers-xp'); for (const x of D.SLAYERS.l) { const v = r.slayers[x.id] ?? r.slayers[x.cle]; if (v !== undefined) sl[x.id] = Math.max(sl[x.id] || 0, Math.floor(v)); } s['slayers-xp'] = sl;
     return s;
   }
-  return { gemmesDe, liste, lire, musee, classerMusee, emplacements, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
+  return { NOMS_SHARDS, gemmesDe, liste, lire, musee, classerMusee, emplacements, maxer, remplir, niveau, niveauFamilier, cleAttribut, REGLES, sac };
 })();
 if (typeof module !== 'undefined') module.exports = Profil;

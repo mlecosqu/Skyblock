@@ -32,3 +32,7 @@ test('pistes : gain réel, rien de déjà possédé, rien d’interdit par le ni
 });
 test('sans profil : les pistes marchent quand même', () => { const x = P.pistes('Strength', {}, P.VIDE, O); assert.ok(x.sans.length > 3 && x.jeu.length); assert.equal(x.avec.length, 0); });
 test('condition : non lue ne vaut pas refusée', () => { const c = P.calculer(R(), D); assert.equal(P.permis('Foraging Skill 25', R(), c), false); assert.equal(P.permis('Combat Skill 20', R(), c), true); assert.equal(P.permis('Fishing Skill 5', R(), c), null); assert.equal(P.permis('Zombie Slayer 1', R(), c), true); assert.equal(P.permis('MVP+ to consume!', R(), c), null); });
+test('pistes : les shards de la Hunting Box sont déduites', () => {
+  const x = shards => P.pistes('Health', { ...R(), shards }, P.calculer(R(), D), O).sans.find(y => y.i === 'SHARD_GROVE'); // 4 absorbées : niveau 2, il en faut 5 pour le 3
+  assert.deepEqual([x(undefined).q, x({ t: [4, null], l: { SHARD_GROVE: [4, null] } }).q], [5, 5]); const a = x({ l: { SHARD_GROVE: [4, 2] } }), b = x({ l: { SHARD_GROVE: [4, 9] } }); assert.deepEqual([a.q, a.b, a.c, b.q, b.c, b.a], [3, 2, 3000, 0, 0, true]);
+});

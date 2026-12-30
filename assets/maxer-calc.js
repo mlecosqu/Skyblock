@@ -24,24 +24,30 @@ const MaxerCalc = (() => {
     const somme = cle => parts(lignes, etat, cle, cible, garder).reduce((s, x) => s + x[1], 0);
     return (somme(stat) + base) * (1 + somme(stat + 'p') / 100);
   }
-  // Ce qu'il reste à acheter pour finir la ligne : { objet: quantité }, ou null si rien ne s'achète.
-  function achats(l, niv, cible) {
+  // Shards à acheter pour passer du niveau niv au maximum. lu : [absorbées, Hunting Box] d'après le profil (null = non lu).
+  // Celles absorbées depuis le dernier niveau et celles de la Hunting Box sont déjà au joueur. Niveau corrigé à la main : la lecture ne colle plus, on n'en tient pas compte.
+  function shardsRestantes(rarete, niv, lu) {
+    const pas = ECLATS[rarete], somme = l => l.reduce((s, n) => s + n, 0), reste = somme(pas.slice(niv)), plus = Number.isFinite(lu?.[0]) ? lu[0] - somme(pas.slice(0, niv)) : -1;
+    return plus < 0 || plus >= (pas[niv] ?? Infinity) ? { q: reste, plus: 0, boite: 0 } : { q: Math.max(0, reste - plus - (lu[1] || 0)), plus, boite: lu[1] || 0 };
+  }
+  // Ce qu'il reste à acheter pour finir la ligne : { objet: quantité }, ou null si rien ne s'achète. lu : { SHARD_ID: [absorbées, Hunting Box] }.
+  function achats(l, niv, cible, lu) {
     const o = opt(l), a = o.a ? o.a[cible] : l[5], reste = l[4] - niv; if (!a || reste <= 0) return null;
-    if (a[0] === '~') { const [r, id] = a.slice(1).split(':'); return { [id]: ECLATS[r].slice(niv).reduce((s, n) => s + n, 0) }; }
+    if (a[0] === '~') { const [r, id] = a.slice(1).split(':'); return { [id]: shardsRestantes(r, niv, lu?.[id]).q }; }
     if (!o.u && !o.q && niv > 0) return null; // livre ou familier déjà acheté : la suite se gagne en jouant
     const r = {}; for (const x of a.split('+')) { const [id, q] = x.split('*'); r[id] = (r[id] || 0) + (Number(q) || 1) * (o.u ? reste : 1); }
     return r;
   }
   // Prix de ces achats, null dès qu'un prix manque.
-  const cout = (a, prix) => { if (!a) return null; let s = 0; for (const [id, q] of Object.entries(a)) { const p = id === 'SKYBLOCK_COIN' ? 1 : prix(id); if (!Number.isFinite(p)) return null; s += p * q; } return s; };
+  const cout = (a, prix) => { if (!a) return null; let s = 0; for (const [id, q] of Object.entries(a)) { if (!q) continue; const p = id === 'SKYBLOCK_COIN' ? 1 : prix(id); if (!Number.isFinite(p)) return null; s += p * q; } return s; };
   // Une pièce déjà possédée d'un set qui se mélange (option q) ne se rachète pas.
   function prixRestant(lignes, possede, prix) { const p = new Set(lignes.filter(l => opt(l).q).flatMap(l => l[5].split('+'))); return id => p.has(id) && possede.has(id) ? 0 : prix(id); }
   // Achats encore utiles, du moins cher par point gagné au plus cher.
-  function suivants(lignes, etat, stat, cible, prix, garder, base) {
+  function suivants(lignes, etat, stat, cible, prix, garder, base, lu) {
     const avant = total(lignes, etat, stat, cible, garder, base), l = [];
     for (const x of lignes) {
       if (!visible(x, cible) || !garder(opt(x)) || etat(x) >= x[4]) continue;
-      const c = cout(achats(x, etat(x), cible), prix); if (c === null || (c === 0 && opt(x).q)) continue;
+      const c = cout(achats(x, etat(x), cible, lu), prix); if (c === null || (c === 0 && opt(x).q)) continue;
       const g = total(lignes, y => y === x ? x[4] : etat(y), stat, cible, garder, base) - avant;
       if (g > 1e-9) l.push({ l: x, g, c });
     }
@@ -49,6 +55,6 @@ const MaxerCalc = (() => {
   }
   // Bonus à consommer ou à saisir que le profil ne donne pas : sans valeur notée par le joueur, on ne sait pas s'il les a déjà.
   const NON_LUS = new Set(['salive', 'dedication', 'rosewater', 'c-metal', 'c-gemme', 'c-minerai', 'c-bloc']);
-  return { NON_LUS, ECLATS, visible, valeur, parts, total, achats, cout, prixRestant, suivants };
+  return { NON_LUS, ECLATS, visible, valeur, parts, total, shardsRestantes, achats, cout, prixRestant, suivants };
 })();
 if (typeof module !== 'undefined') module.exports = MaxerCalc;

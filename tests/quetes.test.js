@@ -52,7 +52,7 @@ test('apprenti du Dean : position donnée avant l’appel à Captain Ahone', () 
   const e = Q.journal.find(q => q.id === 'find-apprentice').etapes, n = e.findIndex(x => x.includes('X -521, Y 104, Z -916'));
   assert.ok(n >= 0 && /Abiphone/.test(e[n + 1]));
 });
-test('fiches relues sur le wiki : sources et date, agriculture et minage faits', () => {
+test('fiches relues sur le wiki : sources et date, agriculture, minage, débuts, pêche, foraging, combat et factions faits', () => {
   for (const q of Q.journal) { assert.equal(!!q.src, !!q.lu, q.id); if (q.src) { assert.ok(q.src.length && q.src.every(p => /^[\w'()-]+$/.test(p)), q.id); assert.match(q.lu, /^2\d{3}-\d\d-\d\d$/, q.id); } }
-  for (const q of Q.journal.filter(x => ['agriculture', 'minage'].includes(x.d) && !x.retiree)) assert.ok(q.src, q.id);
+  for (const q of Q.journal.filter(x => ['agriculture', 'minage', 'debuts', 'peche', 'foraging', 'combat', 'factions'].includes(x.d) && !x.retiree)) assert.ok(q.src, q.id);
 });

@@ -1,6 +1,6 @@
 // Calculs purs, sans affichage : utilisés par les pages et par tests/calc.test.js.
 // Un prix P[id] = [achat immédiat, vente immédiate, achetés/semaine, vendus/semaine, carnet des ventes [[quantité, prix]…],
-//   [unités en offre de vente, unités demandées, nombre d'offres, nombre d'ordres d'achat]]
+//   [unités en offre de vente, unités demandées, nombre d'offres, nombre d'ordres d'achat], carnet des ordres d'achat [[quantité, prix]…] (seulement en direct)]
 // Un prix de l'hôtel des ventes H[clé] = [le plus bas, le plus bas sans amélioration, en vente, dont sans amélioration, nom]
 if (typeof L === 'undefined') require('./langue.js');
 const Calc = (() => {
@@ -11,7 +11,7 @@ const Calc = (() => {
     const p = {};
     for (const [id, x] of Object.entries(rep.products)) {
       const a = x.buy_summary, v = x.sell_summary, s = x.quick_status;
-      p[id] = [a[0]?.pricePerUnit ?? null, v[0]?.pricePerUnit ?? null, s.buyMovingWeek, s.sellMovingWeek, a.map(o => [o.amount, o.pricePerUnit]), [s.buyVolume, s.sellVolume, s.buyOrders, s.sellOrders]];
+      p[id] = [a[0]?.pricePerUnit ?? null, v[0]?.pricePerUnit ?? null, s.buyMovingWeek, s.sellMovingWeek, a.map(o => [o.amount, o.pricePerUnit]), [s.buyVolume, s.sellVolume, s.buyOrders, s.sellOrders], v.map(o => [o.amount, o.pricePerUnit])];
     }
     return { t: rep.lastUpdated, p };
   }
@@ -30,6 +30,17 @@ const Calc = (() => {
       if (!reste) break;
     }
     return { cout: cout + reste * dernier, profond: !reste };
+  }
+
+  // Vente immédiate de q unités : descend dans le carnet des ordres d'achat. taxe en %.
+  // null = prix ou quantité inconnus ; carnet trop court = aucun montant, rien n'est extrapolé.
+  function vendre(P, id, q, taxe) {
+    const x = P[id], l = x?.[6];
+    if (!x || !fini(x[1]) || !l?.length || !fini(q) || q <= 0) return null;
+    let reste = q, brut = 0;
+    for (const [n, pu] of l) { const k = Math.min(n, reste); brut += k * pu; reste -= k; if (!reste) break; }
+    if (reste) return { profond: false, visible: q - reste, brut: null, net: null, moyen: null, baisse: null };
+    return { profond: true, visible: q, brut, net: brut * (1 - taxe / 100), moyen: brut / q, baisse: 1 - brut / q / l[0][1] };
   }
 
   // Façon la moins chère d'obtenir q unités : bazar, craft ou, à défaut de bazar, vendeur PNJ.
@@ -621,6 +632,6 @@ const Calc = (() => {
     return tiers.map(([c, combat, x], i) => { const n = Math.max(0, Math.ceil(reste / (x * (1 + bonus)) - 1e-9)), prix = Math.round(c * cout); return { t: i + 1, n, prix, total: n * prix, combat: n * combat }; });
   }
 
-  return { slayer, stuff, revendre, etapes, lirePrix, acheter, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, avant, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, etapesFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
+  return { slayer, stuff, revendre, etapes, lirePrix, acheter, vendre, obtenir, bruts, minion, tournee, tourneeAPied, suivreTournee, netHdv, avant, flipsBazar, flipsCraft, flipsForge, flipsKat, flipsLivres, flipsPnj, flipsPnjInverse, flipsAvance, mouvements, milieux, composteur, preparerFusions, etapesFusions, flipsFusion, flipsAmelioration, flipsHdv, flipsRecents, ananke, arbre, comparer, tranche, eclaircir, mediane, noterVentes, elaguerVentes, volumeVentes, estimer, encheres, calendrier, effetMandat, compacter, valeur, ticks, gainTache, gainMesure };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

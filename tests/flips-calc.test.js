@@ -62,3 +62,29 @@ test("Kat : prix introuvable ou pas assez d'annonces, coût inconnu et jamais 0"
   assert.equal(s(7, { KAT_FLOWER: h(7e5, 3), KAT_BOUQUET: h(9e6, 9) }).cout, 9e6 + 1.4e6); // trois Flowers en vente seulement
   assert.equal(s(2, {}, { KAT_FLOWER: x(6e5, 5e5) }).cout, 1.2e6); // vendu un jour au bazar : achat immédiat
 });
+test('ressources farmables : la ressource, ses versions enchantées et ses gemmes, rien d’autre', () => {
+  const R = { UMBER: {}, GEMSTONE_COLLECTION: {}, MUSHROOM_COLLECTION: {}, ABSENT: {} }, un = i => [{ q: 1, i }];
+  const rec = { ENCHANTED_UMBER_BLOCK: un({ ENCHANTED_UMBER: 160 }), ENCHANTED_UMBER: un({ UMBER: 160 }), REFINED_UMBER: un({ ENCHANTED_UMBER: 160 }), FLAWED_RUBY_GEM: un({ ROUGH_RUBY_GEM: 80 }), ENCHANTED_MIX: un({ UMBER: 1, AUTRE: 1 }), ENCHANTED_BOOK_X: un({ AUTRE: 1 }) };
+  const prix = Object.fromEntries(['UMBER', 'AUTRE', 'RED_MUSHROOM', 'ROUGH_RUBY_GEM', 'BOOSTER_COOKIE', ...Object.keys(rec)].map(i => [i, x(2, 1)]));
+  assert.deepEqual(F.farmables(R, rec, prix), { UMBER: 'UMBER', RED_MUSHROOM: 'MUSHROOM_COLLECTION', ROUGH_RUBY_GEM: 'GEMSTONE_COLLECTION', ENCHANTED_UMBER_BLOCK: 'UMBER', ENCHANTED_UMBER: 'UMBER', FLAWED_RUBY_GEM: 'GEMSTONE_COLLECTION' });
+});
+test('top des ventes : classé par coins ou par quantité, prix inconnu en dernier et jamais 0', () => {
+  const v = (prix, sem) => [prix && prix + 1, prix, 0, sem, [], [0, 0, 0, 0], prix ? [[1e6, prix]] : []];
+  const prix = { CHER: v(100, 1680), COURANT: v(2, 168000), SANS: v(null, 16800) }, fam = { CHER: 'A', COURANT: 'B', SANS: 'C' }, f = (tri, plus) => F.topVentes(prix, fam, { q: 10, taxe: 1, tri, ...plus });
+  const l = f('coins'); assert.deepEqual(l.map(y => y.id), ['COURANT', 'CHER', 'SANS']);
+  assert.deepEqual([l[0].n, l[0].coins, l[0].lot.net, l[0].res], [1000, 2000, 19.8, 'B']); assert.deepEqual([l[2].n, l[2].coins, l[2].lot], [100, null, null]);
+  assert.deepEqual(f('nombre').map(y => y.id), ['COURANT', 'SANS', 'CHER']);
+  // Heure choisie dans l'archive : quantité et prix de cette heure ; heure inconnue = null.
+  const h = f('coins', { heure: { v: { CHER: 50, COURANT: 200 }, p: { CHER: 90, COURANT: 2 } } });
+  assert.deepEqual(h.map(y => [y.id, y.n, y.coins]), [['CHER', 50, 4500], ['COURANT', 200, 400], ['SANS', null, null]]);
+});
+test('fiabilité d’une vente immédiate : volume et prix comptent, pas les offres des autres vendeurs', () => {
+  const v = (sem, offres) => [100, 90, 168000, sem, [], [offres, 100, 5, 5], []], n = (sem, offres, avant) => F.fiabiliteVente('Z', { P: { Z: v(sem, offres) }, V: vide, avant });
+  assert.deepEqual(n(168000, 1e9), { l: [], niveau: 'bon' });
+  assert.equal(n(840, 0).niveau, 'moyen'); assert.equal(n(100, 0).niveau, 'risque'); assert.equal(n(168000, 0, { Z: 40 }).niveau, 'risque');
+  assert.equal(F.fiabiliteVente('RIEN', { P: {}, V: vide }).niveau, null);
+});
+test('top des ventes : classé par ce que rapporte la quantité du joueur', () => {
+  const v = l => [99, l[0]?.[1] ?? null, 0, 168, [], [0, 0, 0, 0], l], prix = { COURT: v([[5, 1000]]), BAS: v([[100, 1]]), HAUT: v([[100, 3]]) };
+  assert.deepEqual(F.topVentes(prix, { COURT: 'A', BAS: 'B', HAUT: 'C' }, { q: 10, taxe: 0, tri: 'lot' }).map(y => y.id), ['HAUT', 'BAS', 'COURT']);
+});

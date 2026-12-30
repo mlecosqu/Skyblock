@@ -141,6 +141,37 @@ const FlipsCalc = (() => {
     }
     return mieux ? { jours, ...mieux, reste: f.gain - mieux.cout } : { jours, l: [], cout: null, reste: null };
   }
-  return { SEUILS, SAUTS, ventes, fiabilite, chiffrer, repartir, classer, prixSaut, sauterKat };
+  // Ce qui se farme et se vend au bazar : { objet: ressource de data/ressources.js }. Versions enchantées et gemmes taillées comprises, si leur recette ne demande que cette ressource.
+  const enchante = id => /^ENCHANTED_/.test(id) || /^(FLAWED|FINE|FLAWLESS)_\w+_GEM$/.test(id);
+  function farmables(R, recettes, P) {
+    const f = {}, noter = (id, res) => { if (P[id] && R[res]) f[id] = res; };
+    for (const id in R) noter(id, id);
+    for (const id of ['RED_MUSHROOM', 'BROWN_MUSHROOM']) noter(id, 'MUSHROOM_COLLECTION');
+    for (const id in P) if (/^ROUGH_\w+_GEM$/.test(id)) noter(id, 'GEMSTONE_COLLECTION');
+    for (let encore = true; encore;) {
+      encore = false;
+      for (const [id, l] of Object.entries(recettes)) if (!f[id] && P[id] && enchante(id)) for (const r of l) {
+        const s = new Set(Object.keys(r.i).map(k => f[k])), [res] = s;
+        if (s.size === 1 && res) { f[id] = res; encore = true; break; }
+      }
+    }
+    return f;
+  }
+  // Fiabilité d'une vente immédiate : mêmes seuils que les flips, sans la file des offres de vente, qui ne la gêne pas.
+  function fiabiliteVente(id, cx) {
+    const x = cx.P[id]; if (!x || !fini(x[3])) return { l: [], niveau: null };
+    const l = fiabilite({ id, ou: 'bazar', volume: heure(x[3]), vente: x[1] }, cx).l.filter(s => s[1] !== 'offres');
+    return { l, niveau: l.some(s => s[0] === 2) ? 'risque' : l.length ? 'moyen' : 'bon' };
+  }
+  // Classement des ventes immédiates de tous les joueurs. n = vendus par heure (moyenne des sept derniers jours, ou l'heure archivée o.heure = { v, p }), coins = n x prix, avant taxe.
+  // lot = ce que rapporte la vente immédiate de o.q unités (Calc.vendre). Inconnu = null, classé en dernier.
+  function topVentes(P, familles, o) {
+    const cle = { nombre: x => x.n, lot: x => x.lot?.net }[o.tri] || (x => x.coins);
+    return Object.entries(familles).filter(([id]) => P[id]).map(([id, res]) => {
+      const x = P[id], n = (o.heure ? o.heure.v[id] : fini(x[3]) ? heure(x[3]) : null) ?? null, pu = (o.heure ? o.heure.p[id] : x[1]) ?? null;
+      return { id, res, n, pu, coins: n === null || pu === null ? null : n * pu, lot: C.vendre(P, id, o.q, o.taxe) };
+    }).sort((a, b) => (cle(b) ?? -1) - (cle(a) ?? -1));
+  }
+  return { farmables, fiabiliteVente, topVentes, SEUILS, SAUTS, ventes, fiabilite, chiffrer, repartir, classer, prixSaut, sauterKat };
 })();
 if (typeof module === 'object') module.exports = FlipsCalc;

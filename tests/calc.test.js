@@ -212,3 +212,23 @@ test('à fabriquer avant : un ingrédient vient toujours avant ce qui en a besoi
   let n = 0; for (const id of Object.keys(F.recettes)) { const x = Calc.arbre(PRIX.p, { ...J, recettes: F.recettes }, id, 1, { ...O, H: HDV.p, achat: 'direct', choix: {} }); if (!x) continue; n++; const e = Calc.avant(x.d), rang = new Map(e.map((y, k) => [y.id, k])); e.forEach((y, k) => { for (const i of Object.keys(y.i)) assert.ok(!(rang.get(i) >= k), `${id} : ${i} après ${y.id}`); }); }
   assert.ok(n > 500);
 });
+test('vente immédiate en gros : le carnet des ordres est descendu, la taxe retirée', () => {
+  const V = { X: [12, 10, 0, 0, [], [], [[100, 10], [50, 8], [50, 4]]] };
+  // À la main : 100 x 10 + 50 x 8 = 1 400 ; moyenne 9,333… ; 1 400 x 0,99 = 1 386.
+  const r = Calc.vendre(V, 'X', 150, 1);
+  pres(r.brut, 1400); pres(r.net, 1386); pres(r.moyen, 1400 / 150); pres(r.baisse, 1 - 1400 / 1500); assert.equal(r.profond, true);
+  pres(Calc.vendre(V, 'X', 200, 0).net, 1600);
+});
+test('vente immédiate : carnet trop court, rien n’est extrapolé', () => {
+  const V = { X: [12, 10, 0, 0, [], [], [[100, 10], [50, 8]]] };
+  assert.deepEqual(Calc.vendre(V, 'X', 151, 1), { profond: false, visible: 150, brut: null, net: null, moyen: null, baisse: null });
+});
+test('vente immédiate : prix ou quantité inconnus donnent null, jamais 0', () => {
+  const V = { VIDE: [12, null, 0, 0, [], [], []], VIEUX: [12, 10, 0, 0, [], []], X: [12, 10, 0, 0, [], [], [[100, 10]]] };
+  for (const id of ['VIDE', 'VIEUX', 'ABSENT']) assert.equal(Calc.vendre(V, id, 10, 1), null, id);
+  for (const q of [0, -5, NaN, null, undefined, Infinity, '10']) assert.equal(Calc.vendre(V, 'X', q, 1), null, String(q));
+});
+test('lecture de l’API : le carnet des ordres d’achat est gardé en plus, le reste ne bouge pas', () => {
+  const { p } = Calc.lirePrix({ lastUpdated: 5, products: { X: { buy_summary: [{ amount: 3, pricePerUnit: 12, orders: 1 }], sell_summary: [{ amount: 4, pricePerUnit: 10, orders: 2 }], quick_status: { buyMovingWeek: 7, sellMovingWeek: 8, buyVolume: 3, sellVolume: 4, buyOrders: 1, sellOrders: 2 } } } });
+  assert.deepEqual(p.X, [12, 10, 7, 8, [[3, 12]], [3, 4, 1, 2], [[4, 10]]]);
+});

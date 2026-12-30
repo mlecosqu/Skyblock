@@ -384,3 +384,6 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 /* Shards conseillées (Skills). */
 .sh{margin:0 0 22px;table-layout:fixed}.sh th:first-child{width:19%}.sh th:nth-child(2){width:33%}.sh td:first-child a{display:flex;align-items:center;gap:10px;min-height:40px}.sh td:first-child svg{width:30px;height:30px;flex:none}.sh td{overflow-wrap:anywhere}.sh .sh-cas th{width:auto;padding-top:14px;border-bottom:1px solid var(--trait);color:var(--ink)}#shards h3{margin-top:18px}#shards h2{scroll-margin-top:76px}
 @media(max-width:600px){.sh .sh-cas{display:block}.sh .sh-cas th{display:block;border:0}}
+/* Top des ventes (Flips). */
+#res .v-top .n{white-space:normal}.v-nom{display:flex;align-items:flex-start;gap:10px}.v-nom>b{min-width:1.8em;text-align:end;padding-top:4px}.v-nom .dessin{flex:none}.v-nom .dessin svg,.v-nom .dessin img{width:32px;height:32px;display:block}.v-lots{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0}.v-lots[hidden]{display:none}
+@media(max-width:600px){.stack td:first-child:has(.v-nom){padding-inline-start:0}.stack td:has(>.v-nom)::before{content:none}}

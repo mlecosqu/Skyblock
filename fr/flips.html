@@ -75,9 +75,12 @@
 <label>Multi Drop<input id="multi" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
 <label>Cost Reduction<input id="reduction" type="number" inputmode="numeric" min="0" max="25" value="0"></label>
 <label>Comparer avec<select id="ref"></select></label>
+<label>Classer par<select id="v-tri"><option value="coins">Coins par heure</option><option value="nombre">Quantité par heure</option><option value="lot">Ce que rapporte ma quantité</option></select></label>
+<label>Quantité à vendre d'un coup<input id="v-lot" inputmode="text" value="71680" aria-describedby="err"></label>
+<label>Période<select id="v-heure"><option value="">Moyenne des 7 derniers jours</option></select></label>
 <label>Montrer<select id="sens"><option value="">Hausses et baisses</option><option value="h">Hausses</option><option value="b">Baisses</option></select></label>
 <label class="colonnes">Affichage<select id="col"><option value="3">3 colonnes</option><option value="2">2 colonnes</option><option value="4">4 colonnes</option></select></label>
-</div><details id="reglages"><summary>Plus de réglages</summary><div class="ligne">
+</div><p class="v-lots" id="v-lots" hidden>Essayer avec <button type="button" class="petit" data-lot="10000">10 000</button> <button type="button" class="petit" data-lot="71680">71 680</button></p><details id="reglages"><summary>Plus de réglages</summary><div class="ligne">
 <label>Volume min. par heure<input id="vol" type="number" inputmode="numeric" min="0" value="10"></label>
 <label>En vente au minimum<input id="stock" type="number" inputmode="numeric" min="1" value="3"></label>
 <label>Taxe du bazar (%)<input id="taxe" type="number" inputmode="decimal" min="0" max="10" step="0.05" value="1.25"></label>

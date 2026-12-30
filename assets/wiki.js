@@ -4,7 +4,7 @@
   const boite = $('wiki'), P = L(' :', ':'), PAS = 60, titrePage = document.title;
   boite.innerHTML = `<p>${L('Ouverture du wiki…', 'Opening the wiki…')}</p>`;
   try { await Promise.all([...FICHES, 'assets/modeles-mobs.js', 'data/figures.js'].map(injecter)); await injecter('assets/figures.js'); await injecter('assets/perso.js'); await injecter('assets/wiki-visuel.js'); } catch { boite.innerHTML = `<p class="alerte" role="alert">${L("Les données n'ont pas pu être chargées. Vérifie ta connexion, puis recharge la page.", 'The data could not be loaded. Check your connection, then reload the page.')}</p>`; return; }
-  const { I, R, TYPES, adresse, objets, titre, FAMILIERS } = window.Fiches, simple = Questions.simple, F = window.FLIPS;
+  const { I, R, TYPES, adresse, objets, titre, FAMILIERS, maj } = window.Fiches, simple = Questions.simple, F = window.FLIPS;
   // Un sujet a plusieurs entrées dans la recherche (autres noms) : une seule fiche.
   const tous = new Map(); for (const s of I.l) if (!tous.has(s.cle)) tous.set(s.cle, s);
   for (const e of window.EVENEMENTS) tous.set('evenement/' + e.id, { g: 'evenement', id: e.id, n: e.n, cle: 'evenement/' + e.id });
@@ -53,7 +53,7 @@
   function fiche(s) {
     const c = deType.get(s.g), x = R[s.g](s, null, [], { wiki: true }), pres = proches(s, c), k = c.l.indexOf(s), voisins = k < 0 ? [] : [c.l[k - 1], c.l[k + 1]];
     document.title = `${x.nom}${P} wiki SkyBlock`;
-    boite.innerHTML = `<p class="fil"><a href="#">Wiki</a> › <a href="#${c.id}">${esc(c.n)}</a></p><article class="q-reponse w-fiche"><h2><span${x.rang ? ` class="r-${x.rang}"` : ''}>${esc(x.nom)}</span></h2>${Visuel.encadre(s, x)}${x.dit ? `<p class="q-dit"${x.jeu ? ' lang="en"' : ''}>${esc(x.dit)}</p>` : ''}<nav class="w-sommaire" aria-label="${L('Sommaire', 'Contents')}"></nav>${x.h.replace('<!--bulle-->', () => Visuel.bulle(s.id, x.nom))}${plus(s)}</article>${pres ? `<section class="w-pres"><h3>${esc(pres[0])}</h3>${grille(pres[1])}</section>` : ''}
+    boite.innerHTML = `<p class="fil"><a href="#">Wiki</a> › <a href="#${c.id}">${esc(c.n)}</a></p><article class="q-reponse w-fiche"><h2><span${x.rang ? ` class="r-${x.rang}"` : ''}>${esc(x.nom)}</span></h2>${Visuel.encadre(s, x)}${x.dit ? `<p class="q-dit"${x.jeu ? ' lang="en"' : ''}>${esc(x.dit)}</p>` : ''}<nav class="w-sommaire" aria-label="${L('Sommaire', 'Contents')}"></nav>${x.h.replace('<!--bulle-->', () => x.carte ? Perso.carte({ nom: x.nom, ...x.carte }) : Visuel.bulle(s.id, x.nom))}${/^(objet|regle|sujet)$/.test(s.g) ? '' : maj(s.n)}${plus(s)}</article>${pres ? `<section class="w-pres"><h3>${esc(pres[0])}</h3>${grille(pres[1])}</section>` : ''}
       <nav class="w-voisins" aria-label="${L('Fiches voisines', 'Nearby pages')}">${voisins.map((v, i) => v ? `<a href="${esc(url(v))}">${i ? '' : '← '}${esc(v.n)}${i ? ' →' : ''}</a>` : '<span></span>').join('')}</nav>`;
     // Sommaire : seulement si la fiche a assez de parties.
     const h = [...boite.querySelectorAll('.w-fiche > h3:not(:has(+ h3))')], som = boite.querySelector('.w-sommaire'); if (h.length < 4) som.remove(); else { som.innerHTML = h.map((y, i) => `<button type="button" data-vers="${i}">${y.innerHTML}</button>`).join(''); h.forEach(y => { y.tabIndex = -1; }); }

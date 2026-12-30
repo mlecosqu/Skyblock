@@ -56,11 +56,29 @@
   const unite = n => L(n > 1 ? 'unités' : 'unité', n > 1 ? 'items' : 'item');
   const echanges = f => f.volume === null || f.volume === undefined ? [L('En vente', 'For sale'), nf.format(f.stock || 1)] : ['Volume', (f.volume < 10 ? nf1.format(f.volume) : nf.format(f.volume)) + L(' par heure', ' per hour')];
 
+  // Kat : ce qui saute l'attente, son coût pour ce familier et ce qu'il reste du gain.
+  const inconnu = () => L('Inconnu', 'Unknown'), signe = x => (x < 0 ? '−' : '') + plein(x);
+  const lignesSaut = f => { const s = FlipsCalc.sauterKat(f, contexte()); return [[L("Sauter l'attente", 'Skip the wait'), s.cout === null ? inconnu() : `${plein(s.cout)}<small>${s.l.map(x => `${nf.format(x.n)} × ${esc(joli(x.id))}`).join(' + ')}</small>`], [L('Gain restant', 'Profit left'), s.reste === null ? inconnu() : signe(s.reste), s.reste === null ? '' : s.reste > 0 ? 'gain' : 'baisse']]; };
+  function sautsKat() {
+    const cx = contexte(), W = 'https://hypixelskyblock.minecraft.wiki/w/';
+    const une = ([id, j]) => {
+      const c = FlipsCalc.prixSaut(id, 1, cx), v = FlipsCalc.ventes(cx.V, id), b = !!cx.P[id];
+      return `<tr><td><a href="${lieu(id)}">${esc(joli(id))}</a></td><td class="n">${L(j > 1 ? `${j} jours` : '1 jour', j > 1 ? `${j} days` : '1 day')}</td><td class="n"><b>${c === null ? inconnu() : plein(c)}</b><small>${b ? OU.bazar : OU.hdv}, ${quand(b ? Prix.t : H.t)}</small></td><td class="n">${b ? '' : v.n < 4 ? badge({ niveau: null }) : `${plein(v.med)}<small>${L(`médiane de ${v.n} ventes`, `median of ${v.n} sales`)}</small>`}</td></tr>`;
+    };
+    return `<section class="panneau" id="k-saut"><h2>${L("Peut-on sauter l'attente ?", 'Can you skip the wait?')}</h2><p>${L("Oui : donne l'un de ces objets à Kat pendant l'amélioration. Ouvre une carte pour voir ce que coûte de tout sauter, et le gain qu'il reste.", 'Yes: give Kat one of these items during the upgrade. Open a card to see what skipping it all costs, and the profit left.')}</p>
+      <table class="stack"><thead><tr><th>${L('Objet', 'Item')}</th><th class="n">${L('Attente sautée', 'Wait skipped')}</th><th class="n">${L('Prix demandé', 'Asking price')}</th><th class="n">${L('Ventes conclues', 'Completed sales')}</th></tr></thead><tbody>${Object.entries(FlipsCalc.SAUTS).map(une).join('')}</tbody></table>
+      <details class="mod"><summary>${L('Détail du calcul et sources', 'How we calculate, and sources')}</summary>
+      <p>${L("Nous prenons le mélange le moins cher, au prix de l'annonce la moins chère. Le prix peut monter si tu en achètes plusieurs. Pas assez d'annonces pour tout sauter : coût inconnu.", 'We take the cheapest mix, at the price of the cheapest listing. The price can rise if you buy several. Not enough listings to skip it all: unknown cost.')}</p>
+      <p>${L("Un jour entamé compte une Kat Flower entière, et un Kat Bouquet n'est compté que s'il reste cinq jours pleins. Nos sources ne disent pas ce que devient le temps en trop.", 'A started day counts as a full Kat Flower, and a Kat Bouquet only counts when five full days are left. Our sources do not say what happens to the extra time.')}</p>
+      <p>${L("La Kat Flower s'achète aussi 500 Bits chez Elizabeth. L'attribut Kat's Favorite (Kiwi Shard) raccourcit l'attente de 1 à 10 % : il n'est pas compté ici.", "The Kat Flower also costs 500 Bits from Elizabeth. The Kat's Favorite attribute (Kiwi Shard) shortens the wait by 1 to 10%: it is not counted here.")}</p>
+      <p class="releve">${L('Sources, lues le 29 décembre 2026 :', 'Sources, read on December 29, 2026:')} <a href="${W}Kat" rel="noopener">wiki, Kat</a>, <a href="${W}Kat_Flower" rel="noopener">wiki, Kat Flower</a>, <a href="https://hypixel.net/threads/5577656" rel="noopener">${L("annonce d'Hypixel sur le Kat Bouquet (0.19.10)", 'Hypixel post on the Kat Bouquet (0.19.10)')}</a>.</p></details></section>`;
+  }
+
   function fiche(m, f, k) {
     const fin = [[L('Revente', 'Resale'), plein(f.vente)], [L('Gain', 'Profit'), plein(f.gain), 'gain'], [L('Marge', 'Margin'), pct(f.marge)]], p = PLAFOND[m];
     if (m === 'kat') {
       const [pet, ...reste] = f.ing, mat = reste.filter(i => i.via !== 'coins'), prix = mat.reduce((a, i) => a + i.q * i.pu, 0);
-      return carte(f.id, k, [[L('Achat', 'Purchase'), plein(pet.pu)], [L('Amélioration', 'Upgrade'), plein(f.cout - pet.pu)], ...fin, null, echanges(f), [L('Rareté visée', 'Target rarity'), NOMS_RANGS[rang(f.id)], 'r-' + rang(f.id)], [L('Durée', 'Time'), duree(f.duree)], null,
+      return carte(f.id, k, [[L('Achat', 'Purchase'), plein(pet.pu)], [L('Amélioration', 'Upgrade'), plein(f.cout - pet.pu)], ...fin, null, echanges(f), [L('Rareté visée', 'Target rarity'), NOMS_RANGS[rang(f.id)], 'r-' + rang(f.id)], [L('Durée', 'Time'), duree(f.duree)], null, ...lignesSaut(f), null,
         [L('Matériaux', 'Materials'), mat.length ? plein(prix) : L('Aucun', 'None')], ...mat.slice(0, 3).map((i, n) => [n ? '' : L('Liste', 'List'), `${nf.format(i.q)} × ${esc(joli(i.id))}`])], { s: f.s });
     }
     if (VENTE[m]) fin[0][0] = VENTE[m];
@@ -106,6 +124,7 @@
       ${liste ? `<h3>${L("Liste d'achats", 'Shopping list')}${total > 1 ? L(` pour ${nf.format(total)} exemplaires`, ` for ${nf.format(total)} items`) : ''}</h3><ul class="articles">${liste.map(i => article(i, 0)).join('')}</ul>${total > 1 ? dl([[L('Coût total', 'Total cost'), plein(mise)], [L('Gain total', 'Total profit'), plein(gagne), gagne > 0 ? 'gain' : 'baisse']]) : ''}` : ''}
       ${f.etapes ? `<h3>${L('À faire', 'To do')}</h3>${dl([[L("Acheter l'objet nu", 'Buy the clean item'), plein(f.base)], ...f.etapes.map(([n, c]) => [esc(n), plein(c)])])}` : ''}
       <h3>${L('Calcul', 'Calculation')}${lot > 1 ? L(' pour un exemplaire', ' for one item') : ''}</h3>${dl([[VENTE[m] || L('Revente', 'Resale'), plein(f.vente)], f.vente - net > 0.005 && [L('Taxes et frais', 'Taxes and fees'), '−' + plein(f.vente - net)], [L('Coût', 'Cost'), '−' + plein(f.cout)], [L('Gain', 'Profit'), plein(f.gain), 'gain'], [L('Marge', 'Margin'), pct(f.marge)], echanges(f), f.duree && [L('Durée', 'Time'), duree(f.duree)], PLAFOND[m] && f.volume !== null && [PLAFOND[m], `${plein(f.plafond)}${L(', avec', ', with')} ${nf.format(f.unites)} ${unite(f.unites)}`]])}
+      ${m === 'kat' ? `<h3>${L("Sauter toute l'attente", 'Skip the whole wait')}</h3>${dl(lignesSaut(f))}<p class="releve">${L(`Prix du ${quand(H.t)}.`, `Prices from ${quand(H.t)}.`)}</p>` : ''}
       ${m === 'avance' ? `<h3>${L('Durée du cycle', 'Cycle time')}</h3>${dl([[L('Pour acheter', 'To buy'), duree(f.tAchat * 3600)], [L('Pour vendre', 'To sell'), duree(f.tVente * 3600)], [L('Gain du cycle', 'Profit per cycle'), plein(f.total)], f.stockJours !== null && [L('Offres en place', 'Offers in line'), L(`${nf1.format(f.stockJours)} jours d'achats, ${nf.format(f.offres)} vendeurs`, `${nf1.format(f.stockJours)} days of buying, ${nf.format(f.offres)} sellers`), f.stockJours > 3 && 'alerte']])}` : ''}
       ${x && f.ou !== 'hdv' ? `<h3>${L('Au bazar en ce moment', 'At the Bazaar right now')}</h3>${dl([[L('Achat immédiat', 'Instant buy'), fini(x[0]) ? plein(x[0]) : L('Aucune offre', 'No offers')], [L('Vente immédiate', 'Instant sell'), fini(x[1]) ? plein(x[1]) : L('Aucun ordre', 'No orders')]])}` : ''}`;
   }
@@ -250,7 +269,7 @@
     const l = liste(m);
     if (!l) return;
     $('plus').hidden = l.length <= vus;
-    $('res').innerHTML = l.length ? grille((affiches = l.slice(0, vus)).map((f, k) => fiche(m.id, f, k))) : `<p>${L('Aucun flip ne correspond.', 'No flip matches.')} ${m.id === 'recents' ? L('Laisse la page ouverte : les ventes arrivent chaque minute.', 'Leave the page open: sales come in every minute.') : L('Baisse le volume ou le nombre en vente, ou augmente le budget.', 'Lower the volume or the number for sale, or raise the budget.')}</p>`;
+    $('res').innerHTML = (m.id === 'kat' ? sautsKat() : '') + (l.length ? grille((affiches = l.slice(0, vus)).map((f, k) => fiche(m.id, f, k))) : `<p>${L('Aucun flip ne correspond.', 'No flip matches.')} ${m.id === 'recents' ? L('Laisse la page ouverte : les ventes arrivent chaque minute.', 'Leave the page open: sales come in every minute.') : L('Baisse le volume ou le nombre en vente, ou augmente le budget.', 'Lower the volume or the number for sale, or raise the budget.')}</p>`);
     $('consigne').textContent = L('Clique sur une carte pour voir le détail.', 'Click a card to see the details.') + (caches ? L(` ${nf.format(caches)} flip${caches > 1 ? 's' : ''} ${val('fiab') === 'b' ? 'moins sûr' : 'risqué'}${caches > 1 ? 's' : ''} caché${caches > 1 ? 's' : ''} : change « Fiabilité » pour ${caches > 1 ? 'les' : 'le'} voir.`, ` ${nf.format(caches)} ${val('fiab') === 'b' ? 'less safe' : 'risky'} flip${caches > 1 ? 's' : ''} hidden: change "Reliability" to see ${caches > 1 ? 'them' : 'it'}.`) : '');
   }
   const change = () => { vus = PAS; rendu(); };

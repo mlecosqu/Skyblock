@@ -49,3 +49,9 @@ test('boosters de Foraging : pose à l’enclume comptée, valeurs de la 0.27', 
   assert.equal(C.cout(C.achats(l('b-hache'), 0, 'fig'), prix), 250100); assert.equal(C.cout(C.achats(l('b-armure2'), 1, 'fig'), prix), 3 * 250100); assert.equal(C.cout(C.achats(l('f-equip'), 0, 'fig'), prix), 4 * 10100);
   for (const [k, c, a, b, d] of [['b', 'sw', 10, 5, 2], ['f', 'fo', 20, 10, 5]]) [['hache', a], ['armure', b], ['equip', d]].forEach(([g, v]) => assert.equal(l(`${k}-${g}`)[3][c] + l(`${k}-${g}2`)[3][c], v));
 });
+test('shards : celles absorbées entre deux niveaux et celles de la Hunting Box ne se rachètent pas', () => {
+  const l = ['e', '', '', { v: 1 }, 10, '~COMMON:S', ''], q = (n, x) => C.achats(l, n, null, x && { S: x }).S;
+  assert.equal(q(3), 87); assert.equal(q(3, [12, 0]), 84); assert.equal(q(3, [12, 4]), 80); assert.equal(q(3, [12, null]), 84, 'Hunting Box non lue'); assert.equal(q(0, [null, 4]), 96, 'absorbées inconnues : on ne déduit rien');
+  assert.equal(q(3, [12, 200]), 0); assert.equal(q(5, [12, 4]), 74, 'niveau corrigé à la main : la lecture ne compte plus');
+  const s = (x, prix) => C.suivants([l], () => 3, 'v', undefined, prix, () => true, 0, { S: x })[0]; assert.deepEqual([s([12, 4], () => 10).c, s([12, 200], () => null).c], [800, 0]);
+});

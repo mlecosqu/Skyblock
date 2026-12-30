@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), zlib = require('node:zlib');
-global.window = {}; for (const f of ['metiers', 'maxer', 'accessoires', 'donjons', 'jeu', 'slayers', 'paliers', 'flips', 'prix']) require(`../data/${f}.js`);
+global.window = {}; for (const f of ['metiers', 'maxer', 'accessoires', 'donjons', 'jeu', 'slayers', 'paliers', 'flips', 'prix', 'mes-stats']) require(`../data/${f}.js`);
 const P = require('../assets/profil.js'), M = require('../assets/maxer-calc.js'), W = window, UUID = 'a'.repeat(32);
 // Écrit un sac au format du jeu.
 const chaine = s => { const b = Buffer.from(s); const n = Buffer.alloc(2); n.writeUInt16BE(b.length); return Buffer.concat([n, b]); };
@@ -96,4 +96,27 @@ test('donnables : emplacement de chaque objet, et « non lu » au lieu de « tu 
   const m = await P.musee({ members: { [UUID]: { items: { SPIDER_SWORD: {}, PUFFERFISH_HAT_CELEBRATION: {} } } } }, UUID), d = P.classerMusee(m, C); assert.deepEqual(d, { ok: ['SPIDER_SWORD', 'PUFFERFISH_HAT'], inconnus: [] });
   assert.deepEqual(K.donnables(C, [], ou, d.ok).l.map(x => x.id).sort(), ['BAT_WAND', 'ROGUE_SWORD']);
   const ferme = await lis(undefined); assert.deepEqual(ferme.sacs, []); assert.equal(ferme.nonLus.length, 11, 'inventaires fermés : tout est non lu'); assert.deepEqual(P.emplacements(ferme.objets, C), {});
+});
+// Shards : Hypixel donne à part celles déjà absorbées (attributes.stacks) et celles de la Hunting Box (shards.owned).
+const lireShards = (attributes, shards) => P.lire(rep({ attributes, shards }), UUID, null, W.METIERS.niveaux), stock = (...l) => ({ owned: l.map(([type, amount_owned]) => ({ type, amount_owned, captured: 1 })) });
+test('shards : la somme de toutes les sources, sans perte ni doublon', async () => {
+  const r = await lireShards({ stacks: { fortunate_farmer: 12, hunter: 5 } }, stock(['FLY', 4], ['fly', 1], ['SEA_ARCHER', 0], ['TIAMAT', 2]));
+  assert.deepEqual(r.shards.t, [17, 7]); assert.deepEqual(r.shards.l.SHARD_FLY, [12, 5]); assert.deepEqual(r.shards.l.SHARD_TIAMAT, [0, 2]);
+  assert.equal(r.attributs.creature_fisher, 5, 'Hypixel range Creature Fisher sous « hunter »'); assert.ok(!('hunter' in r.attributs));
+  const x = P.maxer(r, W.MAXER, M.ECLATS, W.ACCESSOIRES.familles); assert.equal(x['fishing/e-sea_archer'], 2); assert.equal(x['farming/e-fly'], 3);
+});
+test('shards : seconde lecture, le nouveau total remplace l’ancien', async () => {
+  const a = await lireShards({ stacks: { fortunate_farmer: 9 } }, stock(['FLY', 1])), b = await lireShards({ stacks: { fortunate_farmer: 12 } }, stock(['FLY', 4]));
+  assert.deepEqual([a.shards.t, b.shards.t], [[9, 1], [12, 4]]); const l = W.MAXER.farming.lignes.find(y => y[0] === 'e-fly');
+  assert.equal(M.achats(l, 3, null, a.shards.l).SHARD_FLY, 86); assert.equal(M.achats(l, 3, null, b.shards.l).SHARD_FLY, 80);
+});
+test('shards : absent n’est pas zéro, et zéro n’est pas absent', async () => {
+  const rien = await lireShards(undefined, undefined); assert.equal(rien.shards, null); assert.ok(rien.manque.includes('attributs') && rien.manque.includes('Hunting Box'));
+  const zero = await lireShards({ stacks: {} }, { owned: [] }); assert.deepEqual(zero.shards.t, [0, 0]); assert.ok(!zero.manque.includes('attributs') && !zero.manque.includes('Hunting Box'));
+  const sansBoite = await lireShards({ stacks: { fortunate_farmer: 12 } }, {}); assert.deepEqual(sansBoite.shards.t, [12, null]); assert.deepEqual(sansBoite.shards.l.SHARD_FLY, [12, null]); assert.ok(sansBoite.manque.includes('Hunting Box'));
+  const sansAttributs = await lireShards(undefined, stock(['FLY', 4])); assert.deepEqual(sansAttributs.shards.t, [null, 4]); assert.equal(sansAttributs.attributs, null);
+});
+test('shards : les noms du profil retrouvent les attributs de nos pages', () => {
+  const N = P.NOMS_SHARDS, cles = new Set([...Object.keys(W.MES_STATS.attributs), ...Object.keys(W.MES_STATS.cond)]); assert.equal(new Set(Object.values(N)).size, Object.keys(N).length, 'deux noms pour un attribut');
+  for (const [a, b] of [['hunter', 'creature_fisher'], ['bayou_biter', 'bayou_hook'], ['double_hook', 'crimson_hook'], ['mending', 'vitality'], ['rare_bird', 'tracking'], ['humanoid_ruler', 'undead_fortune']]) { assert.equal(N[a], b); assert.ok(cles.has(b), b); assert.ok(!cles.has(a), a); }
 });

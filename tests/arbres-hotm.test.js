@@ -44,3 +44,17 @@ test('hotm : la poudre par commission dite sur la page est celle des règles', (
   const lire = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8'), t = lire('data/regles.js'), p = lire('assets/arbres.js');
   for (const n of ['500 Mithril', '1,000 Gemstone', '1,500 Glacite']) { assert.ok(t.includes(n), n); assert.ok(p.includes(n), n); }
 });
+test('hotm : spécialisations Flint et Forge, perks connus, sources datées, joueur trop bas prévenu', () => {
+  const A = W.hotm, but = i => A.buts.find(b => b[0] === i), stats = new Set(A.perks.flatMap(p => Object.keys(p[7]))), arbre = (b, palier, plus = {}) => C.optimiser(A, { palier, coeur: 1, but: b, ...plus });
+  for (const i of ['flint', 'forge']) {
+    const b = but(i), s = b[5]; assert.ok(s, i); assert.match(s.lu, /^2026-\d\d-\d\d$/); assert.ok(s.src.length && s.pour.length); for (const [n, u] of s.src) assert.ok(n && u.startsWith('https://'), u);
+    for (const p of b[3]) assert.ok(A.perks.some(x => x[0] === p), p); for (const k of b[2].flatMap(f => f[1])) assert.ok(stats.has(k), k);
+  }
+  assert.ok(but('flint')[5].flou.length);
+  // Flint : les quatre perks du guide au maximum dès le palier 7, sans Sky Mall (îles de minage seulement) ni niveaux de Mining Speed.
+  const f = arbre('flint', 7); for (const p of ['mining_fortune', 'efficient_miner', 'blockhead', 'fortunate_mineman']) assert.equal(f.niv[p], A.perks.find(x => x[0] === p)[4], p); assert.equal(f.niv.sky_mall, undefined); assert.equal(f.niv.mining_speed, 1);
+  // Forge : Quick Forge au bout du chemin, dès le palier 3 et ses 5 tokens ; avant, il n'est jamais proposé.
+  for (const p of [3, 7, 10]) { const r = arbre('forge', p); assert.equal(r.niv.quick_forge, 20); assert.equal(r.pris, 5); assert.equal(r.ordre.at(-1), 'quick_forge'); assert.ok(Math.abs(C.apport(A, { palier: p, but: 'forge' }, r.niv, 'quick_forge') - 3 / 7) < 1e-9); }
+  assert.equal(arbre('forge', 2).niv.quick_forge, undefined);
+  const peu = arbre('forge', 3, { budget: { mithril: 10000, gemme: 0, glacite: 0 } }); assert.ok(peu.niv.quick_forge > 1 && peu.niv.quick_forge < 20); assert.ok(peu.depense.mithril <= 10000);
+});

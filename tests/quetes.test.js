@@ -14,7 +14,7 @@ test('journal : identifiants uniques, champs et enchaînements valides', () => {
   }
 });
 test('chapitres : nombre de tâches annoncé par le wiki', () => {
-  // Deep Caverns : le wiki annonce 21 tâches mais n'en liste que 20.
+  // Deep Caverns : le wiki annonce 21 tâches mais n'en liste que 20 : celle de Guy a été retirée avant la 0.28.
   const attendu = { golemforge: [3, 19], 'deep-caverns': [4, 20], 'fishing-outpost': [3, 9], 'backwater-bayou': [7, 38], 'lotus-atoll': [7, 47], 'moonglade-marsh': [7, 69], 'torrhus-canyon': [7, 65] };
   for (const c of C) {
     assert.deepEqual([c.ch.length, c.ch.reduce((a, x) => a + x.t.length, 0)], attendu[c.id], c.id);
@@ -55,4 +55,9 @@ test('apprenti du Dean : position donnée avant l’appel à Captain Ahone', () 
 test('fiches relues sur le wiki : sources et date, agriculture, minage, débuts, pêche, foraging, combat et factions faits', () => {
   for (const q of Q.journal) { assert.equal(!!q.src, !!q.lu, q.id); if (q.src) { assert.ok(q.src.length && q.src.every(p => /^[\w'()-]+$/.test(p)), q.id); assert.match(q.lu, /^2\d{3}-\d\d-\d\d$/, q.id); } }
   for (const q of Q.journal.filter(x => ['agriculture', 'minage', 'debuts', 'peche', 'foraging', 'combat', 'factions'].includes(x.d) && !x.retiree)) assert.ok(q.src, q.id);
+});
+
+test('chapitres relus sur le wiki : sources, date et chemins à pied', () => {
+  for (const id of ['golemforge', 'deep-caverns']) { const c = C.find(x => x.id === id); assert.ok(c.src.length && /^\d{4}-\d\d-\d\d$/.test(c.lu), id); }
+  for (const [n, r] of Object.entries(R)) if (r.c) { assert.ok(r.c.length > 2, n); for (const e of r.c.slice(1)) assert.match(e, /^X -?\d+, Y \d+, Z -?\d+/, n); }
 });

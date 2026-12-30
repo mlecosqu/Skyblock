@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert'), path = require('node:path');
 const R = path.join(__dirname, '..');
 require('../assets/langue.js'); global.window ||= global;
-for (const f of 'jeu flips prix hdv collections accessoires provenances obtentions descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique regles evenements sources'.split(' ')) require(`${R}/data/${f}.js`);
+for (const f of 'jeu flips prix hdv collections accessoires provenances obtentions descriptions voyages pnj quetes chapitres rift slayers etages metiers paliers fairy iles zones reperes creatures lexique attributs regles evenements sources'.split(' ')) require(`${R}/data/${f}.js`);
 for (const k of Object.keys(global.window)) if (/^[A-Z_]+$/.test(k)) global[k] ??= global.window[k];
 const E = require('../assets/evenements-calc.js'), Calc = require('../assets/calc.js'), Q = require('../assets/questions-calc.js'), I = Q.preparer(global.window), EV = global.window.EVENEMENTS;
 const T = Date.UTC(2026, 11, 27, 17, 53), e = id => EV.find(x => x.id === id), H = 36e5;

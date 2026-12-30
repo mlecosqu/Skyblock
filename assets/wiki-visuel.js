@@ -1,6 +1,6 @@
 // Partie illustrée des fiches du wiki : encadré à droite, bulle d'objet comme en jeu, mini-carte, vignettes. Chargé par wiki.js après les données.
 const Visuel = (() => {
-  const { R, STAT, SECONDAIRE, conditions, LX, monstre, situer, FAMILIERS, statsSet, REGLES_LUES } = window.Fiches, P = L(' :', ':'), F = window.FLIPS, M = window.MONSTRES, non = x => x === null || x === undefined || x === '' || x === false;
+  const { R, STAT, SECONDAIRE, conditions, LX, monstre, situer, FAMILIERS, statsSet, luLe } = window.Fiches, P = L(' :', ':'), F = window.FLIPS, M = window.MONSTRES, non = x => x === null || x === undefined || x === '' || x === false;
   const { bulle, cartes, mini, tenue, nomRang, MANNEQUIN } = Perso;
   const GENRE = L({ epee: 'Épée', arc: 'Arc', baton: 'Bâton', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bottes: 'Bottes', bijou: 'Accessoire ou équipement', canne: 'Canne à pêche', outil: 'Outil', gemme: 'Gemme ou éclat', parchemin: 'Parchemin', sac: 'Sac' }, { epee: 'Sword', arc: 'Bow', baton: 'Wand', casque: 'Helmet', plastron: 'Chestplate', jambieres: 'Leggings', bottes: 'Boots', bijou: 'Accessory or equipment', canne: 'Fishing rod', outil: 'Tool', gemme: 'Gemstone or shard', parchemin: 'Scroll', sac: 'Sack' });
   const BETE = L({ monstre: 'Monstre', boss: 'Boss', miniboss: 'Mini-boss', mer: 'Créature marine', evenement: "Créature d'évènement" }, { monstre: 'Monster', boss: 'Boss', miniboss: 'Miniboss', mer: 'Sea creature', evenement: 'Event mob' });
@@ -38,7 +38,7 @@ const Visuel = (() => {
     const p = lieuDe(s), ou = p ? [[L('Île', 'Island'), voir(`wiki.html#lieu/${encodeURIComponent(LIEU_DE.get(p[0]) || '')}`, LX.nomDe.get(p[0]))], p[1] && [L('Position', 'Position'), p[1][1] === null ? `X ${Math.round(p[1][0])}, Z ${Math.round(p[1][2])}` : situer(p[1])]].filter(Boolean) : [];
     if (s.g === 'objet') {
       const i = s.id, r = rang(i), st = (window.DESCRIPTIONS.d[i]?.[0] || []).map(x => STAT.exec(x)).filter(Boolean), b = Prix.p[i], h = window.HDV.p[i], m = Moyens.meilleur(i), c = conditions(i);
-      return [[L('Rareté', 'Rarity'), `<span class="r-${r}">${nomRang(r)}</span>`], [L('Type', 'Type'), FAMILIERS(i) ? L('Familier', 'Pet') : GENRE[cats[i]]], c.length && [L('Demande', 'Requires'), c.map(esc).join('<br>')], st.length && 'Stats', ...st.map(([, n, v]) => [esc(n), `<b>${esc(v)}</b>`, 1]),
+      return [!/^POTION_.*;\d$/.test(i) && [L('Rareté', 'Rarity'), `<span class="r-${r}">${nomRang(r)}</span>`], [L('Type', 'Type'), FAMILIERS(i) ? L('Familier', 'Pet') : /^POTION_.*;\d$/.test(i) ? 'Potion' : GENRE[cats[i]]], c.length && [L('Demande', 'Requires'), c.map(esc).join('<br>')], st.length && 'Stats', ...st.map(([, n, v]) => [esc(n), `<b>${esc(v)}</b>`, 1]),
         L('Prix du moment', 'Current price'), b?.[0] > 0 && [L('Bazar, achat', 'Bazaar, buy'), coins(b[0])], b?.[1] > 0 && [L('Bazar, vente', 'Bazaar, sell'), coins(b[1])], !b && h && [L('Hôtel des ventes', 'Auction House'), coins(h[0])], m && ![b?.[0], h?.[0]].includes(m.c) && [L('Au moins cher', 'Cheapest way'), `${coins(m.c)}<br><small>${esc(m.n)}</small>`], !b && !h && !m && [L('Prix', 'Price'), L('Inconnu', 'Unknown')]];
     }
     if (s.g === 'creature') { const m = monstre(s.n) || {}, v = (m.v || []).filter(y => y.length); return [[L('Genre', 'Kind'), BETE[m.g]], m.t && !/^None/.test(m.t) && [L('Type', 'Type'), `<span lang="en">${esc(m.t)}</span>`], [L('Niveau', 'Level'), bornes(v, 0)], ['Combat XP', bornes(v, 1)], ['Fishing XP', bornes(v, 2)], ['Coins', bornes(v, 3)], ...ou]; }
@@ -56,7 +56,7 @@ const Visuel = (() => {
     if (s.g === 'quete' || s.g === 'tache') return [p && window.PNJ[p[2]] && [L('Personnage', 'NPC'), voir('wiki.html#pnj/' + encodeURIComponent(window.PNJ[p[2]] ? p[2] : ''), p[2])], ...ou];
     if (s.g === 'evenement') { const e = evenement(s), d = Evenements.prochaines(e, Date.now(), 1, window.MAIRE && [...MAIRE.perks, MAIRE.ministre?.[1]])[0]; return [d && [L('Début', 'Starts'), quand(d[0])], d && !e.instant && [L('Fin', 'Ends'), quand(d[1])], e.maire && [L('Avantage du maire', 'Mayor perk'), esc(e.maire)], ...ou]; }
     if (s.g === 'terme') { const x = window.LEXIQUE[s.id]; return [[L('Au départ', 'Starting value'), x.b && esc(x.b)], ['Maximum', x.m && esc(x.m)]]; }
-    if (s.g === 'regle') return [[L('Thème', 'Topic'), esc(window.REGLES.find(x => x.id === s.id).t)], [L('Sources lues le', 'Sources read on'), REGLES_LUES]];
+    if (s.g === 'regle') return [[L('Thème', 'Topic'), esc(window.REGLES.find(x => x.id === s.id).t)], [L('Sources lues le', 'Sources read on'), luLe(window.REGLES.find(x => x.id === s.id))]];
     return [];
   }
   const LIEU_DE = new Map(), STATS_SET = L('Stats, pièces ensemble', 'Stats, all pieces');

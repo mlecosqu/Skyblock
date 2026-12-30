@@ -31,7 +31,11 @@
     if (h) return L(`${plein(h[0])} à l'hôtel des ventes. C'est l'annonce la moins chère, donc un prix demandé.`, `${plein(h[0])} at the Auction House. That is the cheapest listing, so an asking price.`);
     return null;
   }
-  const FAMILIERS = i => /;\d$/.test(i) && !/_RUNE;/.test(i);
+  const FAMILIERS = i => /;\d$/.test(i) && !/_RUNE;|^POTION_|^ATTRIBUTE_SHARD_/.test(i);
+  // Éclat : son attribut (data/attributs.js), retrouvé par son numéro. Les anciens identifiants ATTRIBUTE_SHARD_…;1 passent par le nom.
+  const ATTRIBUT = new Map(); for (const a of window.ATTRIBUTS) { const e = F.eclats.find(e => e.id === a.id); if (e) for (const i of [e.b, ...Object.keys(F.noms).filter(i => /^ATTRIBUTE_SHARD_/.test(i) && F.noms[i] === e.n + ' Shard'), ...Object.keys(window.JEU.noms).filter(i => /^ATTRIBUTE_SHARD_/.test(i) && window.JEU.noms[i] === e.n + ' Shard')]) ATTRIBUT.set(i, a); }
+  const effetAttribut = a => a.v === null ? a.t : L(`${a.t}, ${a.a} au niveau 1 et ${a.b} au niveau 10.`, `${a.t}, ${a.a} at level 1 and ${a.b} at level 10.`);
+  const attribut = a => titre(L('Son attribut', 'Its attribute')) + `<p><b lang="en">${esc(a.n)}</b> (${esc(a.skill)})${P} ${esc(effetAttribut(a))}</p>` + (a.note ? `<p class="note">${esc(a.note)}</p>` : '') + `<p><a href="${adresse('regle', 'attributs')}">${L('Tous les attributs', 'All attributes')}</a>, <a href="${adresse('regle', 'chasse')}">${L('comment les monter', 'how to level them')}</a></p>`;
   const conditions = i => { const l = D.d[i]?.[1] || [], r = window.JEU.req[i] || F.req[i]; return r && !l.includes(r) ? [...l, L(`${r} pour la recette`, `${r} for the recipe`)] : l; };
   const STAT = /^([A-Z][\w' ]{2,28}): ([+-][\d.,]+%?)$/;
   const SECONDAIRE = /^(Works while|Soulflow costs|Right-click|Breaking Power)/; // lignes vraies mais qui ne disent pas à quoi sert l'objet
@@ -50,16 +54,17 @@
   // Ordre commun à toutes les fiches (demande de Moran, 29 décembre 2026, d'après celle de l'Hyperion) : carte du jeu, comment l'obtenir ou où le trouver, détail, mises à jour récentes.
   // Dans le wiki (r.wiki), le texte du jeu va dans la carte sombre : « <!--bulle--> » dit où, x.carte ce qu'elle contient (sans x.carte : celle de l'objet). L'accueil garde ce texte en sections, dans le même ordre.
   const BULLE = '<!--bulle-->', OBTENIR = L("Comment l'obtenir", 'How to get it'), OU = L('Où le trouver', 'Where to find it'), REGLES_LUES = new Date('2026-12-27T12:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
+  const luLe = x => x.lu ? new Date(x.lu + 'T12:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : REGLES_LUES;
   const maj = nom => { const x = Patchs.pour(nom); return x.length ? titre(L('Dans les mises à jour récentes', 'In recent updates')) + liste(x.slice(0, 3).map(({ p, x }) => `<a href="patchs.html#${p.v}">${esc(Patchs.nomme(p))}</a>${P} ${esc(x[2])}`)) : ''; };
   // Stats des pièces d'une armure, additionnées : [nom, valeur, en pourcentage].
   function statsSet(l) { const st = {}; for (const i of l) for (const x of D.d[i]?.[0] || []) { const m = STAT.exec(x); if (m) st[m[1]] = [(st[m[1]]?.[0] || 0) + parseFloat(m[2].replace(/,/g, '')), /%$/.test(m[2])]; } return Object.entries(st).map(([n, [v, c]]) => [n, v, c]); }
   const R = {
     objet(s, but, n, r) {
-      const i = s.id, d = D.d[i] || [[], []], stats = d[0].filter(x => STAT.test(x)), effets = [...d[0].filter(x => !STAT.test(x) && !SECONDAIRE.test(x)), ...d[0].filter(x => SECONDAIRE.test(x))], cond = conditions(i), m = Moyens.meilleur(i), l = Moyens.moyens(i), prix = prixDit(i);
+      const i = s.id, d = D.d[i] || [[], []], stats = d[0].filter(x => STAT.test(x)), effets = [...d[0].filter(x => !STAT.test(x) && !SECONDAIRE.test(x)), ...d[0].filter(x => SECONDAIRE.test(x))], cond = conditions(i), m = Moyens.meilleur(i), l = Moyens.moyens(i), prix = prixDit(i), at = ATTRIBUT.get(i);
       const dit = {
         prix: prix || (m ? L(`Pas en vente en ce moment. Au moins cher${P} ${plein(m.c)}, ${m.n}.`, `Not for sale right now. Cheapest way: ${plein(m.c)}, ${m.n}.`) : L('Prix inconnu : ni le bazar ni l’hôtel des ventes ne le donnent en ce moment.', 'Unknown price: neither the Bazaar nor the Auction House gives one right now.')),
         condition: cond.length ? `${L('Il faut', 'You need')}${P} ${cond.join(', ')}.` : L('Nos données ne donnent aucune condition pour cet objet.', 'Our data lists no requirement for this item.'),
-        effet: effets[0] || (stats.length ? stats.join(', ') + '.' : L('Le texte du jeu ne décrit aucun effet : c’est souvent un ingrédient ou une décoration.', 'The in-game text describes no effect: it is often an ingredient or a decoration.')),
+        effet: at ? `${at.n}${P} ${effetAttribut(at)}` : effets[0] || (stats.length ? stats.join(', ') + '.' : L('Le texte du jeu ne décrit aucun effet : c’est souvent un ingrédient ou une décoration.', 'The in-game text describes no effect: it is often an ingredient or a decoration.')),
         obtenir: m ? `${L('Le moins cher', 'Cheapest way')}${P} ${m.n}, ${plein(m.c)}.` : l.some(x => x.t !== 'butin') ? `${[...new Set(l.filter(x => x.t !== 'butin').map(x => x.n))].slice(0, 3).join(', ')}.` : L('Nos sources ne disent pas comment l’obtenir.', 'Our sources do not say how to get it.'),
       };
       if (!m && l.length && l.every(x => x.t === 'butin')) dit.obtenir = '';
@@ -67,10 +72,10 @@
       const farme = Moyens.farme(i), haut = C.butins[i]?.[0], aLaMain = window.OBTENTIONS.find(x => x[0].includes(i));
       if (farme === 'oui') dit.obtenir += ` ${L('En le farmant', 'By farming it')}${P} ${haut ? `${haut[0]}${haut[1] ? ` (${Moyens.chance(haut[1])})` : ''}` : aLaMain[2][0][0]}.`; else if (farme === 'non') dit.obtenir += L(' Il ne se farme pas.', ' It cannot be farmed.');
       dit.ou = dit.obtenir;
-      if (r?.wiki) return { icone: dessin(i), rang: rang(i), nom: FAMILIERS(i) ? s.n : joli(i), dit: dit.obtenir.trim(), h: BULLE + suite() };
-      const phrase = dit[but] || dit[effets.length ? 'effet' : 'obtenir'], enTexte = !dit[but] && effets.length || but === 'effet' && effets.length;
+      if (r?.wiki) return { icone: dessin(i), rang: rang(i), nom: FAMILIERS(i) ? s.n : joli(i), dit: at ? dit.effet : dit.obtenir.trim(), h: BULLE + (at ? attribut(at) : '') + suite() };
+      const phrase = dit[but] || dit[effets.length || at ? 'effet' : 'obtenir'], enTexte = !at && (!dit[but] && effets.length || but === 'effet' && effets.length);
       return { icone: dessin(i), rang: rang(i), nom: FAMILIERS(i) ? s.n : joli(i), dit: phrase, jeu: enTexte, h:
-        (effets.length > (enTexte ? 1 : 0) || stats.length && phrase !== stats.join(', ') + '.' ? titre(FAMILIERS(i) ? L(`Effets, au niveau 100 en ${NOMS_RANGS[rang(i)]}`, `Effects, at level 100 in ${NOMS_RANGS[rang(i)]}`) : L('Effets et stats, texte du jeu', 'Effects and stats, in-game text')) + (stats.length ? `<p class="q-stats" lang="en">${stats.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : '') + (effets.length ? `<div lang="en">${liste(effets.slice(enTexte ? 1 : 0).map(esc))}</div>` : '') : '')
+        (at ? attribut(at) : '') + (at ? '' : effets.length > (enTexte ? 1 : 0) || stats.length && phrase !== stats.join(', ') + '.' ? titre(FAMILIERS(i) ? L(`Effets, au niveau 100 en ${NOMS_RANGS[rang(i)]}`, `Effects, at level 100 in ${NOMS_RANGS[rang(i)]}`) : L('Effets et stats, texte du jeu', 'Effects and stats, in-game text')) + (stats.length ? `<p class="q-stats" lang="en">${stats.map(x => `<span>${esc(x)}</span>`).join('')}</p>` : '') + (effets.length ? `<div lang="en">${liste(effets.slice(enTexte ? 1 : 0).map(esc))}</div>` : '') : '')
         + (cond.length && but !== 'condition' ? titre(L('Ce qu’il demande', 'What it requires')) + liste(cond.map(esc)) : '')
         + (prix && but !== 'prix' ? titre(L('Prix', 'Price')) + `<p>${esc(prix)}</p>` : '')
         + suite() };
@@ -203,7 +208,7 @@
     regle(s) { const x = window.REGLES.find(y => y.id === s.id), voir = (x.voir || []).map(i => window.REGLES.find(y => y.id === i));
       return { nom: x.n, dit: x.d, h: (x.f ? `<p class="note">${x.f}</p>` : '') + x.s.map(([t, l, plie]) => (h => plie ? `<details><summary>${esc(t)}</summary>${h}</details>` : titre(esc(t)) + h)(l[0] === 1 ? `<ol class="q-liste">${l.slice(1).map(y => `<li>${y}</li>`).join('')}</ol>` : Array.isArray(l[0]) ? tableau(l) : liste(l))).join('')
         + actions((x.l || []).map(([u, t]) => bouton(u, t))) + (voir.length ? titre(L('À lire aussi', 'Read next')) + `<p>${voir.map(y => `<a href="${adresse('regle', y.id)}">${esc(y.n)}</a>`).join(', ')}</p>` : '')
-        + `<p class="source"><small>${L('Faits repris avec nos mots du wiki SkyBlock, lu le ', 'Facts from the SkyBlock wiki, in our own words, read on ')}${REGLES_LUES}${P} ${x.p.map(p => `<a href="https://hypixelskyblock.minecraft.wiki/w/${p}">${p.replace(/_/g, ' ')}</a>`).join(', ')}.</small></p>` }; },
+        + `<p class="source"><small>${L('Faits repris avec nos mots du wiki SkyBlock, lu le ', 'Facts from the SkyBlock wiki, in our own words, read on ')}${luLe(x)}${P} ${x.p.map(p => `<a href="https://hypixelskyblock.minecraft.wiki/w/${p}">${p.replace(/_/g, ' ')}</a>`).join(', ')}.</small></p>` }; },
     sujet(s, but, n, r) { const x = window.SUJETS[s.id], M = x.vif === 'maire' && window.MAIRE?.n ? window.MAIRE : null; return { nom: x.n, dit: M ? L(`${M.n} est maire jusqu’au `, `${M.n} is mayor until `) + new Date(Evenements.mandat(Date.now())[1]).toLocaleString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + L(`. Avantages : ${M.perks.join(', ')}.`, `. Perks: ${M.perks.join(', ')}.`) + (M.ministre?.[1] ? L(` Ministre : ${M.ministre[0]}, avec ${M.ministre[1]}.`, ` Minister: ${M.ministre[0]}, with ${M.ministre[1]}.`) : '') : x.t, h: actions(x.l.map(([u, t]) => bouton(r.etage ? u.replace('#', `?etage=${r.etage}#`) : u, t))) }; },
     patch(s, but, n, r) {
       const p = window.PATCHS.find(x => x.v === r.version), lire = actions([bouton(p ? `patchs.html#${p.v}` : 'patchs.html', p ? L('Tout le détail', 'All the details') : L('Lire les résumés', 'Read the summaries'))]);
@@ -252,7 +257,7 @@
       + `<p class="releve">${L("Valeurs lues dans le texte du jeu, objets sans amélioration. Non comptés : étoiles, niveaux de Skills, arbres de compétences, boutiques d'essence, maires. Un prix est celui du moment, un objet sans prix ne se vend pas ou n'est pas en vente en ce moment.", 'Values come from the in-game text, for items with no upgrades. Not included: stars, Skill levels, skill trees, essence shops and mayors. Prices are current; an item with no price is not tradable or not for sale right now.')}</p>` + boutons };
   }
 
-  window.Fiches = { I, R, TYPES, adresse, objets, titre, liste, FAMILIERS, STAT, SECONDAIRE, conditions, LX, monstre, situer: co, maj, statsSet, REGLES_LUES };
+  window.Fiches = { I, R, TYPES, adresse, objets, titre, liste, FAMILIERS, STAT, SECONDAIRE, conditions, LX, monstre, situer: co, maj, statsSet, luLe };
   if (!$('s-reponse')) return; // wiki.html : seulement les fiches
   const puces = (l, t) => l.length ? `${titre(t)}<p class="q-autres">${l.map((s, k) => `<button type="button" class="mini" data-autre="${k}">${esc(s.n)} <small>${TYPES[s.g]}</small></button>`).join('')}</p>` : '';
   let courant = null, autres = [];

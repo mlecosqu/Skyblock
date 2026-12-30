@@ -3,6 +3,7 @@
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
   { d: '2026-12-30', l: [
+    ['ajout', L('Quels minions poser avec ton budget', 'Which minions to place with your budget'), L('Un quatrième onglet dans Minions : indique ta place et ton argent, ou laisse ton profil les remplir. Le site compare quatre choix (coût maximal, coût minimal, équilibré, selon ton budget), avec les minions, les améliorations, le coût, le gain par jour et le temps pour te rembourser.', 'A fourth tab in Minions: enter your slots and coins, or let your profile fill them in. The site compares four choices (highest cost, lowest cost, balanced, for your budget), with the minions, upgrades, cost, profit per day and payback time.'), 'minions.html#choix'],
     ['mieux', L('Quêtes de minage remises à jour', 'Mining quests brought up to date'), L('Les quêtes de minage disent maintenant où aller, à qui parler et quoi apporter, d’après la version 0.28 du jeu. The Redstone Maniac demandait encore l’ancien don de redstone : c’est corrigé. The Enchanted Cult est ajoutée ; Time to Mine et Going Deeper, retirées du jeu, ne comptent plus.', 'Mining quests now say where to go, who to talk to and what to bring, based on version 0.28 of the game. The Redstone Maniac still asked for the old redstone donation: fixed. The Enchanted Cult is added; Time to Mine and Going Deeper, removed from the game, no longer count.'), 'quetes.html#cobblestone-quota'],
   ] },
   { d: '2026-12-29', l: [

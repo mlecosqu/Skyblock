@@ -139,10 +139,9 @@ const Minions = (() => {
     for (const [l, d] of etapes.reverse()) if (j && d[j * L1 + b] >= 0) enlever(l[d[j * L1 + b]]);
     return pris;
   }
-  // Les quatre choix. D : { J, R, carburants, ameliorations, bonus(code), valeur(id), minion(code, de, a, n), obtenir(id, q), bloque(code, t), places, reserve: [{ code, t, nb }], budget, delai }.
-  // delai : pour l'équilibré, nombre de jours dans lequel chaque coin de plus doit être remboursé (notre choix : 7).
+  // Les quatre choix. D : { J, R, carburants, ameliorations, bonus(code), valeur(id), minion(code, de, a, n), obtenir(id, q), bloque(code, t), places, reserve: [{ code, t, nb }], budget }.
   function quoiPoser(D) {
-    const exclus = { objets: [], vente: [], niveaux: [], bloques: [], depart: [], reserve: [] }, regl = reglagesPossibles(D, exclus.objets), N = D.places, delai = D.delai || 7, neuves = [], unites = [];
+    const exclus = { objets: [], vente: [], niveaux: [], bloques: [], depart: [], reserve: [] }, regl = reglagesPossibles(D, exclus.objets), N = D.places, neuves = [], unites = [];
     for (const code in D.J.minions) {
       const bas = Math.min(...Object.keys(D.J.minions[code].t)); if (bas > 1) { exclus.depart.push(code); continue; }
       const l = optionsDe(D, code, bas - 1, regl, exclus); if (l) neuves.push(...l); else exclus.vente.push(code);
@@ -155,7 +154,9 @@ const Minions = (() => {
       const top = l => l.reduce((a, o) => { const v = valeur(o); return !a || v > a.v + 1e-9 || v > a.v - 1e-9 && o.net > a.o.net ? { o, v } : a; }, null), n = top(bord);
       const r = unites.map(top).sort((a, b) => b.v - a.v).filter(y => !n || y.v >= n.v).slice(0, N).map(y => y.o); while (n && r.length < N) r.push(n.o); return chiffrer(D, r);
     };
-    const max = remplir(o => o.net), min = remplir(o => -o.x), equilibre = remplir(o => o.net * delai - o.x), depense = c => c.cout + c.jour, B = D.budget;
+    const max = remplir(o => o.net), min = remplir(o => -o.x), depense = c => c.cout + c.jour, B = D.budget;
+    // Équilibré : le plus de gain par coin pour l'ensemble. On repart du rapport trouvé tant qu'un autre ensemble fait mieux.
+    let equilibre = min; for (let i = 0; i < 20 && depense(equilibre) > 0; i++) { const q = equilibre.net / depense(equilibre), c = remplir(o => o.net - q * o.x); if (!(c.net > q * depense(c) * (1 + 1e-9))) break; equilibre = c; }
     let budget = null, manque = 0;
     if (B > 0) {
       manque = Math.max(0, depense(min) - B); budget = chiffrer(D, []);

@@ -122,7 +122,7 @@
   const CHOIX = {
     max: [L('Coût maximal', 'Highest cost'), L('Le plus gros gain par jour, sans regarder la dépense.', 'The highest profit per day, whatever it costs.')],
     min: [L('Coût minimal', 'Lowest cost'), L('Le moins cher pour remplir tous tes emplacements avec des minions qui rapportent.', 'The cheapest way to fill every slot with minions that earn coins.')],
-    equilibre: [L('Équilibré', 'Balanced'), L('On dépense plus seulement si chaque coin ajouté est remboursé en 7 jours au plus.', 'Spends more only if each extra coin pays for itself within 7 days.')],
+    equilibre: [L('Équilibré', 'Balanced'), L('Le plus de gain pour chaque coin dépensé, donc le remboursement le plus rapide.', 'The most profit for each coin spent, so the fastest payback.')],
     budget: [L('Selon ton budget', 'For your budget'), L('Le plus gros gain trouvé sans dépasser ton budget.', 'The highest profit found without going over your budget.')],
   };
   function saisie() {

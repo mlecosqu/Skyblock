@@ -62,9 +62,11 @@ test('que poser : le budget trouve le meilleur ensemble, comparé à la recherch
     const r = M.quoiPoser(petit({ budget })).budget; pres(r.net, mieux); assert.ok(r.cout <= budget, 'budget ' + budget);
   }
 });
-test('que poser : équilibré, un supplément doit se rembourser dans le délai', () => {
-  // B1V coûte 100 de plus que A2V pour 10 de plus par jour : 10 jours. A2V coûte 140 de plus que A1 pour 30 de plus : 4,7 jours.
-  for (const [delai, l] of [[7, '3A2V'], [4, '3A1'], [11, '3B1V']]) assert.equal(resume(M.quoiPoser(petit({ delai })).equilibre), l); assert.equal(resume(M.quoiPoser(petit({ delai: 1 })).equilibre), '3A1');
+test('que poser : équilibré, le meilleur gain par coin dépensé pour tout remplir', () => {
+  const r = M.quoiPoser(petit({ prix: { b1: 20 } })); assert.equal(resume(r.min), '3A1'); assert.equal(resume(r.equilibre), '3B1', '25 pour 20 coins bat 10 pour 10');
+  // Un B déjà possédé rapporte 25 sans rien coûter : avec deux A, 45 pour 20 coins ; avec deux B de plus, 75 pour 40.
+  assert.equal(resume(M.quoiPoser(petit({ prix: { b1: 20 }, reserve: [{ code: 'B', t: 1, nb: 1 }] })).equilibre), '1B1 2A1');
+  const z = M.quoiPoser(petit({ reserve: [{ code: 'B', t: 1, nb: 3 }] })).equilibre; assert.deepEqual([z.cout, z.net], [0, 75], 'rien à payer');
 });
 test('que poser : budget absent ou trop petit', () => {
   for (const budget of [null, 0]) assert.equal(M.quoiPoser(petit({ budget })).budget, null);

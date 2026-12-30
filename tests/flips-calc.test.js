@@ -44,3 +44,21 @@ test('classer : un flip par objet, risqués écartés, répartition dans le budg
   assert.ok(r.plan.mise <= o.budget && r.plan.l.every(y => y.mise <= 0.4 * o.budget + 1e-6)); assert.equal(new Set(r.plan.l.map(y => y.id)).size, r.plan.l.length);
   assert.ok(Math.abs(r.plan.gain - r.plan.l.reduce((s, y) => s + y.gain, 0)) < 1e-6);
 });
+test("Kat : sauter l'attente au moins cher, et gain restant", () => {
+  const h = (p, n = 50) => [p, p, n, n, 'X'], J = 86400, c = (flower, bouquet) => ({ P: {}, H: { ...(flower && { KAT_FLOWER: flower }), ...(bouquet && { KAT_BOUQUET: bouquet }) }, V: vide }), f = (jours, gain = 1e7) => ({ duree: jours * J, gain }), s = (g, x) => F.sauterKat(g, x), l = r => r.l.map(y => [y.id, y.n]);
+  // Bouquet moins cher que cinq Flowers : 7 jours = 1 Bouquet + 2 Flowers. Plus cher : 7 Flowers.
+  let r = s(f(7), c(h(7e5), h(3e6)));
+  assert.deepEqual(l(r), [['KAT_FLOWER', 2], ['KAT_BOUQUET', 1]]); assert.equal(r.cout, 4.4e6); assert.equal(r.reste, 5.6e6);
+  r = s(f(7), c(h(7e5), h(3.6e6))); assert.deepEqual(l(r), [['KAT_FLOWER', 7]]); assert.equal(r.reste, 5.1e6);
+  // Le gain restant peut devenir une perte : dit tel quel.
+  assert.equal(s(f(7, 1e6), c(h(7e5), h(3.6e6))).reste, -3.9e6);
+  // Moins d'un jour : une Flower entière. Un Bouquet n'est jamais compté pour moins de cinq jours, même moins cher.
+  assert.deepEqual(l(s(f(1 / 24), c(h(7e5), h(3e6)))), [['KAT_FLOWER', 1]]); assert.deepEqual(l(s(f(4), c(h(7e5), h(1e5)))), [['KAT_FLOWER', 4]]);
+});
+test("Kat : prix introuvable ou pas assez d'annonces, coût inconnu et jamais 0", () => {
+  const h = (p, n) => [p, p, n, n, 'X'], J = 86400, f = j => ({ duree: j * J, gain: 1e7 }), s = (j, H, P = {}) => F.sauterKat(f(j), { P, H, V: vide });
+  for (const r of [s(7, {}), s(7, { KAT_BOUQUET: h(3e6, 9) }), s(7, { KAT_FLOWER: h(7e5, 3) })]) assert.deepEqual([r.cout, r.reste, r.l], [null, null, []]);
+  assert.equal(s(5, { KAT_BOUQUET: h(3e6, 9) }).cout, 3e6); // un seul des deux suffit s'il couvre tout
+  assert.equal(s(7, { KAT_FLOWER: h(7e5, 3), KAT_BOUQUET: h(9e6, 9) }).cout, 9e6 + 1.4e6); // trois Flowers en vente seulement
+  assert.equal(s(2, {}, { KAT_FLOWER: x(6e5, 5e5) }).cout, 1.2e6); // vendu un jour au bazar : achat immédiat
+});

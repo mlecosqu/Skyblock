@@ -1,10 +1,11 @@
 // Partie illustrée des fiches du wiki : encadré à droite, bulle d'objet comme en jeu, mini-carte, vignettes. Chargé par wiki.js après les données.
 const Visuel = (() => {
-  const { R, STAT, SECONDAIRE, conditions, LX, monstre, situer, FAMILIERS } = window.Fiches, P = L(' :', ':'), F = window.FLIPS, M = window.MONSTRES, non = x => x === null || x === undefined || x === '' || x === false;
+  const { R, STAT, SECONDAIRE, conditions, LX, monstre, situer, FAMILIERS, statsSet, REGLES_LUES } = window.Fiches, P = L(' :', ':'), F = window.FLIPS, M = window.MONSTRES, non = x => x === null || x === undefined || x === '' || x === false;
   const { bulle, cartes, mini, tenue, nomRang, MANNEQUIN } = Perso;
   const GENRE = L({ epee: 'Épée', arc: 'Arc', baton: 'Bâton', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bottes: 'Bottes', bijou: 'Accessoire ou équipement', canne: 'Canne à pêche', outil: 'Outil', gemme: 'Gemme ou éclat', parchemin: 'Parchemin', sac: 'Sac' }, { epee: 'Sword', arc: 'Bow', baton: 'Wand', casque: 'Helmet', plastron: 'Chestplate', jambieres: 'Leggings', bottes: 'Boots', bijou: 'Accessory or equipment', canne: 'Fishing rod', outil: 'Tool', gemme: 'Gemstone or shard', parchemin: 'Scroll', sac: 'Sack' });
   const BETE = L({ monstre: 'Monstre', boss: 'Boss', miniboss: 'Mini-boss', mer: 'Créature marine', evenement: "Créature d'évènement" }, { monstre: 'Monster', boss: 'Boss', miniboss: 'Miniboss', mer: 'Sea creature', evenement: 'Event mob' });
   const ile = id => window.FAIRY.iles.find(i => i.id === id), voir = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`;
+  const evenement = s => window.EVENEMENTS.find(e => e.id === s.id), quand = x => new Date(x).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const familier = i => FAMILIERS(i) ? Figures.decrire(i.replace(/;\d$/, '')) : null;
 
   // Point de la carte d'une fiche : [île, position ou null, nom].
@@ -15,6 +16,7 @@ const Visuel = (() => {
     if (s.g === 'creature') { const x = s.ou?.[0], z = x?.z[0]; return z ? [z.ile, z.p, z.n] : x?.ile ? [x.ile, null, x.nomIle] : null; }
     if (s.g === 'quete') { const q = window.QUETES.journal.find(x => x.id === s.id); return (q.pnj || []).map(pnj).find(Boolean) || null; }
     if (s.g === 'tache') { const l = window.REPERES[s.n]?.l || []; for (const x of [...l, s.pnj]) { if (!x) continue; if (typeof x === 'string') { const p = pnj(x); if (p) return p; } else if (LX.idDe.has(x[4])) return [LX.idDe.get(x[4]), x.slice(1, 4), x[0]]; } }
+    if (s.g === 'evenement') { const o = evenement(s).ou, c = o && Lieux.CARTES[o[0]]; return c ? [c, o[1], o[2]] : null; }
     if (s.g === 'slayer' && s.id !== 'vampire') return pnj('Maddox the Slayer');
     return null;
   }
@@ -46,19 +48,22 @@ const Visuel = (() => {
     if (s.g === 'etage') { const e = window.ETAGES[s.id]; return [['Boss', esc(e.b)], [L('Vie', 'Health'), e.v && esc(e.v)], [L('Vie, Master Mode', 'Health, Master Mode'), e.vm && esc(e.vm)]]; }
     if (s.g === 'maire') return [[L('Avantages', 'Perks'), M.m[s.id].p.length], [L('Élections', 'Elections'), voir('flips.html#maire', L('Voir', 'See'))]];
     if (s.g === 'minion') { const t = Object.entries(window.JEU.minions[s.id].t), a = t[0], z = t.at(-1); return [[L('Niveaux connus', 'Known tiers'), `${a[0]} ${L('à', 'to')} ${z[0]}`], [L('Une action', 'One action'), `${nf1.format(a[1][0])} s ${L('à', 'to')} ${nf1.format(z[1][0])} s`], [L('Stockage au plus', 'Max storage'), z[1][1] && nf.format(z[1][1])]]; }
-    if (s.g === 'ensemble') { const l = window.COLLECTIONS.sets[s.id], k = l.map(i => Moyens.meilleur(i)?.c), st = {}; for (const i of l) for (const x of window.DESCRIPTIONS.d[i]?.[0] || []) { const m = STAT.exec(x); if (m) st[m[1]] = [(st[m[1]]?.[0] || 0) + parseFloat(m[2].replace(/,/g, '')), /%$/.test(m[2])]; } return [[L('Rareté', 'Rarity'), `<span class="r-${rang(l[0])}">${nomRang(rang(l[0]))}</span>`], [L('Pièces', 'Pieces'), l.length], [L('Prix en tout', 'Total price'), k.every(Number.isFinite) ? coins(k.reduce((a, b) => a + b, 0)) : L('Inconnu', 'Unknown')], Object.keys(st).length && L('Stats, pièces ensemble', 'Stats, all pieces'), ...Object.entries(st).map(([n, [v, c]]) => [esc(n), `<b>${v > 0 ? '+' : ''}${nf1.format(v)}${c ? L(' %', '%') : ''}</b>`])]; }
+    if (s.g === 'ensemble') { const l = window.COLLECTIONS.sets[s.id], k = l.map(i => Moyens.meilleur(i)?.c), st = statsSet(l); return [[L('Rareté', 'Rarity'), `<span class="r-${rang(l[0])}">${nomRang(rang(l[0]))}</span>`], [L('Pièces', 'Pieces'), l.length], [L('Prix en tout', 'Total price'), k.every(Number.isFinite) ? coins(k.reduce((a, b) => a + b, 0)) : L('Inconnu', 'Unknown')], st.length && STATS_SET, ...st.map(([n, v, c]) => [esc(n), `<b>${v > 0 ? '+' : ''}${nf1.format(v)}${c ? L(' %', '%') : ''}</b>`, 1])]; }
     if (s.g === 'enchantement') { const e = window.DESCRIPTIONS.e[s.id]; return [[L('Niveau maximum', 'Max level'), e[1]], [L('Se met sur', 'Goes on'), e[5].length && `<span lang="en">${e[5].map(esc).join(', ')}</span>`], [L('Demande', 'Requires'), e[3].length && `<span lang="en">${e[3].map(esc).join(', ')}</span>`]]; }
     if (s.g === 'metier') return [[L('Niveau maximum', 'Max level'), window.METIERS.niveaux[s.id].x.length], [L('XP en tout', 'Total XP'), nf.format(Questions.xp(window.METIERS.niveaux[s.id].x, 0, window.METIERS.niveaux[s.id].x.length))]];
     if (s.g === 'collection') { const c = Object.entries(window.PALIERS.col).flatMap(([, l]) => l).find(y => y[0] === s.id); return [[L('Paliers', 'Tiers'), c[2].length], [L('Pour tout finir', 'To finish'), nf.format(c[2].at(-1)[0])]]; }
     if (s.g === 'voyage') { const v = window.VOYAGES.find(y => y.id === s.id); return [['Warp', `<code>/warp ${esc(v.w)}</code>`], [L('Île', 'Island'), esc(v.ile)], v.mvp && [L('Rang', 'Rank'), 'MVP+']]; }
     if (s.g === 'quete' || s.g === 'tache') return [p && window.PNJ[p[2]] && [L('Personnage', 'NPC'), voir('wiki.html#pnj/' + encodeURIComponent(window.PNJ[p[2]] ? p[2] : ''), p[2])], ...ou];
+    if (s.g === 'evenement') { const e = evenement(s), d = Evenements.prochaines(e, Date.now(), 1, window.MAIRE && [...MAIRE.perks, MAIRE.ministre?.[1]])[0]; return [d && [L('Début', 'Starts'), quand(d[0])], d && !e.instant && [L('Fin', 'Ends'), quand(d[1])], e.maire && [L('Avantage du maire', 'Mayor perk'), esc(e.maire)], ...ou]; }
+    if (s.g === 'terme') { const x = window.LEXIQUE[s.id]; return [[L('Au départ', 'Starting value'), x.b && esc(x.b)], ['Maximum', x.m && esc(x.m)]]; }
+    if (s.g === 'regle') return [[L('Thème', 'Topic'), esc(window.REGLES.find(x => x.id === s.id).t)], [L('Sources lues le', 'Sources read on'), REGLES_LUES]];
     return [];
   }
-  const LIEU_DE = new Map();
+  const LIEU_DE = new Map(), STATS_SET = L('Stats, pièces ensemble', 'Stats, all pieces');
   function encadre(s, x) {
     const im = image(s, x), l = lignes(s).filter(y => y && (typeof y === 'string' || !non(y[1]) && y[1] !== 0)), carte = mini(lieuDe(s)), dessine = /class="figure"/.test(im);
     if (!l.length && !carte && !dessine) return '';
-    return `<aside class="w-info" aria-label="${L('En bref', 'At a glance')}"><p class="w-nom${x.rang ? ` r-${x.rang}` : ''}">${esc(x.nom)}</p>${im ? `<div class="w-image${dessine ? '' : ' w-grand'}">${im}${dessine ? `<small>${L('Dessin du site', 'Drawn by this site')}</small>` : ''}</div>` : ''}${carte}${l.length ? `<dl>${l.map((y, k) => typeof y === 'string' ? `</dl><p class="w-inter${y === 'Stats' ? ' w-double' : ''}">${y}</p><dl>` : `<div${y[2] ? ' class="w-double"' : ''}><dt>${y[0]}</dt><dd>${y[1]}</dd></div>`).join('')}</dl>` : ''}</aside>`.replace(/<dl><\/dl>/g, '');
+    return `<aside class="w-info" aria-label="${L('En bref', 'At a glance')}"><p class="w-nom${x.rang ? ` r-${x.rang}` : ''}">${esc(x.nom)}</p>${im ? `<div class="w-image${dessine ? '' : ' w-grand'}">${im}${dessine ? `<small>${L('Dessin du site', 'Drawn by this site')}</small>` : ''}</div>` : ''}${carte}${l.length ? `<dl>${l.map((y, k) => typeof y === 'string' ? `</dl><p class="w-inter${y === 'Stats' || y === STATS_SET ? ' w-double' : ''}">${y}</p><dl>` : `<div${y[2] ? ' class="w-double"' : ''}><dt>${y[0]}</dt><dd>${y[1]}</dd></div>`).join('')}</dl>` : ''}</aside>`.replace(/<dl><\/dl>/g, '');
   }
   // Petite tête ou icône d'une vignette.
   function vignette(s) {

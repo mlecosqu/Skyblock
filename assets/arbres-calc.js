@@ -22,7 +22,7 @@ const ArbresCalc = (() => {
     for (const p of A.perks) {
       const n = niv[p[0]]; if (!n) continue;
       if (opt(p).moitie) { moitie = Math.max(moitie, n); continue; }
-      const e = ap.get(p); for (const k in e) s[k] = (s[k] || 0) + e[k][0] + e[k][1] * n;
+      const e = ap.get(p), fin = n >= p[4] && opt(p).fin; for (const k in e) s[k] = (s[k] || 0) + (fin && fin[k] !== undefined ? fin[k] : e[k][0] + e[k][1] * n);
     }
     if (moitie) { s.mfo = moitie; s.msw = .4 * moitie; }
     return s;
@@ -34,7 +34,7 @@ const ArbresCalc = (() => {
       s = { ...s, sw: (s.sw || 0) + plus + j * (s.msw || 0), fo: (s.fo || 0) + plus + j * (s.mfo || 0) };
     }
     // Pristine : une gemme sur 100 par point vaut 80 fois plus, d'où le départ de 100 / 79.
-    return but(A, c)[2].map(([d, cles]) => cles.reduce((x, k) => x + (s[k] || 0), typeof d === 'number' ? d : (FORTUNES.includes(d) ? 100 : d === 'pri' ? 100 / 79 : 0) + reglage(A, c, d)));
+    return but(A, c)[2].map(([d, cles]) => d === 'temps' ? 100 / (1 - Math.min(99, cles.reduce((x, k) => x + (s[k] || 0), 0)) / 100) : cles.reduce((x, k) => x + (s[k] || 0), typeof d === 'number' ? d : (FORTUNES.includes(d) ? 100 : d === 'pri' ? 100 / 79 : 0) + reglage(A, c, d)));
   }
   // Note : somme des logarithmes des facteurs. Une hausse de 0,01 vaut environ 1 % de gain.
   const noter = (A, c, s) => valeurs(A, c, s).reduce((t, x) => t + Math.log(Math.max(1, x)), 0);

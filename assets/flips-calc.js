@@ -119,6 +119,28 @@ const FlipsCalc = (() => {
     const l = [...par.values()].sort((a, b) => b.gain - a.gain);
     return { l, ecartes, plan: l.length ? repartir(l, o, cx) : null };
   }
-  return { SEUILS, ventes, fiabilite, chiffrer, repartir, classer };
+
+  // Ce qui saute l'attente chez Kat, en jours : wiki (pages Kat et Kat Flower) et texte du jeu, lus le 29 décembre 2026.
+  const SAUTS = { KAT_FLOWER: 1, KAT_BOUQUET: 5 };
+  // Prix de n exemplaires : achat immédiat au bazar, sinon annonce la moins chère. null si introuvable ou s'il n'y en a pas assez.
+  function prixSaut(id, n, { P, H }) {
+    if (P?.[id]) { const a = fini(P[id][0]) ? C.acheter(P, id, n, 'direct') : null; return a && (a.profond || !P[id][4]?.length) ? a.cout : null; }
+    const h = H?.[id];
+    return h && fini(h[0]) && n <= h[2] ? h[0] * n : null;
+  }
+  // Sauter toute l'attente d'un familier, au moins cher. Un jour entamé compte une Flower entière ; un Bouquet seulement s'il reste cinq jours pleins :
+  // aucune source ne dit ce que devient le temps en trop. l = [{ id, n, c }], vide et cout null si le prix est inconnu.
+  function sauterKat(f, cx) {
+    const jours = Math.ceil(f.duree / 86400);
+    let mieux = null;
+    for (let b = 0; b * SAUTS.KAT_BOUQUET <= jours; b++) {
+      const l = [['KAT_FLOWER', jours - b * SAUTS.KAT_BOUQUET], ['KAT_BOUQUET', b]].filter(x => x[1]).map(([id, n]) => ({ id, n, c: prixSaut(id, n, cx) }));
+      if (l.some(x => x.c === null)) continue;
+      const cout = l.reduce((s, x) => s + x.c, 0);
+      if (!mieux || cout < mieux.cout) mieux = { l, cout };
+    }
+    return mieux ? { jours, ...mieux, reste: f.gain - mieux.cout } : { jours, l: [], cout: null, reste: null };
+  }
+  return { SEUILS, SAUTS, ventes, fiabilite, chiffrer, repartir, classer, prixSaut, sauterKat };
 })();
 if (typeof module === 'object') module.exports = FlipsCalc;

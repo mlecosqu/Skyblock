@@ -19,7 +19,7 @@ test('wiki : aucun bouton n’envoie vers le wiki du jeu', () => {
   assert.doesNotMatch(fs.readFileSync(path.join(R, 'assets/questions.js'), 'utf8'), /class="bouton"[^>]*minecraft\.wiki/);
 });
 test('règles du jeu : textes complets, tableaux réguliers, liens justes', () => {
-  require('../data/regles.js'); const G = global.window.REGLES, ids = new Set(G.map(x => x.id)); assert.equal(ids.size, G.length); assert.ok(G.length >= 35);
+  require('../data/attributs.js'); require('../data/regles.js'); const G = global.window.REGLES, ids = new Set(G.map(x => x.id)); assert.equal(ids.size, G.length); assert.ok(G.length >= 35);
   for (const x of G) {
     assert.ok(x.n && x.d.length < 200 && x.t && x.s.length && x.p.length, x.id);
     for (const [t, l] of x.s) { assert.ok(t && l.length, x.id); if (Array.isArray(l[0])) for (const r of l) assert.equal(r.length, l[0].length, x.id + ' ' + t); else for (const y of l) assert.ok(y === 1 || typeof y === 'string', x.id); }

@@ -11,6 +11,7 @@
     BF: [L('Wiki, Foraging Fortune (se dit dépassée)', 'Wiki, Foraging Fortune (marked outdated)'), W + 'Foraging_Fortune', L('21 novembre 2026', 'November 21, 2026')], MF: ['Wiki, Mining Fortune', W + 'Mining_Fortune', L('19 décembre 2026', 'December 19, 2026')], PD: ['Wiki, Double Hook Chance', W + 'Double_Hook_Chance', L('14 décembre 2026', 'December 14, 2026')],
     EN: ['Wiki, Enchanting', W + 'Enchanting', L('24 novembre 2026', 'November 24, 2026')], AL: ['Wiki, Alchemy', W + 'Alchemy', L('19 novembre 2026', 'November 19, 2026')], TA: [L('Wiki, Taming (se dit dépassée)', 'Wiki, Taming (marked outdated)'), W + 'Taming', L('16 décembre 2026', 'December 16, 2026')], CA: ['Wiki, Carpentry', W + 'Carpentry', L('5 septembre 2026', 'September 5, 2026')], HU: ['Wiki, Hunting', W + 'Hunting', L('21 novembre 2026', 'November 21, 2026')],
   };
+  const UTILES = L('Autres effets utiles', 'Other useful effects');
   const P = ['casque', 'plastron', 'jambieres', 'bottes'], SUF = ['HELMET', 'CHESTPLATE', 'LEGGINGS', 'BOOTS'];
   const E = pre => Object.fromEntries(P.map((p, i) => [p, pre + '_' + SUF[i]]));
 
@@ -126,6 +127,19 @@
       TAMING: [L('L’XP vient de celle que gagne ton familier. Choisis un familier du même métier que ton activité.', 'XP comes from what your pet earns. Choose a pet of the same skill as your activity.'), L('Pour passer de 50 à 60, donne à George des familiers épiques ou mieux.', 'To go from 50 to 60, give George epic pets or better.'), 'TA'],
       HUNTING: [L('Charmer une créature donne dix fois plus d’XP que la chasser : de 750 (commune) à 10 000 (légendaire).', 'Charming a creature gives ten times more XP than hunting it: from 750 (common) to 10,000 (legendary).'), L('Le Critter Safari s’ouvre à Hunting 15 : 5 000 XP par créature différente, 185 000 au plus par visite.', 'The Critter Safari opens at Hunting 15: 5,000 XP per different creature, 185,000 at most per visit.'), 'HU'],
     },
+    // Shards conseillées (demande de Moran, 30 décembre 2026) : par métier, dans l'ordre d'intérêt, [stat, toujours actives, seulement dans certains cas, « replie » facultatif].
+    // Seulement des numéros : noms, effets et valeurs viennent de data/attributs.js (wiki). « * » : valeur d'une autre unité, rangée après les autres.
+    shards: {
+      farming: [['Farming Fortune', 'C13 L41', 'U19 E31 E13 U40'], ['Overbloom', 'R16', 'U10'], ['Farming Wisdom', 'E37', 'L7'], [UTILES, '', 'C28 U94 U100 R10 R43', 1]],
+      mining: [['Mining Speed', 'C36', 'R33 E63'], ['Mining Fortune', 'C37 L41', ''], [L('Ore, Block et Gemstone Fortune', 'Ore, Block and Gemstone Fortune'), 'C43 C10', 'U73 R77'], [L('Mining Spread et Gemstone Spread', 'Mining Spread and Gemstone Spread'), 'R66 E45', 'E66'], ['Mining Wisdom', 'E36', 'L7'], [UTILES, '', 'U26 R21 R31 R51 E15 E8 U6', 1]],
+      fishing: [['Fishing Speed', 'E17', 'C38 C11 C41'], ['Sea Creature Chance', 'C14', ''], ['Double Hook Chance', '', 'L47 L5 L26'], ['Treasure Chance', 'L38', 'U69'], ['Trophy Chance', 'E14', 'C26'], ['Fishing Wisdom', 'E20', 'L7'], [UTILES, '', 'C32 R74 E23', 1]],
+      foraging: [['Sweep', '', 'R19 U16 C19 U25 U31 C55 C4 R95 C20* R61'], ['Foraging Fortune', 'R4 L41', 'C7 C52 U43 U4* U28* U82*'], ['Foraging Wisdom', 'E4', 'L7'], [UTILES, '', 'R37 U68 R88 R85 R97 L40 U76', 1]],
+      ENCHANTING: [['Enchanting Wisdom', 'L12', 'L7'], [UTILES, '', 'C9 R15', 1]], ALCHEMY: [[L('Ingrédients', 'Ingredients'), '', 'U17']], CARPENTRY: [],
+      TAMING: [['Taming Wisdom', 'L31', 'L7'], [UTILES, '', 'E28 R58 C34 U34', 1]],
+      HUNTING: [['Hunting Fortune', 'L29', 'C35 U8 R8 E5'], ['Hunting Wisdom', 'E35', 'L7'], ['Tracking', 'L34', 'R40 R69 R80 R82'], [UTILES, '', 'R9 E9', 1]],
+    },
+    // Sources qui se contredisent : [niveau 1, niveau 10] de chacune (null = pas dit). La page garde la plus basse et affiche la note.
+    shardsEcarts: { R33: { t: L('Mining Speed quand une météo est active', 'Mining Speed while weather is active'), v: [[100, 100], [10, null]], note: L('Au niveau 1, le texte du jeu dit +10 et le wiki +100 : la valeur basse est gardée.', 'At level 1, the in-game text says +10 and the wiki +100: the lower value is kept.') } },
     autresMethodes: { HUNTING: [[L('Charmer une créature commune', 'Charm a common creature'), 750, L('créatures', 'creatures'), 'HU'], [L('Charmer une créature rare', 'Charm a rare creature'), 3000, L('créatures', 'creatures'), 'HU'], [L('Charmer une créature légendaire', 'Charm a legendary creature'), 10000, L('créatures', 'creatures'), 'HU'], [L('Créature différente au Critter Safari', 'Different creature at the Critter Safari'), 5000, L('créatures', 'creatures'), 'HU']] },
   };
 }

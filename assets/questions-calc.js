@@ -134,7 +134,7 @@ const Questions = (() => {
     const res = ressource(s, I.w); if (res) return tout('ressource', res);
     const direct = I.w.SUJETS.findIndex(x => x.r?.test(s)); if (direct >= 0) return tout('sujet', I.l.find(x => x.g === 'sujet' && x.id === direct));
     // Un objet ou une créature nommé en entier (« Hotspot Bait ») passe avant une règle, sauf si la règle porte ce nom.
-    const regle = (I.w.REGLES || []).find(x => x.r?.test(s)), nomme = regle && I.l.find(x => /^(objet|creature|minion|enchantement)$/.test(x.g) && x.t.length > 1 && (' ' + s + ' ').includes(' ' + simple(x.n) + ' '));
+    const regle = (I.w.REGLES || []).find(x => x.r?.test(s)), nomme = regle && I.l.find(x => (/\bpotions?\b/.test(s) ? /^(objet|creature|minion)$/ : /^(objet|creature|minion|enchantement)$/).test(x.g) && x.t.length > 1 && (' ' + s + ' ').includes(' ' + simple(x.n) + ' '));
     if (regle && (!nomme || [regle.n, ...regle.a].some(n => simple(n) === simple(nomme.n)))) return tout('regle', I.l.find(x => x.g === 'regle' && x.id === regle.id));
     const sur = (t, g) => { const x = classer(t, I, null)[0]; return x && x.v >= 0.75 && g.test(x.s.g) ? x.s : null; };
     const duel = COMPARER.exec(s.replace(/^(which is better|what is better|is|quel est le mieux entre|lequel choisir|faut il) /, '').replace(/ (better|which is better|lequel est le mieux|lequel choisir|le mieux)$/, '')); if (duel) { const [x, y] = duel.slice(1).filter(Boolean).map(t => sur(t, /^objet$/)); if (x && y && x.cle !== y.cle) return tout('duel', x, { avec: y }); }

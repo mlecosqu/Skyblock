@@ -18,7 +18,13 @@ const Perso = (() => {
   function bulle(i, nom) {
     const d = window.DESCRIPTIONS?.d[i], r = rang(i); if (!d) return '';
     const st = d[0].map(x => STAT.exec(x)).filter(Boolean), ef = [...d[0].filter(x => !STAT.test(x) && !SECONDAIRE.test(x)), ...d[0].filter(x => SECONDAIRE.test(x))], c = [...(d[1] || []), ...(window.FLIPS.req[i] || window.JEU.req[i] ? [L(`${window.JEU.req[i] || window.FLIPS.req[i]} pour la recette`, `${window.JEU.req[i] || window.FLIPS.req[i]} for the recipe`)].filter(() => !(d[1] || []).includes(window.JEU.req[i] || window.FLIPS.req[i])) : [])];
-    return `<div class="bulle" lang="en"><b class="b-${r}">${esc(nom || joli(i))}</b>${st.length ? `<p>${st.map(([, n, v]) => `${esc(n)}: <i class="${/^(Damage|Strength|Crit|Ferocity|Bonus Attack)/.test(n) ? 'rouge' : 'vert'}">${esc(v)}</i>`).join('<br>')}</p>` : ''}${ef.map(x => `<p>${esc(x).replace(/^((?:Full Set Bonus|Ability|Item Ability|Tiered Bonus|Piece Bonus)[^.:]*:?[^.:]{0,40}?)(?=[A-Z][a-z]+ |$)/, '<i class="or">$1</i>').replace(/([+-]?\d[\d.,]*%?)/g, '<i class="vert">$1</i>')}</p>`).join('')}${c.length ? `<p class="rouge">${c.map(x => `Requires ${esc(x)}`).join('<br>')}</p>` : ''}<b class="b-${r}">${nomRang(r).toUpperCase()}${estFamilier(i) ? ' PET' : EN_JEU[cats[i]] ? ' ' + EN_JEU[cats[i]] : ''}</b></div>`;
+    return carte({ nom: nom || joli(i), r, st: st.map(([, n, v]) => [n, v]), ef, c, pied: estFamilier(i) ? 'PET' : EN_JEU[cats[i]] });
+  }
+  // La même carte sombre pour un autre sujet (armure, créature, personnage…), texte du jeu seulement. st : [stat, valeur] ; ef : texte, ou [nom, texte] ; c : conditions ; r : rareté, si elle existe.
+  function carte({ nom, r, st = [], ef = [], c = [], pied }) {
+    const vert = h => h.replace(/&#\d+;|([+-]?\d[\d.,]*%?)/g, (m, n) => n ? `<i class="vert">${n}</i>` : m), // pas les chiffres d'une apostrophe écrite &#39;
+       b = r ? ` class="b-${r}"` : ' class="b-COMMON"', bas = [r && nomRang(r).toUpperCase(), pied].filter(Boolean).join(' ');
+    return `<div class="bulle" lang="en"><b${b}>${esc(nom)}</b>${st.length ? `<p>${st.map(([n, v]) => `${esc(n)}: <i class="${/^(Damage|Strength|Crit|Ferocity|Bonus Attack)/.test(n) ? 'rouge' : 'vert'}">${esc(v)}</i>`).join('<br>')}</p>` : ''}${ef.map(x => Array.isArray(x) ? `<p><i class="or">${esc(x[0])}</i> ${vert(esc(x[1]))}</p>` : `<p>${vert(esc(x).replace(/^((?:Full Set Bonus|Ability|Item Ability|Tiered Bonus|Piece Bonus)[^.:]*:?[^.:]{0,40}?)(?=[A-Z][a-z]+ |$)/, '<i class="or">$1</i>'))}</p>`).join('')}${c.length ? `<p class="rouge">${c.map(x => `Requires ${esc(x)}`).join('<br>')}</p>` : ''}${bas ? `<b${b}>${bas}</b>` : ''}</div>`;
   }
 
   const mini = p => p && ILES_PEINTES.has(p[0]) ? `<a class="w-carte" href="${esc(p[1] ? Lieux.adresse(p[0], p[1], p[2]) : `fairy-souls.html#${p[0]}`)}"><canvas width="150" height="100" data-carte="${esc(JSON.stringify([p[0], p[1]]))}"></canvas>${p[1] ? '<span class="epingle" aria-hidden="true"></span>' : ''}<small>${esc(p[2])}${L(', ouvrir la carte', ', open the map')}</small></a>` : '';
@@ -62,5 +68,5 @@ const Perso = (() => {
   // Dessins faits seulement quand ils approchent de l'écran : <i data-bete="nom">.
   const vues = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { vues.unobserve(x.target); dessiner(x.target); } }, { rootMargin: '300px' });
   const dessiner = e => { const n = e.dataset.bete; e.innerHTML = bete(n) || Icones.creature(n.toUpperCase().replace(/[^A-Z0-9]+/g, '_')); }, quandVu = boite => boite.querySelectorAll('[data-bete]:empty').forEach(e => vues ? vues.observe(e) : dessiner(e));
-  return { bete, tete, quandVu, pnj, porte, cadre, mini, cartes, tenue, bulle, nomRang, choisir, MANNEQUIN };
+  return { bete, tete, quandVu, pnj, porte, cadre, mini, cartes, tenue, bulle, carte, nomRang, choisir, MANNEQUIN };
 })();

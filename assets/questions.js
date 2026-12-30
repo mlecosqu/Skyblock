@@ -118,7 +118,7 @@
     },
     tache(s) {
       const r = window.REPERES[s.n], noms = [...new Set([...(r?.l || []).filter(x => typeof x === 'string'), s.pnj].filter(Boolean).map(n => n.replace(/ \(Rift\)$/, '')))], points = (r?.l || []).filter(Array.isArray).map(([n, x, y, z, ou]) => `${esc(n)}${P} ${esc(ou)}, ${LX.idDe.has(ou) ? `<a href="${esc(Lieux.adresse(LX.idDe.get(ou), [x, y, z], n))}"><b>${co([x, y, z])}</b></a>` : `<b>${co([x, y, z])}</b>`}`);
-      return { nom: s.n, dit: s.texte || L('Nos sources n’en disent pas plus.', 'Our sources say nothing more.'), h: (r?.n ? `<p>${esc(r.n)}</p>` : '') + (noms.length + points.length ? titre(L('Où aller', 'Where to go')) + liste([...noms.map(situe), ...points]) : '') + (r?.i?.length ? titre(L('Objets utiles', 'Useful items')) + objets(r.i.map(i => [i])) : '') + `<p>${esc(s.ou)}</p>` + actions([bouton('quetes.html#' + s.id, L('Voir la quête', 'See the quest'))]) };
+      return { nom: s.n, dit: s.texte || L('Nos sources n’en disent pas plus.', 'Our sources say nothing more.'), h: (r?.n ? `<p>${esc(r.n)}</p>` : '') + (noms.length + points.length ? titre(L('Où aller', 'Where to go')) + liste([...noms.map(situe), ...points]) : '') + (r?.c ? titre(L('Le chemin à pied', 'The way on foot')) + `<ol>${r.c.slice(1).map(e => `<li>${Lieux.lier(esc(e), r.c[0], r.c[0])}</li>`).join('')}</ol>` : '') + (r?.i?.length ? titre(L('Objets utiles', 'Useful items')) + objets(r.i.map(i => [i])) : '') + `<p>${esc(s.ou)}</p>` + actions([bouton('quetes.html#' + s.id, L('Voir la quête', 'See the quest'))]) };
     },
     slayer(s, but, n) {
       const x = window.SLAYERS.l.find(y => y.id === s.id), k = n.find(v => v >= 1 && v <= x.n.length), vise = x.n[(k || 1) - 1], l = Calc.slayer(x.t, 0, vise[0]);

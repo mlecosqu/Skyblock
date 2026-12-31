@@ -2,6 +2,9 @@
 // À compléter à chaque mise en ligne qui change quelque chose pour un joueur, avec des mots de joueur. Pas de travail interne.
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
+  { d: '2026-12-31', l: [
+    ['mieux', L('Les guides à portée de clic', 'Guides one click away'), L('Depuis le coût d’un minion, une stat ou « Tout maxer », un lien ouvre maintenant le guide qui va avec.', 'From a minion’s cost, a stat or “Max everything”, a link now opens the matching guide.'), 'minions.html'],
+  ] },
   { d: '2026-12-30', l: [
     ['mieux', L('Top des ventes : le total des 7 derniers jours', 'Top sellers: the total of the last 7 days'), L('Le classement montre maintenant tout ce que les joueurs ont vendu sur les sept derniers jours, au lieu d’une moyenne par heure. Les coins sont comptés au prix du moment.', 'The ranking now shows everything players sold over the last seven days, instead of an hourly average. Coins are counted at the current price.'), 'flips.html#ventes'],
     ['ajout', L('Les ressources les plus vendues au bazar', 'The best-selling Bazaar resources'), L('Un nouvel outil dans Flips classe les ressources à farmer que les joueurs vendent le plus, en coins ou en quantité. Indique combien tu veux vendre d’un coup : tu vois ce que ça rapporte après taxe et si le prix baisse.', 'A new tool in Flips ranks the farmable resources that players sell the most, by coins or by quantity. Enter how many you want to sell at once: you see what it earns after tax and whether the price drops.'), 'flips.html#ventes'],

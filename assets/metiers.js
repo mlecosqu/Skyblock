@@ -179,7 +179,9 @@
   function dessiner() {
     const j = lire(); $('err').textContent = j.err; if (j.err) { $('res').innerHTML = ''; return; }
     const ouvert = document.activeElement?.dataset?.p;
-    $('res').innerHTML = (mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j)) + (metier === 'mining' || metier === 'foraging' ? `<p><a href="arbres.html#${metier === 'mining' ? 'hotm' : 'hotf'}">${L(`Trouver le meilleur arbre Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'}`, `Find the best Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'} tree`)}</a></p>` : '');
+    // Double Hook Chance n'a pas de guide : moins de 12 sources (scripts/guides.js).
+    const guides = () => `<p class="f-liens">${window.MAXER[metier].stats.filter(x => x[0] !== 'dh').map(([, n]) => `<a href="guides/max-${n.toLowerCase().replace(/ /g, '-')}.html">${L(`Guide : comment maxer ${n}`, `Guide: how to max ${n}`)}</a>`).join('<br>')}</p>`;
+    $('res').innerHTML = (mode === 'maxer' && metier !== 'autres' ? Maxer.html(metier) + guides() : mode === 'niveau' || metier === 'autres' ? niveau(j) : stuff(j)) + (metier === 'mining' || metier === 'foraging' ? `<p><a href="arbres.html#${metier === 'mining' ? 'hotm' : 'hotf'}">${L(`Trouver le meilleur arbre Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'}`, `Find the best Heart of the ${metier === 'mining' ? 'Mountain' : 'Forest'} tree`)}</a></p>` : '');
     if (ouvert) $('res').querySelector(`[data-p="${CSS.escape(ouvert)}"]`)?.focus({ preventScroll: true });
   }
   const IC = { farming: 'GOLD_HOE', mining: 'DIAMOND_PICKAXE', fishing: 'FISHING_ROD', foraging: 'IRON_AXE', autres: 'ENCHANTED_BOOK', COMBAT: 'IRON_SWORD', ENCHANTING: 'ENCHANTED_BOOK', ALCHEMY: 'POTION', CARPENTRY: 'WORKBENCH', TAMING: 'WOLF;4', HUNTING: 'LEASH', RUNECRAFTING: 'MAGMA_CREAM', SOCIAL: 'CAKE' };

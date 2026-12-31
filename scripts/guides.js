@@ -10,6 +10,12 @@ if (!langue) {
   const url = (f, fr) => SITE + (fr ? 'fr/' : '') + 'guides/' + (f === 'index.html' ? '' : f), alt = f => [['en', url(f)], ['fr', url(f, 1)], ['x-default', url(f)]].map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join('');
   const plan = path.join(R, 'sitemap.xml'), s = fs.readFileSync(plan, 'utf8').replace(/<!-- guides[\s\S]*fin guides -->\n/, ''), noms = fs.readdirSync(path.join(R, 'guides')).sort();
   fs.writeFileSync(plan, s.replace('</urlset>', `<!-- guides : écrits par scripts/guides.js -->\n${noms.flatMap(f => [0, 1].map(fr => `<url><loc>${url(f, fr)}</loc>${alt(f)}</url>\n`)).join('')}<!-- fin guides -->\n</urlset>`));
+  // Liste repliée des guides au bas de la page de l'outil : des liens écrits dans la page, que Google suit.
+  for (const d of ['', 'fr/']) for (const [page, r] of [['minions.html', /-minion\.html$/], ['stats.html', /^max-/]]) {
+    const f = path.join(R, d, page), avant = fs.readFileSync(f, 'utf8'), nom = g => /<h1>([^<]+)/.exec(fs.readFileSync(path.join(R, d, 'guides', g), 'utf8'))[1].replace(/^(Comment maxer|How to max) /, '');
+    const apres = avant.replace(/(<!-- guides : écrits par scripts\/guides\.js -->)[\s\S]*?(<!-- fin guides -->)/, (_, a, z) => `${a}<p class="g-liens">${noms.filter(g => r.test(g)).map(g => `<a href="guides/${g}">${nom(g)}</a>`).join('')}</p>${z}`);
+    if (!apres.includes('<p class="g-liens">')) throw new Error(d + page + ' : repères des guides introuvables'); fs.writeFileSync(f, apres);
+  }
   console.log(noms.length + ' guides par langue');
   process.exit();
 }
@@ -141,8 +147,10 @@ ${bloc(x.c, L('En pratique', 'In practice'), l => puces(l.map(esc)))}${bloc(s.pl
     for (const n of niveaux) if (n <= onze && rec(n)) for (const [i, q] of Object.entries(rec(n).i)) if (!i.includes('_GENERATOR_')) Calc.bruts(J, i, q, brut);
     const total = Object.entries(brut).filter(([i]) => !i.startsWith('SKYBLOCK_')).sort((p, q) => q[1] - p[1]), dit = i => esc(joli(i)), court = m.nom.replace(/ Minion$/, '');
     const plein = z.plein < 2 ? `${nf1.format(z.plein * 24)} ${L('heures', 'hours')}` : `${nf1.format(z.plein)} ${L('jours', 'days')}`, mats = n => rec(n) ? Object.entries(rec(n).i).filter(([i]) => !i.includes('_GENERATOR_')).map(([i, q]) => `${nf.format(q)} ${dit(i)}`).join(', ') + (n === 12 && x ? L(`, chez ${esc(x.pnj.join(' ou '))}`, `, from ${esc(x.pnj.join(' or '))}`) : '') : L('Ne se fabrique pas', 'Cannot be crafted');
+    // 60 signes au plus : un nom long perd « niveaux ». Pas de « coût » : la page n'affiche aucun prix.
+    const titres = [L(', niveaux', ', levels'), ''].map(x => L(`${m.nom} - Hypixel SkyBlock : recettes${x}, vitesse`, `${m.nom} - Hypixel SkyBlock: recipes${x}, speed`));
     page(fMin(c), {
-      titre: L(`${m.nom} : recettes, niveaux et vitesse`, `${m.nom}: recipes, levels and speed`), h1: m.nom, js: true,
+      titre: titres.find(t => t.length <= 60) || titres[1], h1: m.nom, js: true,
       resume: L(`${m.nom} sur Hypixel SkyBlock : recette de chaque niveau jusqu'au ${ROMAIN[haut]}, vitesse, stockage, production par jour et total des ressources.`, `${m.nom} in Hypixel SkyBlock: the recipe for each level up to ${ROMAIN[haut]}, speed, storage, output per day and total resources.`),
       corps: `<p>${L(`Le ${esc(m.nom)} récolte ${r[1].map(([i]) => dit(i)).join(', ')}. Catégorie : ${esc(CAT[r[0]] || r[0])}.`, `The ${esc(m.nom)} collects ${r[1].map(([i]) => dit(i)).join(', ')}. Category: ${esc(CAT[r[0]] || r[0])}.`)}${req ? ` ${L(`La recette se débloque avec ${esc(req)}.`, `The recipe unlocks with ${esc(req)}.`)}` : ''}${bas > niveaux[0] ? ` ${L(`Le niveau ${ROMAIN[niveaux[0]]} ne se fabrique pas : il faut d'abord l'obtenir autrement.`, `Level ${ROMAIN[niveaux[0]]} cannot be crafted: you first have to get it another way.`)}` : ''}</p>
 <div class="chiffres"><div><b>${nf1.format(m.t[niveaux[0]][0])} s</b>${L(`par action au niveau ${ROMAIN[niveaux[0]]}`, `per action at level ${ROMAIN[niveaux[0]]}`)}</div><div><b>${nf1.format(m.t[onze][0])} s</b>${L(`par action au niveau ${ROMAIN[onze]}`, `per action at level ${ROMAIN[onze]}`)}</div>${total[0] ? `<div><b>${nf.format(Math.ceil(total[0][1]))}</b>${L(`${dit(total[0][0])} jusqu'au niveau ${ROMAIN[onze]}`, `${dit(total[0][0])} up to level ${ROMAIN[onze]}`)}</div>` : ''}</div>

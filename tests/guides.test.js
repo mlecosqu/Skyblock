@@ -24,3 +24,15 @@ test('guides : à jour avec les données (sinon, node scripts/guides.js)', () =>
   for (const m of Object.values(window.JEU.minions)) assert.ok(F.includes(nom(m.nom) + '.html'), m.nom);
   for (const i of window.FAIRY.iles) { const s = lire(`guides/fairy-souls-${nom(i.nom)}.html`); assert.equal(tous(s, / id="(soul-\d+)"/g).length, i.souls.length, i.nom); for (const x of i.souls) assert.ok(s.includes(`X ${x[0]}, Y ${x[1]}, Z ${x[2]}`), i.nom + x); }
 });
+test('guides de minions : le titre dit « Hypixel SkyBlock », garde le nom entier et tient en 60 signes', () => {
+  for (const [d, r] of [['guides/', /^(.+ Minion) - Hypixel SkyBlock: recipes, (levels, )?speed$/], ['fr/guides/', /^(.+ Minion) - Hypixel SkyBlock : recettes, (niveaux, )?vitesse$/]]) for (const f of F.filter(f => f.endsWith('-minion.html'))) {
+    const s = lire(d + f), t = un(s, /<title>([^<]+)/), m = r.exec(t); assert.ok(m, d + f + ' : ' + t); assert.equal(m[1], un(s, /<h1>([^<]+)/)); assert.ok(t.length <= 60, `${t} : ${t.length} signes`);
+    // Pas de prix dans ces pages : le titre n'en promet pas.
+    assert.ok(!/cost|price|co[uû]t|prix/i.test(t), t);
+  }
+});
+test('guides : chaque minion et chaque stat est lié depuis la page de son outil', () => {
+  global.window ||= {}; for (const f of ['langue', '../data/maxer']) require('../assets/' + f + '.js');
+  for (const x of Object.values(window.MAXER)) for (const [k, n] of x.stats || []) assert.equal(F.includes(`max-${n.toLowerCase().replace(/ /g, '-')}.html`), k !== 'dh', n);
+  for (const d of ['', 'fr/']) for (const [page, r] of [['minions.html', /-minion\.html$/], ['stats.html', /^max-/]]) assert.deepEqual(tous(lire(d + page), /href="guides\/([^"]+)"/g).filter(f => f !== 'index.html').sort(), F.filter(f => r.test(f)), d + page);
+});

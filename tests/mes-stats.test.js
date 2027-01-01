@@ -36,3 +36,29 @@ test('pistes : les shards de la Hunting Box sont déduites', () => {
   const x = shards => P.pistes('Health', { ...R(), shards }, P.calculer(R(), D), O).sans.find(y => y.i === 'SHARD_GROVE'); // 4 absorbées : niveau 2, il en faut 5 pour le 3
   assert.deepEqual([x(undefined).q, x({ t: [4, null], l: { SHARD_GROVE: [4, null] } }).q], [5, 5]); const a = x({ l: { SHARD_GROVE: [4, 2] } }), b = x({ l: { SHARD_GROVE: [4, 9] } }); assert.deepEqual([a.q, a.b, a.c, b.q, b.c, b.a], [3, 2, 3000, 0, 0, true]);
 });
+// Shards achetées au moindre coût. 96 communes = niveau 10, 24 légendaires = niveau 10.
+const Os = prix => ({ M: W.MES_STATS, ECLATS, cout: (i, q) => prix[i] === undefined ? null : prix[i] * q }), lu = (attributs, plus = {}) => { const r = { ...R(), attributs, ...plus }; return [r, P.calculer(r, D)]; };
+test('shards : présentes, elles changent le total ; absentes, rien ne bouge et c’est dit', () => {
+  const [, avec] = lu({ nature_elemental: 96 }), [, vide] = lu({}), [, sans] = lu(null);
+  assert.equal(P.total(avec, 'Health') - P.total(vide, 'Health'), 20); assert.equal(P.total(sans, 'Health'), P.total(vide, 'Health')); assert.ok(sans.manque.includes('attributs')); assert.ok(!vide.manque.includes('attributs'));
+});
+test('shards : un Echo renforce ses attributs, sur une ligne à part', () => {
+  const de = a => lu(a)[1].s.Health.filter(x => x[0] === 'attribut').map(x => [x[2], x[1]]);
+  assert.deepEqual(de({ nature_elemental: 96, echo_of_elemental: 24 }), [['Nature Elemental', 20], ['Echo of Elemental', 4]]);
+  assert.deepEqual(de({ nature_elemental: 96, echo_of_elemental: 24, echo_of_echoes: 24 })[1], ['Echo of Elemental', 6]); assert.ok(!lu({ echo_of_elemental: 24 })[1].s.Health.some(x => x[0] === 'attribut'));
+});
+test('shards : un attribut inconnu est signalé, jamais additionné ; un bonus de situation reste à part', () => {
+  const [, c] = lu({ nature_elemental: 1, attribut_tout_neuf: 9, animal_resistance: 96, pas_absorbe: 0 }); assert.deepEqual(c.hors, ['attribut_tout_neuf']); assert.ok(!(c.s.Defense || []).some(x => x[0] === 'attribut')); assert.ok(c.cond.some(x => x[0] === 'Defense' && /Animal Resistance/.test(x[1])));
+});
+test('shards : chaque Echo vise une vraie shard, de la bonne rareté', () => {
+  require('../data/flips.js'); require('../data/attributs.js'); const L2 = { C: 'COMMON', U: 'UNCOMMON', R: 'RARE', E: 'EPIC', L: 'LEGENDARY' };
+  for (const [k, [id, nom, rar, pc, vise]] of Object.entries(P.ECHOS)) { const e = W.FLIPS.eclats.find(x => x.b === id), a = W.ATTRIBUTS.find(x => x.id === e.id); assert.equal(a.n, nom, k); assert.equal(L2[e.id[0]], rar, nom); assert.equal(parseFloat(a.v), pc, nom); if (vise) assert.ok(Object.keys(W.MES_STATS.attributs).some(x => vise.test(x)), nom); }
+});
+test('shards à acheter : la moins chère par point, sans prix inventé, Hunting et Hunting Box compris', () => {
+  const prix = { SHARD_GROVE: 100, SHARD_BRAMBLE: 10, SHARD_SYLVAN: 1, SHARD_MIST: 50 }, go = (attributs, plus) => { const [r, c] = lu(attributs, plus); return P.shardsUtiles(r, c, Os(prix), ['Health', 'Intelligence']); }, h = n => ({ niveaux: { HUNTING: n } });
+  let u = go({}, h(5)); assert.deepEqual(u.acheter.map(x => x.i), ['SHARD_BRAMBLE', 'SHARD_MIST']); assert.deepEqual(u.bientot.map(x => [x.i, x.h]), [['SHARD_SYLVAN', 10]]); assert.ok(u.inconnus > 0); assert.ok([...u.acheter, ...u.bientot].every(x => prix[x.i]));
+  assert.equal(go({}, h(10)).acheter[0].i, 'SHARD_SYLVAN'); assert.equal(go({ forest_elemental: 1 }, h(0)).acheter[0].i, 'SHARD_SYLVAN', 'déjà commencé : le joueur peut l’absorber'); assert.equal(go({}).acheter[0].i, 'SHARD_SYLVAN', 'Hunting non lu : proposé, condition affichée');
+  u = go({}, { ...h(0), shards: { l: { SHARD_GROVE: [0, 1] } } }); assert.deepEqual(u.absorber.map(x => [x.i, x.c]), [['SHARD_GROVE', 0]]); assert.ok(!u.acheter.some(x => x.i === 'SHARD_GROVE'));
+  assert.deepEqual(go({ nature_elemental: 96, echo_of_elemental: 24, wood_elemental: 1 }, h(5)).acheter.find(x => x.i === 'SHARD_BRAMBLE').v, { Health: 2.4 });
+});
+test('shards à acheter : une stat au maximum n’est pas proposée', () => { const [r, c] = lu({}); c.s.Speed = [['armure', 400, 'X']]; assert.equal(P.shardsUtiles(r, c, Os({ SHARD_OBSIDIAN_DEFENDER: 1 }), ['Speed']).acheter.length, 0); });

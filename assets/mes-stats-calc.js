@@ -35,8 +35,43 @@ const MesStats = (() => {
   const fixe = t => { const m = FIXE.exec(t); if (!m) return null; const s = { [m[2]]: +m[1] }; if (m[4]) s[m[4]] = (s[m[4]] || 0) + +m[3]; return s; };
   const niveauEclats = (n, pas) => { let k = 0, r = n; while (k < pas.length && r >= pas[k]) r -= pas[k++]; return [k, r]; };
 
+  // Attributs « Echo » : chaque niveau renforce de tant de % ceux dont le nom finit par ce mot (wiki, page Attributes, relue le 1er janvier 2027). Le wiki parle de la famille Elemental : ses attributs de stats portent tous ce nom.
+  // Echo of Hunter n'y est pas : rien ne dit si Trophy Hunter et Hunter's Karma en font partie. Arrondis du jeu inconnus.
+  const ECHOS = { echo_of_elemental: ['SHARD_STARBORN', 'Echo of Elemental', 'LEGENDARY', 2, /_elemental$/], echo_of_wisdom: ['SHARD_WYVERN', 'Echo of Wisdom', 'LEGENDARY', 2, /_wisdom$/], echo_of_resistance: ['SHARD_ALLIGATOR', 'Echo of Resistance', 'EPIC', 2, /_resistance$/], echo_of_boxes: ['SHARD_CUBOA', 'Echo of Boxes', 'UNCOMMON', 2, /_box$/], echo_of_echoes: ['SHARD_TIAMAT', 'Echo of Echoes', 'LEGENDARY', 5, null] };
+  // Niveau de Hunting demandé pour absorber une shard (même page). Le wiki excepte les attributs plus anciens que ce métier, sans dire lesquels.
+  const HUNTING = { COMMON: 0, UNCOMMON: 5, RARE: 10, EPIC: 15, LEGENDARY: 20 };
+  // Ce que donnent des attributs à ces niveaux : [[stat, valeur, attribut]]. Le renfort d'un Echo est une ligne à part.
+  function apports(M, niv) {
+    const l = [], echo = 1 + (niv.echo_of_echoes || 0) * ECHOS.echo_of_echoes[3] / 100;
+    for (const [k, [, nom, , st]] of Object.entries(M.attributs)) if (niv[k]) for (const s in st) {
+      const v = st[s] * niv[k]; l.push([s, v, nom]);
+      for (const e in ECHOS) if (ECHOS[e][4]?.test(k) && niv[e]) l.push([s, v * ECHOS[e][3] * niv[e] * echo / 100, ECHOS[e][1]]);
+    }
+    return l;
+  }
+  const sommes = l => l.reduce((a, [s, v]) => { a[s] = (a[s] || 0) + v; return a; }, {});
+  // Niveau suivant de chaque attribut qui augmente une stat : { i: shard, n, x: niveau, q: à acheter, b: à prendre dans la Hunting Box, v: { stat: gain }, c: coût ou null, h: Hunting demandé ou 0 }.
+  // cout(shard, quantité) rend null si le prix est inconnu. Un attribut déjà commencé prouve que le joueur peut l'absorber.
+  function attributsSuivants(r, c, { M, ECLATS, cout }) {
+    const niv = Object.fromEntries(Object.entries(c.attr).map(([k, x]) => [k, x[0]])), avant = sommes(apports(M, niv)), res = [];
+    for (const [k, [id, nom, rar]] of [...Object.entries(M.attributs), ...Object.entries(ECHOS)]) {
+      const [n, reste] = c.attr[k] || [0, 0]; if (n >= 10) continue;
+      const apres = sommes(apports(M, { ...niv, [k]: n + 1 })), v = {}; for (const s in apres) { const g = rond(apres[s] - (avant[s] || 0)); if (g > 0) v[s] = g; } if (!Object.keys(v).length) continue;
+      const du = ECLATS[rar][n] - reste, boite = r.shards?.l[id]?.[1] || 0, q = Math.max(0, du - boite); res.push({ i: id, n: nom, x: n + 1, q, b: Math.min(boite, du), v, c: q ? cout(id, q) : 0, h: n || reste ? 0 : HUNTING[rar] });
+    }
+    return res;
+  }
+  // Shards à acheter au moindre coût : pour chaque stat, la moins chère par point, puis les moins chères d'abord. stats : celles qui intéressent le joueur.
+  // Rend { absorber: déjà payées, acheter, bientot: Hunting trop bas, inconnus: sans prix }. Une stat au maximum n'est pas proposée.
+  function shardsUtiles(r, c, O, stats = TOUTES) {
+    const l = attributsSuivants(r, c, O), voulues = stats.filter(s => !(total(c, s) >= O.M.max[s])), utile = x => voulues.some(s => x.v[s]), ferme = x => r.niveaux?.HUNTING != null && r.niveaux.HUNTING < x.h;
+    const meilleures = l2 => { const pris = new Set(); for (const s of voulues) { const x = l2.filter(y => y.v[s]).sort((a, b) => a.c / a.v[s] - b.c / b.v[s])[0]; if (x) pris.add(x); } return [...pris].sort((a, b) => a.c - b.c); };
+    const connues = l.filter(x => utile(x) && x.c !== null), payees = connues.filter(x => !x.q && !ferme(x));
+    return { absorber: payees, acheter: meilleures(connues.filter(x => x.q && !ferme(x))), bientot: meilleures(connues.filter(ferme)), inconnus: l.filter(x => utile(x) && x.c === null).length };
+  }
+
   // r : Profil.lire (avec porte, sac, essence, reglage...). D : { M: MES_STATS, S: STATS, ARBRES, ACCESSOIRES, SLAYERS, ECLATS, faits: carnet.metiers-maxer }.
-  // Rend { s: { stat: [[origine, valeur, nom]] }, cond: [[stat, nom, texte]], tenue, familier, attr, manque }.
+  // Rend { s: { stat: [[origine, valeur, nom]] }, cond: [[stat, nom, texte]], tenue, familier, attr, hors: attributs absorbés qu'on n'additionne pas, manque }.
   function calculer(r, D) {
     const M = D.M, s = {}, cond = [], manque = [], ajouter = (stat, o, v, n) => { if (!v || !TOUTES.includes(stat)) return; const l = s[stat] ||= [], x = l.find(y => y[0] === o && y[2] === n); if (x) x[1] = rond(x[1] + v); else l.push([o, rond(v), n]); };
     for (const k in M.base) ajouter(k, 'base', M.base[k]);
@@ -63,10 +98,11 @@ const MesStats = (() => {
     if (p && r.ap > 0) { const m = multAP(r.ap) / multAP(250); for (const k in p[1].s) ajouter(POUVOIR[k], 'pouvoir', p[1].s[k] * m, p[0]); for (const k in p[1].u) ajouter(POUVOIR[k], 'pouvoir', p[1].u[k], p[0]); } else manque.push('pouvoir');
     for (const [k, n] of Object.entries(r.reglage || {})) if (M.reglage[k] && n > 0) ajouter(M.reglage[k][0], 'reglage', M.reglage[k][1] * n);
     // Attributs.
-    const attr = {}; for (const [k, n] of Object.entries(r.attributs || {})) {
-      const a = M.attributs[k], c = M.cond[k]; if (!a && !c) continue;
-      const pas = D.ECLATS[(a || c).at(a ? 2 : 3)] || D.ECLATS.COMMON, [niv, reste] = niveauEclats(n, pas); if (a) { attr[k] = [niv, reste]; for (const st in a[3]) ajouter(st, 'attribut', a[3][st] * niv, a[1]); } else if (niv) for (const st of TOUTES) if (new RegExp(`[\\d.]+%? (?:Mining Fortune, )?${st}\\b`).test(c[2])) cond.push([st, `${c[1]} ${niv}`, c[2]]);
+    const attr = {}, hors = []; for (const [k, n] of Object.entries(r.attributs || {})) {
+      const a = M.attributs[k] || ECHOS[k], c = M.cond[k]; if (!a && !c) { if (n > 0) hors.push(k); continue; }
+      const pas = D.ECLATS[(a || c).at(a ? 2 : 3)] || D.ECLATS.COMMON, [niv, reste] = niveauEclats(n, pas); if (a) attr[k] = [niv, reste]; else if (niv) for (const st of TOUTES) if (new RegExp(`[\\d.]+%? (?:Mining Fortune, )?${st}\\b`).test(c[2])) cond.push([st, `${c[1]} ${niv}`, c[2]]);
     }
+    for (const [st, v, n] of apports(M, Object.fromEntries(Object.entries(attr).map(([k, x]) => [k, x[0]])))) ajouter(st, 'attribut', v, n);
     if (!r.attributs) manque.push('attributs');
     // Arbres : un perk désactivé en jeu ne compte pas.
     const noeuds = {}; for (const [k, A] of [['mining', D.ARBRES?.hotm], ['foraging', D.ARBRES?.hotf]]) for (const q of A?.perks || []) {
@@ -79,7 +115,7 @@ const MesStats = (() => {
     // Temporaires : cookie et gâteaux d'anniversaire, seulement si le profil les donne encore actifs.
     if (r.cookie) { for (const st of FAMILLES[7][2]) ajouter(st, 'cookie', 25); ajouter('Magic Find', 'cookie', 10); }
     for (const [st, v] of r.gateaux || []) ajouter(st, 'gateau', v);
-    return { s, cond, tenue, familier: f ? { id: f.id, r: f.r, n: f.n } : null, attr, noeuds, slayers: sl, essence: r.essence || {}, manque };
+    return { s, cond, tenue, familier: f ? { id: f.id, r: f.r, n: f.n } : null, attr, noeuds, slayers: sl, essence: r.essence || {}, hors, manque };
   }
   const total = (c, stat) => rond((c.s[stat] || []).reduce((a, x) => a + x[1], 0));
 
@@ -98,7 +134,7 @@ const MesStats = (() => {
   function pistes(stat, r, c, O) {
     const M = O.M, sans = [], avec = [], jeu = [], bientot = [], src = O.StatCalc.sources([stat], O.nomsStats, { D: O.D, S: O.SOURCES, familles: O.familles });
     const nu = id => lireTexte((O.D.d[id] || O.SOURCES.plus[id]?.slice(1))?.[0]), reqs = id => (O.D.d[id]?.[1] || []).map(t => [t, permis(t, r, c)]);
-    const poser = (l, x, id) => { const q = id ? reqs(id) : [], non = q.filter(y => y[1] === false).map(y => y[0]); x.v = rond(x.v); if (x.v <= 0) return; if (non.length) { if (x.c !== null) bientot.push({ ...x, cond: non }); } else l.push({ ...x, cond: q.filter(y => y[1] === null).map(y => y[0]) }); };
+    const poser = (l, x, id, plus = []) => { const q = [...(id ? reqs(id) : []), ...plus.map(t => [t, permis(t, r, c)])], non = q.filter(y => y[1] === false).map(y => y[0]); x.v = rond(x.v); if (x.v <= 0) return; if (non.length) { if (x.c !== null) bientot.push({ ...x, cond: non }); } else l.push({ ...x, cond: q.filter(y => y[1] === null).map(y => y[0]) }); };
     for (const [k, t] of Object.entries(M.metiers)) if (t[stat] && r.niveaux?.[k] != null) { const n = r.niveaux[k], a = t[stat], v = a[n + 1] - a[n]; if (v > 0) jeu.push({ g: 'metier', n: k, x: n + 1, v: rond(v), max: a.length - 1, tout: rond(a.at(-1) - a[n]) }); }
     for (const [k, t] of Object.entries(M.slayers)) if (t[stat]) { const n = c.slayers[k] || 0, x = t[stat].findIndex((v, i) => i > n && v > t[stat][n]); if (x > 0) jeu.push({ g: 'slayer', n: k, x, v: rond(t[stat][x] - t[stat][n]), xp: O.SLAYERS.find(y => y.id === k).n[x - 1][0] - (r.slayers?.[k] || 0) }); }
     if (stat === 'Health' && r.niveauSb != null) jeu.push({ g: 'sb', x: r.niveauSb + 1, v: 5 });
@@ -106,7 +142,7 @@ const MesStats = (() => {
     const reg = Object.values(M.reglage).find(x => x[0] === stat); if (reg && r.ap >= 10) jeu.push({ g: 'reglage', v: reg[1], x: Math.floor(r.ap / 10) });
     for (const [k, A, B] of [['mining', O.ARBRES.hotm, 'hotm'], ['foraging', O.ARBRES.hotf, 'hotf']]) for (const p of A.perks) for (const [e, [a, b]] of Object.entries(p[7])) if (NOEUDS[k][e] === stat && !HASARD.has(p[0])) { const n = c.noeuds[p[0]] || 0; if (n < p[4]) jeu.push({ g: B, n: p[1], x: n + 1, max: p[4], v: rond(n ? b : a + b) }); }
     // Attributs : jusqu'au niveau suivant.
-    for (const [k, [id, nom, rar, st]] of Object.entries(M.attributs)) if (st[stat]) { const [n, reste] = c.attr[k] || [0, 0]; if (n >= 10) continue; const du = O.ECLATS[rar][n] - reste, b = r.shards?.l[id]?.[1] || 0, q = Math.max(0, du - b), u = O.prix(id); poser(sans, { g: 'attribut', i: id, n: nom, x: n + 1, q, b: Math.min(b, du), v: st[stat], c: !q ? 0 : u == null ? null : u * q, ...(q ? {} : { a: true }) }); }
+    for (const x of attributsSuivants(r, c, { M, ECLATS: O.ECLATS, cout: (i, q) => { const u = O.prix(i); return u == null ? null : u * q; } })) if (x.v[stat]) poser(sans, { g: 'attribut', i: x.i, n: x.n, x: x.x, q: x.q, b: x.b, v: x.v[stat], c: x.c, ...(x.q ? {} : { a: true }) }, null, x.h ? [`Hunting Skill ${x.h}`] : []);
     for (const [k, [ess, nom, st, cout]] of Object.entries(M.essences)) if (st[stat]) { const n = c.essence[k] || 0; if (n < cout.length) { const u = O.prix(ess); poser(sans, { g: 'essence', i: ess, n: nom, x: n + 1, q: cout[n], v: st[stat], c: u == null ? null : u * cout[n] }); } }
     // Accessoires : la meilleure version de chaque famille, moins celle déjà possédée.
     for (const a of src.places.accessoire || []) { const f = O.familles.find(y => y.includes(a.i)) || [a.i], rang = f.findLastIndex(i => O.possede.has(i)); if (rang >= f.indexOf(a.i)) continue; const av = rang < 0 ? 0 : nu(f[rang])[stat] || 0; poser(sans, { g: 'accessoire', i: a.i, v: a.v - av, c: O.prix(a.i), rem: rang < 0 ? null : f[rang] }, a.i); }
@@ -136,6 +172,6 @@ const MesStats = (() => {
     const uneParPlace = l => { const vus = new Set(); return l.filter(x => !vus.has(x.p) && vus.add(x.p)); };
     return { sans: connus(sans), avec: uneParPlace(avec.filter(x => x.c !== null).sort(fort)), jeu: jeu.sort((a, b) => b.v - a.v), bientot: connus(bientot).slice(0, 2), inconnus: [...sans, ...avec].filter(x => x.c === null).length };
   }
-  return { FAMILLES, TOUTES, POURCENT, TENUE, propre, lireTexte, bonusSet, fixe, VIDE, calculer, total, permis, pistes, multAP };
+  return { FAMILLES, TOUTES, POURCENT, TENUE, ECHOS, HUNTING, apports, attributsSuivants, shardsUtiles, propre, lireTexte, bonusSet, fixe, VIDE, calculer, total, permis, pistes, multAP };
 })();
 if (typeof module !== 'undefined') module.exports = MesStats;

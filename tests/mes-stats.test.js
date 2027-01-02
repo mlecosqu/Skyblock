@@ -62,3 +62,29 @@ test('shards à acheter : la moins chère par point, sans prix inventé, Hunting
   assert.deepEqual(go({ nature_elemental: 96, echo_of_elemental: 24, wood_elemental: 1 }, h(5)).acheter.find(x => x.i === 'SHARD_BRAMBLE').v, { Health: 2.4 });
 });
 test('shards à acheter : une stat au maximum n’est pas proposée', () => { const [r, c] = lu({}); c.s.Speed = [['armure', 400, 'X']]; assert.equal(P.shardsUtiles(r, c, Os({ SHARD_OBSIDIAN_DEFENDER: 1 }), ['Speed']).acheter.length, 0); });
+// Stat tuning, chez Maxwell. Stats et points des captures de Moran, 2 janvier 2027.
+require('../data/tuning.js'); const RC = require('../assets/reforges-calc.js'), Profil = require('../assets/profil.js'), T = W.TUNING, JEU = { Health: 1596, Defense: 688, Speed: 400, Strength: 398, 'Crit Damage': 289, 'Crit Chance': 133, 'Attack Speed': 0, Intelligence: 613 };
+const tun = (but, x = {}) => P.tuning({ T, stats: JEU, pose: {}, n: 76, but, BUTS: RC.BUTS, CLES: RC.CLES, ...x });
+test('tuning : règles identiques au reste du site, sources datées', () => { assert.deepEqual(T.valeurs, W.MES_STATS.reglage); assert.ok(T.sources.length && /^\d{4}-\d\d-\d\d$/.test(T.lu)); for (const s of ['Attack Speed', 'Speed']) assert.equal(T.limites[s], W.MES_STATS.max[s]); });
+test('tuning : profil complet, une réponse par objectif', () => {
+  assert.deepEqual(tun('survie').p, { health: 76 }); assert.deepEqual(tun('survie').lignes, [['health', 0, 76, 1596, 1976]]); assert.deepEqual(tun('sorts').p, { intelligence: 76 });
+  assert.deepEqual(tun('degats').p, { critical_damage: 17, attack_speed: 59 }); assert.deepEqual(tun('Strength').p, { strength: 76 }); for (const s of ['Speed', 'Crit Chance']) { const x = tun(s); assert.deepEqual([x.p, x.reste], [{}, 76], s); }
+});
+test('tuning : part des points déjà placés', () => {
+  const x = tun('survie', { pose: { strength: 40, health: 10 } }); assert.deepEqual(x.lignes, [['health', 10, 76, 1596, 1926], ['strength', 40, 0, 398, 358]]); assert.ok(tun('survie', { pose: { health: 76 } }).deja);
+  const y = tun('Crit Chance', { stats: { ...JEU, 'Crit Chance': 99 }, pose: { health: 70 } }); assert.deepEqual([y.p, y.reste], [{ health: 70, critical_chance: 5 }, 1], 'les points de trop restent où ils sont');
+});
+test('tuning : le meilleur, vérifié en essayant tout', () => {
+  for (const [f, d, c, a, n] of [[100, 50, 60, 0, 30], [398, 289, 133, 10, 30], [20, 400, 97, 50, 25], [300, 300, 0, 99, 20], [500, 20, 95, 30, 30]]) {
+    const stats = { Strength: f, 'Crit Damage': d, 'Crit Chance': c, 'Attack Speed': a }, v = (s, e, k) => RC.BUTS.degats({ Damage: 0, Ferocity: 0, Strength: f + s, 'Crit Damage': d + e, 'Crit Chance': c + k * .2, 'Attack Speed': a + (n - s - e - k) * .3 }); let haut = 0;
+    for (let s = 0; s <= n; s++) for (let e = 0; e <= n - s; e++) for (let k = 0; k <= n - s - e; k++) haut = Math.max(haut, v(s, e, k));
+    const p = tun('degats', { stats, n }).p, moi = RC.BUTS.degats({ Damage: 0, Ferocity: 0, Strength: f + (p.strength || 0), 'Crit Damage': d + (p.critical_damage || 0), 'Crit Chance': c + (p.critical_chance || 0) * .2, 'Attack Speed': a + (p.attack_speed || 0) * .3 }); assert.ok(moi >= haut * (1 - 1e-8), JSON.stringify([f, d, c, a, n, p]));
+  }
+});
+test('tuning : champ absent = inconnu, jamais zéro', async () => {
+  assert.deepEqual(tun('survie', { stats: { ...JEU, Defense: null } }), { manque: ['Defense'] }); assert.equal(P.pointsTuning(T, { ap: null, reglage: null }, ECLATS), null); assert.equal(P.pointsTuning(T, { ap: 765 }, ECLATS).n, 76); assert.equal(P.pointsTuning(T, { ap: 100, reglage: { health: 15 } }, ECLATS).n, 15);
+  assert.equal(P.pointsTuning(T, { ap: 100, attributs: { tuning_box: 24 } }, ECLATS).n, 20);
+  const lire = async a => (await Profil.lire({ success: true, profiles: [{ cute_name: 'Kiwi', selected: true, members: { a: { ...(a && { accessory_bag_storage: a }) } } }] }, 'a', null, W.METIERS.niveaux)).reglage;
+  assert.equal(await lire(null), null); assert.equal(await lire({ tuning: {} }), null); assert.deepEqual(await lire({ tuning: { slot_0: { health: 0 } } }), {}); assert.deepEqual(await lire({ tuning: { slot_0: { strength: 10 } } }), { strength: 10 });
+  const { reglage, ...sans } = R(); assert.equal(P.total(P.calculer({ ...sans, reglage: null }, D), 'Strength'), P.total(P.calculer(R(), D), 'Strength') - 10);
+});

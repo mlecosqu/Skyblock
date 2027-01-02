@@ -172,6 +172,38 @@ const MesStats = (() => {
     const uneParPlace = l => { const vus = new Set(); return l.filter(x => !vus.has(x.p) && vus.add(x.p)); };
     return { sans: connus(sans), avec: uneParPlace(avec.filter(x => x.c !== null).sort(fort)), jeu: jeu.sort((a, b) => b.v - a.v), bientot: connus(bientot).slice(0, 2), inconnus: [...sans, ...avec].filter(x => x.c === null).length };
   }
-  return { FAMILLES, TOUTES, POURCENT, TENUE, ECHOS, HUNTING, apports, attributsSuivants, shardsUtiles, propre, lireTexte, bonusSet, fixe, VIDE, calculer, total, permis, pistes, multAP };
+  // Points de tuning que le profil permet de compter : { n, ap, boite }, ou null si l'Accessory Power n'est pas lu. C'est un minimum (voir data/tuning.js).
+  function pointsTuning(T, r, ECLATS) {
+    const pose = Object.values(r.reglage || {}).reduce((a, x) => a + x, 0); if (!Number.isFinite(r.ap)) return null;
+    const ap = Math.floor(r.ap / T.parPouvoir), boite = niveauEclats(r.attributs?.[T.boite[0]] || 0, ECLATS[T.boite[1]])[0];
+    return { n: Math.max(pose, ap + boite), ap, boite };
+  }
+  // Meilleure répartition de n points. T : TUNING ; stats : valeurs actuelles, points déjà posés compris ; pose : { clé: points } ; but : un objectif de BUTS, ou une stat.
+  // BUTS et CLES : ceux de assets/reforges-calc.js, pour que les deux pages jugent pareil. Exact : toutes les répartitions utiles sont essayées.
+  // Rend { manque: [stats] } si une stat nécessaire est inconnue, sinon { p, reste, gain: % ou null, seuls: [[clé, gain]], lignes: [[clé, points avant, après, stat avant, après]], deja }.
+  function tuning({ T, stats, pose, n, but, BUTS, CLES }) {
+    const V = T.valeurs, cles = Object.keys(V), de = k => pose[k] || 0, connue = s => Number.isFinite(stats[s]), calcul = !!BUTS[but], utiles = cles.filter(k => calcul ? CLES[but].includes(V[k][0]) : V[k][0] === but);
+    const manque = utiles.map(k => V[k][0]).filter(s => !connue(s)); if (manque.length) return { manque };
+    const nue = Object.fromEntries(utiles.map(k => [V[k][0], Math.max(0, stats[V[k][0]] - de(k) * V[k][1])])), stat = (k, x) => nue[V[k][0]] + x * V[k][1];
+    // Ce que les points ne changent pas (Damage, Ferocity, Ability Damage) s'annule dans la comparaison.
+    const score = p => { const b = { Damage: 0, Ferocity: 0, 'Ability Damage': 0 }; for (const k of utiles) b[V[k][0]] = stat(k, p[k] || 0); return calcul ? BUTS[but](b) : Math.min(T.limites[but] ?? Infinity, b[but]); };
+    // Au-delà de ce nombre, la limite de la stat est atteinte.
+    const plein = k => { const m = T.limites[V[k][0]]; return m === undefined ? n : Math.min(n, Math.max(0, Math.ceil((m - nue[V[k][0]]) / V[k][1] - 1e-9))); };
+    let p = {}, haut = score({}); const essai = q => { const v = score(q); if (v > haut * (1 + 1e-9)) { haut = v; p = q; } };
+    if (but === 'degats') for (let c = 0; c <= plein('critical_chance'); c++) for (let a = 0; a <= Math.min(n - c, plein('attack_speed')); a++) {
+      // Strength et Crit Damage se multiplient : le sommet est à un endroit précis, entre deux entiers.
+      const r = n - c - a, q = Math.min(1, stat('critical_chance', c) / 100), m = q ? (r + 100 / q + nue['Crit Damage'] - 100 - nue.Strength) / 2 : r, borne = x => Math.max(0, Math.min(r, x));
+      for (const s of new Set([borne(Math.floor(m)), borne(Math.ceil(m))])) essai({ strength: s, critical_damage: r - s, critical_chance: c, attack_speed: a });
+    } else if (but === 'survie') for (let h = 0; h <= n; h++) essai({ health: h, defense: n - h });
+    else { // Une stat : jusqu'à sa limite ; les points de trop restent où ils sont.
+      const q = { [utiles[0]]: plein(utiles[0]) }; let r = n - q[utiles[0]]; for (const k of cles) if (k !== utiles[0] && de(k)) { q[k] = Math.min(r, de(k)); r -= q[k]; } essai(q);
+    }
+    const avant = score(pose), total = Object.values(pose).reduce((a, x) => a + x, 0), deja = total <= n && avant >= haut * (1 - 1e-9) && avant > 0; if (deja) p = { ...pose };
+    p = Object.fromEntries(Object.entries(p).filter(x => x[1] > 0));
+    const pc = v => avant > 0 ? (v / avant - 1) * 100 : 0;
+    return { p, deja, reste: n - Object.values(p).reduce((a, x) => a + x, 0), gain: calcul ? pc(score(p)) : null, seuls: calcul ? utiles.map(k => [k, pc(score({ [k]: n }))]).sort((a, b) => b[1] - a[1]) : [],
+      lignes: cles.filter(k => de(k) || p[k]).map(k => { const s = V[k][0], x = connue(s) ? stats[s] : null; return [k, de(k), p[k] || 0, x, x === null ? null : rond(x + ((p[k] || 0) - de(k)) * V[k][1])]; }) };
+  }
+  return { pointsTuning, tuning, FAMILLES, TOUTES, POURCENT, TENUE, ECHOS, HUNTING, apports, attributsSuivants, shardsUtiles, propre, lireTexte, bonusSet, fixe, VIDE, calculer, total, permis, pistes, multAP };
 })();
 if (typeof module !== 'undefined') module.exports = MesStats;

@@ -14,7 +14,7 @@
     Prix.suivre(() => { $('releve').hidden = !(moi?.uuid && garde); Moyens.vider(); if (moi?.uuid && garde && $('reglages') && !vue.contains(document.activeElement)) { const o = $('reglages').open; tableau(); $('reglages').open = o; } });
   }, () => { prets = null; throw new Error(L('Le chargement a échoué. Vérifie ta connexion, puis recharge la page.', 'Loading failed. Check your connection, then reload the page.')); });
   // À augmenter quand la lecture du profil change : les profils déjà gardés sont alors relus à l'ouverture.
-  const LECTURE = 7;
+  const LECTURE = 8;
   let moi = null, garde = memoire.lire('profil', null), choix = [], brut = null, lecture = null;
 
   if (!SERVEUR) { vue.innerHTML = `<p>${L('Bientôt, tu pourras créer un compte, associer ton pseudo Minecraft et voir ici quoi changer dans ton stuff. Les comptes ne sont pas encore ouverts.', 'Soon, you will be able to create an account, link your Minecraft username and see here what to change in your gear. Accounts are not open yet.')}</p><p>${L('En attendant, coche ce que tu as dans', 'Until then, check what you have in')} <a href="metiers.html#foraging/maxer">${L('Tout maxer', 'Max everything')}</a>${L(' : la page trouve déjà ton prochain achat utile.', ': the page already finds your next useful purchase.')}</p>`; return; }

@@ -1,0 +1,2 @@
+// Généré par scripts/historique.js, ne pas modifier à la main.
+window.ELECTIONS={"532":{"m":"Paul","min":"Diana","c":[["Paul",919224],["Diana",347469],["Foxy",38858],["Diaz",79644],["Marina",76761]]},"533":{"m":"Aatrox","min":"Finnegan","c":[["Finnegan",266174],["Marina",202234],["Cole",48898],["Foxy",26423],["Aatrox",882994]]},"534":{"m":"Diaz","min":"Marina","c":[["Cole",179193],["Marina",331717],["Paul",330868],["Diaz",562287],["Foxy",56269]]}};

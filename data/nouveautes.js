@@ -2,6 +2,9 @@
 // À compléter à chaque mise en ligne qui change quelque chose pour un joueur, avec des mots de joueur. Pas de travail interne.
 // [genre, titre, texte, adresse]. Genre : ajout (nouveau), mieux (amélioré), corrige (une erreur réparée : dire ce qui était faux).
 window.NOUVEAUTES = [
+  { d: '2027-01-02', l: [
+    ['ajout', L('Optimise ton stat tuning', 'Optimize your stat tuning'), L('Dans Mes stats, choisis un objectif (dégâts, sorts, survie ou une seule stat) : le site dit où placer tes points chez Maxwell et montre tes stats avant et après.', 'In My stats, pick a goal (damage, abilities, survival or a single stat): the site says where to place your points at Maxwell and shows your stats before and after.'), 'stats.html#tuning'],
+  ] },
   { d: '2027-01-01', l: [
     ['ajout', L('Les shards à acheter au meilleur prix', 'The best-value shards to buy'), L('Mon parcours dit quelles shards acheter pour monter tes stats au moindre coût, d’après ton profil, ton budget et ta Hunting Box. Il montre aussi ce que tes shards t’apportent déjà.', 'My path now says which shards to buy to raise your stats at the lowest cost, based on your profile, budget and Hunting Box. It also shows what your shards already give you.'), 'parcours.html'],
     ['corrige', L('Les attributs Echo comptent dans tes stats', 'Echo attributes now count in your stats'), L('Mes stats ignorait les attributs qui en renforcent d’autres, comme Echo of Elemental. Ils ont maintenant leur ligne dans le détail du total.', 'My stats ignored attributes that strengthen others, such as Echo of Elemental. They now have their own line in the breakdown.'), 'stats.html'],

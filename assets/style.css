@@ -387,3 +387,5 @@ input[type=checkbox]:disabled{opacity:.5;cursor:default}
 /* Top des ventes (Flips). */
 #res .v-top .n{white-space:normal}.v-nom{display:flex;align-items:flex-start;gap:10px}.v-nom>b{min-width:1.8em;text-align:end;padding-top:4px}.v-nom .dessin{flex:none}.v-nom .dessin svg,.v-nom .dessin img{width:32px;height:32px;display:block}.v-lots{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0}.v-lots[hidden]{display:none}
 @media(max-width:600px){.stack td:first-child:has(.v-nom){padding-inline-start:0}.stack td:has(>.v-nom)::before{content:none}}
+/* Stat tuning, page Mes stats. */
+#tu{margin:0 0 16px}#tu-titre{font-weight:400;color:var(--doux)}#tu-err:empty{display:none}.tu-champs{align-items:start!important;margin:8px 0 12px}#tu .tu-table{max-width:640px;margin-bottom:12px}#tu-res h3{margin-top:14px}@media(min-width:900px){.tu-champs{grid-template-columns:repeat(4,minmax(0,1fr))}}
